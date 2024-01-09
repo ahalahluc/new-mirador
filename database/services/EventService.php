@@ -1,0 +1,339 @@
+<?php
+include_once dirname(dirname(__FILE__)).'/conf/config.php';
+include_once DB_SERVICE.'DeviceService.php';
+
+class EventService extends DeviceService {
+
+    public function getModel() {
+        return 'Dispenser';
+    }
+
+    private function getScanMissedCounter($dispenserGroupId) {
+        return $this->getMissedCounter($dispenserGroupId);
+    }
+
+    private function logDispenserHistory($dispenser, $statusData) {
+        $dispenserHistory = $this->getActiveDispenserHistory($dispenser->id);
+        if (!$dispenserHistory)
+            $this->createDispenserHistory($dispenser, $statusData);
+    }
+
+    private function getCheckingInTags($dispenserConfiguration, $statusData, $threshold) {
+        $tagIds = (!empty($statusData->tag_ids))?$statusData->tag_ids:array();
+        $tagRssis = (!empty($statusData->tag_rssi))?$statusData->tag_rssi:array();
+        $tags = array();
+        if (is_string($tagIds) && $tagIds !== '') {
+            $tagIds = array($tagIds);
+        }
+        if (is_string($tagRssis) && $tagRssis !== '') {
+            $tagRssis = array($tagRssis);
+        }
+
+        foreach ($tagIds as $index=>$tagId) {
+            $tagStatus = $this->getTagStatus($tagId);
+            if ($tagStatus && !empty($tagId) && !empty($tagRssis[$index])) {
+                $tagRssi = preg_replace("/[^0-9-]/", "", $tagRssis[$index]);
+                if ($tagRssi >= $dispenserConfiguration->$threshold) {
+                    $tags[$tagId]=$tagRssi;
+                }
+            }
+        }
+        arsort($tags);
+        return $tags;
+    }
+
+    private function processCheckInTags($dispenser, $checkInTags, $dispenserTime) {
+        $checkInProcessedTagActivityIds = array();
+        $tagNotProcessed = true;
+        foreach ($checkInTags as $macAddress=>$tagRssi) {
+            $dispenserTagActivities = $this->getActiveDispenserTagActivitiesByMac($macAddress);
+            if ($dispenserTagActivities) {
+                foreach ($dispenserTagActivities as $dispenserTagActivity) {
+                    if ($dispenserTagActivity->dispenserGroupId != $dispenser->dispenserGroupId) {
+                        $dispenserTagActivity = $this->checkoutTag($dispenserTagActivity, $tagRssi, $dispenser->organizationId);
+                        $dispenserTagActivity->save();
+                        //$this->updateExitCompliant($dispenserTagActivity->tagId, $dispenserTagActivity->lastUpdatedAt, $dispenser->organizationId);
+                    } else {
+                        $tagNotProcessed = false;
+                        $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
+                        $dispenserTagActivity->save();
+                    }
+                }
+            }
+            if ($tagNotProcessed) {
+                $tag = $this->getTagByMacAddress($macAddress);
+                if ($tag) {
+                    $lastDispenseEvent = $this->getLastDispenseEvent($tag->id);
+                    $entryCompliant = 0;
+                    if (isset($lastDispenseEvent['sanitized_at']) && (strtotime($dispenserTime)-strtotime($lastDispenseEvent['sanitized_at'])) < $this->getEntryCompliantDuration($dispenser->organizationId)) {
+                        $entryCompliant = 1;
+                    }
+                    $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $dispenserTime, null, $entryCompliant);
+                    $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, $entryCompliant);
+                }
+            }
+            if (!empty($dispenserTagActivity)) {
+                array_push($checkInProcessedTagActivityIds, $dispenserTagActivity->id);
+            }
+        }
+        return $checkInProcessedTagActivityIds;
+    }
+
+    private function updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime) {
+        $tagIds = (!empty($statusData->tag_ids))?$statusData->tag_ids:array();
+        $tagRssis = (!empty($statusData->tag_rssi))?$statusData->tag_rssi:array();
+        $tags = array();
+        if (is_string($tagIds) && $tagIds !== '') {
+            $tagIds = array($tagIds);
+        }
+        if (is_string($tagRssis) && $tagRssis !== '') {
+            $tagRssis = array($tagRssis);
+        }
+        foreach ($tagIds as $index=>$tagId) {
+            if (!empty($tagId) && !empty($tagRssis[$index])) {
+                $tagRssi = preg_replace("/[^0-9-]/", "", $tagRssis[$index]);
+                if ($tagRssi <= $dispenserConfiguration->checkinThreshold && $tagRssi >= $dispenserConfiguration->checkoutThreshold) {
+                    $dispenserTagActivities = $this->getActiveDispenserTagActivitiesByMac($tagId);
+                    if ($dispenserTagActivities) {
+                        foreach ($dispenserTagActivities as $dispenserTagActivity) {
+                            if ($dispenserTagActivity->dispenserGroupId == $dispenser->dispenserGroupId) {
+                                $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
+                                $dispenserTagActivity->save();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private function manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus) {
+        if (!isset($batteryStatus))
+            return;
+        if ($dispenserDetail->batteryEmailNotification == 0 && $batteryStatus == 1) {
+            $this->sendBatteryEmail($dispenser, $batteryStatus);
+            $dispenserDetail->batteryEmailNotification = 1;
+            $dispenserDetail->save();
+        } else if ($dispenserDetail->batteryEmailNotification == 1 && $batteryStatus == 0) {
+            $this->sendBatteryEmail($dispenser, $batteryStatus);
+            $dispenserDetail->batteryEmailNotification = 2;
+            $dispenserDetail->save();
+        }
+    }
+
+    private function manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus) {
+        if ($dispenserDetail->liquidEmailNotification == 0 && $liquidLevelStatus == 'low') {
+            $this->sendLiquidEmail($dispenser, 'low');
+            $dispenserDetail->liquidEmailNotification = 1;
+            $dispenserDetail->save();
+        } else if ($dispenserDetail->liquidEmailNotification == 1 && $liquidLevelStatus == 'critical') {
+            $this->sendLiquidEmail($dispenser, 'critical');
+            $dispenserDetail->liquidEmailNotification = 2;
+            $dispenserDetail->save();
+        }
+    }
+
+    private function updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus) {
+        if (isset($batteryVoltage) && isset($batteryStatus)) {
+            if ($batteryStatus == 2 && $dispenserDetail->batteryEmailNotification != 0) {
+                $dispenserDetail->batteryEmailNotification = 0;
+                $dispenserDetail->save();
+            }
+            $dispenser->batteryVoltage = $batteryVoltage;
+            $dispenser->batteryStatus = $batteryStatus;
+        }
+        return $dispenser;
+    }
+
+    private function updateDispenserSanitizationData($dispenser, $dispenserDetail, $activationNumbers, $activations, $dispenserModelDetails) {
+        if (isset($activations) && ($activations > 0)) {
+            $baseCounter = $dispenserModelDetails->maxDipenseCount - $dispenser->sanitizationCounter - $dispenserDetail->sanitizationBaseCounter;
+            if ($activations < $baseCounter) {
+                if (empty($dispenserDetail->sanitizationBaseCounter) || ($activations < $baseCounter)) {
+                    $baseCounter = $dispenserModelDetails->maxDipenseCount - $dispenser->sanitizationCounter;
+                    $dispenserDetail->sanitizationBaseCounter = $baseCounter;
+                    $dispenserDetail->save();
+                } else {
+                    $baseCounter = $dispenserDetail->sanitizationBaseCounter;
+                }
+                $sanitizationCounter = $dispenserModelDetails->maxDipenseCount - $baseCounter - $activations;
+            } else {
+                $sanitizationCounter = $dispenserModelDetails->maxDipenseCount - $dispenserDetail->sanitizationBaseCounter - $activations;
+            }
+            if ($sanitizationCounter < 0) {
+                $sanitizationCounter = 0;
+            }
+            $dispenser->sanitizationCounter = $sanitizationCounter;
+        } else {
+            $dispenser->sanitizationCounter = $dispenser->sanitizationCounter - $activationNumbers;
+        }
+        return $dispenser;
+    }
+
+    private function processSanitizationEvent($checkInTags, $dispenser, $activationNumbers, $dispenserTime) {
+        $utcDateTimeMinusMin = date("Y-m-d H:i:s", strtotime(' -1 minutes', strtotime($dispenserTime)));
+        $tagCount = 0;
+        if ($activationNumbers <= 0)
+            return;
+        if (!empty($checkInTags)) {
+            foreach ($checkInTags as $macAddress=>$tagRssi) {
+                $checkInProcessed = false;
+                $logHistory = true;
+                $dispenserTagActivities = $this->getActiveDispenserTagActivitiesByMac($macAddress);
+                $tag = $this->getTagByMacAddress($macAddress);
+                if ($dispenserTagActivities) {
+                    foreach ($dispenserTagActivities as $dispenserTagActivity) {
+                        if ($dispenserTagActivity->dispenserGroupId == $dispenser->dispenserGroupId && $dispenserTagActivity->sanitizedAt >= $utcDateTimeMinusMin) {
+                            $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
+                            $dispenserTagActivity->save();
+                            $checkInProcessed = true;
+                            continue;
+                        }
+                        if ($dispenserTagActivity->dispenserGroupId != $dispenser->dispenserGroupId) {
+                            $dispenserTagActivity = $this->checkoutTag($dispenserTagActivity, $tagRssi, $dispenser->organizationId);
+                            $dispenserTagActivity->save();
+                            //$this->updateExitCompliant($dispenserTagActivity->tagId, $dispenserTagActivity->lastUpdatedAt, $dispenser->organizationId);
+                            continue;
+                        }
+                        if (!$dispenserTagActivity->sanitizedAt) {
+                            $dispenserTagActivity->sanitizedAt = $dispenserTime;
+                            $dispenserTagActivity->sanitizedBy = $dispenser->id;
+                            $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
+                            if ($dispenserTagActivity->entryCompliant == 0 && (strtotime($dispenserTime)-strtotime($dispenserTagActivity->createdAt)) < $this->getEntryCompliantDuration($dispenser->organizationId)) {
+                                $dispenserTagActivity->entryCompliant = 1;
+                                $this->updateTagHistoryCheckInEvent($tag->id, $dispenserTagActivity->dispenserGroupId, 1);
+                            }
+                            $this->createTagHistory('Sanitized', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime);
+                            $checkInProcessed = true;
+                            $tagCount++;
+                        } else {
+                            $logHistory = false;
+                            $dispenserTagActivity = $this->checkoutTag($dispenserTagActivity, $tagRssi, $dispenser->organizationId, $logHistory);
+                        }
+                        $dispenserTagActivity->save();
+                    }
+                }
+                if (!$checkInProcessed && $tag) {
+                    $tagCount++;
+                    $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $dispenserTime, $dispenserTime, 1);
+                    if ($logHistory)
+                        $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, 1);
+                    $this->createTagHistory('Sanitized', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime);
+                }
+                $this->updateEntryCompliant($tag->id, $dispenserTime, $dispenser->organizationId);
+                $this->updateExitCompliant($tag->id, $dispenserTime, $dispenser->organizationId);
+                if ($tagCount >= $activationNumbers)
+                    break;
+            }
+        } else {
+            $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, null, $dispenserTime, $dispenserTime, 0);
+        }
+    }
+
+    public function signOfLife($id, $statusData) {
+        $response = array('code'=>200, 'message'=>'Success');
+        $dispenserTime = date('Y-m-d H:i:s');
+        if (!empty($statusData->status) && !empty($statusData->status->time)) {
+            $dispenserTime = trim(str_replace('.', '-', str_replace('UTC', '', $statusData->status->time)));
+        }
+        $dispenser = $this->getDispenser($id);
+        if ($dispenser->status != 'Approved') {
+            $response['code'] = 401;
+            $response['message'] = 'Device Approval Pending';
+        } else {
+            $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
+            $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
+            $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
+            $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
+            $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+            $this->logDispenserHistory($dispenser, $statusData);
+            $response['update_available'] = $dispenser->isUpdateAvailable();
+            if (isset($batteryStatus))
+                $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+
+            $this->updateSignoflife($dispenser, $dispenserTime);
+        }
+        $this->updateLastApiCall($dispenser, $dispenserTime);
+        return $response;
+    }
+
+    public function scan($id, $statusData) {
+        $response = array('code'=>200, 'message'=>'Success');
+        $dispenserTime = date('Y-m-d H:i:s');
+        if (!empty($statusData->status) && !empty($statusData->status->time)) {
+            $dispenserTime = trim(str_replace('.', '-', str_replace('UTC', '', $statusData->status->time)));
+        }
+        $dispenser = $this->getDispenser($id);
+        if ($dispenser->status != 'Approved') {
+            $response['code'] = 401;
+            $response['message'] = 'Device Approval Pending';
+        } else {
+            $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
+            $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'checkinThreshold');
+            $checkInProcessedTagActivityIds = $this->processCheckInTags($dispenser, $checkInTagIds, $dispenserTime);
+            $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
+            $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
+            $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
+            $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
+            $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+            $this->logDispenserHistory($dispenser, $statusData);
+            $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
+            $this->unsetSignoflife($dispenser);
+            $response['update_available'] = $dispenser->isUpdateAvailable();
+            if (isset($batteryStatus))
+                $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+
+        }
+        $this->updateLastApiCall($dispenser, $dispenserTime);
+        return $response;
+    }
+
+    public function sanitization($id, $statusData) {
+        $response = array('code'=>200, 'message'=>'Success');
+        $dispenserTime = date('Y-m-d H:i:s');
+        if (!empty($statusData->status) && !empty($statusData->status->time)) {
+            $dispenserTime = trim(str_replace('.', '-', str_replace('UTC', '', $statusData->status->time)));
+        }
+        $dispenser = $this->getDispenser($id);
+
+        if ($dispenser && $dispenser->status != 'Approved') {
+            $response['code'] = 401;
+            $response['message'] = 'Device Approval Pending';
+        } else {
+            $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
+            $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'hygieneThreshold');
+            $activationNumbers = $this->getStatusParam($statusData, 'activation_num');
+            $activations = $this->getStatusParam($statusData, 'activations');
+            $this->processSanitizationEvent($checkInTagIds, $dispenser, $activationNumbers, $dispenserTime);
+            $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
+            $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
+            $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
+            $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activationNumbers, $activations, $dispenserModelDetails);
+            $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
+            $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+            $this->logDispenserHistory($dispenser, $statusData);
+            $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
+            $this->unsetSignoflife($dispenser);
+            $response['update_available'] = $dispenser->isUpdateAvailable();
+            if (isset($batteryStatus))
+                $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+        }
+        if ($dispenser)
+            $this->updateLastApiCall($dispenser, $dispenserTime);
+
+        return $response;
+    }
+}
+?>

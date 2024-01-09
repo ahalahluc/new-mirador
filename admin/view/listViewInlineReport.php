@@ -1,0 +1,118 @@
+<?php
+include_once ADMIN_UTIL.'RenderUtil.php';
+$role = (!empty($_SESSION['role'])?$_SESSION['role']:"");
+
+if (!isset($columns) || empty($columns)) {
+    $errorMessage = "Column list not found!";
+}
+
+$applyFilter = 0;
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard') {
+    $applyFilter = 1;
+    if (!empty($params['dateRange'])) {
+        $startDate = gmdate('Y-m-d');
+        $endDate = gmdate('Y-m-d');
+        if ($params['dateRange'] == 'Monthly') {
+            $startDate = gmdate('Y-m-d', strtotime("-1 month"));
+        } else if ($params['dateRange'] == 'BiWeekly') {
+            $startDate = gmdate('Y-m-d', strtotime("-15 days"));
+        } else if ($params['dateRange'] == 'Weekly') {
+            $startDate = gmdate('Y-m-d', strtotime("-7 days"));
+        } else if ($params['dateRange'] == 'Daily') {
+            $startDate = gmdate('Y-m-d', strtotime("-1 days"));
+        }
+    }
+    if (!empty($params['organizationId'])) {
+        $filterOrganizationId = $params['organizationId'];
+    }
+    if (!empty($params['userTypeId'])) {
+        $filterUserTypeId = $params['userTypeId'];
+    }
+}
+
+if (isset($errorMessage) && !empty($errorMessage)) {
+    echo $errorMessage;
+} else {
+?>
+
+<div class="content-wrapper bg-color-light-teal" style="min-height: 593px;">
+    <section class="content-header px-0">
+        <div class="container-fluid px-0">
+            <div class="row mb-2">
+                <div class="col-12">
+                    <h1 class="m-0 color-dark-grey"><?=$topOptions['name']?></h1>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content px-0">
+        <div class="container-fluid px-0">
+            <div class="row bg-color-teal rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">
+                <div class="col-12 col-md-5 col-xl-4">
+                    <div id="export">
+                    </div>
+                    <div id="exportText">
+                        <div class="color-white text-center text-md-left pb-1 pb-md-0" style="padding-left: 0.75rem; font-size: 0.7rem;">Maximum 10000 records will be exported.</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-7 col-xl-8">
+                    <div style="float:right; display: table;" class="dt-buttons">
+                        <?php if (!empty($getAdditionalFilter)) { ?>
+                            <a id="additionalFilter" class="btn color-white" onclick='applyAdditionalFilter(<?=json_encode($getAdditionalFilter)?>)'><?=$getAdditionalFilter['title']?></a>
+                        <?php } ?>
+                        <?php if ((!empty($topOptions['showFilterIcon']) && $topOptions['showFilterIcon']) || (!isset($topOptions['showFilterIcon']) && !empty($topFilters))) { ?>
+                            <button class="btn bg-color-white" onclick="showFilters()" style="min-width:50px;margin-right:0px;">
+                                <i class="fa fa-filter fa-1x" aria-hidden="true" style="line-height: 1.4em;"></i>
+                            </button>
+                        <?php } ?>
+                    </div>
+                </div>
+            </div>
+            <?php if (!empty($topFilters)) {
+                echo RenderUtil::getTopFilterBarHtml($topFilters);
+            } ?>
+            <div id="fieldconfig" class="row" style="display:none;margin:20px 0;border-bottom:1px solid #343a40;">
+                <div class="form-group form-inline w-100">
+                </div>
+            </div>
+            <table id="records" class="table table-bordered table-hover dataTable" style="width:100%; margin-top: 0px !important;">
+                <thead>
+                    <tr role="row">
+                        <?php
+                        foreach($columns as $key=>$column) {
+                            if(isset($column['visibleInList']) && $column['visibleInList']==false) {
+                                continue;
+                            }
+                            echo '<th>'.RenderUtil::getColumnName($column).'</th>';
+                        } ?>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </section>
+</div>
+<?php
+}
+if($this->ajax != true) {
+    include_once 'footer.php';
+}
+
+$columnStr = "[";
+foreach ($columns as $key=>$column) {
+    if(isset($column['visibleInList']) && $column['visibleInList']==false) {
+        continue;
+    }
+    $dbField = $column['dbFieldName'];
+    $columnStr .= '{"data":"'.$dbField.'"},';
+}
+$columnStr .= "]";
+
+$sortIndex = (!empty($topOptions['orderByIndex']))?$topOptions['orderByIndex']:0;
+$sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
+$columnListCounter = 0;
+if (isset($searchEnable)) {
+    $searching = $searchEnable;
+}
+include_once(VIEW.'datatablesJS.php');
+?>

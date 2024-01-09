@@ -1,0 +1,56 @@
+<?php
+require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'User.php');
+require_once (HELPER.'UserSnapshotHelper.php');
+require_once (ADMIN_UTIL.'RenderUtil.php');
+
+class UserSnapshotController extends BaseController {
+
+    public function __construct() {}
+
+    public function getColumnSpecs() {
+        return array();
+    }
+
+    public function getModel() {
+        return null;
+    }
+
+    public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
+        $userSnapshotHelper = new UserSnapshotHelper();
+        $userId = $this->getUser()->id;
+        if (!empty($params['userId'])) {
+            $userId = $params['userId'];
+        }
+        $userIdsList = array($userId);
+        $duration = 'Monthly';
+        if (!empty($params['duration'])) {
+            $duration = $params['duration'];
+        }
+        $dateRange = $userSnapshotHelper->getStartEndDate($duration);
+
+        $response = array();
+        $response['lastLogin'] = User::getUserLastLogin($userId);
+        $response['lastDispenserUsed'] = DispenserTagActivity::getLastDispenserUsedByUser($userId);
+        $response['lastDispenseEvent'] = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+
+        if ($ajax) {
+            $response['complianceTrendData'] = $userSnapshotHelper->getComplianceTrendData('getMonthlyAgreegates', $duration, array(), $userIdsList);
+            $response['dispenseEventsByDepartment'] = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
+            $response['missedOpportunitiesByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
+            $response['totalEvents'] = array($userId, $dateRange);
+
+            echo json_encode(array('success'=>1, 'data'=>$response));
+        } else {
+            if ($this->getUserRole() == 6) {
+                $compliancePercentage = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
+                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount($userIdsList);
+                $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], $userIdsList);
+                include VIEW.'snapshotDashBoardView.php';
+            } else {
+                include VIEW.'userSnapshotDashBoardView.php';
+            }
+        }
+    }
+}

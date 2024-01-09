@@ -1,0 +1,433 @@
+<?php
+require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'DispenserActivityAggregates.php');
+require_once (DB_MODEL.'Dispenser.php');
+require_once (DB_MODEL.'User.php');
+require_once (DB_MODEL.'UserType.php');
+require_once (ADMIN_UTIL.'RenderUtil.php');
+require_once (HELPER.'UserSnapshotHelper.php');
+
+class DashboardController extends BaseController {
+
+    public function __construct() {}
+
+    public function getColumnSpecs() {
+        return array();
+    }
+
+    public function getModel() {
+        return null;
+    }
+
+    public function getMonthToDateCompliance($userIdsList=null) {
+        return DispenserTagActivity::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']), null, $userIdsList);
+    }
+
+    public function getDailySanitizationCount($userIdsList=null) {
+        return DispenserTagActivity::getDailySanitizationCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+    }
+
+    public function getMonthlySanitizationCount($userIdsList=null) {
+        return DispenserTagActivity::getMonthlySanitizationCount(null, $userIdsList);
+    }
+
+    public function getDailyMissedOpportunitiesCount($userIdsList=null) {
+        return DispenserTagActivity::getDailyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+    }
+
+    public function getMonthlyMissedOpportunitiesCount($userIdsList=null) {
+        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount(null, $userIdsList);
+    }
+
+    public function getWeeklyUnresponsiveUsersCount() {
+        return User::getWeeklyUnresponsiveUsersCount(implode(',', $_SESSION['organizationIdList']));
+    }
+
+    public function getOfflineDeviceCount() {
+        return Dispenser::getOfflineDeviceCount(implode(',', $_SESSION['organizationIdList']));
+    }
+
+    public function getLowBatteryCount() {
+        return Dispenser::getLowBatteryCount(implode(',', $_SESSION['organizationIdList']));
+    }
+
+    public function getLowLiquidLevel2Count() {
+        return Dispenser::getLowLiquidLevelCount(implode(',', $_SESSION['organizationIdList']), 'critical_liquid_threshold');
+    }
+
+    private function getStartEndDate($duration) {
+        if ($duration == 'Monthly') {
+            return array('startDate'=>date("Y-m-01", strtotime("-11 months")), 'endDate'=>date("Y-m-t"));
+        }
+        if ($duration == 'Month') {
+            return array('startDate'=>date("Y-m-d", strtotime("-1 months")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == 'BiWeekly') {
+            return array('startDate'=>date("Y-m-d", strtotime("-19 weeks")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == 'Weekly') {
+            return array('startDate'=>date("Y-m-d", strtotime("-9 weeks")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == 'Daily') {
+            return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
+        }
+        return array();
+    }
+
+    private function fillMonthlyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        for ($date=date("Y-m-01"); $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 months"))) {
+            $monthYear = date("M", strtotime($date))." ".date("Y", strtotime($date));
+            if (!empty($responseData[$keys[0]]) && !in_array($monthYear, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $monthYear;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($monthYear, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillBiWeeklyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        $startDate = date("Y-m-d", strtotime($startEndDate['endDate']."-1 weeks"));
+        for ($date=$startDate; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-2 weeks"))) {
+            $biWeekEndDate = date('Y-m-d', strtotime('next sunday', strtotime($date)));
+            if (!empty($responseData[$keys[0]]) && !in_array($biWeekEndDate, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $biWeekEndDate;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($biWeekEndDate, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillWeeklyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        for ($date=$startEndDate['endDate']; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 weeks"))) {
+            $weekEndDate = date('Y-m-d', strtotime('next sunday', strtotime($date)));
+            if (!empty($responseData[$keys[0]]) && !in_array($weekEndDate, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $weekEndDate;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($weekEndDate, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillDailyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        for ($date=$startEndDate['endDate']; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 days"))) {
+            if (!empty($responseData[$keys[0]]) && !in_array($date, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $date;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($date, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillMissingData($responseData, $startEndDate, $duration) {
+        $response = array();
+        $fillFunction = "fill".$duration."MissingData";
+        $response = $this->$fillFunction($responseData, $startEndDate);
+        return $response;
+    }
+
+    public function getComplianceByEntryExitData($functionName, $duration, $organizationIdsList=array(), $userIdsList=array()) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        if (!empty($data)) {
+            $response['date'] = $data['activityDate'];
+            $response['roomEntry'] = $data['roomEntry'];
+            $responseData = $this->fillMissingData($response, $startEndDate, $duration);
+
+            unset($response['roomEntry']);
+            $response['roomExit'] = $data['roomExit'];
+            $response = $this->fillMissingData($response, $startEndDate, $duration);
+            $responseData['roomExit'] = $response['roomExit'];
+        }
+        $response = array();
+        if (!empty($responseData)) {
+            $response['date'] = $responseData['date'];
+            $response['sanitizations']['Room Entry'] = $responseData['roomEntry'];
+            $response['sanitizations']['Room Exit'] = $responseData['roomExit'];
+        }
+        return $response;
+    }
+
+    public function getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList=null, $organizationIdsList=null, $dispenserGroupIdsList=null) {
+        if (empty($organizationIdsList)) {
+            $organizationIdsList = $_SESSION['organizationIdList'];
+        }
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getMonthlySanitizationMissedOpportunities($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['sanitizations'][] = $row->sanitizations;
+                $responseData['missedOpportunities'][] = $row->missedOpportunities;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+            if (!empty($responseData)) {
+                $response['date'] = $responseData['date'];
+                $response['chartData']['Compliant Events'] = $responseData['sanitizations'];
+                $response['chartData']['Missed Opportunities'] = $responseData['missedOpportunities'];
+            }
+        }
+        return $response;
+    }
+
+    public function getMissedOpportunitiesByUser($duration, $organizationIdsList=array(), $userIdsList=array()) {
+        $responseData = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getMissedOpportunitiesByUser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        return $data;
+    }
+
+    public function getSanitizationsByDispenserGroup($duration, $organizationIdsList=array(), $userIdsList=array()) {
+        $responseData = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getSanitizationsByDispenserGroup($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['dispensers'][] = $row->name;
+                $responseData['sanitizations'][] = $row->sanitizations;
+            }
+        }
+        return $responseData;
+    }
+
+    public function getDispenseEventsByType($functionName, $duration, $organizationIdsList=array(), $userIdsList=array()) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        if (!empty($data)) {
+            $responseData = $this->fillMissingData($data, $startEndDate, $duration);
+            if (!empty($responseData)) {
+                $response['date'] = $responseData['activityDate'];
+                $response['sanitizations']['Sanitizer'] = $responseData['sanitizations'];
+                $response['sanitizations']['Soap'] = $responseData['soaps'];
+            }
+        }
+        return $response;
+    }
+
+    public function getAllUserType() {
+        return UserType::getAll();
+    }
+
+    public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
+        $userSnapshotHelper = new UserSnapshotHelper();
+        $response = array();
+        $duration = 'Monthly';
+        $organizationIdsList = $_SESSION['organizationIdList'];
+        $userIdsList = array();
+
+        $dashboardType = "adminUser";
+        if (!empty($params['type'])) {
+            $dashboardType = $params['type'];
+        }
+        if (!empty($params['duration'])) {
+            $duration = $params['duration'];
+        }
+        if (!empty($params['organizationId'])) {
+            $organizationIdsList = array($params['organizationId']);
+        }
+        if (!empty($params['userTypeId'])) {
+            $userTypeId = $params['userTypeId'];
+            $userIdsList = User::getUserIdsByType($userTypeId);
+        } else if (!empty($params['userIdsList'])) {
+            $userIdsList = $params['userIdsList'];
+        }
+
+        $complianceTrendFunction = 'get'.$duration.'Agreegates';
+        $complianceTrendData = $userSnapshotHelper->getComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList);
+        $response['complianceTrend'] = $complianceTrendData;
+
+        if ($dashboardType == 'adminUser') {
+            $dispenseEventsByEntryExitChartFunction = 'get'.$duration.'ComplianceByEntryExit';
+            $dispenseEventsByEntryExitChart = $this->getComplianceByEntryExitData($dispenseEventsByEntryExitChartFunction, $duration, $organizationIdsList, $userIdsList);
+            $response['dispenseEventsByEntryExitChart'] = $dispenseEventsByEntryExitChart;
+
+            $dispenseEventsByTypeFunction = 'get'.$duration.'DispenseEventsByType';
+            $dispenseEventsByType = $this->getDispenseEventsByType($dispenseEventsByTypeFunction, $duration, $organizationIdsList, $userIdsList);
+            $response['dispenseEventsByType'] = $dispenseEventsByType;
+
+            $missedOpportunitiesByUser = $this->getMissedOpportunitiesByUser($duration, $organizationIdsList, $userIdsList);
+            $missedOpportunitiesByUserHtml = "";
+            if (!empty($missedOpportunitiesByUser)) {
+                foreach ($missedOpportunitiesByUser as $row) {
+                    $missedOpportunitiesByUserHtml .= $this->getMissedOpportunitiesByUserHtml($row);
+                }
+            }
+            $response['missedOpportunitiesByUser'] = $missedOpportunitiesByUserHtml;
+        } else if ($dashboardType == 'staffUser') {
+            $dateRange = $userSnapshotHelper->getStartEndDate($duration);
+            $dispenseEventsByDepartment = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
+            $response['dispenseEventsByDepartment'] = $dispenseEventsByDepartment;
+
+            $missedOpportunitiesVSSanitizationChart = $this->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
+            $response['missedOpportunitiesVSSanitizationChart'] = $missedOpportunitiesVSSanitizationChart;
+
+            $missedOpportunitiesByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
+            $response['missedOpportunitiesByDepartment'] = $missedOpportunitiesByDepartment;
+        }
+
+        echo json_encode(array('success'=>1, 'data'=>$response));
+    }
+
+    public function getMonthlySanitizations($duration, $organizationIdsList, $userTagged=null) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getMonthlySanitizations($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, null, $userTagged);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['sanitizations'][] = $row->sanitizations;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+        }
+        if (!empty($responseData['date'])) {
+            $response['date'] = $responseData['date'];
+        }
+        if (!empty($responseData['sanitizations'])) {
+            $response['sanitizations']['Dispense Events'] = $responseData['sanitizations'];
+        }
+        return $response;
+    }
+
+    public function getSanitizationsByDispenser($duration, $organizationIdsList=array()) {
+        $responseData = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getSanitizationsByDispenser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['dispensers'][] = $row->name;
+                $responseData['sanitizations'][] = $row->sanitizations;
+            }
+        }
+        return $responseData;
+    }
+
+    public function getMonthlyMissedOpportunities($duration, $organizationIdList=null, $departmentIdList=null) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        if (empty($_SESSION['organizationIdList'])) {
+            $organizationIdList = $_SESSION['organizationIdList'];
+        }
+        $data = DispenserTagActivity::getMonthlyMissedOpportunities($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdList, $departmentIdList);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['missedOpportunities'][] = $row->missedOpportunities;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+        }
+        if (!empty($responseData['date'])) {
+            $response['date'] = $responseData['date'];
+        }
+        if (!empty($responseData['missedOpportunities'])) {
+            $response['missedOpportunities']['Missed Opportunities'] = $responseData['missedOpportunities'];
+        }
+        return $response;
+    }
+
+    public function getTotalEventsByUsers($duration, $organizationIdsList, $departmentIdList) {
+        $responseData = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getTotalEventsByUsers($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $departmentIdList);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['users'][] = $row->name;
+                $responseData['events'][] = $row->sanitizations;
+            }
+        }
+        return $responseData;
+    }
+
+    public function getMissedOpportunitiesByUserHtml($row) {
+        $html = '<tr class="row py-1">';
+        $html .= '<td class="col-3">'.$row->name.'<br><span class="color-grey" style="font-size: 0.8rem;">'.$row->userType.'</span></td>';
+        $html .= '<td class="col-3 m-auto">'.$row->lastDispenseEvent.'</td>';
+        $html .= '<td class="text-center col-3 m-auto">';
+        $html .= '<div class="float-left mr-3">'.$row->compliance.'%</div>';
+        $html .= '<div class="progress progress-xs rounded-edges" style="margin-top: 8px;">';
+        $html .= '<div class="progress-bar bg-color-teal" role="progressbar" aria-valuenow="'.$row->compliance.'" aria-valuemin="0" aria-valuemax="100" style="width: '.$row->compliance.'%">';
+        $html .= '</div></div>';
+        $html .= '</td>';
+        $html .= '<td class="text-center col-3 m-auto">'.$row->missedOpportunities.'</td>';
+        $html .= '</tr>';
+        return $html;
+    }
+}

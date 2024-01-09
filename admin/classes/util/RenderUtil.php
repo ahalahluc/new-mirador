@@ -1,0 +1,657 @@
+<?php
+include_once UTIL.'dbUtil.php';
+
+class RenderUtil {
+
+    protected static $showSearchableSelect = array("organization_id", "department_id", "dispenser_group_id",
+        "user_typeid", "organization_type_id", "user_id", "dispenser_id", "parent_id", "entity",
+        "permission_id", "country_code", "tag_id");
+
+    public static function getColumnName($column) {
+        if (is_array($column)) {
+            return $column['Label'];
+        } else {
+            return $column;
+        }
+    }
+
+    public static function getColumnValue($columnType, $value) {
+        if ($columnType == IMAGE) {
+            if (file_exists(ORGANIZATION_IMAGES.$value)) {
+                return '<img src="'.ORGANIZATION_IMAGES_URL.$value.'" width="30">';
+            } else {
+                return '';
+            }
+        }
+        return $value;
+    }
+
+    public static function getFieldLabelName($column) {
+        if (is_array($column)) {
+            $fieldLabel = $column['Label'];
+        } else {
+            $fieldLabel = $column;
+        }
+        $fieldLabel = str_replace('(%)', '', $fieldLabel);
+        $fieldLabel = str_replace('(feet)', '', $fieldLabel);
+        $fieldLabel = str_replace('(dBm)', '', $fieldLabel);
+        $fieldLabel = str_replace('(weeks)', '', $fieldLabel);
+        $fieldLabel = str_replace('(Required)', '', $fieldLabel);
+        return $fieldLabel;
+    }
+
+    /**
+     * Used to render the basic input elements as given in column spec.
+     * NONE - Just gives value in bold
+     * TEXTFIELD - Text field with name as key and value as entity value.
+     * TEXTAREA - Text area with name as key and value as entity value. can have rows and cols defined in spec.
+     * For example, 
+     *  'address1' => array('Label'=>'Address1', 'Style'=>TEXTAREA, 'rows'=>'10', 'cols'=>'20')
+     * CHECKBOX - Checkbox  with name as key and value as entity value
+     * OPTIONS - Select with either fix or database data. Should have either two dimentional array data with name and value
+     * or sql that can give data to be shown in two columns as name and value. For example,
+     *  'deliveryPreference'=> array('Label'=>'Delivery Preference', 'Style'=>OPTIONS, 'data'=>array('1'=>'Maruti', '2'=>'Hyundai'))
+     * or
+     *  'deliveryPreference'=> array('Label'=>'Delivery Preference', 'Style'=>OPTIONS, 'sql'=>'select id as name, name as value from state')
+     */
+
+    public static function getColumnComponent($key, $column, $entity, $prefilled=null) {
+        if (isset($entity->$key)) {
+            $tag = '<b>'.$entity->$key.'</b>';
+        }
+        if (is_array($column) && !empty($column)) {
+            $prefix = '';
+            $requiredClass = '';
+            if (isset($column['Required']) && !empty($column['Required']) && $column['Required'] == REQUIRED) {
+                $prefix = '<span class="text-danger"> * </span>';
+                $requiredClass = ' required';
+            }
+            $disabled='';
+            if (isset($column['Enabled']) && $column['Enabled']==false) {
+                $disabled='disabled';
+            }
+
+            $tag = '<label>'.self::getColumnName($column).$prefix.'</label>';
+            switch($column['Style']) {
+                case NONE:
+                    $tag = '<label class="form-control">'.$entity->$key.'<input class="form-control" type="hidden" value="'.$entity->$key.'" id="'.$key.'" name="'.$key.'"></label>';
+                    break;
+
+                case PREFILLED:
+                    if (!empty($prefilled) && is_array($prefilled) && isset($prefilled[$key])) {
+                        $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.$prefilled[$key].'" disabled/>';
+                        $tag .= '<input type="hidden" id="'.$key.'" name="'.$key.'" value="'.$prefilled[$key].'"/>';
+                    } else {
+                        $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" disabled/>';
+                        $tag .= '<input type="hidden" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'"/>';
+                    }
+                    break;
+
+                case TEXTFIELD:
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(!empty($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.'/>';
+                    break;
+
+                case PASSWORD:
+                    $tag .= '<div class="input-group">';
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="password" id="'.$key.'" name="'.$key.'" value="" autocomplete="off" '.$disabled.'/>';
+                    $tag .= '<div class="input-group-append">';
+                    $tag .= '<div class="input-group-text" onclick="showPassword(\''.$key.'\', \''.$key.'Icon\')">';
+                    $tag .= '<span id="'.$key.'Icon" class="cursorPointer fas fa-eye"></span>';
+                    $tag .= '</div></div></div>';
+                    break;
+
+                case TEXTAREA:
+                    $rowsCols = '';
+                    if (isset($column['Rows'])) {
+                        $rowsCols = ' rows="'.$column['Rows'].'"';
+                    }
+                    if (isset($column['Cols'])) {
+                        $rowsCols .= ' cols="'.$column['Cols'].'"';
+                    }
+                    $style = '';
+                    if (isset($column['Resize']) && $column['Resize'] == NONE) {
+                        $style = 'style="resize: none;"';
+                    }
+                    $tag .= '<textarea class="form-control '.$requiredClass.'" '.$style.' '.$rowsCols.' id="'.$key.'" name="'.$key.'" '.$disabled.'>'.$entity->$key.'</textarea>';
+                    break;
+
+                case CHECKBOX:
+                    $checked = '';
+                    // Following needs to be corrected
+                    if ($entity->$key == 1 || $entity->$key == 'TRUE') {
+                        $checked = "checked";
+                    }
+                    $tag .= '<input class="form-control ml-3 checkbox '.$requiredClass.'" type="checkbox" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" '.$checked.' '.$disabled.'/>';
+                    break;
+
+                case OPTIONS:
+                    $options = array();
+                    $multiple = '';
+                    $onChange = '';
+                    $componentName = $key;
+                    if (isset($column['Multiple']) && !empty($column['Multiple'])) {
+                        $multiple = 'multiple';
+                        $componentName .='[]';
+                    }
+                    if (!empty($column['data'])) {
+                        $options = $column['data'];
+                    } else if (!empty($column['sql'])) {
+                        $options = self::getOptionData($column['sql']);
+                    } else if (!empty($column['Range'])) {
+                        $options = self::getRangeData($column['Range']);
+                    }
+                    $searchableSelectClass = "";
+                    if (in_array($column['dbFieldName'], RenderUtil::$showSearchableSelect)) {
+                        $searchableSelectClass = " searchableSelectClass ";
+                    }
+
+                    if (!empty($column['onChange'])) {
+                        $onChange = 'onchange="'.$column['onChange'].'"';
+                    }
+                    
+                    $tag .= '<select class="form-control '.$searchableSelectClass.$requiredClass.'" id='.$componentName.' name='.$componentName.' '.$disabled.' '.$multiple.' '.$onChange.'>';
+                    if (!empty($options)) {
+                        $tag .= '<option value="">Select '.self::getFieldLabelName($column).'</option>';
+                        foreach ($options as $value=>$name){
+                            $selected = "";
+                            if (isset($entity->$key)) {
+                                if ($entity->$key == $name)
+                                    $selected = "selected";
+                            }
+                            $tag .= '<option value="'.$value.'" '.$selected.'>'.$name.'</option>';
+                        }
+                    }
+                    $tag .= '</select>';
+                    break;
+
+                case DATE:
+                    $valueStr = $entity->$key;
+                    if (!empty($valueStr)) {
+                        $valueStr = substr($valueStr,0,10);
+                    }
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="date" id="'.$key.'" name="'.$key.'" value="'.$valueStr.'" '.$disabled.'/>';
+                    break;
+
+                case CURRENCY:
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="number" min="0.00" step="0.01" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" '.$disabled.'/>';
+                    break;
+
+                case NUMBER:
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="number" min="0" step="1" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" '.$disabled.'/>';
+                    break;
+
+                case FILE:
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="file" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" '.$disabled.'/>';
+                    break;
+
+                case IMAGE:
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="file" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" '.$disabled.' accept="image/gif, image/jpeg, image/png" />';
+                    break;
+
+                case LABEL:
+                    $tag .= ' :&nbsp;&nbsp;'.$entity->$key;
+                    break;
+
+                default:
+                    $tag .= '<label class="form-control">'.$entity->$key.'<input type="hidden" value="'.$entity->$key.'" id="'.$key.'" name="'.$key.'"></label>';
+                    break;
+            }
+        } else {
+            $tag .= '<input class="form-control" type="text" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'"/>';
+        }
+        return $tag;
+    }
+
+    public static function getUserOrganizationDepartmentHtml($data, $column) {
+        $options = array();
+        $multiple = '';
+        $onChange = '';
+
+        $requiredClass = '';
+        if (isset($column['Required']) && !empty($column['Required']) && $column['Required'] == REQUIRED) {
+            $prefix = '<span class="text-danger"> * </span>';
+            $requiredClass = ' required';
+        }
+
+        if (!empty($column['sql'])) {
+            $options = self::getOptionData($column['sql']);
+        }
+
+        $tag = '<label>Organization - Department'.$prefix.'</label>';
+        $organizationList = array();
+        if (!empty($data['organizationId'])) {
+            $organizationList = explode(",", $data['organizationId']);
+        } else {
+            $organizationList = array('defaultOrg');
+        }
+        if (!empty($data['departmentId'])) {
+            $departmentList = explode(",", $data['departmentId']);
+        }
+        $i = 0;
+        foreach ($organizationList as $organization) {
+            $organizationSelectId = 'organizationId'.$i;
+            $departmentSelectId = 'departmentId'.$i;
+            $onChange = 'onchange="setDepartment(\''.$organizationSelectId.'\', \''.$departmentSelectId.'\')"';
+            $tag .= '<div class="row p-0 col-12 col-sm-12 mb-2" id="orgDeptSection'.$i.'">';
+            $tag .= '<div class="col-5 col-sm-5 mr-2">';
+            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$organizationSelectId.' name="organizationId[]" '.$onChange.'>';
+            if (!empty($options)) {
+                $tag .= '<option value="">Select '.self::getFieldLabelName($column).'</option>';
+                foreach ($options as $value=>$name){
+                    $selected = "";
+                    if ($organization == $name) {
+                        $selected = "selected";
+                    }
+                    $tag .= '<option value="'.$value.'" '.$selected.'>'.$name.'</option>';
+                }
+            }
+            $tag .= '</select>';
+            $tag .= '</div>';
+            $tag .= '<div class="col-5 col-sm-5">';
+            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$departmentSelectId.' name="departmentId[]">';
+            $departmentOptions = self::getOptionData("select d.`id` as value, d.`name` as name from department d left join organization o on o.id=d.organization_id where o.name='".$organization."' and d.is_deleted=0");
+            $tag .= '<option value="">Select Department</option>';
+            if (!empty($departmentOptions)) {
+                foreach ($departmentOptions as $value=>$name){
+                    $selected = "";
+                    if (!empty($departmentList[$i]) && $departmentList[$i] == $name) {
+                        $selected = "selected";
+                    }
+                    $tag .= '<option value="'.$value.'" '.$selected.'>'.$name.'</option>';
+                }
+            }
+            $tag .= '</select>';
+            $tag .= '</div>';
+            if ($i > 0) {
+                $tag .= '<button type="button" onclick="deleteOrganizationDepartmentSection('.$i.')" class="btn btn-tool"><i class="fas fa-times"></i></button>';
+            }
+            $tag .= '</div>';
+            $i++;
+        }
+        return $tag;
+    }
+
+    public static function getTopFilterComponent($key, $column) {
+        $tag = '';
+        $label = '';
+        $prefix = '';
+        if (is_array($column) && !empty($column)) {
+            if (isset($column["Label"]) && !empty($column["Label"])) {
+                $label = $column["Label"];
+            }
+            if (isset($column['Required']) && !empty($column['Required']) && $column['Required'] == REQUIRED) {
+                $prefix = '<span class="text-danger"> * </span>';
+            }
+            switch($column['Style']) {
+                case NONE:
+                    break;
+
+                case DATEFILTER:
+                    $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
+                    $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
+                    $tag .= '<label for="'.$label.'" class="col-sm-6" style="justify-content:left">'.$label.$prefix.' :&nbsp;</label>';
+                    $tag .= '<div class="col-sm-6 p-0" style="float:left;">';
+                    $tag .= '<input class="form-control dateRangeInput " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;"/>';
+                    $tag .= '</div></div></div>';
+                    break;
+
+                case OPTIONS:
+                    $options = array();
+                    $multiple = '';
+                    $onChange = '';
+                    if (isset($column['Multiple']) && !empty($column['Multiple'])) {
+                        $multiple = 'multiple';
+                        $componentName .='[]';
+                    }
+                    if (isset($column['data']) && !empty($column['data'])) {
+                        $options = $column['data'];
+                    } else if  (isset($column['sql']) && !empty($column['sql'])) {
+                        $options = self::getOptionData($column['sql']);
+                    }
+                    $elementId = self::getElementId($label);
+                    $tag = '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
+                    $tag .= '<div id="'.$elementId.'_filter_container" class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
+                    $tag .= '<label class="col-sm-6 justify-content-start">'.$label.$prefix.' : </label>';
+                    $searchableSelectClass = "";
+                    if (in_array($key, RenderUtil::$showSearchableSelect)) {
+                        $searchableSelectClass = " searchableSelectClass ";
+                    }
+                    if (!empty($column['onChange'])) {
+                        $onChange = 'onchange="'.$column['onChange'].'"';
+                    }
+                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.'>';
+                    if (!empty($options)) {
+                        $tag .= '<option value="">Select '.self::getFieldLabelName($column["Label"]).'</option>';
+                        foreach ($options as $value=>$name){
+                            $tag .= '<option value="'.$value.'" >'.$name.'</option>';
+                        }
+                    }
+                    $tag .= '</select>';
+                    $tag .= '</div></div>';
+                    break;
+            }
+        }
+        return $tag;
+    }
+
+    public static function getTopFilterBarHtml($columnSpec=array()) {
+        $htmlCode = '';
+        if (!empty($columnSpec)) {
+            $htmlCode .= '<div id="filters" class="row" style="display: none; margin: 0px 0px 10px; border-bottom: 1px solid rgb(52, 58, 64);">';
+            $htmlCode .= '<div class="col-sm-12">';
+            $htmlCode .= '<form id="filterForm" onsubmit="return false;">';
+            foreach ($columnSpec as $key=>$column) {
+                $htmlCode .= self::getTopFilterComponent($key, $column);
+            }
+            $htmlCode .= '<div class="form-group form-inline justify-content-center justify-content-md-start">';
+            $htmlCode .= '<button class="btn bg-color-blue color-white float-sm-right mr-2" onclick="filterData(\'filter\')">Submit</button>';
+            $htmlCode .= '<button class="btn btn-secondary float-sm-right mr-2" onclick="filterData(\'reset\')">Reset Filters</button>';
+            $htmlCode .= '</div></form></div></div>';
+        }
+        return $htmlCode;
+    }
+
+    public static function getBulkActionHtml($type, $bulkActionOptions=array(), $roleId=0) {
+        $htmlCode = '';
+        $subOptions = '';
+        if (!empty($bulkActionOptions) && $roleId>0) {
+            $htmlCode .= '<input type="hidden" id="type" name="type" value="'.$type.'">';
+            $htmlCode .= '<div id="bulk_action_section" class="row form-group" style="display: none; padding: 0 7.5px;">';
+            $htmlCode .= '<select name="update_action" id="update_action" class="w-25 mr-2 form-control float-left" onchange=\'changeBulkActionOption('.json_encode($bulkActionOptions).')\'>';
+            $htmlCode .= '<option value="">Bulk Action</option>';
+            foreach ($bulkActionOptions as $key=>$value) {
+                if (isset($value['checkRole']) && (($value['checkRole'] && $roleId<=2) || !$value['checkRole'])) {
+                    $htmlCode .= '<option value="'.$key.'">'.$value['Label'].'</option>';
+                    if (!empty($value['function']) && method_exists(RenderUtil::class, $value['function'])) {
+                        $functionName = $value['function'];
+                        $subOptions .= self::$functionName($key, $value);
+                    }
+                }
+            }
+            $htmlCode .= '</select>';
+            $htmlCode .= '<div id="update_configuration_div" class="mr-2" style="width: 35%; display: none;">';
+            $htmlCode .= $subOptions;
+            $htmlCode .= '</div>';
+            $htmlCode .= '</div>';
+        }
+        return $htmlCode;
+    }
+
+    public static function getOrgDeptOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionOrganizationForm" name="bulkActionOrganizationForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="update_organization_id" id="update_organization_id" class="w-50 mr-2 form-control float-left" onchange="setDepartment(\'update_organization_id\', \'update_department_id\')">';
+        $htmlCode .= '<option value="">Select Organization</option>';
+        $organizations = self::getOptionData($option['sql']);
+        foreach ($organizations as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '<select name="update_department_id" id="update_department_id" class="w-50 form-control float-left">';
+        $htmlCode .= '<option value="">Select Department</option>';
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionOrganizationForm\', \'updateOrganizationDepartment\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getFirmwareOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionFirmwareForm" name="bulkActionFirmwareForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="update_firware_id" id="update_firware_id" class="w-50 mr-2 form-control float-left">';
+        $htmlCode .= '<option value="">Select RTOS Firmware</option>';
+        $otaFirmware = self::getOptionData($option['sql']);
+        foreach ($otaFirmware as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '<div style="width: 47%; float: right; position: relative;">';
+        $htmlCode .= '<input class="form-control update_datetime" type="text" name="update_firmware_datetime" id="update_firmware_datetime" value="">';
+        $htmlCode .= '<input id="rtosTimeZoneOffset" name="rtosTimeZoneOffset" type="hidden">';
+        $htmlCode .= '<span id="rtosTimeZoneSpan" style="position: absolute; right: 10px; top: 7px;"></span>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionFirmwareForm\', \'updateFirmware\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getBleFirmwareOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionBleFirmwareForm" name="bulkActionBleFirmwareForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="update_ble_firware_id" id="update_ble_firware_id" class="w-50 mr-2 form-control float-left">';
+        $htmlCode .= '<option value="">Select BLE Firmware</option>';
+        $otaFirmware = self::getOptionData($option['sql']);
+        foreach ($otaFirmware as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '<div style="width: 47%; float: right; position: relative;">';
+        $htmlCode .= '<input class="form-control update_datetime" type="text" name="update_ble_firmware_datetime" id="update_ble_firmware_datetime" value="">';
+        $htmlCode .= '<input id="bleTimeZoneOffset" name="bleTimeZoneOffset" type="hidden">';
+        $htmlCode .= '<span id="bleTimeZoneSpan" style="position: absolute; right: 10px; top: 7px;"></span>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionBleFirmwareForm\', \'updateFirmware\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getConfigurationOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionConfigurationForm" name="bulkActionConfigurationForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="update_configuration" id="update_configuration" class="w-50 mr-2 form-control float-left">';
+        $htmlCode .= '<option value="">Select Configuration</option>';
+        $configurations = self::getOptionData($option['sql']);
+        foreach ($configurations as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionConfigurationForm\', \'updateConfiguration\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getStatusOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionStatusForm" name="bulkActionStatusForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="update_status" id="update_status" class="w-50 mr-2 form-control float-left">';
+        $htmlCode .= '<option value="">Select Status</option>';
+        foreach ($option['data'] as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionStatusForm\', \'updateStatus\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getWifiSettingOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionWifiSettingForm" name="bulkActionWifiSettingForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="update_wifi_setting" id="update_wifi_setting" class="w-50 mr-2 form-control float-left">';
+        $htmlCode .= '<option value="">Select Wi-Fi Settings</option>';
+        $wifiSettings = self::getOptionData($option['sql']);
+        foreach ($wifiSettings as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '<select name="update_switchnow" id="update_switchnow" class="form-control ml-2" style="display: unset;">';
+        $htmlCode .= '<option value="">Switch Now</option>';
+        $htmlCode .= '<option value="0">No</option>';
+        $htmlCode .= '<option value="1">Yes</option>';
+        $htmlCode .= '</select>';
+        $htmlCode .= '<div style="width: 31.4%; float: right; position: relative;">';
+        $htmlCode .= '<input class="form-control update_datetime" type="text" name="update_wifi_datetime" id="update_wifi_datetime" value="">';
+        $htmlCode .= '<input id="wifiTimeZoneOffset" name="wifiTimeZoneOffset" type="hidden">';
+        $htmlCode .= '<span id="wifiTimeZoneSpan" style="position: absolute; right: 10px; top: 7px;"></span>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionWifiSettingForm\', \'updateWifiSetting\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getDispenserGroupOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionDispenserGroupForm" name="bulkActionDispenserGroupForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="update_dispenser_group" id="update_dispenser_group" class="w-50 mr-2 form-control float-left">';
+        $htmlCode .= '<option value="">Select Dispenser Group</option>';
+        $dispenserGroups = self::getOptionData($option['sql']);
+        foreach ($dispenserGroups as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionDispenserGroupForm\', \'updateDispenserGroup\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
+        $sql = " 1=1 ";
+        if (!empty($columnSpec)) {
+            foreach ($columnSpec as $key=>$column) {
+                $fieldName = "";
+                if (isset($column['Style']) && !empty($column['Style']) && isset($requestData[$key]) && (!empty($requestData[$key] || is_numeric($requestData[$key])))) {
+                    if (!empty($column['dbFieldName'])) {
+                        $fieldName .= $column['dbFieldName'];
+                    } else {
+                        if (!empty($tableName)) {
+                            $fieldName .= $tableName.'.';
+                        }
+                        $fieldName .= $key;
+                    }
+                    if ($column['Style'] == DATEFILTER) {
+                        list($startDate, $endDate) = explode(" - ", $requestData[$key]);
+                        $sql.= " AND ".$fieldName." between '".$startDate." 00:00:00' and '".$endDate." 23:59:00' ";
+                    } else {
+                        $sql.= " AND ".$fieldName."='".$requestData[$key]."' ";
+                    }
+                }
+            }
+        }
+        return $sql;
+    }
+
+    public static function getSearchSql($searchFields, $searchValue) {
+        $sql = " (";
+        $searchFieldsList = explode(",", $searchFields);
+        foreach($searchFieldsList as $field) {
+            $sql .= trim($field)." LIKE '%".trim($searchValue)."%' OR ";
+        }
+        $sql = rtrim($sql, " OR ");
+        $sql .= ") ";
+        return $sql;
+    }
+
+    public static function getOptionData($sql) {
+        $options = array();
+        $conn = DbUtil::connect();
+        $res = DbUtil::getSelectResult($conn, $sql);
+        if ($res != null) {
+            while ($row = $res->fetch_assoc()) {
+                $options[$row['value']] = $row['name'];
+            }
+            asort($options);
+        }
+        return $options;
+    }
+
+    private static function getRangeData($range) {
+        $options = array();
+        for ($i=$range[0]; $i<=$range[1]; $i++) {
+            $options[$i] = $i;
+        }
+        return $options;
+    }
+
+    public static function getElementId($name) {
+        $id = $name;
+        if (isset($name) && !empty($name)) {
+            $id = strtolower($name);
+            $id = str_replace(' ', '_', $id);
+            $id = preg_replace('/[^A-Za-z0-9_-]/', '', $id);
+        }
+        return $id;
+    }
+
+    public static function prepareJsonData($type, $result, $columns, $topOptions, $editPermission) {
+        $cnt = 0;
+        $jsonData = array();
+        while ($row = mysqli_fetch_array($result)) { // preparing an array
+            $cnt++;
+            $nestedData = array();
+            $recordId = "";
+            foreach ($columns as $key=>$spec) {
+                $dbcolumn = $spec['dbFieldName'];
+                if ($dbcolumn == "id") {
+                    $recordId = $row[$dbcolumn];
+                }
+                if (!empty($spec['visibleInList']) && $spec['visibleInList']) {
+                    if ($editPermission && $dbcolumn == "id" && isset($topOptions['bulkAction']) && $topOptions['bulkAction']) {
+                        $nestedData[$dbcolumn] = '<input type="checkbox" name="listIds[]" id="listIds'.$cnt.'" value="'.$recordId.'" onclick="showBulkAction()" />';
+                    } else if ($dbcolumn == 'battery_voltage' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0 && !empty($spec['colorClass'])) {
+                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].'">'.$row[$dbcolumn].'</span>';
+                    } else if ($dbcolumn == 'sanitization_counter' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0) {
+                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].'">'.$row[$dbcolumn].'</span>';
+                    } else if ($dbcolumn == 'last_api_call_received' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0) {
+                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['last_api_call_status']].'" style="white-space: nowrap;">'.$row[$dbcolumn].'</span>';
+                    } else {
+                        $columnValue = '';
+                        if (isset($row[$dbcolumn])) {
+                            $columnValue = $row[$dbcolumn];
+                            if (!empty($spec['hyperlink']) && !empty($spec['hyperlink']['className']) && !empty($spec['hyperlink']['field']) && isset($row[$spec['hyperlink']['field']])) {
+                                $columnValue = '';
+                                $colValues = explode(",", $row[$dbcolumn]);
+                                $fieldValues = explode(",", $row[$spec['hyperlink']['field']]);
+                                foreach ($colValues as $key=>$value) {
+                                    $link = "";
+                                    if (isset($fieldValues[$key])) {
+                                        $link = 'href="'.BASE_ADMIN.$spec['hyperlink']['className'].'/'.$fieldValues[$key].'"';
+                                    }
+                                    $columnValue .= '<a '.$link.'>'.$value.'</a>, ';
+                                }
+                                $columnValue = rtrim($columnValue,", ");
+                            }
+                        }
+                        $nestedData[$dbcolumn] = iconv("UTF-8", "ISO-8859-1//IGNORE", $columnValue);
+                    }
+                }
+            }
+            $jsonData[] = $nestedData;
+        }
+        return $jsonData;
+    }
+
+    public static function getLegendHtml($legendId, $legend1, $legend2) {
+        $legentHtml = "";
+        if (!empty($legendId)) {
+            $legentHtml .= '<div id="'.$legendId.'Legend" class="chart-legend justify-content-center w-100 mb-1" style="display: flex;">';
+            $legentHtml .= '<ul class="3-legend">';
+            $legentHtml .= '<li class="title1"><span></span><b class="color-grey">'.$legend1.'</b></li>';
+            $legentHtml .= '<li class="title2"><span></span><b class="color-grey">'.$legend2.'</b></li>';
+            $legentHtml .= '</ul>';
+            $legentHtml .= '</div>';
+        }
+        return $legentHtml;
+    }
+}
+?>

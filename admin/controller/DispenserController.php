@@ -1,0 +1,390 @@
+<?php
+include_once CONTROLLER.'BulkActionController.php';
+require_once (DB_MODEL.'Dispenser.php');
+require_once (DB_MODEL.'DispenserDetail.php');
+require_once (DB_MODEL.'Organization.php');
+require_once (DB_MODEL.'Department.php');
+require_once (DB_MODEL.'Firmware.php');
+require_once (DB_MODEL.'DispenserConfiguration.php');
+require_once (DB_MODEL.'DispenserGroup.php');
+require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'User.php');
+require_once (DB_MODEL.'DispenserModel.php');
+
+class DispenserController extends BulkActionController {
+
+    public $searchFields = "`dispenser`.`mac_address`, `dispenser`.`serial_number`, `dispenser`.`name`, `dispenser`.`description`";
+    private $hasEditPermission = true;
+
+    public function getModel() {
+        return "Dispenser";
+    }
+
+    public function getSqlForTable($type) {
+        $sql = "SELECT dispenser.id, dispenser.mac_address, dispenser.serial_number, dispenser_model.name AS dispenser_model_id, dispenser.name,";
+        $sql .= " dispenser.description, o.id AS org_id, o.name AS organization_id, department.id AS dept_id, department.name AS department_id,";
+        $sql .= " dispenser_group.id AS dispenserGroup_id, dispenser_group.name as dispenser_group_id, dispenser.status, dc1.name AS configuration_id,";
+        $sql .= " CASE WHEN dispenser.configuration_update_id is not null AND dispenser.configuration_update_id>0 THEN 'Yes' ELSE 'No' END AS configuration_update_id,";
+        $sql .= " firmware_version, dispenser.battery_status,";
+        $sql .= " CASE WHEN dispenser.firmware_update_id is not null AND dispenser.firmware_update_id>0 THEN CASE WHEN dispenser.firmware_activation_date!=0 AND dispenser.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
+        $sql .= " CASE WHEN dispenser.ble_firmware_update_id is not null AND dispenser.ble_firmware_update_id>0 THEN CASE WHEN dispenser.ble_firmware_activation_date!=0 AND dispenser.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
+        $sql .= " CASE WHEN dd.wifi_setting_update_id is not null AND dd.wifi_setting_update_id>0 THEN CASE WHEN dd.wifi_activation_date!=0 AND dd.wifi_activation_date>NOW() THEN CONCAT('Scheduled for ', dd.wifi_activation_date) ELSE 'Yes' END ELSE 'No' END AS wifi_setting_update_id,";
+        $sql .= " dispenser.sanitization_counter, dispenser.battery_voltage,";
+        $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_api_call_received,";
+        $sql .= " CASE WHEN dispenser.sanitization_counter>dispenser_model.low_liquid_threshold THEN '2' WHEN dispenser.sanitization_counter>dispenser_model.critical_liquid_threshold THEN '1' ELSE '0' END AS liquid_status,";
+        $sql .= " CASE WHEN dispenser.is_deleted=0 THEN 'NO' WHEN dispenser.is_deleted=1 THEN 'YES' END AS is_deleted,";
+        $sql .= " CASE WHEN dispenser.is_hallway=0 THEN 'NO' WHEN dispenser.is_hallway=1 THEN 'YES' END AS is_hallway,";
+        $sql .= " CASE WHEN TIMESTAMPDIFF(MINUTE, dispenser.last_api_call_received, NOW()) > 120 THEN 0 ELSE 2 END AS last_api_call_status,";
+        $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, dispenser.created_at,";
+        $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, dispenser.modified_at FROM dispenser";
+        $sql .= " LEFT JOIN dispenser_detail dd ON dd.dispenser_id=dispenser.id";
+        $sql .= " LEFT JOIN organization o ON o.id=dispenser.organization_id";
+        $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
+        $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id";
+        $sql .= " LEFT JOIN user c ON c.id=dispenser.created_by";
+        $sql .= " LEFT JOIN user m ON m.id=dispenser.modified_by";
+        $sql .= " LEFT JOIN dispenser_configuration dc1 ON dc1.id=dispenser.configuration_id";
+        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
+        $sql .= " WHERE dispenser.is_deleted=0 AND dispenser.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        return $sql;
+    }
+
+    public function getAdditionalConditionForTable($filterSql="") {
+        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'status') === false)) {
+            $sql = " dispenser.status!='Inactive'";
+            return $sql;
+        }
+        return "";
+    }
+
+    public function getColumnSpecs() {
+        return array(
+            'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false,  'visibleInList'=>$this->hasEditPermission, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'name' => array('Label'=>'Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'id')),
+            'macAddress' => array('Label'=>'Device ID', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'mac_address', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'serialNumber' => array('Label'=>'Serial Number', 'Style'=>TEXTFIELD, 'dbFieldName'=>'serial_number', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'dispenserModelId' => array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_model_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'setDepartment(\'organizationId\', \'departmentId\'); setDispenserGroup(\'organizationId\', \'dispenserGroupId\');', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
+            'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL, 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
+            'dispenserGroupId' => array('Label'=>'Group', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
+            'configurationId' => array('Label'=>'Room Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERCONFIGURATIONSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'configuration_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'status' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'firmwareVersion' => array('Label'=>'Firmware Version', 'Style'=>OPTIONS, 'sql'=>BaseController::$FIRMWARESQL, 'dbFieldName'=>'firmware_version', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'configurationUpdateId' => array('Label'=>'Room Type Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'configuration_update_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
+            'firmwareUpdateId' => array('Label'=>'RTOS Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'firmware_update_id', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
+            'firmwareActivationDate' => array('Label'=>'RTOS Update Schedule', 'Style'=>DATE, 'dbFieldName'=>'firmware_activation_date', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'bleFirmwareUpdateId' => array('Label'=>'BLE Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'ble_firmware_update_id', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
+            'bleFirmwareActivationDate' => array('Label'=>'BLE Update Schedule', 'Style'=>DATE, 'dbFieldName'=>'ble_firmware_activation_date', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'wifiSettingUpdateId' => array('Label'=>'Wi-Fi Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'wifi_setting_update_id', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
+            'wifiActivationDate' => array('Label'=>'Wi-Fi Update Schedule', 'Style'=>DATE, 'dbFieldName'=>'wifi_activation_date', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'wifiSettingSsid' => array('Label'=>'Wi-Fi SSID', 'Style'=>DATE, 'dbFieldName'=>'wifi_setting_ssid', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'sanitizationCounter' => array('Label'=>'Liquid Level', 'Style'=>TEXTFIELD, 'dbFieldName'=>'sanitization_counter', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'batteryVoltage' => array('Label'=>'Battery Status', 'Style'=>TEXTFIELD, 'dbFieldName'=>'battery_voltage', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'batteryStatus' => array('Label'=>'Battery Level', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'dbFieldName'=>'battery_status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'lastApiCallReceived' => array('Label'=>'Last Msg Time', 'Style'=>DATE, 'dbFieldName'=>'last_api_call_received', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'isHallway' => array('Label'=>'Is Hallway', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_hallway', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'modifiedBy' => array('Label'=>'Modified By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'modified_by', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'modifiedAt' => array('Label'=>'Modified At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'modified_at', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false)
+        );
+    }
+
+    public function getTopOptions() {
+        $orderByIndex = (($this->hasEditPermission)?1:0);
+        return array(
+            'name'=>'Dispensers',
+            'showInNav'=>true,
+            'bulkAction'=>true,
+            'uploadOption'=>true,
+            'showDeleted'=>false,
+            'orderByIndex'=>$orderByIndex,
+            'orderByColumn'=>'name',
+            'order'=>'asc'
+        );
+    }
+
+    public function getAdditionalFilter() {
+        return array('title'=>'Include Inactive', 'changeTitle'=>'Exclude Inactive');
+    }
+
+    public function getTopFilters() {
+        return array(
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\'); setDispenserGroup(\'organization_id\', \'dispenser_group_id\');'),
+            'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
+            'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL),
+            'dispenser_model_id'=>array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL),
+            'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS)
+        );
+    }
+
+    public function getBulkActionOptions() {
+        return array(
+            'update_organization_department'=>array('Label'=>'Organization & Department', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'function'=>'getOrgDeptOptionHtml', 'checkRole'=>false),
+            'update_ota_firmware'=>array('Label'=>'RTOS Firmware Update', 'sql'=>BaseController::$RTOSFIRMWARESQL, 'function'=>'getFirmwareOptionHtml', 'checkRole'=>true),
+            'update_ble_firmware'=>array('Label'=>'BLE Firmware Update', 'sql'=>BaseController::$BLEFIRMWARESQL, 'function'=>'getBleFirmwareOptionHtml', 'checkRole'=>true),
+            'update_configuration'=>array('Label'=>'Update Room Type', 'sql'=>BaseController::$DISPENSERCONFIGURATIONSQL, 'function'=>'getConfigurationOptionHtml', 'checkRole'=>true),
+            'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$DISPENSERSTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
+            'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false),
+            'update_dispenser_group'=>array('Label'=>'Update Dispenser Group', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, name from dispenser_group where is_deleted=0', 'organization_id'), 'function'=>'getDispenserGroupOptionHtml', 'checkRole'=>true),
+        );
+    }
+
+    public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
+        $this->hasEditPermission = $editPermission;
+        if (isset($params['organizationId'])) {
+            $dispenserOptions = array();
+            $organizationIdList = "";
+            if (!empty($params['organizationId'])) {
+                $organizationIdList = $params['organizationId'];
+            } else {
+                $organizationIdList = implode(",", $_SESSION['organizationIdList']);
+            }
+            $dispenserOptions = Dispenser::getDispensersByOrganization($organizationIdList);
+            $dispenserOptions = array_flip($dispenserOptions);
+            $response = array('success'=>1, 'data'=>$dispenserOptions);
+            echo json_encode($response);
+        } else {
+            $columns = $this->getColumnSpecs();
+            $topFilters = $this->getTopFilters();
+            $topOptions = $this->getTopOptions();
+            $bulkActionOptions = $this->getBulkActionOptions();
+            if (method_exists($this, 'getAdditionalFilter')) {
+                $getAdditionalFilter = $this->getAdditionalFilter();
+            }
+            if ($this->ajax) {
+                $dbcolumns = $this->getDbFields();
+                include VIEW.'jsonDataList.php';
+            } else {
+                include VIEW.'listViewBulkActionDispenser.php';
+            }
+        }
+    }
+
+    public function showEntity($id, $type, $editPermission=false, $deletePermission=false) {
+        $this->hasEditPermission = $editPermission;
+        $columns = $this->getColumnSpecs();
+        $object = new ExtendedDispenser();
+        $entity = $object->get($id, null, true);
+        $topOptions = $this->getTopOptions();
+        $getLastDispenseEvent = DispenserTagActivity::getLastDispenseEvent(null, null, $id);
+        $getLastTaggedUserEvent = DispenserTagActivity::getLastTaggedUserEvent($id);
+        include VIEW.'listEntityDispenser.php';
+    }
+
+    public function editEntity($id, $type) {
+        $columns = $this->getColumnSpecs();
+        $object = new ExtendedDispenser();
+        $entity = $object->get($id, null, true);
+        $topOptions = $this->getTopOptions();
+        $dispenserDetailEntity = DispenserDetail::getByDispenserId($id);
+        include VIEW.'editEntityDispenser.php';
+    }
+
+    public function createDispenserAndDetail($id, $type, $params, $files) {
+        try {
+            $method = 'POST';
+            $columns = $this->getColumnSpecs();
+            $className = $this->getModel();
+            $object = new $className();
+            $entity = $object->get($id);
+            $groupOldValue = $entity->dispenserGroupId;
+            $oldValue = $entity->toJSON($entity);
+            foreach ($params as $attribute=>$value) {
+                if ($attribute != SAVE && property_exists($entity, $attribute)) {
+                    if ($attribute == 'configurationId' && $entity->$attribute != $value) {
+                        $entity->configurationUpdateId = $value;
+                    }
+                    $entity->$attribute = $value;
+                }
+            }
+            $entity = $this->updateEntityDates($entity);
+            if ($id >= 1) {
+                $method = 'PUT';
+            }
+            $res = $entity->save();
+            $response = new Response;
+            if ($res === true) {
+                if ($groupOldValue != $entity->dispenserGroupId) {
+                    $dispenserGroup = DispenserGroup::get($entity->dispenserGroupId);
+                    Dispenser::updateIsHallway(null, $entity->id, $dispenserGroup->isHallway);
+                }
+                $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
+                if ($method == 'POST') {
+                    $oldDetailEntity = '';
+                    $detailEntity = $this->getDispenserDetail($entity->id);
+                    if ($detailEntity->id > 0) {
+                        $oldDetailEntity = unserialize(serialize($detailEntity));
+                        $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
+                    }
+                    $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
+                    $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
+                }
+                $response->code = 0;
+                $response->message = "SUCCESS";
+            } else {
+                $response->code = 1;
+                $response->message = $res;
+            }
+            echo json_encode($response);
+        } catch (Exception $e) {
+            $response = new Response;
+            $response->code = 1;
+            $response->message = "ERROR : ".$e->getMessage();
+            echo json_encode($response);
+        }
+        //$this->showList($type, false);
+    }
+
+    public function saveEntity($id, $type, $params, $files) {
+        if (!empty($params['updateAction'])) {
+            $this->handleUpdateAction($params);
+        } else if (!empty($params['bulkUpload'])) {
+            $this->handleBulkUpload($params, $files);
+        } else {
+            $this->createDispenserAndDetail($id, $type, $params, $files);
+        }
+    }
+
+    protected function updateOrganizationDepartment($listValues, $conditionalField, $updateFields) {
+        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+    }
+
+    protected function updateFirmware($listValues, $conditionalField, $updateFields) {
+        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+    }
+
+    protected function updateConfiguration($listValues, $conditionalField, $updateFields) {
+        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+    }
+
+    protected function updateStatus($listValues, $conditionalField, $updateFields) {
+        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+    }
+
+    protected function updateWifiSetting($listValues, $conditionalField, $updateFields) {
+        return DispenserDetail::updateByField($listValues, 'dispenser_id', $updateFields);
+    }
+
+    protected function updateDispenserGroup($listValues, $conditionalField, $updateFields) {
+        $response = Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+        if (array_key_exists('update_dispenser_group', $updateFields)) {
+            $dispenserGroup = DispenserGroup::get($updateFields['update_dispenser_group']);
+            Dispenser::updateIsHallway(null, $listValues, $dispenserGroup->isHallway);
+        }
+        return $response;
+    }
+
+    private function handleBulkUpload($params, $files) {
+        $organizationId = $params['uploadOrganizationId'];
+        $departmentId = $params['uploadDepartmentId'];
+        $dispenserTypes = BaseController::$TYPEARRAY;
+        $allDispenserModels = DispenserModel::getAll();
+        $dispenserModels = array();
+        foreach ($allDispenserModels as $model) {
+            $dispenserModels[$model->id] = $model->name;
+            $dispenserModelMaxCount[$model->id] = $model->maxDipenseCount;
+        }
+
+        $errorMsg = "";
+        if ($files['uploadFile']['error'] == 0) {
+            $tmpName = $files['uploadFile']['tmp_name'];
+            if (($handle = fopen($tmpName, 'r')) !== FALSE) {
+                $inc = 0;
+                while (($data = fgetcsv($handle)) !== FALSE) {
+                    $lineNo = $inc+1;
+                    $error = false;
+                    $data = array_map('trim', $data);
+                    if ($inc == 0) {
+                        $header = $data;
+                    } else {
+                        $dispenserGroup = DispenserGroup::find(array('name'=>$data[5]), DispenserGroup::$tableName, DispenserGroup::$fieldMap);
+                        if (empty($data[5]) || (!empty($data[5]) && !$dispenserGroup)) {
+                            $error = true;
+                            $errorMsg .= 'Group ';
+                        }
+                        if (empty($data[3]) || (!empty($data[3]) && !in_array($data[3], $dispenserModels))) {
+                            if ($error) {
+                                $errorMsg .= '& ';
+                            }
+                            $errorMsg .= 'Dispenser Model ';
+                            $error = true;
+                        }
+                        if (!$error) {
+                            $oldEntity = null;
+                            $dispenserModelId = array_search($data[3], $dispenserModels);
+                            $entity = $this->getDispenserObject($data[1]);
+                            if ($entity->id > 0) {
+                                $oldEntity = unserialize(serialize($entity));
+                                $oldEntity = $oldEntity->toJSON($oldEntity);
+                            }
+                            $entity->name = $data[0];
+                            $entity->serialNumber = $data[2];
+                            $entity->dispenserModelId = $dispenserModelId;
+                            $entity->description = $data[4];
+                            $entity->dispenserGroupId = $dispenserGroup[0]->id;
+                            $entity->configurationId = $params['uploadConfigurationId'];
+                            $entity->status = 'Approval Pending';
+                            $entity->sanitizationCounter = $dispenserModelMaxCount[$dispenserModelId];
+                            $entity->organizationId = $organizationId;
+                            $entity->departmentId = $departmentId;
+                            $entity = $this->updateEntityDates($entity);
+                            $res = $entity->save();
+                            $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $this->getModel(), $oldEntity, $entity);
+                            $oldDetailEntity = '';
+                            $detailEntity = $this->getDispenserDetail($entity->id);
+                            if ($detailEntity->id > 0) {
+                                $oldDetailEntity = unserialize(serialize($detailEntity));
+                                $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
+                            }
+                            $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
+                            $this->createAdminEntry($detailEntity->id, 'BULK_UPLOAD', $detailEntity::class, $oldDetailEntity, $detailEntity);
+                        } else {
+                            $errorMsg .= 'not found - line '.$lineNo.'<br>';
+                        }
+                    }
+                    $inc++;
+                }
+            }
+        }
+        $response = new Response;
+        if (!empty($errorMsg)) {
+            $response->code = 1;
+            $response->message = $errorMsg;
+        } else {
+            $response->code = 0;
+            $response->message = "SUCCESS";
+        }
+        echo json_encode($response);
+    }
+
+    private function getDispenserObject($macAddress) {
+        $object = new Dispenser();
+        $entity = $object->find(array('mac_address'=>$macAddress), Dispenser::$tableName, Dispenser::$fieldMap);
+        if (!$entity) {
+            $entity = $object->get(-1);
+            $entity->macAddress = $macAddress;
+        } else {
+            $entity = $entity[0];
+        }
+        return $entity;
+    }
+
+    private function getDispenserDetail($id) {
+        $detailEntity = DispenserDetail::getByDispenserId($id);
+        if ($detailEntity == null)
+            $detailEntity = DispenserDetail::get(-1);
+        return $detailEntity;
+    }
+
+    private function createDispenserDetail($detailEntity, $id, $macAddress){
+        $detailEntity->dispenserId = $id;
+        $detailEntity->isActive = 1;
+        $detailEntity->macAddressSha = sha1($macAddress);
+        $detailEntity->save();
+        return $detailEntity;
+    }
+}
+?>

@@ -1,0 +1,325 @@
+<script src="<?=JS?>datatableExport.js"></script>
+<script>
+    var sortIndex = <?=$sortIndex?>;
+    var sortOrder = "<?=$sortOrder?>";
+    var columnListCounter = "<?=(!empty($columnListCounter)?$columnListCounter:0);?>";
+    if (type.indexOf('Log')>0) {
+        sortOrder = "desc";
+    }
+    var columnStr = <?=$columnStr?>;
+    var pageLength = <?=(!empty($_SESSION['user']->entriesPerPage)?$_SESSION['user']->entriesPerPage:10)?>;
+    var searching = <?=(isset($searching)?'false':'true')?>;
+    var applyFilter = <?=(isset($applyFilter) && $applyFilter)?$applyFilter:0?>;
+    var startDate = "<?=!empty($startDate)?$startDate:null?>";
+    var endDate = "<?=!empty($endDate)?$endDate:null?>";
+    var userId = "<?=(!empty($userId)?$userId:null)?>";
+    var filterDispenserId = "<?=(!empty($filterDispenserId)?$filterDispenserId:null)?>";
+    var filterDispenserGroupId = "<?=(!empty($filterDispenserGroupId)?$filterDispenserGroupId:null)?>";
+    var filterUserTypeId = "<?=(!empty($filterUserTypeId)?$filterUserTypeId:null)?>";
+    var filterOrganizationId = "<?=(!empty($filterOrganizationId)?$filterOrganizationId:null)?>";
+    var filterField = "<?=!empty($dashboardFilterField)?$dashboardFilterField:null?>";
+    var bInfo = "<?=(isset($bInfo)?$bInfo:true)?>";
+    var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
+    var columnsList = [];
+    var columnsListPdf = [];
+    var columnsToIgnoreInPdf = <?=(!empty($columnsToIgnoreInPdf)?json_encode($columnsToIgnoreInPdf):json_encode(array()));?>;
+    for (let i=columnListCounter; i<columnStr.length; i++) {
+        columnsList.push(i);
+        if (!columnsToIgnoreInPdf.includes(i)) {
+            columnsListPdf.push(i);
+        }
+    }
+    var editPermission = <?=((isset($editPermission) && $editPermission)?'true':'false')?>;
+    var datatable = null;
+
+    var useCookie = "<?=(!empty($_GET['ref'])?false:true)?>";
+    var cookieName = type;
+    var ajaxUrl = "<?=BASE_ADMIN.$type?>/?ajax=true";
+
+    if (useCookie) {
+        var cookieUrl = getCookie(cookieName);
+        if (typeof cookieUrl !== 'undefined' && cookieUrl) {
+            ajaxUrl = cookieUrl;
+        }
+        setCookie(cookieName, ajaxUrl, 30);
+
+        if (ajaxUrl.includes("filter")) {
+            var params = ajaxUrl.split('?');
+            if (params.length > 1) {
+                params = params[1].split('&');
+                if (params.includes("filter=true")) {
+                    showFilters();
+                }
+            }
+            for (let i=0; i<params.length; i++) {
+                var param = params[i].split('=');
+                if (param.length > 1) {
+                    if ($('#'+param[0]).length > 0 && param[1].length > 0) {
+                        if ($('#filterForm #'+param[0]).prop('type') == 'text') {
+                            if (param[0] == 'modified_on' || param[0] == 'created_on') {
+                                let dates = param[1].split(' - ');
+                                $('#filterForm #'+param[0]).val(param[1]);
+                                $('.dateRangeInput').daterangepicker({
+                                    opens: 'left',
+                                    locale: {
+                                        format: 'YYYY-MM-DD'
+                                    },
+                                    startDate: dates[0],
+                                    endDate: dates[1]
+                                });
+                            } else {
+                                $('#filterForm #'+param[0]).val(param[1]);
+                            }
+                        } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
+                            $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
+                        } else {
+                            $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    $(document).ready(function() {
+        if (applyFilter) {
+            var baseUrl = "<?=BASE_ADMIN.$type?>/?ajax=true&filter=true";
+            if (startDate) {
+                $('#'+filterField).val(startDate + ' - ' + endDate);
+                baseUrl += "&"+filterField+"="+startDate + ' - ' + endDate;
+            }
+            if (userId) {
+                $('#'+filterField).val(userId);
+                $('#'+filterField).trigger('change');
+                baseUrl += "&"+filterField+"="+userId;
+            }
+            if (filterUserTypeId) {
+                $('#role_id').val(filterUserTypeId);
+                $('#role_id').trigger('change');
+                baseUrl += "&role_id="+filterUserTypeId;
+            }
+            if (filterOrganizationId) {
+                $('#organization_id').val(filterOrganizationId);
+                $('#organization_id').trigger('change');
+                baseUrl += "&organization_id="+filterOrganizationId;
+            }
+            if (filterDispenserId) {
+                $('#dispenser_id').val(filterDispenserId);
+                $('#dispenser_id').trigger('change');
+                baseUrl += "&dispenser_id="+filterDispenserId;
+            }
+            if (filterDispenserGroupId) {
+                setTimeout(function(){
+                    $('#dispenser_group_id').val(filterDispenserGroupId);
+                    $('#dispenser_group_id').trigger('change');
+                }, 500);
+                baseUrl += "&dispenser_group_id="+filterDispenserGroupId;
+            }
+            ajaxUrl = baseUrl;
+        }
+
+        datatable = $('#records').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "scrollX": true,
+            "order": [[ sortIndex, sortOrder ]],
+            "ajax": ajaxUrl,
+            "columns": <?=$columnStr?>,
+            "bInfo": bInfo,
+            "searching": searching,
+            "pageLength": pageLength,
+            "language": {
+                "sZeroRecords": "No records found",
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+            },
+            buttons: [
+                {
+                    extend: 'csv',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
+                    action: newExportAction,
+                    exportOptions: {
+                        columns: columnsList
+                    }
+                },
+                {
+                    extend: 'excel',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
+                    action: newExportAction,
+                    exportOptions: {
+                        columns: columnsList
+                    },
+                    customizeData: function (data) {
+                        for (var i=0; i<data.body.length; i++) {
+                            for (var j=0; j<data.body[i].length; j++) {
+                                data.body[i][j] = '\u200C' + data.body[i][j];
+                            }
+                        }
+                    }
+                },
+                {
+                    extend: 'pdf',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
+                    action: newExportAction,
+                    exportOptions: {
+                        columns: columnsListPdf
+                    },
+                    orientation: 'landscape',
+                    pageSize: 'LEGAL'
+                },
+                {
+                    extend: 'print',
+                    exportOptions: {
+                        columns: columnsList
+                    }
+                }
+            ],					
+            initComplete: function () {
+                datatable.buttons().container().appendTo( $('#export') );
+            },
+            stateLoadParams: function (settings, data) {
+                let refreshPageLength = sessionStorage.getItem('refreshPageLength');
+                if (!refreshPageLength) {
+                    refreshPageLength = [];
+                } else {
+                    refreshPageLength = JSON.parse(refreshPageLength);
+                }
+                if (data.length != pageLength && refreshPageLength && !refreshPageLength.includes(type)) {
+                    refreshPageLength.push(type);
+                    sessionStorage.setItem('refreshPageLength', JSON.stringify(refreshPageLength));
+                    delete data.length;
+                }
+            },
+            colReorder: true,
+            stateSave: true
+        });
+
+        if ($('#records_wrapper').length && type == 'Dispenser') {
+            $('#records_wrapper').prepend('<div class="row m-0 mb-3 color-dark-grey"><strong>"Strong" for Green, "Weak" for Yellow, and "Critical" for Red</strong></div>');
+        }
+        $('.dataTables_scrollHead').scroll(function() {
+            $('.dataTables_scrollBody').scrollLeft($('.dataTables_scrollHead').scrollLeft());
+        });
+        $('.dataTables_scrollBody').scroll(function() {
+            $('.dataTables_scrollHead').scrollLeft($('.dataTables_scrollBody').scrollLeft());
+        });
+        if (applyFilter || (showFilterOptions && $("#filters").is(":visible") == false)) {
+            showFilters();
+        }
+    });
+
+    function filterData(option) {
+        if ($('#filters').is(":hidden")) {
+            showFilters();
+        }
+        var baseUrl = "<?=BASE_ADMIN.$type?>";
+        let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
+        var reverseConditionAdditionFilter = ['Sanitizations', 'MissedOpportunities', 'CompliantEvents'];
+        if (option == "filter") {
+            baseUrl += "/?ajax=true&filter=true&draw=1&";
+            baseUrl += $('#filterForm').serialize();
+            datatable.state.clear();
+        } else if (option == "reset") {
+            baseUrl += "/?ajax=true";
+            document.getElementById("filterForm").reset();
+            datatable.search('');
+            datatable.colReorder.reset();
+            datatable.state.clear();
+            $('#filterForm *').filter(':input').each(function() {
+                if ($(this).prop('type') == 'text') {
+                    $(this).val('');
+                } else {
+                    $(this).val(null).trigger("change");
+                }
+            });
+            setTimeout(function(){
+                if ($('#dispenser_group_id').length) {
+                    $('#dispenser_group_id').val(null).trigger("change");
+                }
+            }, 500);
+            if ($('#additionalFilter').length) {
+                $('#additionalFilter').text(additionalFilterText);
+            }
+        }
+        if ($('#additionalFilter').length) {
+            if ((!reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() == additionalFilterText) || (reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() != additionalFilterText)) {
+                baseUrl += '&additionalFilter=true';
+            } else {
+                baseUrl += '&additionalFilter=false';
+            }
+        }
+        if (useCookie) {
+            setCookie(cookieName, baseUrl, 30);
+        }
+        datatable.destroy();
+        datatable = $('#records').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "scrollX": true,
+            "order": [[ sortIndex, sortOrder ]],
+            "ajax": baseUrl,
+            "columns": <?=$columnStr?>,
+            "bInfo": bInfo,
+            "searching": searching,
+            "pageLength": pageLength,
+            "language": {
+                "sZeroRecords": "No records found",
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+            },
+            buttons: [
+                {
+                    extend: 'csv',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
+                    action: newExportAction,
+                    exportOptions: {
+                        columns: columnsList
+                    }
+                },
+                {
+                    extend: 'excel',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
+                    action: newExportAction,
+                    exportOptions: {
+                        columns: columnsList
+                    },
+                    customizeData: function (data) {
+                        for (var i=0; i<data.body.length; i++) {
+                            for (var j=0; j<data.body[i].length; j++) {
+                                data.body[i][j] = '\u200C' + data.body[i][j];
+                            }
+                        }
+                    }
+                },
+                {
+                    extend: 'pdf',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
+                    action: newExportAction,
+                    exportOptions: {
+                        columns: columnsListPdf
+                    },
+                    orientation: 'landscape',
+                    pageSize: 'LEGAL'
+                },
+                {
+                    extend: 'print',
+                    exportOptions: {
+                        columns: columnsList
+                    }
+                }
+            ],
+            initComplete: function() {
+                datatable.buttons().container().appendTo($('#export'));
+            },
+            colReorder: true,
+            stateSave: true
+        });
+        if (type == 'Dispenser') {
+            $('#records_wrapper').prepend('<div class="row m-0 mb-3 color-dark-grey"><strong>"Strong" for Green, "Weak" for Yellow, and "Critical" for Red</strong></div>');
+        }
+        $('.dataTables_scrollHead').scroll(function() {
+            $('.dataTables_scrollBody').scrollLeft($('.dataTables_scrollHead').scrollLeft());
+        });
+        $('.dataTables_scrollBody').scroll(function() {
+            $('.dataTables_scrollHead').scrollLeft($('.dataTables_scrollBody').scrollLeft());
+        });
+    }
+</script>

@@ -1,0 +1,92 @@
+<?php
+require_once (CONTROLLER.'ReportController.php');
+require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'Dispenser.php');
+require_once (DB_MODEL.'Tag.php');
+require_once (DB_MODEL.'User.php');
+require_once (DB_MODEL.'Organization.php');
+
+class DispenserEventHistoryController extends ReportController {
+
+    protected static $CHECKEDIN = array(0=>'CHECKED IN', 1=>'CHECKED OUT');
+    public $searchFields = "`department`.`name`, `dispenser`.`name`";
+
+    public function getModel() {
+        return "DispenserTagActivity";
+    }
+
+    public function getSqlForTable($type) {
+        $sql = "SELECT organization.id AS org_id, IFNULL(NULL, organization.name) AS organization_id,";
+        $sql .= " department.id AS department_id, IFNULL(NULL, department.name) AS department_name,";
+        $sql .= " dispenser.id AS disp_id, IFNULL(NULL, dispenser.name) AS dispenser_id,";
+        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS total_events,";
+        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_tag_activity.user_id!=0 THEN 1 ELSE 0 END) AS registered_user,";
+        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND (dispenser_tag_activity.user_id=0 or dispenser_tag_activity.user_id is null) THEN 1 ELSE 0 END) AS unregistered_user,";
+        $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_event FROM `dispenser_tag_activity`";
+        $sql .= " LEFT JOIN `organization` ON organization.id=dispenser_tag_activity.organization_id";
+        $sql .= " LEFT JOIN dispenser ON dispenser.id=dispenser_tag_activity.dispenser_id";
+        $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
+        $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0";
+        return $sql;
+    }
+
+    public function getGroupBySqlForTable() {
+        $sql = " GROUP BY dispenser_tag_activity.dispenser_id, organization.name, department.name, dispenser.name";
+        return $sql;
+    }
+
+    public function getColumnSpecs() {
+        return array(
+            'dispenserId' => array('Label'=>'Device Name', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
+            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
+            'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'department_id')),
+            'totalEvents' => array('Label'=>'Total Count', 'Style'=>OPTIONS, 'dbFieldName'=>'total_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'registeredUser' => array('Label'=>'Registered Users', 'Style'=>OPTIONS, 'dbFieldName'=>'registered_user', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'unregisteredUser' => array('Label'=>'Unregistered Users', 'Style'=>OPTIONS, 'dbFieldName'=>'unregistered_user', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'lastEvent' => array('Label'=>'Last Event', 'Style'=>DATE, 'dbFieldName'=>'last_event', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
+        );
+    }
+
+    public function getTopOptions() {
+        return array(
+            'name'=>'',
+            'showInNav'=>true,
+            'bulkAction'=>false,
+            'uploadOption'=>false,
+            'showDeleted'=>false,
+            'orderByIndex'=>0,
+            'orderByColumn'=>'dispenser_id',
+            'order'=>'asc',
+            'useSqlForCount'=>true
+        );
+    }
+
+    public function getTopFilters() {
+        return array(
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
+            'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
+        );
+    }
+
+    public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
+        $columns = $this->getColumnSpecs();
+        $topFilters = $this->getTopFilters();
+        $topOptions = $this->getTopOptions();
+        if ($this->ajax) {
+            $dbcolumns = $this->getDbFields();
+            include VIEW.'jsonDataList.php';
+        } else {
+            include VIEW.'listViewDispenserEventHistory.php';
+        }
+    }
+
+    public function renderReport($type, $ajax=false, $params=null) {
+        $this->ajax = $ajax;
+        $columns = $this->getColumnSpecs();
+        $topFilters = $this->getTopFilters();
+        $topOptions = $this->getTopOptions();
+        $searchEnable = false;
+        include VIEW.'listViewInlineReport.php';
+    }
+}
+?>

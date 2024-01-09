@@ -1,0 +1,786 @@
+{
+	"info": {
+		"_postman_id": "6feef376-c108-495c-b2bb-0cc3a6665ce4",
+		"name": "Mirador Health",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = JSON.parse(responseBody);",
+							"postman.setEnvironmentVariable(\"mirador_token\", jsonData.data.access_token);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "",
+						"value": "",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"client_id\":\"{{client_id}}\",\n    \"client_secret\":\"{{client_secret}}\"\n}\n"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/auth/token",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"auth",
+						"token"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Firmware Version",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"version\": \"v1.0.17p_pl\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/device/updateFirmwareVersion",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"device",
+						"updateFirmwareVersion"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update SSID",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ssid\": \"TestSSID\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/device/updateSSID",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"device",
+						"updateSSID"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Device Configuration",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/device/configuration",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"device",
+						"configuration"
+					],
+					"query": [
+						{
+							"key": "device_id",
+							"value": "AB:CD:EF:12:34:56",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Scan Event",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"tag_ids\": [\n        \"AB:CD:12:34:56:EF\",\n        \"AB:CD:12:34:56:EF:78\"\n    ],\n    \"tag_rssi\": [\n        \"-55dbm\",\n        \"-155dbm\"\n    ],\n    \"status\": {\n        \"battery\": 6400,\n        \"activations\": 0\n    }\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/event/dispenser/scan",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"event",
+						"dispenser",
+						"scan"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Sanitization Event",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"tag_ids\": [\"AB:CD:12:34:56:EF\", \"AB:CD:12:34:56:EF:78\"],\n    \"tag_rssi\": [\"-54dbm\", \"-67dbm\"],\n    \"status\": {\n        \"version\": \"V1.0.21p\",\n        \"name\": \"MGD1\",\n        \"battery\": 6400,\n        \"activations\": 10,\n        \"activation_num\": 2,\n        \"wifi_rssi\": \"-41dbm\"\n    }\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/event/sanitization",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"event",
+						"sanitization"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Sign-Of-Life event",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\t\"status\": {\n\t\t\"version\": \"V1.1.6d\",\n\t\t\"battery\": 4027,\n\t\t\"time\":\t\"2022.08.13 21:32:10\",\n\t\t\"tz\": \"UTC\",\n\t\t\"wifi_rssi\": \"-78dbm\",\n\t\t\"ip\": \"10.0.0.183\"\n\t}\n}\n"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/event/dispenser/signOfLife",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"event",
+						"dispenser",
+						"signOfLife"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Update Info",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/device/update",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"device",
+						"update"
+					],
+					"query": [
+						{
+							"key": "device_id",
+							"value": "AB:CD:EF:12:34:56",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Send Update Confirmation",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"update\": \"configuration\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/device/update",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"device",
+						"update"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Reset Consumable (Liquid Level)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"consumable_reset\": \"sanitizer_liquid\"\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/device/resetConsumable",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"device",
+						"resetConsumable"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "OTA Firmware",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"type": "text",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/firmwares/MGD1_v1.2.3_ProdDebug.img",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"firmwares",
+						"MGD1_v1.2.3_ProdDebug.img"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Populate Dispenser Tag Aggregate",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2023-05-15\",\n    \"end_date\": \"2023-05-15\"\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/populateDispenserTagAggregate",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"populateDispenserTagAggregate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Daily Agreegate",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/dailyAggregates",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"dailyAggregates"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Weekly Aggregates",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/weeklyAggregates",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"weeklyAggregates"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Biweekly Aggregates",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/biweeklyAggregates",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"biweeklyAggregates"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Monthly Aggregates",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/monthlyAggregates",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"monthlyAggregates"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Daily Sanitizations",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/dailySanitizations",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"dailySanitizations"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Weekly Sanitizations",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/weeklySanitizations",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"weeklySanitizations"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Biweekly Sanitizations",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/biweeklySanitizations",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"biweeklySanitizations"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Monthly Sanitizations",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/monthlySanitizations",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"monthlySanitizations"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Missed Opportunities By User",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/missedOpportunitiesByUser",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"missedOpportunitiesByUser"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Sanitizations By Dispenser",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"start_date\": \"2021-05-15\",\n    \"end_date\": \"2023-05-25\",\n    \"organization_ids\":[1,2,3,4,5,6,7,8,9,10]\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/aggregate/sanitizationsByDispenser",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"aggregate",
+						"sanitizationsByDispenser"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Not used - Device Status Event",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{mirador_token_prod}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"org_code\": \"HOSPITAL1\",\n    \"battery_status\": 5,\n    \"liquid_level\": 2\n}"
+				},
+				"url": {
+					"raw": "{{PROTO}}://{{HOST}}/v1/event/devicestatus",
+					"protocol": "{{PROTO}}",
+					"host": [
+						"{{HOST}}"
+					],
+					"path": [
+						"v1",
+						"event",
+						"devicestatus"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

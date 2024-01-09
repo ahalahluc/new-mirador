@@ -1,0 +1,76 @@
+<?php
+require_once (CONTROLLER.'ReportController.php');
+require_once (DB_MODEL.'TagHistory.php');
+
+class TagHistoryController extends ReportController {
+
+    public $searchFields = "`tag_history`.`event`";
+
+    public function getModel(){
+        return "TagHistory";
+    }
+
+    public function getSqlForTable($type) {
+        $sql = "SELECT o.id AS org_id, dispenser_group.id AS dispenserGroup_id, t.id AS t_id, user.id AS usr_id,";
+        $sql .= " tag_history.id, tag_history.event, o.name AS organization_id, d.id AS disp_id, d.name AS dispenser_id,";
+        $sql .= " dispenser_group.name as dispenser_group_id, t.name AS tag_id, tag_history.tag_rssi, tag_history.created_at,";
+        $sql .= " CASE WHEN tag_history.user_id is not null THEN CONCAT(user.first_name, ' ', user.last_name) ELSE '' END AS user_id,";
+        $sql .= " CASE WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=0 THEN 'NO' WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=1 THEN 'YES' END AS is_compliant";
+        $sql .= " FROM tag_history LEFT JOIN organization o ON o.id=tag_history.organization_id";
+        $sql .= " LEFT JOIN dispenser d ON d.id=tag_history.dispenser_id";
+        $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
+        $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
+        $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
+        $sql .= " WHERE (d.is_hallway=0 or (d.is_hallway=1 and tag_history.event='Sanitized'))";
+        return $sql;
+    }
+
+    public function getColumnSpecs() {
+        return array(
+            'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'event' => array('Label'=>'Event', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'event', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
+            'dispenserGroupId' => array('Label'=>'Group', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
+            'tagId' => array('Label'=>'Tag Name', 'Style'=>OPTIONS, 'sql'=>BaseController::$TAGSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'tag_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
+            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
+            'dispenserId' => array('Label'=>'Device Name', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
+            'tagRssi' => array('Label'=>'Tag RSSI', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_rssi', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isCompliant' => array('Label'=>'Compliant', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
+        );
+    }
+
+    public function getTopOptions() {
+        return array(
+            'name'=>'Event History',
+            'showInNav'=>true,
+            'bulkAction'=>false,
+            'uploadOption'=>false,
+            'showDeleted'=>false,
+            'orderByIndex'=>8,
+            'orderByColumn'=>'created_at',
+            'order'=>'desc'
+        );
+    }
+
+    public function getTopFilters() {
+        return array(
+            'organization_id'=>array('Label'=>'Organization', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\'); setDispenserGroup(\'organization_id\', \'dispenser_group_id\'); setTag(\'organization_id\', \'tag_id\');'),
+            'tag_id'=>array('Label'=>'Tag Name', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$TAGSQL, 'organization_id')),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
+            'dispenser_id'=>array('Label'=>'Dispensers', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
+            'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
+            'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
+        );
+    }
+
+    public function renderReport($type, $ajax=false, $params=null) {
+        $this->ajax = $ajax;
+        $columns = $this->getColumnSpecs();
+        $topFilters = $this->getTopFilters();
+        $topOptions = $this->getTopOptions();
+        $searchEnable = false;
+        include VIEW.'listViewInlineReport.php';
+    }
+}
+?>

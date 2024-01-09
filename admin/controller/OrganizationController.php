@@ -1,0 +1,174 @@
+<?php
+require_once (DB_MODEL.'Organization.php');
+require_once (DB_MODEL.'OrganizationType.php');
+require_once (DB_MODEL.'User.php');
+
+class OrganizationController extends BaseController {
+
+    public $searchFields = "`organization`.`name`, `organization`.`code`, `organization`.`email`, `organization`.`city`, `organization`.`state`";
+
+    public function getModel() {
+        return "Organization";
+    }
+
+    public function getSqlForTable($type) {
+        $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url, organization.email,";
+        $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
+        $sql .= " po.name AS parent_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
+        $sql .= " (CASE WHEN (organization.parent_id IS NOT NULL) THEN (SELECT o3.code FROM organization o2 JOIN organization o3 ON o3.id=o2.parent_id WHERE o2.id=organization.parent_id) ELSE NULL END) AS grand_parent_id,";
+        $sql .= " ot.name AS organization_type_id, CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
+        $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
+        $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) AS created_by,  organization.created_at,";
+        $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by,  organization.modified_at";
+        $sql .= " FROM organization";
+        $sql .= " LEFT JOIN user c ON c.id=organization.created_by";
+        $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
+        $sql .= " LEFT JOIN organization po ON po.id = organization.parent_id";
+        $sql .= " LEFT JOIN organization_type ot ON ot.id = organization.organization_type_id";
+        $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0";
+        return $sql;
+    }
+
+    public function getColumnSpecs() {
+        return array(
+            'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'name' => array('Label'=>'Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'id')),
+            'code' => array('Label'=>'Code', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'code', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'url' => array('Label'=>'Url', 'Style'=>TEXTFIELD, 'dbFieldName'=>'url', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'email' => array('Label'=>'Email', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'email', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'phone' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'phone', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'organizationTypeId' => array('Label'=>'Organization Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$ORGANIZATIONTYPESQL, 'Required'=>REQUIRED, 'dbFieldName'=>'organization_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'parentId' => array('Label'=>'Parent Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'parent_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'grandParentId' => array('Label'=>'Grandparent Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'grand_parent_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'address' => array('Label'=>'Address', 'Style'=>TEXTFIELD, 'dbFieldName'=>'address', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'city' => array('Label'=>'City', 'Style'=>TEXTFIELD, 'dbFieldName'=>'city', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'state' => array('Label'=>'State', 'Style'=>TEXTFIELD, 'dbFieldName'=>'state', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'zipcode' => array('Label'=>'Zipcode', 'Style'=>TEXTFIELD, 'dbFieldName'=>'zipcode', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'logoImage' => array('Label'=>'Logo Image', 'Style'=>IMAGE, 'dbFieldName'=>'logo_image', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'timezone' => array('Label'=>'Timezone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'timezone', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'entryCompliantDuration' => array('Label'=>'Entry Compliant Duration', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'entry_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'configuration' => array('Label'=>'Configuration', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'configuration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdBy' => array('Label'=>'Created By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'modifiedBy' => array('Label'=>'Modified By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'modified_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'modifiedAt' => array('Label'=>'Modified At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'modified_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false)
+        );
+    }
+
+    public function getTopOptions() {
+        return array(
+            'name'=>'Organizations',
+            'showInNav'=>true,
+            'bulkAction'=>false,
+            'uploadOption'=>false,
+            'showDeleted'=>false,
+            'orderByIndex'=>0,
+            'orderByColumn'=>'name',
+            'order'=>'asc'
+        );
+    }
+
+    public function getTopFilters() {
+        return array(
+            'organization_type_id'=>array('Label'=>'Organization Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$ORGANIZATIONTYPESQL),
+            'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS)
+        );
+    }
+
+    public function showEntity($id, $type, $editPermission=false, $deletePermission=false, $ajax=false) {
+        $columns = $this->getColumnSpecs();
+        $className = $this->getModel();
+        $object = new $className();
+        $entity = $object->get($id, null, true);
+        $topOptions = $this->getTopOptions();
+        if ($ajax) {
+            $columns['code']['visibleInDetail'] = false;
+            $columns['email']['visibleInDetail'] = false;
+            include VIEW.'listEntityDetail.php';
+        } else {
+            include VIEW.'listEntity.php';
+        }
+    }
+
+    public function editEntity($id, $type) {
+        if (in_array($id, $_SESSION['organizationIdList']) || $id < 0) {
+            $columns = $this->getColumnSpecs();
+            $className = $this->getModel();
+            $object = new $className();
+            $entity = $object->get($id, null, true);
+            $topOptions = $this->getTopOptions();
+            include VIEW.'editEntityFileUpload.php';
+        } else {
+            $errorMessage = "You do not have permission to perform the task!!";
+            $_SESSION['displaySidebarMenu'] = false;
+            include VIEW.'dashboardView.php';
+        }
+    }
+
+    public function saveEntity($id, $type, $params, $files) {
+        try {
+            $method = 'POST';
+            $columns = $this->getColumnSpecs();
+            $className = $this->getModel();
+            $object = new $className();
+            $entity = $object->get($id);
+            $oldValue = $entity->toJSON($entity);
+            foreach ($params as $attribute=>$value) {
+                if ($attribute != SAVE && property_exists($entity, $attribute)) {
+                    $entity->$attribute = $value;
+                }
+            }
+            if ($id < 1) {
+                if (property_exists($entity, 'createdBy')) {
+                    $entity->createdBy = $this->getUser()->id;
+                }
+                if (property_exists($entity, 'createdAt')) {
+                    $entity->createdAt = gmdate('Y-m-d H:i:s');
+                }
+            } else {
+                $method = 'PUT';
+                if (property_exists($entity, 'modifiedBy')) {
+                    $entity->modifiedBy = $this->getUser()->id;
+                }
+                if (property_exists($entity, 'modifiedAt')) {
+                    $entity->modifiedAt = gmdate('Y-m-d H:i:s');
+                }
+            }
+            $res = $entity->save();
+            $response = new Response;
+            if ($res === true) {
+                if (!empty($files)) {
+                    foreach ($files as $param=>$value) {
+                        if ($value['size'] > 0) {
+                            $tmpFile = $value['tmp_name'];
+                            $imgInfo = pathinfo($value['name']);
+                            $fileName = $entity->id.'.'.$imgInfo['extension'];
+                            $target = ORGANIZATION_IMAGES.$fileName;
+                            move_uploaded_file($tmpFile, $target);
+                            $entity->logoImage = $fileName;
+                            $entity->save();
+                        }
+                    }
+                }
+                $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
+                $response->code = 0;
+                $response->message = "SUCCESS";
+            } else {
+                $response->code = 1;
+                $response->message = $res;
+            }
+            echo json_encode($response);
+        } catch (Exception $e) {
+            $response = new Response;
+            $response->code = 1;
+            $response->message = "ERROR : ".$e->getMessage();
+            echo json_encode($response);
+        }
+        //$this->showList($type, false);
+    }
+}
+?>

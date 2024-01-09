@@ -1,0 +1,863 @@
+function advSearch(searchTerm) {
+    if (typeof searchTerm !== "undefined" && searchTerm && searchTerm.length > 2) {
+        $.ajax({
+            url: BASE_ADMIN+'Search/'+searchTerm,
+            data: {},
+            type: 'post',
+            success: function(response) {
+                var jsonResponse = JSON.parse(response);
+                if (jsonResponse.success == 1) {
+                    var jsonData = jsonResponse.data;
+                    $('#related-search-result').html(jsonData);
+                    $('#related-search-result').css('display', 'block');
+                } else if (jsonResponse.success == -1) {
+                    redirectPage(BASE_ADMIN);
+                }
+            }
+        });
+    } else {
+        $('#related-search-result').css('display', 'none')
+    }
+}
+
+function timeZoneAbbreviation() {
+    var timeZoneOffect = "";
+    var {1:tz} = new Date().toString().match(/\((.+)\)/);
+    if (tz.includes(" ")) {
+        timeZoneOffect = tz.split(" ").map(([first])=>first).join("");
+    } else {
+        timeZoneOffect = tz;
+    }
+    timeZoneOffect += ",";
+    var offsetMinutes = new Date().getTimezoneOffset();
+    timeZoneOffect += offsetMinutes;
+    return timeZoneOffect;
+}
+
+function changeTimezone() {
+    var newTimezone = $('#settimezone').val();
+    redirectPage(BASE_ADMIN+'changeTimezone?timezone='+newTimezone);
+}
+
+function redirectPage(pageUrl) {
+    if (pageUrl.indexOf('apiLog') !== -1) {
+        window.open(pageUrl, '_blank');
+    } else {
+        window.location = pageUrl;
+    }
+}
+
+function setDepartment(organizationField, departmentField) {
+    let organizationId = 0;
+    let departmentId = '';
+    let selected = '';
+    var options = '<option value="">Select Department</option>';
+
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
+
+    if ($('#'+departmentField).length) {
+        departmentId = $('#'+departmentField).val();
+    }
+    $('#'+departmentField).empty();
+
+    $.ajax({
+        url: BASE_ADMIN+'Department/?ajax=true&organizationId='+organizationId+'&departmentId='+departmentId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                jsonData = Object.entries(jsonData);
+                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                jsonData = Object.fromEntries(jsonData);
+                for (var key in jsonData) {
+                    selected = '';
+                    if (jsonData[key] == departmentId) {
+                        selected = 'selected';
+                    }
+                    options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
+                }
+                $('#'+departmentField).append(options);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+}
+
+function setDispenserGroup(organizationField, dispenserGroupField) {
+    let organizationId = 0;
+    let dispenserGroupId = '';
+    let selected = '';
+    var options = '<option value="">Select Group</option>';
+
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
+
+    if ($('#'+dispenserGroupField).length) {
+        dispenserGroupId = $('#'+dispenserGroupField).val();
+    }
+    $('#'+dispenserGroupField).empty();
+
+    $.ajax({
+        url: BASE_ADMIN+'DispenserGroup/?ajax=true&organizationId='+organizationId+'&dispenserGroupId='+dispenserGroupId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                jsonData = Object.entries(jsonData);
+                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                jsonData = Object.fromEntries(jsonData);
+                for (var key in jsonData) {
+                    selected = '';
+                    if (jsonData[key] == dispenserGroupId) {
+                        selected = 'selected';
+                    }
+                    options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
+                }
+                $('#'+dispenserGroupField).append(options);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+}
+
+function setDispenser(organizationField, dispenserField) {
+    let organizationId = 0;
+    var dispenserOptions = '<option value="">Select Dispenser</option>';
+
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
+
+    $('#'+dispenserField).empty();
+
+    $.ajax({
+        url: BASE_ADMIN+'Dispenser/?ajax=true&organizationId='+organizationId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                jsonData = Object.entries(jsonData);
+                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                jsonData = Object.fromEntries(jsonData);
+                for (var key in jsonData) {
+                    dispenserOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                }
+                $('#'+dispenserField).append(dispenserOptions);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+}
+
+function setDispenserAndUser(organizationField, dispenserField, userField) {
+    let organizationId = 0;
+    var dispenserOptions = '<option value="">Select Dispenser</option>';
+    var userOptions = '<option value="">Select User</option>';
+
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
+
+    $('#'+dispenserField).empty();
+    $('#'+userField).empty();
+
+    $.ajax({
+        url: BASE_ADMIN+'Dispenser/?ajax=true&organizationId='+organizationId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                jsonData = Object.entries(jsonData);
+                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                jsonData = Object.fromEntries(jsonData);
+                for (var key in jsonData) {
+                    dispenserOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                }
+                $('#'+dispenserField).append(dispenserOptions);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+
+    $.ajax({
+        url: BASE_ADMIN+'User/?ajax=true&organizationId='+organizationId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                jsonData = Object.entries(jsonData);
+                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                jsonData = Object.fromEntries(jsonData);
+                for (var key in jsonData) {
+                    userOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                }
+                $('#'+userField).append(userOptions);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+}
+
+function setUserDropdown(organizationField, userField) {
+    let organizationId = 0;
+    var userOptions = '<option value="">Select User</option>';
+
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
+
+    $('#'+userField).empty();
+
+    $.ajax({
+        url: BASE_ADMIN+'User/?ajax=true&organizationId='+organizationId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                for (var key in jsonData) {
+                    userOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                }
+                $('#'+userField).append(userOptions);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+}
+
+function setTag(organizationField, tagField) {
+    let organizationId = 0;
+    var tagOptions = '<option value="">Select Tag Name</option>';
+
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
+
+    $('#'+tagField).empty();
+
+    $.ajax({
+        url: BASE_ADMIN+'Tag/?ajax=true&organizationId='+organizationId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                jsonData = Object.entries(jsonData);
+                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                jsonData = Object.fromEntries(jsonData);
+                for (var key in jsonData) {
+                    tagOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                }
+                $('#'+tagField).append(tagOptions);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+}
+
+function setOptions(configType) {
+    var dispenserConfig = {
+        "Default":{"wakeUpTrigger":"None", "sleepTrigger":"Never", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Motor | Timeout":{"wakeUpTrigger":"Motor", "sleepTrigger":"Timeout", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Motor | Immediate":{"wakeUpTrigger":"Motor", "sleepTrigger":"Immediate", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Persistent":{"wakeUpTrigger":"Both", "sleepTrigger":"Never", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":0, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Custom":{"wakeUpTrigger":"Both", "sleepTrigger":"Never", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Activity | Timeout":{"wakeUpTrigger":"Both", "sleepTrigger":"Timeout", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90}
+    };
+
+    if (dispenserConfig.hasOwnProperty(configType)) {
+        for (const [key, value] of Object.entries(dispenserConfig[configType])) {
+            if (key == 'wakeUpTrigger' || key == 'sleepTrigger' || key == 'checkinThreshold' || key == 'checkoutThreshold' || key == 'hygieneThreshold') {
+                $("#"+key).val(value).change();
+            } else if (key == 'interscanPeriod') {
+                $("#"+key).val(value);
+            } else if (key == 'inactivityTimeout') {
+                $("#"+key).val(value);
+                $('#'+key).prop('readonly', false);
+                if (configType == 'Persistent') {
+                    $('#'+key).prop('readonly', true);
+                }
+            } else {
+                $("#"+key).prop("checked", false);
+                if (value) {
+                    $("#"+key).prop("checked", true);
+                }
+            }
+        }
+    }
+    if (configType == 'Custom') {
+        $('#wakeUpTrigger').prop('disabled', false);
+        $('#sleepTrigger').prop('disabled', false);
+    } else {
+        $('#wakeUpTrigger').prop('disabled', true);
+        $('#sleepTrigger').prop('disabled', true);
+    }
+}
+
+function showMessage(inc) {
+    if ($('#notificationRead'+inc).length) {
+        let notificationRead = $('#notificationRead'+inc).text();
+        if ($('#readMoreBtn'+inc).is(":visible") && notificationRead == 0) {
+            updateEmailReadMessage(inc);
+        }
+    }
+    $('#dots'+inc).toggle();
+    $('#showCompleteMessage'+inc).toggle();
+    $('#readMoreBtn'+inc).toggle();
+    $('#readLessBtn'+inc).toggle();
+}
+
+function updateEmailReadMessage(notificationId) {
+    var formData = new FormData();
+    formData.append('isRead', 1);
+    formData.append('Save', 'Save');
+    var url = BASE_ADMIN+"Email/"+notificationId+"/PUT";
+    $.ajax({
+        url: url,
+        type: 'post',
+        dataType:'json',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            if (response['code'] == 0) {
+                $('#notificationRead'+notificationId).text('1');
+            }
+        },
+    });
+}
+
+function showSubOrg(type, code, id) {
+    $('#recordId').html(id);
+    let divId = code+'-'+id;
+    if (code == 'org') {
+        $('#relatedRecordsSection').css('display', 'block');
+        if ($('#'+divId).attr('aria-expanded') == 'true') {
+            if ($('#'+divId+' i').hasClass("fa-caret-right")) {
+                $('#'+divId+' i.fa-caret-right').css("transform", "");
+            }
+            $('#'+divId).attr('aria-expanded', false);
+            if ($('#subOrg-'+id).length > 0) {
+                $('#subOrg-'+id).css('display', 'none');
+            }
+        } else {
+            if ($('#'+divId+' i').hasClass("fa-caret-right")) {
+                $('#'+divId+' i.fa-caret-right').css("transform", "rotate(90deg)");
+            }
+            $('#'+divId).attr('aria-expanded', true);
+            $('#subOrg-'+id).css('display', 'flex');
+        }
+    } else {
+        $('#relatedRecordsSection').css('display', 'none');
+    }
+
+    $.ajax({
+        url: BASE_ADMIN+type+'/'+id+'/?ajax=true',
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            $('#detailHtml').html(jsonResponse.data);
+        }
+    });
+
+    $.ajax({
+        url: BASE_ADMIN+'DispenserTagActivity',
+        data: {'dailyCounter':'true', 'entityName':type, 'recordId':id},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (!jQuery.isEmptyObject(jsonResponse['totalEvents'])) {
+                $('#totalEvents').html(jsonResponse['totalEvents']);
+            } else {
+                $('#totalEvents').html(0);
+            }
+            if (!jQuery.isEmptyObject(jsonResponse['registeredUsers'])) {
+                $('#registeredUsers').html(jsonResponse['registeredUsers']);
+            } else {
+                $('#registeredUsers').html(0);
+            }
+            if (!jQuery.isEmptyObject(jsonResponse['unregisteredUsers'])) {
+                $('#unregisteredUsers').html(jsonResponse['unregisteredUsers']);
+            } else {
+                $('#unregisteredUsers').html(0);
+            }
+        }
+    });
+}
+
+function showBulkAction(id) {
+    if (id == 'all') {
+        var checked = $('#listIdAll').prop('checked');
+        $('[id^=listIds]').each(function() {
+            $(this).prop('checked', checked);
+        });
+    }
+    var listIds = [];
+    var listIdsCnt = 0;
+    $('[id^=listIds]').each(function() {
+        listIdsCnt = listIdsCnt + 1;
+        if($(this).prop('checked') == true) {
+            listIds.push(this.value);
+        }
+    });
+    if (listIdsCnt != listIds.length) {
+        $('#listIdAll').prop('checked', false);
+    }
+    if (listIds.length === 0) {
+        $('#bulk_action_section').hide();
+        if (typeof refreshPage !== 'undefined') {
+            refreshPage = true;
+            time = new Date().getTime();
+            setTimeout(refresh, 10000);
+        }
+    } else {
+        $('#update_action option:selected').removeAttr('selected');
+        $("#update_action").val($("#update_action option:first").val());
+        $('#bulk_action_section').show();
+        if (typeof refreshPage !== 'undefined') {
+            refreshPage = false;
+        }
+    }
+}
+
+function changeBulkActionOption(options) {
+    let bulkActionOption = $('#update_action').val();
+    Object.keys(options).forEach(function (key) {
+        $('#'+key).css('display', 'none');
+    });
+
+    if($("#"+bulkActionOption).length != 0) {
+        if (bulkActionOption == 'update_wifi_settings') {
+            $('#update_configuration_div').css('width', '50%');
+        } else {
+            $('#update_configuration_div').css('width', '40%');
+        }
+        $('#'+bulkActionOption).css('display', 'flex');
+        $('#update_configuration_div').css('display', 'block');
+    } else {
+        $('#update_configuration_div').css('display', 'none');
+    }
+}
+
+function bulkUpdate(formId, updateAction) {
+    let error = false;
+    let type = $('#type').val();
+    var listIds = [];
+    var alertMessages = {
+        'updateOrganizationDepartment':'Records Updated Successfully.',
+        'updateFirmware':'Request for update submitted successfully. New versions will appear for each dispenser as they are updated.',
+        'updateConfiguration':'Request for update submitted successfully. New Room Types will appear for each dispenser as they are updated.',
+        'updateStatus':type+' status has been updated.',
+        'updateWifiSetting':'Records Updated Successfully.',
+        'updateDispenserGroup':'Records Updated Successfully.'
+    };
+    var formData = new FormData($("#"+formId)[0]);
+
+    for (const [key, value] of formData) {
+        if (!value) {
+            $('#select2-'+key+'-container').parent('.select2-selection').addClass("is-invalid");
+            error = true;
+        } else {
+            $('#select2-'+key+'-container').parent('.select2-selection').removeClass("is-invalid");
+        }
+    }
+
+    if (!error) {
+        $('[id^=listIds]').each(function() {
+            if($(this).prop('checked') == true) {
+                listIds.push(this.value);
+            }
+        });
+
+        formData.append('listIds', listIds.join(','));
+        formData.append('updateAction', updateAction);
+        formData.append('Save', 'Save');
+        var url = BASE_ADMIN+type+"/-1/PUT";
+        $.ajax({
+            url : url,
+            type : 'post',
+            dataType:'json',
+            data : formData,
+            processData: false,
+            contentType: false,
+            success : function( response ) {
+                if (response.code == 0) {
+                    alert(alertMessages[updateAction]);
+                    redirectPage(window.location.href);
+                } else {
+                    $("#edit-record-loader").addClass("hidden");
+                    $("#edit-error").html(response.message);
+                    $("#edit-error").removeClass("hidden");
+                }
+            },
+        });
+    }
+}
+
+function dashboardRefreshCharts() {
+    let organizationId = $('#dashboardOrganizationFilter').val();
+    let userTypeId = $('#dashboardUserRoleFilter').val();
+    let dateRange = $('#dashboardDuration').val();
+
+    $.ajax({
+        url: BASE_ADMIN+'Dashboard',
+        data: {"type":"adminUser", "organizationId":organizationId, "userTypeId":userTypeId, "duration":dateRange},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            var jsonData = jsonResponse.data;
+            $.each(jsonData,function(index, value) {
+                $('#missedOpportunitiesByUser .card').css('height', '');
+                $('#dispenseEventsByTypeDiv .card').css('height', '');
+                if (index == "complianceTrend") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#complianceChart').css('display', 'block');
+                        $('#complianceChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['compliance'], 'complianceChart', false, true);
+                    } else {
+                        $('#complianceChart').css('display', 'none');
+                        $('#complianceChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "dispenseEventsByEntryExitChart") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#dispenseEventsByEntryExitChart').css('display', 'block');
+                        $('#dispenseEventsByEntryExitChartLegend').css('display', 'flex');
+                        $('#dispenseEventsByEntryExitChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['sanitizations'], 'dispenseEventsByEntryExitChart', true, true);
+                    } else {
+                        $('#dispenseEventsByEntryExitChart').css('display', 'none');
+                        $('#dispenseEventsByEntryExitChartLegend').css('display', 'none');
+                        $('#dispenseEventsByEntryExitChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "dispenseEventsByType") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#dispenseEventsByType').css('display', 'block');
+                        $('#dispenseEventsByTypeChartLegend').css('display', 'flex');
+                        $('#dispenseEventsByTypeNoData').css('display', 'none');
+                        lineChart(value['date'], value['sanitizations'], 'dispenseEventsByType', true);
+                    } else {
+                        $('#dispenseEventsByType').css('display', 'none');
+                        $('#dispenseEventsByTypeChartLegend').css('display', 'none');
+                        $('#dispenseEventsByTypeNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == 'missedOpportunitiesByUser') {
+                    if (jQuery.isEmptyObject(value)) {
+                        value='<td class="text-center col-12"><b>No Data Available</b></td>';
+                    }
+                    $('#missedOpportunitiesByUser').css('display', 'block');
+                    $('#missedOpportunitiesByUser tbody').empty();
+                    $('#missedOpportunitiesByUser tbody').html(value);
+                }
+
+                if (getCookie('screenWidth') >= 1200) {
+                    if ($('#missedOpportunitiesByUser').length && $('#dispenseEventsByTypeDiv').length) {
+                        if ($('#dispenseEventsByTypeDiv .card').height() > $('#missedOpportunitiesByUser .card').height()) {
+                            $('#missedOpportunitiesByUser .card').css('height', $('#dispenseEventsByTypeDiv .card').height());
+                        } else {
+                            $('#dispenseEventsByTypeDiv .card').css('height', $('#missedOpportunitiesByUser .card').height());
+                        }
+                    }
+                    if ($('#dispenseEventsByEntryExitDiv').length && $('#complianceChartDiv').length) {
+                        if ($('#complianceChartDiv .card').height() > $('#dispenseEventsByEntryExitDiv .card').height()) {
+                            $('#dispenseEventsByEntryExitDiv .card').css('height', $('#complianceChartDiv .card').height());
+                        } else {
+                            $('#complianceChartDiv .card').css('height', $('#dispenseEventsByEntryExitDiv .card').height());
+                        }
+                    }
+                }
+            });
+        }
+    });
+}
+
+function staffUserDashboardRefreshCharts(userId) {
+    let userIdsList = [userId];
+    let dateRange = $('#staffDashboardDuration').val();
+
+    $.ajax({
+        url: BASE_ADMIN+'Dashboard',
+        data: {"type":"staffUser", "userIdsList":userIdsList, "duration":dateRange},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            var jsonData = jsonResponse.data;
+            $.each(jsonData,function(index, value) {
+                if (index == "complianceTrend") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#complianceChart').css('display', 'block');
+                        $('#complianceChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['compliance'], 'complianceChart', false, true);
+                    } else {
+                        $('#complianceChart').css('display', 'none');
+                        $('#complianceChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == 'dispenseEventsByDepartment') {
+                    if (isDispenseEventsByDepartmentDataExists) {
+                        $('#dispenseEventsByDepartmentChart').css('display', 'block');
+                        $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
+                        barChartSingle(value['name'], value['sanitizations'], 'Sanitization', 'dispenseEventsByDepartmentChart');
+                    } else {
+                        $('#dispenseEventsByDepartmentChart').css('display', 'none');
+                        $('#dispenseEventsByDepartmentChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "missedOpportunitiesVSSanitizationChart") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#missedOpportunitiesVSSanitizationChart').css('display', 'block');
+                        $('#missedOpportunitiesVSSanitizationChartLegend').css('display', 'flex');
+                        $('#missedOpportunitiesVSSanitizationChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['chartData'], 'missedOpportunitiesVSSanitizationChart', false);
+                    } else {
+                        $('#missedOpportunitiesVSSanitizationChart').css('display', 'none');
+                        $('#missedOpportunitiesVSSanitizationChartLegend').css('display', 'none');
+                        $('#missedOpportunitiesVSSanitizationChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "missedOpportunitiesByDepartment") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#missedOpportunitiesByDepartmentChart').css('display', 'block');
+                        $('#missedOpportunitiesByDepartmentChartNoData').css('display', 'none');
+                        barChartSingle(value['name'], value['missedopportunities'], 'Missed Opportunities', 'missedOpportunitiesByDepartmentChart');
+                    } else {
+                        $('#missedOpportunitiesByDepartmentChart').css('display', 'none');
+                        $('#missedOpportunitiesByDepartmentChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (getCookie('screenWidth') >= 1200) {
+                    if ($('#missedOpportunitiesVSSanitizationChartDiv').length && $('#complianceChartDiv').length) {
+                        if ($('#complianceChartDiv .card').height() > $('#missedOpportunitiesVSSanitizationChartDiv .card').height()) {
+                            $('#missedOpportunitiesVSSanitizationChartDiv .card').css('height', $('#complianceChartDiv .card').height());
+                        } else {
+                            $('#complianceChartDiv .card').css('height', $('#missedOpportunitiesVSSanitizationChartDiv .card').height());
+                        }
+                    }
+                }
+            });
+        }
+    });
+}
+
+function dispensersDashboardRefreshCharts() {
+    let organizationId = $('#graphOrgId').val();
+
+    if (organizationId) {
+        $.ajax({
+            url: BASE_ADMIN+'Dispensers?ajax=true',
+            data: {"organizationId":organizationId},
+            type: 'post',
+            success: function(response) {
+                var jsonResponse = JSON.parse(response);
+                var jsonData = jsonResponse.data;
+                $.each(jsonData,function(index, value) {
+                    if (index == "criticalRefileAlerts") {
+                        if (!jQuery.isEmptyObject(value)) {
+                            $('#criticalRefileAlertsChart').css('display', 'block');
+                            $('#criticalRefileAlertsGraphDataLegend').css('display', 'flex');
+                            $('#criticalRefileAlertsChartNoData').css('display', 'none');
+                            barChart(value['name'], value['soapDispenserCount'], 'Soap Dispensers', value['sanitizeDispenserCount'], 'Sanitize Dispensers', 'criticalRefileAlertsChart', true);
+                        } else {
+                            $('#criticalRefileAlertsChart').css('display', 'none');
+                            $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
+                            $('#criticalRefileAlertsChartNoData').css('display', 'block');
+                        }
+                    }
+                });
+            }
+        });
+    }
+}
+
+function changeUserRole(organizationUserField) {
+    let userId = $('#'+organizationUserField).val();
+    if (userId) {
+        let url = BASE_ADMIN+"ChangeUserRole/"+userId;
+        $.ajax({
+            url : url,
+            type : 'post',
+            dataType:'json',
+            data : {},
+            processData: false,
+            contentType: false,
+            success : function( response ) {
+                if (response.code == 0) {
+                    redirectPage(BASE_ADMIN);
+                }
+            },
+        });
+    }
+}
+
+function showPassword(inputId, spanId) {
+    let inputElement = $('#'+inputId);
+    let type = inputElement.attr('type') === 'password'?'text':'password';
+    $(inputElement).attr('type', type);
+    if (type == 'text') {
+        $('#'+spanId).removeClass('fa-eye');
+        $('#'+spanId).addClass('fa-eye-slash');
+    } else {
+        $('#'+spanId).removeClass('fa-eye-slash');
+        $('#'+spanId).addClass('fa-eye');
+    }
+}
+
+function applyAdditionalFilter(filterArr) {
+    if ($('#additionalFilter').text() == filterArr['title']) {
+        $('#additionalFilter').text(filterArr['changeTitle']);
+    } else {
+        $('#additionalFilter').text(filterArr['title']);
+    }
+    filterData('filter');
+}
+
+function dashboardRedirect(url) {
+    let organizationId = $('#dashboardOrganizationFilter').val();
+    let userTypeId = $('#dashboardUserRoleFilter').val();
+    let dateRange = $('#dashboardDuration').val();
+    url += "?ref=dashboard";
+    if (!jQuery.isEmptyObject(organizationId)) {
+        url += "&organizationId="+organizationId;
+    }
+    if (!jQuery.isEmptyObject(userTypeId)) {
+        url += "&userTypeId="+userTypeId;
+    }
+    if (!jQuery.isEmptyObject(dateRange)) {
+        url += "&dateRange="+dateRange;
+    }
+    window.location = url;
+}
+
+function organizationHierarchyRedirect(url) {
+    let organizationId = $('#recordId').html();
+    url += "?ref=relatedReport";
+    if (!jQuery.isEmptyObject(organizationId)) {
+        url += "&organizationId="+organizationId;
+    }
+    window.location = url;
+}
+
+$(document).click(function(e) {
+    if($(e.target).closest('#related-search-result').length != 0) return false;
+    $('#related-search-result').hide();
+});
+
+$("#pdfPrint").on('click', function () {
+    html2canvas($(".content-wrapper")[0]).then((canvas) => {
+        let imgData = canvas.toDataURL('image/png');
+        let doc = new jsPDF('l', 'mm', 'a4');
+        doc.addImage(imgData, 'PNG', 0, 0, 297, 190);
+        doc.save('Mirador Health Dashboard.pdf');
+    });
+});
+
+$("#printbutton").on('click', function () {
+    html2canvas($(".content-wrapper")[0]).then((canvas) => {
+        var myImage = canvas.toDataURL("image/png");
+        var tWindow = window.open("");
+        $(tWindow.document.body).html("<img id='Image' src=" + myImage + " style='width:100%;'></img>");
+        setTimeout(function() {
+                tWindow.focus();
+                tWindow.print();
+            }, 1500);
+    });
+});
+
+$(document).ready(function() {
+    $('.dateRangeInput').daterangepicker({
+        opens: 'left',
+        locale: {
+            format: 'YYYY-MM-DD'
+        }
+    });
+    $('.dateRangeInput').val('');
+
+    let todayDate = new Date().toLocaleString("sv-SE");
+    $('.update_datetime').daterangepicker({
+        singleDatePicker: true,
+        timePicker: true,
+        timePicker24Hour: true,
+        opens: 'left',
+        minDate: todayDate,
+        locale: {
+            format: 'YYYY-MM-DD HH:mm'
+        }
+    });
+
+    if ($('#departmentId').length) {
+        setDepartment('organizationId', 'departmentId');
+    }
+    if ($('#department_id').length) {
+        setDepartment('organization_id', 'department_id');
+    }
+    if ($('#dispenserGroupId').length) {
+        setDispenserGroup('organizationId', 'dispenserGroupId');
+    }
+    if ($('#dispenser_group_id').length) {
+        setDispenserGroup('organization_id', 'dispenser_group_id');
+    }
+
+    var allDropdowns = $(".searchableSelectClass");
+    var searchableSelectDropDowns = [];
+    allDropdowns.each(function(){
+        if (this.id) {
+            searchableSelectDropDowns.push(this.id);
+            $("select#"+this.id).select2();
+            if (this.id.indexOf("dashboardOrganizationFilter") !== -1 || this.id.indexOf("dashboardUserRoleFilter") !== -1 || this.id.indexOf("dashboardDuration") !== -1) {
+                $("select#"+this.id).next("span").css("min-width", "12rem");
+            } else {
+                $("select#"+this.id).next("span").css("width", "100%");
+            }
+        }
+    });
+
+    var selectWidth = {'entriesPerPage':'25%', 'update_action':'25%', 'update_organization_id':'48%', 'update_department_id':'47%', 'update_firware_id':'48%', 'update_ble_firware_id':'48%', 'update_switchnow':'32.4%', 'update_wifi_setting':'32.4%', 'organizationUser':'26rem', 'staffDashboardDuration':'26rem'};
+    var dropdowns = $("select");
+    dropdowns.each(function() {
+        if (this.id && searchableSelectDropDowns.indexOf(this.id) === -1) {
+            $("select#"+this.id).select2({
+                dropdownCssClass: 'no-search'
+            });
+            if (this.id in selectWidth) {
+                $("select#"+this.id).next("span").css("width", selectWidth[this.id]);
+            } else {
+                $("select#"+this.id).next("span").css("width", "100%");
+            }
+            if (this.id.indexOf("entriesPerPage") !== -1) {
+                $("select#"+this.id).next("span").css("margin-left", "3rem");
+            }
+        }
+    });
+});

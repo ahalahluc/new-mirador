@@ -1,0 +1,616 @@
+body, .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6, .login-page {
+    font-family: "Brother 1816" !important;
+}
+body {
+    font-size: 0.9rem;
+    max-width: 1920px;
+    width: 100%;
+    margin: 0 auto;
+}
+.color-blue {
+    color: #0A286A;
+}
+.bg-color-blue, .card > .card-header, .sidebar-dark-lightblue .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-light-lightblue .nav-sidebar > .nav-item > .nav-link.active {
+    background-color: #0A286A !important;
+}
+.color-teal, a.color-teal:hover {
+    color: #25B9C0 !important;
+}
+.bg-color-teal, .card > .bg-color-teal {
+    background-color: #25B9C0 !important;
+}
+.color-light-teal {
+    color: #E9F8F9 !important;
+}
+.bg-color-light-teal {
+    background-color: #E9F8F9 !important;
+}
+.color-purple {
+    color: #701851 !important;
+}
+.bg-color-purple {
+    background-color: #701851 !important;
+}
+.color-orange {
+    color: #F6691C !important;
+}
+.bg-color-orange {
+    background-color: #F6691C !important;
+}
+.color-yellow {
+    color: #FAB217 !important;
+}
+.bg-color-yellow {
+    background-color: #FAB217 !important;
+}
+.color-dark-grey, .dataTables_info {
+    color: #262626 !important;
+}
+.bg-color-dark-grey {
+    background-color: #262626 !important;
+}
+.color-white, .card > .card-header {
+    color: #FFFFFF !important;
+}
+.bg-color-white, .dataTables_scroll {
+    background-color: #FFFFFF !important;
+}
+.color-grey {
+    color: #6C757D !important;
+}
+.bg-color-grey {
+    background-color: #6C757D !important;
+}
+.color-green {
+    color: #008000;
+}
+.color-red {
+    color: #ff0000;
+}
+.color-orange1 {
+    color: #ffa500;
+}
+.bg-color-light-grey {
+    background-color: #04184412;
+}
+.text-background-box-red {
+    color: #E72150;
+    background-color: #FCE7E7;
+    padding: 0.3rem;
+}
+.text-background-box-yellow {
+    color: #EEC654;
+    background-color: #FCF5F5;
+    padding: 0.3rem;
+}
+.text-background-box-green {
+    color: #3CC265;
+    background-color: #DCF6E9;
+    padding: 0.3rem;
+}
+.error-msg {
+    color: #dc3545;
+}
+.form-control {
+    font-size: 0.85rem;
+}
+.card-title {
+    font-size: 0.95rem;
+}
+.navbar-nav .dropdown-item:hover, .navbar-nav .dropdown-item:focus {
+    background-color: unset;
+}
+.navbar-nav .dropdown-item {
+    font-size: 1rem;
+}
+.content-wrapper .content-header h1 {
+    font-size: 1.65rem;
+}
+.main-sidebar .brand-link, .sidebar .user-panel .d-flex, [class*="sidebar-light-"] .user-panel a:hover, [class*="sidebar-light-"] .sidebar a,
+[class*="sidebar-light-"] .nav-treeview > .nav-item > .nav-link, [class*="sidebar-light-"] .nav-treeview > .nav-item > .nav-link.active,
+[class*="sidebar-light-"] .nav-treeview > .nav-item > .nav-link.active:hover, [class*="sidebar-light-"] .nav-treeview > .nav-item > .nav-link:focus,
+[class*="sidebar-light-"] .nav-treeview > .nav-item > .nav-link:hover, [class*="sidebar-light-"] .nav-sidebar > .nav-item:hover > .nav-link {
+    color: #0A286A;
+}
+[class*="sidebar-light-"] .nav-sidebar > .nav-item:hover > .nav-link.active {
+    color: #FFFFFF;
+}
+table.table-bordered.dataTable th, table.table-bordered.dataTable td {
+    border-right-width: 0;
+}
+.row #export .btn-secondary {
+    background-color: unset;
+    border: unset;
+}
+.pagination .page-item .page-link {
+    border: unset;
+    background-color: unset;
+    color: #25B9C0;
+}
+.pagination .page-item.active .page-link {
+    background-color: #25B9C0;
+    color: #FFFFFF;
+}
+.user-panel .image {
+    padding-left: 0.93rem;
+}
+.dataTables_scrollHead {
+    overflow-x: auto !important;
+}
+.no-search .select2-search {
+    display:none;
+}
+
+.nofitication {
+    position: fixed;
+    right: 30px;
+    bottom: 0px;
+    width: 300px;
+    font-size: 14px;
+    line-height: 22px;
+    font-family: inherit;
+    font-weight: 500;
+    opacity: 0;
+    box-shadow: 1px 1px 100px 2px rgba(0, 0, 0, 0.22);
+    border-radius: 10px;
+    -webkit-transition: all .2s ease-out;
+    -webkit-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+    z-index: 4;
+}
+.nofitication_header {
+    color: #ffffff;
+    height: 40px;
+    background: #A50000;
+    border-radius: 10px 10px 0 0;
+    padding-top: 8px;
+    text-align: center;
+}
+.nofitication .close {
+    position: absolute;
+    font-size: 25px;
+    color: #ffffff;
+    top: 0px;
+    right: 10px;
+    cursor: pointer;
+    float: right;
+}
+.nofitication.is-visible {
+    opacity: 1;
+    -webkit-animation: zoomIn .2s cubic-bezier(.42, 0, .58, 1);
+    animation: zoomIn .2s cubic-bezier(.42, 0, .58, 1);
+}
+.nofitication.is-hide {
+    opacity: 0;
+}
+.nofitication_option {
+    float: left;
+    font-size: 16px;
+    list-style: none;
+    position: relative;
+    height: 100%;
+    width: 100%;
+    text-align: relative;
+    margin-right: 10px;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+}
+.nofitication_body {
+    background: #fff;
+    width: 100%;
+    display: inline-block;
+    text-align: center;
+    overflow-y: auto;
+    min-height: 125px;
+}
+.nofitication_body p {
+    padding: 20px;
+    color: rgba(0,0,0,.87);
+}
+.checkbox {
+    height: 20px;
+    width: 20px;
+    cursor: pointer;
+}
+.was-validated .form-control:invalid, .form-control.is-invalid, .select2-selection.is-invalid {
+    background-image: none;
+    background-repeat: unset;
+    background-position: unset;
+    background-size: unset;
+    border-color: #dc3545;
+}
+
+table.dataTable > thead .no-sort::before, table.dataTable > thead .no-sort::after { 
+    display: none !important;
+}
+
+.rounded-edges {
+    border-radius: .25rem;
+}
+
+/* Chart CSS*/
+.chart-legend {
+    margin: 0 0 8.4px;
+}
+
+.chart-legend ul {
+    list-style: none;
+    display: flex;
+    padding: 0;
+    font-size: 0.9rem;
+    font-weight: 200;
+    margin-bottom: 0;
+}
+
+.chart-legend li {
+    padding-right: 10px;
+}
+
+.chart-legend ul li span {
+    width: 35px;
+    height: 10px;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.chart-legend ul .title1 span {
+    width: 25px;
+    height: 2px;
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+    background-color: #0A286A;
+}
+.chart-legend ul .title2 span {
+    width: 25px;
+    height: 2px;
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+    background-color: #701851;
+}
+
+.nav-link {
+    padding: .5rem;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #0A286A;
+}
+.nav-pills .nav-link:not(.active), .nav-pills .nav-link:not(.active):hover {
+    color: #262626;
+}
+
+.header-width {
+    width: 72%;
+}
+@media screen and (max-width: 1502px) {
+    .header-width {
+        width: 68%;
+    }
+}
+@media screen and (max-width: 1362px) {
+    .header-width {
+        width: 60%;
+    }
+}
+
+.extra-padding {
+    padding: .75rem 0.25rem .75rem 1.25rem;
+}
+@media screen and (min-width: 1433px) {
+    .extra-padding {
+        padding: .567rem 0.25rem .567rem 1.25rem;
+    }
+}
+
+.select2.select2-container--default {
+    margin-right: 1rem;
+}
+
+#update_organization_department .select2.select2-container--default {
+    margin-right: 0.5rem;
+}
+#update_wifi_settings .select2.select2-container--default {
+    margin-right: 0.5rem;
+}
+#uploadModal .select2.select2-container--default, #organizationUser + .select2.select2-container--default {
+    margin-right: unset;
+}
+
+.sidebar-mini .main-sidebar .nav-link, .sidebar-mini-md .main-sidebar .nav-link, .sidebar-mini-xs .main-sidebar .nav-link {
+    width: calc(250px - 0.5rem);
+}
+
+.filterRowDivWidth .select2.select2-container {
+    width: 100% !important;
+}
+
+table.DTCR_clonedTable.dataTable {
+    position: absolute !important;
+    background-color: rgba(255, 255, 255, 0.7);
+    z-index: 202;
+}
+div.DTCR_pointer {
+    width: 1px;
+    background-color: #0259c4;
+    z-index: 201;
+}
+.ahref {
+    color: #007bff;
+    text-decoration: none;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.profilepic {
+    position: relative;
+    width: 12%;
+    float: left;
+}  
+.profilepic:hover .profilepic__content {
+    opacity: 1;
+}
+.profilepic:hover .profilepic__image {
+    opacity: .5;
+}
+.profilepic__content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity .2s ease-in-out;
+}
+
+.cursorPointer {
+    cursor: pointer;
+}
+
+.chart-legend ul {
+    display: block;
+}
+.chart-legend li {
+    float: left;
+}
+
+.sidebarMenu {
+    width: 13%;
+    background: #ffffff;
+    float: left;
+    display: block;
+}
+#related-search-result {
+    margin-left: 56px;
+    margin-top: -15px;
+    display: none;
+    position: absolute;
+    overflow-y: scroll;
+    z-index: 1050;
+    max-height: 200px;
+    padding: 0 0.5rem 0.5rem;
+    width: 20%;
+}
+.dataTableContent {
+    width: 87%;
+}
+.small-box > .inner {
+    height: 115px;
+}
+.dropdown-item:active {
+    color: #212529;
+    text-decoration: unset;
+    background-color: transparent;
+}
+.control-sidebar-slide-open .control-sidebar, .control-sidebar-slide-open .control-sidebar::before {
+    right: 0;
+    transition: right .3s ease-in-out,display .3s ease-in-out;
+}
+
+.filterClass {
+    display: table-cell;
+    vertical-align: middle;
+    padding-right: 2rem;
+}
+.sidebar-collapse .main-sidebar, .sidebar-collapse .main-sidebar::before {
+    margin-left: -500px;
+}
+body:not(.layout-fixed) .main-sidebar {
+    position:  absolute;
+}
+.dataTableContent .navbar-light {
+    background-color: unset;
+    border-bottom: unset;
+}
+
+.privacyLine {
+    position: fixed;
+    bottom: 0%;
+    margin: 0 1rem 1rem;
+    font-size: 0.85rem;
+}
+.privacyLine a {
+    text-decoration: underline;
+}
+
+.dashboardBox {
+    padding-right: 7.5px;
+    padding-left: 7.5px;
+}
+
+#missedOpportunitiesBreakupByDepartment {
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.iconClass {
+    position: relative;
+}
+.iconClass span {
+    position: absolute;
+    top: -10px;
+    right: 0px;
+    display: block;
+}
+
+@media screen and (min-width: 577px) {
+    .sidebarMenu {
+        display: none;
+    }
+    .dataTableContent {
+        width: 100%;
+    }
+    #related-search-result {
+        width: 50%;
+    }
+    .dashboardBox {
+        width: 25%;
+    }
+    .dashboardBox .inner {
+        height: 125px;
+    }
+    #missedOpportunitiesBreakupByDepartment {
+        max-height: 70%;
+        max-width: 70%;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .sidebarMenu {
+        display: none;
+    }
+    .dataTableContent {
+        width: 100%;
+    }
+    #related-search-result {
+        width: 40%;
+    }
+    .filterClass {
+        padding-right: unset;
+    }
+    .dashboardBox .inner {
+        height: 136px;
+    }
+    #missedOpportunitiesBreakupByDepartment {
+        max-height: 50%;
+        max-width: 50%;
+    }
+    .dashboardFilterSection .select2-container--default {
+        width: 200px !important;
+    }
+}
+
+@media screen and (min-width: 992px) {
+    .right-header {
+        justify-content: flex-end;
+    }
+    .sidebarMenu {
+        display: block;
+    }
+    .dataTableContent {
+        width: 87%;
+    }
+    #related-search-result {
+        width: 30%;
+    }
+    .small-box > .inner {
+        height: 130px;
+    }
+    .filterClass {
+        padding-right: 2rem;
+    }
+    body:not(.layout-fixed) .main-sidebar {
+        position:  unset;
+    }
+    .dashboardBox {
+        width: 14.28%;
+    }
+    #missedOpportunitiesBreakupByDepartment {
+        max-height: 40%;
+        max-width: 40%;
+    }
+}
+
+@media screen and (min-width: 1200px) {
+    #related-search-result {
+        width: 20%;
+    }
+    .small-box > .inner {
+        height: 115px;
+    }
+    #dispenserDashboardView #relatedRecordsSection, #eventDashboardView #relatedRecordsSection {
+        padding-left: 11px;
+        padding-right: unset;
+    }
+    #dispenserDashboardView #criticalRefileAlertsGraphDataDiv, #eventDashboardView #missedOpportunitiesVSSanitizationChartDiv,
+    #eventDashboardView #totalMissedOpportunitiesChartDiv {
+        padding-right: 4px !important;
+    }
+    #relatedRecordsSection .card {
+        height: 100%;
+    }
+}
+
+@media screen and (max-width: 576px) {
+    .sidebarMenu {
+        display: none;
+    }
+    #related-search-result {
+        width: 60%;
+    }
+    .nav-pills .show > .nav-link {
+        background-color: unset;
+    }
+    .nav-pills .nav-link:not(.active), .nav-pills .nav-item.dropdown.show .nav-link:hover {
+        color: #0A286A;
+    }
+    .dataTableContent {
+        width: 100%;
+    }
+    .chart-legend ul {
+        font-size: 0.8rem;
+    }
+    .small-box > .inner {
+        height: unset;
+    }
+    .dashboardBox {
+        width: 50%;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .privacyLine {
+        position: unset;
+        margin: 1rem 1rem;
+        bottom: unset;
+    }
+
+    .dashboardFilterSection .select2-container--default {
+        width: 100% !important;
+    }
+}
+
+.display-blank-p {
+    display: none;
+}
+@media screen and (min-width: 425px) and (max-width: 576px) {
+    .display-blank-p {
+        display: block;
+        margin-bottom: 0px;
+    }
+}
+
+.staff-blank-p {
+    display: none;
+}
+@media screen and (max-width: 495px) {
+    .staff-blank-p {
+        display: block;
+        margin-bottom: 0px;
+    }
+}

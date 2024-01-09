@@ -1,0 +1,128 @@
+        <section class="content px-3 pt-4">
+            <div class="container-fluid p-0">
+                <div class="row">
+                    <div class="col-6 col-sm-6 col-md-4">
+                        <div class="small-box bg-color-teal color-white text-center">
+                            <div class="inner">
+                                <h3 id="monthToDateCompliance" class="m-0"><?=$dashboardController->getMonthToDateCompliance(array($user->id));?>%</h3>
+                                <p class="m-0">Compliance Average Last 30 Days</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 col-md-4">
+                        <div class="small-box bg-color-teal color-white text-center">
+                            <div class="inner">
+                                <h3 id="totalSanitization" class="m-0"><?=$dashboardController->getMonthlySanitizationCount(array($user->id));?></h3>
+                                <p class="m-0">Dispense Events Last 30 Days</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 col-md-4">
+                        <div class="small-box bg-color-teal color-white text-center">
+                            <div class="inner">
+                                <h3 id="totalMissedOpportunities" class="m-0"><?=$dashboardController->getMonthlyMissedOpportunitiesCount(array($user->id));?></h3>
+                                <p class="m-0">Missed Opportunities Last 30 Days</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content mb-4">
+            <div class="container-fluid">
+                <div class="row m-0 bg-color-teal rounded-edges">
+                    <div class="w-100" style="padding: 9px 7.5px;">
+                        <div class="float-left">
+                            <a class="btn color-white" id="pdfPrint">PDF</a>
+                            <a class="btn color-white" id="printbutton">Print</a>
+                        </div>
+                        <div class="float-right h-100 d-flex float-right h-100 d-flex p-0" style="max-width: 150px;">
+                            <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>')">
+                                <option value="Monthly" selected="">Monthly</option>
+                                <option value="BiWeekly">Two Weeks</option>
+                                <option value="Weekly">Weekly</option>
+                                <option value="Daily">Daily</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row content m-0">
+            <?php $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList'], array($user->id)); ?>
+            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
+                <div class="card card-gray">
+                    <div class="card-header bg-color-teal">
+                        <h3 class="card-title">My Compliance</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart">
+                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <?php $missedOpportunitiesVSSanitizationChart = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData('Monthly', array($user->id)); ?>
+            <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
+                <div class="card card-gray">
+                    <div class="card-header bg-color-teal">
+                        <h3 class="card-title">Missed Opportunities vs. Compliant Events</h3>
+                    </div>
+                    <div class="card-body">
+                        <?php echo RenderUtil::getLegendHtml('missedOpportunitiesVSSanitizationChart', 'Compliant Events', 'Missed Opportunities'); ?>
+                        <div class="chart">
+                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <?php
+            $userSnapshotHelper = new UserSnapshotHelper();
+            $dateRange = $userSnapshotHelper->getStartEndDate('Monthly');
+            $dispenseEventsByDepartment = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, array($user->id));
+            ?>
+            <div id="dispenseEventsByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
+                <div class="card card-gray">
+                    <div class="card-header bg-color-teal">
+                        <h3 class="card-title">Dispense Events By Department</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart">
+                            <canvas id="dispenseEventsByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseEventsByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <?php $missedOpportunitiesByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, array($user->id)); ?>
+            <div id="missedOpportunitiesByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
+                <div class="card card-gray">
+                    <div class="card-header bg-color-teal">
+                        <h3 class="card-title">Missed Opportunities By Department</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart">
+                            <canvas id="missedOpportunitiesByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="missedOpportunitiesByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>

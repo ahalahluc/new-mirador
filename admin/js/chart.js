@@ -1,0 +1,373 @@
+function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabel2, chartId, stacked) {
+    if (typeof(stacked) === 'undefined') {
+        stacked = false;
+    }
+    var barColor = ['#F6691C', '#701851'];
+    if (stacked) {
+        barColor = ['#701851', '#F6691C'];
+    }
+    var fontSize = 12;
+    let screenWidth = $(document).width();
+    if (screenWidth > 1200) {
+        fontSize = 14;
+    } else if (screenWidth > 991) {
+        fontSize = 12;
+    } else if (screenWidth > 767) {
+        fontSize = 10;
+    } else if (screenWidth > 576) {
+        fontSize = 8;
+    }
+    var chartElement = document.getElementById(chartId);
+    if (typeof(chartElement) !== 'undefined' && chartElement != null) {
+        const data = {
+            labels: labels,
+            datasets: [
+                {
+                    label: chartDataLabel1,
+                    data: chartData1,
+                    borderColor: barColor[0],
+                    backgroundColor: barColor[0],
+                    barPercentage: 0.95,
+                },
+                {
+                    label: chartDataLabel2,
+                    data: chartData2,
+                    borderColor: barColor[1],
+                    backgroundColor: barColor[1],
+                    barPercentage: 0.95,
+                },
+            ]
+        };
+
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                render: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    xAxes: [{
+                        stacked: stacked,
+                        gridLines: {
+                            display: true,
+                        },
+                        ticks: {
+                            minRotation: 20,
+                            fontColor: '#262626',
+                            fontSize: fontSize,
+                        },
+                    }],
+                    yAxes: [{
+                        stacked, stacked,
+                        ticks: {
+                            min: 0,
+                            callback: function(value, index, values) {
+                                if (Math.floor(value) === value) {
+                                    return value;
+                                }
+                            },
+                            fontColor: '#262626',
+                            fontSize: fontSize,
+                        },
+                        gridLines: {
+                            display: true,
+                        },
+                    }]
+                },
+                legend: {
+                    display: false,
+                    labels: {
+                        fontSize: fontSize,
+                    }
+                },
+            },
+        };
+        if(typeof charts[chartId] == "undefined") {
+            charts[chartId] = new (function() {
+                this.chart = new Chart(chartElement, config, data);
+            })();
+        } else {
+            charts[chartId].chart.destroy();
+            charts[chartId].chart = new Chart(chartElement, config, data);
+        }
+    }
+}
+
+function barChartSingle(labels, chartData, chartDataLabel, chartId) {
+    var chartElement = document.getElementById(chartId);
+    var barColor = '#701851';
+    if (chartDataLabel == 'Sanitization') {
+        barColor = '#F6691C';
+    }
+    var fontSize = 12;
+    let screenWidth = $(document).width();
+    if (screenWidth > 1200) {
+        fontSize = 14;
+    } else if (screenWidth > 991) {
+        fontSize = 12;
+    } else if (screenWidth > 767) {
+        fontSize = 10;
+    } else if (screenWidth > 576) {
+        fontSize = 8;
+    }
+    if (typeof(chartElement) !== 'undefined' && chartElement != null) {
+        const data = {
+            labels: labels,
+            datasets: [
+                {
+                    label: chartDataLabel,
+                    data: chartData,
+                    borderColor: barColor,
+                    backgroundColor: barColor,
+                    barPercentage: 0.95,
+                    categoryPercentage: 0.6,
+                }
+            ]
+        };
+
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                render: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    xAxes: [{
+                        stacked: true,
+                        gridLines: {
+                            display: true,
+                        },
+                        ticks: {
+                            minRotation: 20,
+                            fontColor: '#262626',
+                            fontSize: fontSize,
+                        },
+                    }],
+                    yAxes: [{
+                        stacked: true,
+                        ticks: {
+                            min: 0,
+                            callback: function(value, index, values) {
+                                if (Math.floor(value) === value) {
+                                    return value;
+                                }
+                            },
+                            fontColor: '#262626',
+                            fontSize: fontSize,
+                        },
+                        gridLines: {
+                            display: true,
+                        },
+                    }]
+                },
+                legend: {
+                    display: false,
+                    labels: {
+                        fontSize: fontSize,
+                    }
+                },
+            },
+        };
+
+        if(typeof charts[chartId] == "undefined") {
+            charts[chartId] = new (function() {
+                this.chart = new Chart(chartElement, config, data);
+            })();
+        } else {
+            charts[chartId].chart.destroy();
+            charts[chartId].chart = new Chart(chartElement, config, data);
+        }
+    }
+}
+
+
+function doughnutChart(labels, chartData, chartId) {
+    let screenWidth = $(document).width();
+    let legendPosition = 'right';
+    if (screenWidth < 768) {
+        legendPosition = 'top';
+    }
+    var fontSize = 12;
+    if (screenWidth > 1200) {
+        fontSize = 14;
+    } else if (screenWidth > 991) {
+        fontSize = 12;
+    } else if (screenWidth > 767) {
+        fontSize = 10;
+    } else if (screenWidth > 576) {
+        fontSize = 8;
+    }
+    var chartElement = document.getElementById(chartId);
+    if (typeof(chartElement) !== 'undefined' && chartElement != null) {
+        var backgroundColors = ['#701851', '#25B9C0', '#F6691C', '#83898e', '#0A286A', '#FAB217', '#3c8dbc', '#39cccc', '#3d9970', '#adb5bd'];
+
+        const data = {
+            labels: labels,
+            datasets: [{
+                label: 'Organization Missed Opportunities',
+                data: chartData,
+                backgroundColor: backgroundColors,
+                borderColor: backgroundColors,
+                hoverOffset: 4
+            }]
+        };
+
+        var options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutoutPercentage: 80,
+            plugins: {
+                labels: {
+                    render: 'percentage',
+                    fontColor: 'white',
+                    precision: 0,
+                    overlap: false
+                }
+            },
+            legend: {
+                display: true,
+                position: legendPosition,
+                labels: {
+                    fontSize: fontSize,
+                }
+            },
+        };
+
+        const config = {
+            type: 'doughnut',
+            data: data,
+            options: options
+        };
+
+        var myChart = new Chart(chartElement, config, data);
+    }
+}
+
+function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign) {
+    if (typeof(displayLegend) === 'undefined' || displayLegend) {
+        displayLegend = false;
+    }
+    if (typeof(showPercentageSign) === 'undefined') {
+        showPercentageSign = false;
+    }
+    var chartElement = document.getElementById(chartId);
+    var color = [];
+    color[0] = {'color':'#0A286A', 'gradient': 'rgba(10, 40, 106, 1)', 'gradient1': 'rgba(10, 40, 106, 0)'};
+    color[1] = {'color':'#701851', 'gradient': 'rgba(112, 24, 81, 1)', 'gradient1': 'rgba(112, 24, 81, 0)'};
+
+    var fontSize = 12;
+    let screenWidth = $(document).width();
+    if (screenWidth > 1200) {
+        fontSize = 14;
+    } else if (screenWidth > 991) {
+        fontSize = 12;
+    } else if (screenWidth > 767) {
+        fontSize = 10;
+    } else if (screenWidth > 576) {
+        fontSize = 8;
+    }
+    const ctx = chartElement.getContext("2d");
+    var gradient = "";
+
+    if (typeof(chartElement) !== 'undefined' && chartElement != null) {
+        var datasets = [];
+        let i=0
+        $.each(chartData, function(key, value) {
+            gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            //gradient.addColorStop(0, color[i]['gradient']);
+            //gradient.addColorStop(1, color[i]['gradient1']);
+            datasets.push({
+                label: key,
+                data: value,
+                borderColor: color[i]['color'],
+                backgroundColor: gradient,
+                barPercentage: 0.95,
+                categoryPercentage: 0.6,
+                lineTension: 0,
+                pointBackgroundColor: color[i]['color'],
+            });
+            i++;
+        });
+        const data = {
+            labels: labels,
+            datasets: datasets
+        };
+
+        const config = {
+            type: 'line',
+            data: data,
+            options: {
+                render: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                tooltips: {
+                    callbacks: {
+                        label: function(tooltipItem, data) {
+                            var label = data.datasets[tooltipItem.datasetIndex].label+': '+tooltipItem.value;
+                            if (showPercentageSign) {
+                                label += '%';
+                            }
+                            return label;
+                        }
+                    }
+                },
+                scales: {
+                    xAxes: [{
+                        gridLines: {
+                            drawOnChartArea: false,
+                            color: '#6C757D'
+                        },
+                        ticks: {
+                            minRotation: 20,
+                            fontColor: '#262626',
+                            fontSize: fontSize,
+                            padding: 10
+                        },
+                    }],
+                    yAxes: [{
+                        ticks: {
+                            min: 0,
+                            callback: function(value, index, values) {
+                                if (Math.floor(value) === value) {
+                                    if (showPercentageSign) {
+                                        value = value + "%";
+                                    }
+                                    return value;
+                                }
+                            },
+                            fontColor: '#262626',
+                            fontSize: fontSize,
+                            padding: 5
+                        },
+                        gridLines: {
+                            display: true,
+                        },
+                    }]
+                },
+                legend: {
+                    display: displayLegend,
+                    position: 'top',
+                    labels: {
+                        fontSize: fontSize,
+                    }
+                },
+            },
+        };
+
+        if(typeof charts[chartId] == "undefined") {
+            charts[chartId] = new (function() {
+                this.chart = new Chart(chartElement, config, data);
+            })();
+        } else {
+            charts[chartId].chart.destroy();
+            charts[chartId].chart = new Chart(chartElement, config, data);
+        }
+    }
+}
+
+function random_rgb() {
+    var o = Math.round, r = Math.random, s = 255;
+    return 'rgb(' + o(r()*s) + ',' + o(r()*s) + ',' + o(r()*s) + ')';
+}

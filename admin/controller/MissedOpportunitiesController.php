@@ -1,0 +1,83 @@
+<?php
+require_once (CONTROLLER.'ReportController.php');
+require_once (DB_MODEL.'TagHistory.php');
+require_once (DB_MODEL.'Dispenser.php');
+require_once (DB_MODEL.'Tag.php');
+require_once (DB_MODEL.'User.php');
+require_once (DB_MODEL.'Organization.php');
+
+class MissedOpportunitiesController extends ReportController {
+
+    protected static $CHECKEDIN = array(0=>'CHECKED IN', 1=>'CHECKED OUT');
+
+    public function getModel() {
+        return "TagHistory";
+    }
+
+    public function getSqlForTable($type) {
+        $sql = "SELECT dispenser_group.id AS dispenserGroup_id, dispenser_group.name as dispenser_group_id, organization.id AS org_id, organization.name as organization_id, ";
+        $sql .= "user.id AS usr_id, CASE WHEN tag_history.tag_id is not null THEN concat(user.first_name, ' ', user.last_name) ELSE NULL END as user_id, ";
+        $sql .= "tag_history.created_at FROM tag_history ";
+        $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id ";
+        $sql .= "LEFT JOIN organization on organization.id=tag_history.organization_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+        $sql .= "LEFT JOIN user on user.id=tag.user_id ";
+        $sql .= "WHERE tag_history.is_compliant=0 AND organization.is_active=1 AND organization.is_deleted=0 ";
+        $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        return $sql;
+    }
+
+    public function getAdditionalConditionForTable($filterSql="") {
+        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'user_id') === false)) {
+            $sql = " tag.user_id is not null AND tag.user_id!=0";
+            return $sql;
+        }
+        return "";
+    }
+
+    public function getColumnSpecs() {
+        return array(
+            'dispenserGroupId' => array('Label'=>'Group Name', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
+            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
+            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
+            'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
+        );
+    }
+
+    public function getTopOptions() {
+        return array(
+            'name'=>'Missed Opportunities',
+            'showInNav'=>true,
+            'bulkAction'=>false,
+            'uploadOption'=>false,
+            'showDeleted'=>false,
+            'orderByIndex'=>3,
+            'orderByColumn'=>'created_at',
+            'order'=>'desc'
+        );
+    }
+
+    public function getAdditionalFilter() {
+        return array('title'=>'Exclude Unregistered Users', 'changeTitle'=>'Include Unregistered Users');
+    }
+
+    public function getTopFilters() {
+        return array(
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserGroup(\'organization_id\', \'dispenser_group_id\'); setUserDropdown(\'organization_id\', \'user_id\');'),
+            'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'), 'dbFieldName'=>'tag.user_id'),
+            'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
+        );
+    }
+
+    public function getDashboardFilterField($params) {
+        if (!empty($params['ref']) && $params['ref']=='dashboard') {
+            return 'created_at';
+        } else if (!empty($params['ref']) && $params['ref']=='relatedReport') {
+            return 'user_id';
+        } else {
+            return null;
+        }
+    }
+}
+?>

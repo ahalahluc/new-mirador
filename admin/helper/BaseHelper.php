@@ -1,0 +1,207 @@
+<?php
+class BaseHelper {
+
+    public function __construct() {}
+
+    private function getStartEndDate($duration) {
+        if ($duration == 'Monthly') {
+            return array('startDate'=>date("Y-m-01", strtotime("-11 months")), 'endDate'=>date("Y-m-t"));
+        }
+        if ($duration == 'Month') {
+            return array('startDate'=>date("Y-m-d", strtotime("-1 months")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == 'BiWeekly') {
+            return array('startDate'=>date("Y-m-d", strtotime("-19 weeks")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == 'Weekly') {
+            return array('startDate'=>date("Y-m-d", strtotime("-9 weeks")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == 'Daily') {
+            return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
+        }
+        return array();
+    }
+
+    private function fillMonthlyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        for ($date=date("Y-m-01"); $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 months"))) {
+            $monthYear = date("M", strtotime($date))." ".date("Y", strtotime($date));
+            if (!empty($responseData[$keys[0]]) && !in_array($monthYear, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $monthYear;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($monthYear, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillBiWeeklyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        $startDate = date("Y-m-d", strtotime($startEndDate['endDate']."-1 weeks"));
+        for ($date=$startDate; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-2 weeks"))) {
+            $biWeekEndDate = date('Y-m-d', strtotime('next sunday', strtotime($date)));
+            if (!empty($responseData[$keys[0]]) && !in_array($biWeekEndDate, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $biWeekEndDate;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($biWeekEndDate, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillWeeklyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        for ($date=$startEndDate['endDate']; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 weeks"))) {
+            $weekEndDate = date('Y-m-d', strtotime('next sunday', strtotime($date)));
+            if (!empty($responseData[$keys[0]]) && !in_array($weekEndDate, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $weekEndDate;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($weekEndDate, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillDailyMissingData($responseData, $startEndDate) {
+        $inc = 0;
+        $keys = array_keys($responseData);
+        for ($date=$startEndDate['endDate']; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 days"))) {
+            if (!empty($responseData[$keys[0]]) && !in_array($date, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $date;
+                $response[$keys[1]][$inc] = 0;
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = 0;
+                }
+            } else if (!empty($responseData[$keys[0]])) {
+                $key = array_search ($date, $responseData[$keys[0]]);
+                $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
+                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $inc++;
+        }
+        $response[$keys[0]] = array_reverse($response[$keys[0]]);
+        $response[$keys[1]] = array_reverse($response[$keys[1]]);
+        if (!empty($keys[2])) {
+            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        return $response;
+    }
+
+    private function fillMissingData($responseData, $startEndDate, $duration) {
+        $response = array();
+        $fillFunction = "fill".$duration."MissingData";
+        $response = $this->$fillFunction($responseData, $startEndDate);
+        return $response;
+    }
+
+    public function getComplianceTrendData($functionName, $duration, $organizationIdsList=array(), $userIdsList=array()) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['compliance'][] = $row->compliance;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+        }
+        if (!empty($responseData['date'])) {
+            $response['date'] = $responseData['date'];
+        }
+        if (!empty($responseData['compliance'])) {
+            $response['compliance']['Organization'] = $responseData['compliance'];
+        }
+        return $response;
+    }
+
+    public function getUserVSOrganizationComplianceTrendData($functionName, $duration, $organizationIdsList=array(), $userIdsList=array()) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+
+        $userData = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], array(), null, $userIdsList);
+        if (!empty($userData)) {
+            foreach ($userData as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['compliance'][] = $row->compliance;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+            if (!empty($responseData['date'])) {
+                $response['date'] = $responseData['date'];
+            }
+            if (!empty($responseData['compliance'])) {
+                $response['compliance']['User'] = $responseData['compliance'];
+            }
+        }
+
+        $organizationData = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, null);
+        if (!empty($organizationData)) {
+            $responseData = array();
+            foreach ($organizationData as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['compliance'][] = $row->compliance;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+            if (!empty($responseData['compliance'])) {
+                $response['compliance']['Organization'] = $responseData['compliance'];
+            }
+            if (empty($response['date'])) {
+                $response['date'] = $responseData['date'];
+            }
+        }
+        return $response;
+    }
+}

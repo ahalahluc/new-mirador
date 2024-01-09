@@ -1,0 +1,5 @@
+name,device_id,serial_number,model,description,dispenser_group
+disupload1,AB:CD:12:34:E5:A6,123456,Gen-1,disupload1,Group 1
+disupload2,AB:CD:12:34:E5:A7,,Guardian AP,disupload2,
+disupload3,AB:CD:12:34:E1:F5,102030,,disupload3,
+disupload4,AB:CD:12:B4:D5:E6,789456,,disupload4,

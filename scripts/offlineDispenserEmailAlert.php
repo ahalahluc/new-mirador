@@ -1,0 +1,48 @@
+<?php
+ini_set('memory_limit', '-1');
+include_once dirname(dirname(__FILE__)).'/admin/conf/config.php';
+include_once(UTIL.'/dbUtil.php');
+#include_once(SERVICE.'/EmailService.php');
+
+$con = DbUtil::connect();
+
+$currentDate = date('Y-m-d H:i:s');
+
+$deviceStatusQry = "SELECT d.id, d.mac_address, d.name, d.organization_id, o.email ";
+$deviceStatusQry .= " FROM dispenser d ";
+$deviceStatusQry .= " LEFT JOIN organization o ON o.id=d.organization_id ";
+$deviceStatusQry .= " LEFT JOIN dispenser_detail dd ON dd.dispenser_id=d.id ";
+$deviceStatusQry .= " WHERE (d.last_api_call_received<'".$currentDate."' - INTERVAL 2 HOUR)";
+$deviceStatusQry .= " AND d.is_deleted=0 AND dd.offline_dispenser_notification=0 ";
+$deviceStatusQry .= " AND d.status IN ('Approved', 'Approval Pending') ";
+
+$emailData = new stdClass();
+$emailData->subject = "Mirador Alert – Dispenser Offline";
+$emailData->from = "info@miradorhealth.com";
+
+$message = "We have received an alert for the following device:<br><br>";
+$message .= "Name: ##NAME##<br>";
+$message .= "ID: ##MACADDRESS##<br>";
+$message .= "This is an indicator that the dispenser has been offline for 2 hours. Dispensers communicate to the system hourly, so missing two scheduled check-ins might mean that the dispenser has lost connection to the network or needs battery replacements. Details on dispenser status can be found on the Dispensers page in the web app.<br><br>";
+$message .= "If the dispenser disconnection is expected behavior - for example a power outage has affected your area - you can disregard this message. However, if you are unable to bring this dispenser back online please feel free to contact us at support@miradorhealth.com for additional assistance.<br><br>";
+$message .= "Warm Regards,<br>The Mirador Team";
+
+if ($res = $con->query($deviceStatusQry)) {
+    while ($rec = $res->fetch_assoc()) {
+        $emailMessage = str_replace('##NAME##', $rec['name'], $message);
+        $emailMessage = str_replace('##MACADDRESS##', $rec['mac_address'], $emailMessage);
+        $emailData->message = $emailMessage;
+        $emailData->to = "support@miradorhealth.com";//$rec['email'];
+        //$mailSend = new EmailService().sendMail($emailData);
+        $mailSend = array('code'=>202);
+
+        if ($mailSend['code'] == 202) {
+            $updateQry = "update dispenser_detail set offline_dispenser_notification=1 where dispenser_id=".$rec['id'];
+            $updateRes = $con->query($updateQry);
+            $offlineHistoryQry = "insert into dispenser_history(`dispenser_id`, `status`, `created_at`) values (".$rec['id'].", 0,'".$currentDate."')";
+            $offlineHistoryRes = $con->query($offlineHistoryQry);
+        }
+    }
+}
+echo "Offline Dispenser Script Run Successfully - ".$currentDate.PHP_EOL;
+?>

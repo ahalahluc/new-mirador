@@ -12,10 +12,10 @@ class EventService extends DeviceService {
         return $this->getMissedCounter($dispenserGroupId);
     }
 
-    private function logDispenserHistory($dispenser, $statusData) {
+    private function logDispenserHistory($dispenser, $statusData, $dispenserTime) {
         $dispenserHistory = $this->getActiveDispenserHistory($dispenser->id);
         if (!$dispenserHistory)
-            $this->createDispenserHistory($dispenser, $statusData);
+            $this->createDispenserHistory($dispenser, $statusData, $dispenserTime);
     }
 
     private function getCheckingInTags($dispenserConfiguration, $statusData, $threshold) {
@@ -250,12 +250,13 @@ class EventService extends DeviceService {
             $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
             $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
             $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
-            $this->logDispenserHistory($dispenser, $statusData);
+            $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
             $response['update_available'] = $dispenser->isUpdateAvailable();
             if (isset($batteryStatus))
                 $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
 
             $this->updateSignoflife($dispenser, $dispenserTime);
+            $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
         }
         $this->updateLastApiCall($dispenser, $dispenserTime);
         return $response;
@@ -284,9 +285,10 @@ class EventService extends DeviceService {
             $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
             $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
             $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
-            $this->logDispenserHistory($dispenser, $statusData);
+            $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
             $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
             $this->unsetSignoflife($dispenser);
+            $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
             $response['update_available'] = $dispenser->isUpdateAvailable();
             if (isset($batteryStatus))
                 $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
@@ -323,9 +325,10 @@ class EventService extends DeviceService {
             $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activationNumbers, $activations, $dispenserModelDetails);
             $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
             $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
-            $this->logDispenserHistory($dispenser, $statusData);
+            $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
             $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
             $this->unsetSignoflife($dispenser);
+            $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
             $response['update_available'] = $dispenser->isUpdateAvailable();
             if (isset($batteryStatus))
                 $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);

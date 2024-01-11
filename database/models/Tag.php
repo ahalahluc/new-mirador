@@ -6,7 +6,7 @@ class Tag extends BaseModel {
 
     public static $tableName = 'tag';
     public static $fieldMap = array('id'=>'id', 'macAddress'=>'mac_address', 'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
-        'departmentId'=>'department_id', 'userId'=>'user_id', 'userName'=>'user_name', 'assignedDate'=>'assigned_date', 'bleBadge'=>'ble_badge',
+        'userId'=>'user_id', 'userName'=>'user_name', 'assignedDate'=>'assigned_date', 'bleBadge'=>'ble_badge',
         'major'=>'major', 'minor'=>'minor', 'activationDate'=>'activation_date', 'lifespan'=>'lifespan', 'isActive'=>'is_active', 'isDeleted'=>'is_deleted',
         'lastApiCallReceived'=>'last_api_call_received', 'emailNotification'=>'email_notification', 'createdBy'=>'created_by', 'createdAt'=>'created_at',
         'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
@@ -32,10 +32,6 @@ class Tag extends BaseModel {
     *@var $organizationId
     **/
     var $organizationId;
-    /**
-    *@var $departmentId
-    **/
-    var $departmentId;
     /**
     *@var $userId
     **/
@@ -141,8 +137,7 @@ class Tag extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "select t.id, t.mac_address, t.name, t.description,";
-            $sql .= " o.name as organization_id, dept.name as department_id,";
+            $sql = "select t.id, t.mac_address, t.name, t.description, o.name as organization_id,";
             $sql .= " t.user_id, CONCAT(u.first_name, ' ', u.last_name) as user_name, t.assigned_date, t.ble_badge,";
             $sql .= " t.major, t.minor, t.activation_date, t.lifespan,";
             $sql .= " CASE WHEN t.is_active=0 THEN 'Inactive' WHEN t.is_active=1 THEN 'Active' END AS is_active,";
@@ -153,7 +148,6 @@ class Tag extends BaseModel {
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, t.modified_at";
             $sql .= " from ".Tag::$tableName." t";
             $sql .= " LEFT JOIN organization o ON o.id=t.organization_id";
-            $sql .= " LEFT JOIN department dept ON dept.id=t.department_id";
             $sql .= " LEFT JOIN user u ON u.id=t.user_id";
             $sql .= " LEFT JOIN user c ON c.id=t.created_by";
             $sql .= " LEFT JOIN user m ON m.id=t.modified_by";
@@ -176,8 +170,7 @@ class Tag extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "select t.id, t.mac_address, t.name, t.description,";
-            $sql .= " o.name as organization_id, dept.name as department_id,";
+            $sql = "select t.id, t.mac_address, t.name, t.description, o.name as organization_id,";
             $sql .= " t.user_id, CONCAT(u.first_name, ' ', u.last_name) as user_name, t.assigned_date, t.ble_badge,";
             $sql .= " t.major, t.minor, t.activation_date, t.lifespan,";
             $sql .= " CASE WHEN t.is_active=0 THEN 'Inactive' WHEN t.is_active=1 THEN 'Active' END AS is_active,";
@@ -188,7 +181,6 @@ class Tag extends BaseModel {
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, t.modified_at";
             $sql .= " from ".Tag::$tableName." t";
             $sql .= " LEFT JOIN organization o ON o.id=t.organization_id";
-            $sql .= " LEFT JOIN department dept ON dept.id=t.department_id";
             $sql .= " LEFT JOIN user u ON u.id=t.user_id";
             $sql .= " LEFT JOIN user c ON c.id=t.created_by";
             $sql .= " LEFT JOIN user m ON m.id=t.modified_by";
@@ -214,7 +206,7 @@ class Tag extends BaseModel {
 
     public static function updateByField($listValues, $conditionalField, $updateFields) {
         $conn = DbUtil::connect();
-        $updateFieldMapping = array("update_organization_id"=>"organization_id", "update_department_id"=>"department_id", "update_status"=>"is_active");
+        $updateFieldMapping = array("updateorganization_id"=>"organization_id", "update_status"=>"is_active");
 
         $sql = "UPDATE ".self::$tableName." set ";
         foreach ($updateFields as $key=>$value) {

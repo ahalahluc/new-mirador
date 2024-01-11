@@ -98,8 +98,10 @@ abstract class BaseController {
         if (!empty($data['message']) && !empty($this->messages[$data['message']])) {
             $data['message'] = $this->messages[$data['message']];
         }
+        $jsonData = json_encode($data);
         header("HTTP/1.1 " . $statusCode . " " . $this->_requestStatus($statusCode));
-        return json_encode($data);
+        header("Content-Length: ".strlen($jsonData));
+        return $jsonData;
     }
 
     private function isSanitizationEvent() {

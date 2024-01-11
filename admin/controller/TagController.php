@@ -17,8 +17,7 @@ class TagController extends BulkActionController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT tag.id, tag.mac_address, tag.name, tag.description,";
-        $sql .= " o.id AS org_id, o.name AS organization_id, dept.name AS department_id,";
+        $sql = "SELECT tag.id, tag.mac_address, tag.name, tag.description, o.id AS org_id, o.name AS organization_id,";
         $sql .= " tag.user_id, CONCAT(u.first_name, ' ', u.last_name) AS user_name, tag.ble_badge,";
         $sql .= " tag.major, tag.minor, tag.activation_date, tag.lifespan, tag.last_api_call_received,";
         $sql .= " CASE WHEN tag.is_active=0 THEN 'Inactive' WHEN tag.is_active=1 THEN 'Active' END AS is_active,";
@@ -28,7 +27,6 @@ class TagController extends BulkActionController {
         $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, tag.modified_at, da.check_in, da.check_out, da.dispenser_id, da.dispenser_name";
         $sql .= " FROM tag";
         $sql .= " LEFT JOIN organization o ON o.id=tag.organization_id";
-        $sql .= " LEFT JOIN department dept ON dept.id=tag.department_id";
         $sql .= " LEFT JOIN user u ON u.id=tag.user_id";
         $sql .= " LEFT JOIN user c ON c.id=tag.created_by";
         $sql .= " LEFT JOIN user m ON m.id=tag.modified_by";
@@ -56,7 +54,6 @@ class TagController extends BulkActionController {
             'macAddress' => array('Label'=>'Device ID', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'mac_address', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
-            'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL, 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'bleBadge' => array('Label'=>'Serial Number', 'Style'=>TEXTFIELD, 'dbFieldName'=>'ble_badge', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'userName' => array('Label'=>'Assigned User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'user_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'User', 'field'=>'user_id')),
             'checkIn' => array('Label'=>'Check In', 'Style'=>OPTIONS, 'dbFieldName'=>'check_in', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -98,15 +95,14 @@ class TagController extends BulkActionController {
 
     public function getBulkActionOptions() {
         return array(
-            'update_organization_department'=>array('Label'=>'Organization & Department', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'function'=>'getOrgDeptOptionHtml', 'checkRole'=>false),
+            'update_organization'=>array('Label'=>'Organization', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'function'=>'getOrgOptionHtml', 'checkRole'=>false),
             'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false)
         );
     }
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\')'),
-            'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
             'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS)
         );
     }
@@ -185,7 +181,6 @@ class TagController extends BulkActionController {
 
     private function handleBulkUpload($params, $files) {
         $organizationId = $params['uploadOrganizationId'];
-        $departmentId = $params['uploadDepartmentId'];
         if ($files['uploadFile']['error'] == 0) {
             $tmpName = $files['uploadFile']['tmp_name'];
             if (($handle = fopen($tmpName, 'r')) !== FALSE) {
@@ -210,7 +205,6 @@ class TagController extends BulkActionController {
                         $entity->isActive = (strtolower($data[7]) == 'active')?1:0;
                         $entity->lifespan = (!empty($data[8] && is_numeric($data[8]))?$data[8]:52);
                         $entity->organizationId = $organizationId;
-                        $entity->departmentId = $departmentId;
                         $entity = $this->updateEntityDates($entity);
                         $res = $entity->save();
                         $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $entity::class, $oldEntity, $entity);

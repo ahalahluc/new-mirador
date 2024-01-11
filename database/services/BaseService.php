@@ -2,6 +2,7 @@
 include_once dirname(dirname(__FILE__)).'/conf/config.php';
 include_once DB_MODEL.'BaseModel.php';
 include_once DB_MODEL.'ApiLog.php';
+include_once DB_MODEL.'DispenserHistory.php';
 
 abstract class BaseService {
 
@@ -146,6 +147,7 @@ abstract class BaseService {
         }
         return $ipaddress;
     }
+
     public function logApiCall($id, $url, $requestHeader, $request, $response) {
         try {
             $apiLog = new ApiLog;
@@ -160,6 +162,14 @@ abstract class BaseService {
         } catch (Exception $e) {
             // Do nothing
         }
+    }
+
+    public function createOnlineDispenserHistory($dispenserId, $dispenserTime) {
+        $dispenserHistory = new DispenserHistory();
+        $dispenserHistory->dispenserId = $dispenserId;
+        $dispenserHistory->status = 1;
+        $dispenserHistory->createdAt = $dispenserTime;
+        $dispenserHistory->save();
     }
 }
 ?>

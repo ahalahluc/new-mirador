@@ -17,7 +17,7 @@ class DispenserOfflineHistoryController extends ReportController {
         $sql .= " CASE WHEN dispenser_history.status=0 THEN 'OFFLINE' WHEN dispenser_history.status=1 THEN 'ONLINE' END AS status,";
         $sql .= " dispenser_history.created_at FROM dispenser_history";
         $sql .= " LEFT JOIN dispenser ON dispenser.id=dispenser_history.dispenser_id";
-        $sql .= " LEFT JOIN organization ON organization.id=dispenser.organization_id";
+        $sql .= " LEFT JOIN organization ON organization.id=dispenser.organization_id WHERE dispenser_history.status IS NOT NULL";
         return $sql;
     }
 

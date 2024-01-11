@@ -227,14 +227,13 @@ class DeviceService extends BaseService {
         return $liquidLevelStatus;
     }
 
-    protected function createDispenserHistory($dispenser, $statusData) {
+    protected function createDispenserHistory($dispenser, $statusData, $dispenserTime) {
         $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
         $dispenserHistory = new DispenserHistory();
         $dispenserHistory->dispenserId = $dispenser->id;
         $dispenserHistory->batteryVoltage = $batteryVoltage;
         $dispenserHistory->dispenseCount = $dispenser->sanitizationCounter;
-        $dispenserHistory->status = 1;
-        $dispenserHistory->createdAt = date('Y-m-d H:i:s');
+        $dispenserHistory->createdAt = $dispenserTime;
         $dispenserHistory->save();
     }
 
@@ -323,6 +322,14 @@ class DeviceService extends BaseService {
                 $signoflifeUpate->signOfLife = 0;
                 $signoflifeUpate->save();
             }
+        }
+    }
+
+    protected function updateOfflineDispenser($dispenserDetail, $dispenserTime) {
+        if ($dispenserDetail->offlineDispenserNotification == 1) {
+            $dispenserDetail->offlineDispenserNotification = 0;
+            $dispenserDetail->save();
+            $this->createOnlineDispenserHistory($dispenserDetail->dispenserId, $dispenserTime);
         }
     }
 }

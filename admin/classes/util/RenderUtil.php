@@ -398,6 +398,24 @@ class RenderUtil {
         return $htmlCode;
     }
 
+    public static function getOrgOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionOrganizationForm" name="bulkActionOrganizationForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="w-75">';
+        $htmlCode .= '<select name="updateorganization_id" id="updateorganization_id" class="mr-2 form-control float-left">';
+        $htmlCode .= '<option value="">Select Organization</option>';
+        $organizations = self::getOptionData($option['sql']);
+        foreach ($organizations as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionOrganizationForm\', \'updateOrganizationDepartment\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
     public static function getFirmwareOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionFirmwareForm" name="bulkActionFirmwareForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';

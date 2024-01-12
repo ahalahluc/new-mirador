@@ -64,7 +64,7 @@ class UnresponsiveUsersController extends ReportController {
             'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'organization.id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');'),
             'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'department.id', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
             'role'=>array('Label'=>'Role', 'dbFieldName'=>'user_role.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole())),
-            'usr_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'organization_id')),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'organization_id')),
         );
     }
 }

@@ -63,7 +63,8 @@ class DispenserEventHistoryController extends ReportController {
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenser(\'organization_id\', \'dispenser_id\')'),
+            'dispenser_id' => array('Label'=>'Device Name', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id'), 'dbFieldName'=>'dispenser.id'),
             'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
     }

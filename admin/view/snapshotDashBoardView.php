@@ -111,6 +111,13 @@ $(document).ready(function() {
 
     $('#filters #user_filter_container').removeClass('d-flex');
     $('#filters #user_filter_container').addClass('d-none');
+    $('#filters #user_filter_container').parent('div').addClass('mb-0');
+    $('#filters #dispensers_filter_container').removeClass('d-flex');
+    $('#filters #dispensers_filter_container').addClass('d-none');
+    $('#filters #dispensers_filter_container').parent('div').addClass('mb-0');
+    $('#filters #group_filter_container').removeClass('d-flex');
+    $('#filters #group_filter_container').addClass('d-none');
+    $('#filters #group_filter_container').parent('div').addClass('mb-0');
     $('.btn-secondary').addClass('d-none');
     $('#user_id').val(<?=$userId?>).change();
     $('#created_at').val(dateRange);

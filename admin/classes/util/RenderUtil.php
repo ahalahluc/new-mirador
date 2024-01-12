@@ -561,6 +561,9 @@ class RenderUtil {
                         list($startDate, $endDate) = explode(" - ", $requestData[$key]);
                         $sql.= " AND ".$fieldName." between '".$startDate." 00:00:00' and '".$endDate." 23:59:00' ";
                     } else {
+                        if ($key == 'is_compliant') {
+                            $sql .= " AND ".$tableName.".event!='Sanitized' ";
+                        }
                         $sql.= " AND ".$fieldName."='".$requestData[$key]."' ";
                     }
                 }

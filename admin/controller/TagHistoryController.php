@@ -60,6 +60,8 @@ class TagHistoryController extends ReportController {
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
             'dispenser_id'=>array('Label'=>'Dispensers', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
             'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
+            'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY),
+            'is_compliant' => array('Label'=>'Compliant', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
             'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
     }

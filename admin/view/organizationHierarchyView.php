@@ -122,10 +122,6 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
                                 </div>
                                 <hr>
                                 <div class="form-group">
-                                    <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>DispenserEventHistory')">Dispenser Event History Report</a>
-                                </div>
-                                <hr>
-                                <div class="form-group">
                                     <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>Sanitizations')">Sanitization Report</a>
                                 </div>
                                 <hr>
@@ -134,7 +130,7 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
                                 </div>
                                 <hr>
                                 <div class="form-group">
-                                    <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>TotalEvents')">Total Events Report</a>
+                                    <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>TagHistory')">Event History Report</a>
                                 </div>
                             </div>
                         </div>

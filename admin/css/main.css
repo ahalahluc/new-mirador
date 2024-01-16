@@ -141,6 +141,9 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
 .no-search .select2-search {
     display:none;
 }
+.select2-selection__clear {
+    margin-top: -2px;
+}
 
 .nofitication {
     position: fixed;

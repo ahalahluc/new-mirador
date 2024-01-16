@@ -2,7 +2,7 @@
 ini_set('memory_limit', '-1');
 include_once dirname(dirname(__FILE__)).'/admin/conf/config.php';
 include_once(UTIL.'/dbUtil.php');
-#include_once(SERVICE.'/EmailService.php');
+include_once(SERVICE.'/EmailService.php');
 
 $con = DbUtil::connect();
 
@@ -18,7 +18,9 @@ $deviceStatusQry .= " AND d.status IN ('Approved', 'Approval Pending') ";
 
 $emailData = new stdClass();
 $emailData->subject = "Mirador Alert – Dispenser Offline";
-$emailData->from = "info@miradorhealth.com";
+$emailData->from = FROM_EMAIL_ADDERSS;
+$emailData->fromName = EMAIL_FROM_NAME;
+$emailData->messageType = EMAIL_MESSAGE_TYPE;
 
 $message = "We have received an alert for the following device:<br><br>";
 $message .= "Name: ##NAME##<br>";
@@ -32,9 +34,10 @@ if ($res = $con->query($deviceStatusQry)) {
         $emailMessage = str_replace('##NAME##', $rec['name'], $message);
         $emailMessage = str_replace('##MACADDRESS##', $rec['mac_address'], $emailMessage);
         $emailData->message = $emailMessage;
-        $emailData->to = "support@miradorhealth.com";//$rec['email'];
-        //$mailSend = new EmailService().sendMail($emailData);
-        $mailSend = array('code'=>202);
+        $emailData->to = $rec['email'];
+        $emailData->toName = "";
+        $emailService = new EmailService();
+        $mailSend = $emailService->sendMail($emailData);
 
         if ($mailSend['code'] == 202) {
             $updateQry = "update dispenser_detail set offline_dispenser_notification=1 where dispenser_id=".$rec['id'];

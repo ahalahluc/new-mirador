@@ -147,6 +147,7 @@ if ($res = $con->query($qry)) {
             $guid = GUID();
             $userName = !empty($rec['admin_user_name'])?$rec['admin_user_name']:'';
             $emailData->to = $rec['email'];
+            $emailData->toName = $userName;
             $messageWithUser = str_replace("##ADMINUSERNAME##", $userName, $message);
             $emailData->message = str_replace("##GUID##", $guid, $messageWithUser);
             $emailService = new EmailService();

@@ -114,7 +114,7 @@ function addOrganizationDepartmentSection() {
     orgDeptSection += '<div class="col-5 col-sm-5 mr-2"></div>';
     orgDeptSection += '<div class="col-5 col-sm-5 mr-2">';
     orgDeptSection += '<select class="form-control searchableSelectClass required" id="'+deptId+'" name="departmentId[]">';
-    orgDeptSection += '<option value="">Select Department</option>';
+    orgDeptSection += '<option></option>';
     orgDeptSection += '</select></div>';
     orgDeptSection += '<button type="button" onclick="deleteOrganizationDepartmentSection('+counter+')" class="btn btn-tool"><i class="fas fa-times"></i></button></div>';
     $('#organizationDepartmentSelection').append(orgDeptSection);
@@ -125,8 +125,14 @@ function addOrganizationDepartmentSection() {
     $('#'+orgId).attr('onchange', 'setDepartment("'+orgId+'", "'+deptId+'")');
     $('#'+orgId).find('option:selected').removeAttr('selected data-select2-id');
 
-    $('#'+orgId).select2();
-    $('#'+deptId).select2();
+    $('#'+orgId).select2({
+        placeholder: "Select Organization",
+        allowClear: true
+    });
+    $('#'+deptId).select2({
+        placeholder: "Select Department",
+        allowClear: true
+    });
 }
 
 function deleteOrganizationDepartmentSection(counter) {

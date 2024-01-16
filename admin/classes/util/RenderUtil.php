@@ -149,9 +149,9 @@ class RenderUtil {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
                     
-                    $tag .= '<select class="form-control '.$searchableSelectClass.$requiredClass.'" id='.$componentName.' name='.$componentName.' '.$disabled.' '.$multiple.' '.$onChange.'>';
+                    $tag .= '<select class="form-control '.$searchableSelectClass.$requiredClass.'" id='.$componentName.' name='.$componentName.' '.$disabled.' '.$multiple.' '.$onChange.' placeholderName="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
-                        $tag .= '<option value="">Select '.self::getFieldLabelName($column).'</option>';
+                        $tag .= '<option></option>';
                         foreach ($options as $value=>$name){
                             $selected = "";
                             if (isset($entity->$key)) {
@@ -234,9 +234,9 @@ class RenderUtil {
             $onChange = 'onchange="setDepartment(\''.$organizationSelectId.'\', \''.$departmentSelectId.'\')"';
             $tag .= '<div class="row p-0 col-12 col-sm-12 mb-2" id="orgDeptSection'.$i.'">';
             $tag .= '<div class="col-5 col-sm-5 mr-2">';
-            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$organizationSelectId.' name="organizationId[]" '.$onChange.'>';
+            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$organizationSelectId.' name="organizationId[]" '.$onChange.' placeholderName="'.self::getFieldLabelName($column).'">';
             if (!empty($options)) {
-                $tag .= '<option value="">Select '.self::getFieldLabelName($column).'</option>';
+                $tag .= '<option></option>';
                 foreach ($options as $value=>$name){
                     $selected = "";
                     if ($organization == $name) {
@@ -248,9 +248,9 @@ class RenderUtil {
             $tag .= '</select>';
             $tag .= '</div>';
             $tag .= '<div class="col-5 col-sm-5">';
-            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$departmentSelectId.' name="departmentId[]">';
+            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$departmentSelectId.' name="departmentId[]" placeholderName="Department">';
             $departmentOptions = self::getOptionData("select d.`id` as value, d.`name` as name from department d left join organization o on o.id=d.organization_id where o.name='".$organization."' and d.is_deleted=0");
-            $tag .= '<option value="">Select Department</option>';
+            $tag .= '<option></option>';
             if (!empty($departmentOptions)) {
                 foreach ($departmentOptions as $value=>$name){
                     $selected = "";
@@ -319,9 +319,9 @@ class RenderUtil {
                     if (!empty($column['onChange'])) {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
-                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.'>';
+                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' placeholderName="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
-                        $tag .= '<option value="">Select '.self::getFieldLabelName($column["Label"]).'</option>';
+                        $tag .= '<option></option>';
                         foreach ($options as $value=>$name){
                             $tag .= '<option value="'.$value.'" >'.$name.'</option>';
                         }

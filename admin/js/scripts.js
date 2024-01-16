@@ -834,7 +834,10 @@ $(document).ready(function() {
     allDropdowns.each(function(){
         if (this.id) {
             searchableSelectDropDowns.push(this.id);
-            $("select#"+this.id).select2();
+            $("select#"+this.id).select2({
+                placeholder: "Select "+$(this).attr('placeholderName'),
+                allowClear: true
+            });
             if (this.id.indexOf("dashboardOrganizationFilter") !== -1 || this.id.indexOf("dashboardUserRoleFilter") !== -1 || this.id.indexOf("dashboardDuration") !== -1) {
                 $("select#"+this.id).next("span").css("min-width", "12rem");
             } else {
@@ -848,7 +851,9 @@ $(document).ready(function() {
     dropdowns.each(function() {
         if (this.id && searchableSelectDropDowns.indexOf(this.id) === -1) {
             $("select#"+this.id).select2({
-                dropdownCssClass: 'no-search'
+                dropdownCssClass: 'no-search',
+                placeholder: "Select "+$(this).attr('placeholderName'),
+                allowClear: true
             });
             if (this.id in selectWidth) {
                 $("select#"+this.id).next("span").css("width", selectWidth[this.id]);

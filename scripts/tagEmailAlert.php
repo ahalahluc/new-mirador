@@ -5,6 +5,7 @@ include_once (UTIL.'dbUtil.php');
 require_once (SERVICE.'EmailService.php');
 
 $con = DbUtil::connect();
+$currentDate = date('Y-m-d H:i:s');
 
 $tagListQry = "select GROUP_CONCAT(tag.id) as ids, GROUP_CONCAT(tag.mac_address) as mac_addresses, GROUP_CONCAT(tag.name) as names, o.id as organization_id, o.name as organization_name, o.email ";
 $tagListQry .= "FROM tag, organization o where tag.organization_id=o.id and tag.email_notification=0 and tag.is_active=1 and ";
@@ -34,6 +35,7 @@ if ($tagListRes = $con->query($tagListQry)) {
 
         $emailData = new stdClass();
         $emailData->to = $tagListRec['email'];
+        $emailData->toName = "";
         $emailData->from = FROM_EMAIL_ADDERSS;
         $emailData->fromName = EMAIL_FROM_NAME;
         $emailData->subject = "Mirador Alert – Tag Expiration Weekly Digest";
@@ -73,6 +75,7 @@ if ($tagListRes = $con->query($tagListQry)) {
 
         $emailData = new stdClass();
         $emailData->to = $tagListRec['email'];
+        $emailData->toName = "";
         $emailData->from = FROM_EMAIL_ADDERSS;
         $emailData->fromName = EMAIL_FROM_NAME;
         $emailData->subject = "Mirador Alert – Disabled Tags Weekly Digest";
@@ -88,4 +91,5 @@ if ($tagListRes = $con->query($tagListQry)) {
         }
     }
 }
+echo "Tag Email Alert Script Run Successfully - ".$currentDate.PHP_EOL;
 ?>

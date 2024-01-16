@@ -2,7 +2,7 @@
 ini_set('memory_limit', '-1');
 include_once dirname(dirname(__FILE__)).'/admin/conf/config.php';
 include_once(UTIL.'/dbUtil.php');
-#include_once(SERVICE.'/EmailService.php');
+include_once(SERVICE.'/EmailService.php');
 include_once(ROOT.'scripts/plugins/fpdf/fpdf.php');
 include_once(MODEL.'BaseModel.php');
 include_once(CONTROLLER.'BaseController.php');
@@ -43,7 +43,9 @@ $qry .= "WHERE ad.user_id=au.id AND ad.status=0 ORDER BY ad.created_at ASC limit
 
 $emailData = new stdClass();
 $emailData->subject = "Mirador Health - Your report is ready to download";
-$emailData->from = "info@miradorhealth.com";
+$emailData->from = FROM_EMAIL_ADDERSS;
+$emailData->fromName = EMAIL_FROM_NAME;
+$emailData->messageType = EMAIL_MESSAGE_TYPE;
 
 $message = "Hello ##ADMINUSERNAME##,<br><br>";
 $message .= "Your requested report export is now available. Please click the link below to download the file.<br><br>";
@@ -147,8 +149,8 @@ if ($res = $con->query($qry)) {
             $emailData->to = $rec['email'];
             $messageWithUser = str_replace("##ADMINUSERNAME##", $userName, $message);
             $emailData->message = str_replace("##GUID##", $guid, $messageWithUser);
-            //$mailSend = new EmailService().sendMail($emailData);
-            $mailSend = array('code'=>202);
+            $emailService = new EmailService();
+            $mailSend = $emailService->sendMail($emailData);
             if ($mailSend['code'] == 202) {
                 $updateQry = "update asynchronous_download set status=1, guid_code='".$guid."', file_name='".$fileName."', email_status=1 where id=".$rec['id'];
                 $updateRes = $con->query($updateQry);

@@ -295,7 +295,7 @@ class RenderUtil {
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-6" style="justify-content:left">'.$label.$prefix.' :&nbsp;</label>';
                     $tag .= '<div class="col-sm-6 p-0" style="float:left;">';
-                    $tag .= '<input class="form-control dateRangeInput " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;"/>';
+                    $tag .= '<input class="form-control dateRangeInput " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" />';
                     $tag .= '</div></div></div>';
                     break;
 

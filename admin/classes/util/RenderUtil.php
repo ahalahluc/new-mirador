@@ -275,12 +275,16 @@ class RenderUtil {
         $tag = '';
         $label = '';
         $prefix = '';
+        $disabled = '';
         if (is_array($column) && !empty($column)) {
             if (isset($column["Label"]) && !empty($column["Label"])) {
                 $label = $column["Label"];
             }
             if (isset($column['Required']) && !empty($column['Required']) && $column['Required'] == REQUIRED) {
                 $prefix = '<span class="text-danger"> * </span>';
+            }
+            if (isset($column['Enabled']) && $column['Enabled']==false) {
+                $disabled = 'disabled';
             }
             switch($column['Style']) {
                 case NONE:
@@ -319,7 +323,7 @@ class RenderUtil {
                     if (!empty($column['onChange'])) {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
-                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' placeholderName="'.self::getFieldLabelName($column).'">';
+                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholderName="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         $tag .= '<option></option>';
                         foreach ($options as $value=>$name){

@@ -21,8 +21,8 @@
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <label class="color-white">Organization&nbsp;&nbsp;</label>
                         <div style="width: 200px; margin-right: 10px;">
-                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard();">
-                                <option value="">Select Organization</option>
+                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard();" placeholdername="Organization">
+                                <option></option>
                                 <?php
                                 $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                                 foreach ($organizationList as $key=>$value) {

@@ -45,8 +45,8 @@
                             <a class="btn color-white" id="pdfPrint">PDF</a>
                             <a class="btn color-white" id="printbutton">Print</a>
                         </div>
-                        <div class="float-right h-100 d-flex float-right h-100 d-flex p-0" style="max-width: 150px;">
-                            <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>')">
+                        <div class="float-right h-100 d-flex float-right h-100 d-flex p-0" style="max-width: 250px;">
+                            <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>')" placeholdername="Duration">
                                 <option value="Monthly" selected="">Monthly</option>
                                 <option value="BiWeekly">Two Weeks</option>
                                 <option value="Weekly">Weekly</option>

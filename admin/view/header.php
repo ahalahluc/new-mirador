@@ -71,8 +71,8 @@ if ($userRole != 6) {
                         $userList = User::getOrganizationAdminUserList($_SESSION['user']->id);
                     ?>
                         <span class="nav-item dropdown mr-2">
-                            <select name="organizationUser" id="organizationUser" class="form-control" onchange="changeUserRole('organizationUser')" tabindex="-1" aria-hidden="true">
-                                <option value="">---- Change User Role ----</option>
+                            <select name="organizationUser" id="organizationUser" class="form-control" onchange="changeUserRole('organizationUser')" tabindex="-1" aria-hidden="true" placeholdername="User Role">
+                                <option></option>
                                 <?php foreach ($userList as $key=>$value) {
                                     $selected = "";
                                     if ($key == $_SESSION['userId']) {

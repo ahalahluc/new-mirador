@@ -73,8 +73,8 @@
                             <div class="card-header bg-color-teal">
                                 <h3 class="btn card-title pl-0 color-white">Critical Refill Alerts By Department</h3>
                                 <div class="col-12 col-md-5 col-lg-3 float-right">
-                                    <select id="graphOrgId" name="graphOrgId" onchange="dispensersDashboardRefreshCharts()">
-                                        <option value="">Select Organization</option>
+                                    <select id="graphOrgId" name="graphOrgId" onchange="dispensersDashboardRefreshCharts()" placeholdername="Organization">
+                                        <option></option>
                                         <?php foreach ($organizationDropDownList as $id=>$name) {
                                             $selected = "";
                                             if ($id == $_SESSION['organizationId']) {

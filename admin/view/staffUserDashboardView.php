@@ -4,8 +4,10 @@
                     <div class="col-6 col-sm-6 col-md-4">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Compliance Average Last 30 Days</p>
+                                </div>
                                 <h3 id="monthToDateCompliance" class="m-0"><?=$dashboardController->getMonthToDateCompliance(array($user->id));?>%</h3>
-                                <p class="m-0">Compliance Average Last 30 Days</p>
                             </div>
                         </div>
                     </div>
@@ -13,8 +15,10 @@
                     <div class="col-6 col-sm-6 col-md-4">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Dispense Events Last 30 Days</p>
+                                </div>
                                 <h3 id="totalSanitization" class="m-0"><?=$dashboardController->getMonthlySanitizationCount(array($user->id));?></h3>
-                                <p class="m-0">Dispense Events Last 30 Days</p>
                             </div>
                         </div>
                     </div>
@@ -22,8 +26,10 @@
                     <div class="col-6 col-sm-6 col-md-4">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Missed Opportunities Last 30 Days</p>
+                                </div>
                                 <h3 id="totalMissedOpportunities" class="m-0"><?=$dashboardController->getMonthlyMissedOpportunitiesCount(array($user->id));?></h3>
-                                <p class="m-0">Missed Opportunities Last 30 Days</p>
                             </div>
                         </div>
                     </div>

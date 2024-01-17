@@ -14,8 +14,10 @@
                     <div class="col-6 col-sm-6 col-md-4">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Compliance Average Last 30 Days</p>
+                                </div>
                                 <h3 id="compliance" class="m-0"><?=$staffController->getMonthToDateCompliance()?></h3>
-                                <p class="m-0">Compliance Average Last 30 Days</p>
                             </div>
                         </div>
                     </div>
@@ -23,17 +25,20 @@
                     <div class="col-6 col-sm-6 col-md-4">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Active Users</p>
+                                </div>
                                 <h3 id="activeUsers" class="m-0"><?=$staffController->getActiveUsersCount()?></h3>
-                                <p class="m-0">Active Users</p>
-                                <p class="staff-blank-p">&nbsp;</p>
                             </div>
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-4">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Unresponsive Users</p>
+                                </div>
                                 <h3 id="unresponsiveUsers" class="m-0"><?=$staffController->getWeeklyUnresponsiveUsersCount()?></h3>
-                                <p class="m-0">Unresponsive Users</p>
                             </div>
                         </div>
                     </div>

@@ -71,7 +71,12 @@ class DispenserService extends DeviceService {
         if ($dispenserWifiSetting) {
             $wifiSetting['ssid'] = $dispenserWifiSetting->ssid;
             $wifiSetting['password'] = $dispenserWifiSetting->password;
-            $wifiSetting['switch_now'] = ($switchNow)?'Yes':'No';
+            $wifiSetting['country_code'] = $dispenserWifiSetting->countryCode;
+            $wifiSetting['auth_mode'] = $dispenserWifiSetting->authMode;
+            $wifiSetting['encryption'] = $dispenserWifiSetting->encryption;
+            $wifiSetting['pmf'] = $dispenserWifiSetting->protectedManagementFrame;
+            $wifiSetting['hidden'] = ($dispenserWifiSetting->hidden)?true:false;
+            $wifiSetting['switch_now'] = ($switchNow)?true:false;
         } else {
             $wifiSetting['message'] = 'Invalid Wi-Fi Setting id';
         }

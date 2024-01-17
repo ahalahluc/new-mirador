@@ -835,7 +835,7 @@ $(document).ready(function() {
         if (this.id) {
             searchableSelectDropDowns.push(this.id);
             $("select#"+this.id).select2({
-                placeholder: "Select "+$(this).attr('placeholderName'),
+                placeholder: "Select "+$(this).attr('placeholdername'),
                 allowClear: true
             });
             if (this.id.indexOf("dashboardOrganizationFilter") !== -1 || this.id.indexOf("dashboardUserRoleFilter") !== -1 || this.id.indexOf("dashboardDuration") !== -1) {
@@ -852,7 +852,7 @@ $(document).ready(function() {
         if (this.id && searchableSelectDropDowns.indexOf(this.id) === -1) {
             $("select#"+this.id).select2({
                 dropdownCssClass: 'no-search',
-                placeholder: "Select "+$(this).attr('placeholderName'),
+                placeholder: "Select "+$(this).attr('placeholdername'),
                 allowClear: true
             });
             if (this.id in selectWidth) {

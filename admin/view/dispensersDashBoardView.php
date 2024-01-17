@@ -25,32 +25,40 @@
                     <div class="col-6 col-sm-6 col-md-3">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
-                                <h3 id="activeDispensers" class="m-0"><?=$dispensersController->getActiveDeviceCount(); ?></h3>
-                                <p class="m-0">Active Dispensers</p>
+                                <div class="dispensers-dashboard-cards">
+                                    <p class="m-0">Active Dispensers</p>
+                                </div>
+                                <h3 id="activeDispensers"><?=$dispensersController->getActiveDeviceCount(); ?></h3>
                             </div>
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-3">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
-                                <h3 id="dispenseCount" class="m-0"><?=$dashboardController->getOfflineDeviceCount(); ?></h3>
-                                <p class="m-0">Offline Dispensers</p>
+                                <div class="dispensers-dashboard-cards">
+                                    <p class="m-0">Offline Dispensers</p>
+                                </div>
+                                <h3 id="dispenseCount"><?=$dashboardController->getOfflineDeviceCount(); ?></h3>
                             </div>
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-3">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
-                                <h3 id="hourlyDispenses" class="m-0"><?=$dashboardController->getLowBatteryCount(); ?></h3>
-                                <p class="m-0">Dispensers Critical Battery</p>
+                                <div class="dispensers-dashboard-cards">
+                                    <p class="m-0">Dispensers Critical Battery</p>
+                                </div>
+                                <h3 id="hourlyDispenses"><?=$dashboardController->getLowBatteryCount(); ?></h3>
                             </div>
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-3">
                         <div class="small-box bg-color-teal color-white text-center">
                             <div class="inner">
-                                <h3 id="hourlyDispenses" class="m-0"><?=$dashboardController->getLowLiquidLevel2Count(); ?></h3>
-                                <p class="m-0">Dispensers Critical Liquid</p>
+                                <div class="dispensers-dashboard-cards">
+                                    <p class="m-0">Dispensers Critical Liquid</p>
+                                </div>
+                                <h3 id="hourlyDispenses"><?=$dashboardController->getLowLiquidLevel2Count(); ?></h3>
                             </div>
                         </div>
                     </div>

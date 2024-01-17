@@ -402,9 +402,6 @@ div.DTCR_pointer {
 .dataTableContent {
     width: 87%;
 }
-.small-box > .inner {
-    height: 115px;
-}
 .dropdown-item:active {
     color: #212529;
     text-decoration: unset;
@@ -474,9 +471,6 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboardBox {
         width: 25%;
     }
-    .dashboardBox .inner {
-        height: 125px;
-    }
     #missedOpportunitiesBreakupByDepartment {
         max-height: 70%;
         max-width: 70%;
@@ -495,9 +489,6 @@ body:not(.layout-fixed) .main-sidebar {
     }
     .filterClass {
         padding-right: unset;
-    }
-    .dashboardBox .inner {
-        height: 136px;
     }
     #missedOpportunitiesBreakupByDepartment {
         max-height: 50%;
@@ -521,9 +512,6 @@ body:not(.layout-fixed) .main-sidebar {
     #related-search-result {
         width: 30%;
     }
-    .small-box > .inner {
-        height: 130px;
-    }
     .filterClass {
         padding-right: 2rem;
     }
@@ -542,9 +530,6 @@ body:not(.layout-fixed) .main-sidebar {
 @media screen and (min-width: 1200px) {
     #related-search-result {
         width: 20%;
-    }
-    .small-box > .inner {
-        height: 115px;
     }
     #dispenserDashboardView #relatedRecordsSection, #eventDashboardView #relatedRecordsSection {
         padding-left: 11px;
@@ -578,9 +563,6 @@ body:not(.layout-fixed) .main-sidebar {
     .chart-legend ul {
         font-size: 0.8rem;
     }
-    .small-box > .inner {
-        height: unset;
-    }
     .dashboardBox {
         width: 50%;
     }
@@ -598,22 +580,67 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 
-.display-blank-p {
-    display: none;
+.dashboard-cards {
+    height: 53px;
 }
-@media screen and (min-width: 425px) and (max-width: 576px) {
-    .display-blank-p {
-        display: block;
-        margin-bottom: 0px;
+.dispensers-dashboard-cards, .events-dashboard-cards, .staff-dashboard-cards {
+    height: 29px;
+}
+@media screen and (max-width: 1370px) {
+    .dashboard-cards {
+        height: 77px;
     }
 }
-
-.staff-blank-p {
-    display: none;
+@media screen and (max-width: 991px) {
+    .dashboard-cards, .dispensers-dashboard-cards, .events-dashboard-cards {
+        height: 53px;
+    }
 }
-@media screen and (max-width: 495px) {
-    .staff-blank-p {
-        display: block;
-        margin-bottom: 0px;
+@media screen and (max-width: 910px) {
+    .staff-dashboard-cards {
+        height: 53px;
+    }
+}
+@media screen and (max-width: 802px) {
+    .dashboard-cards {
+        height: 77px;
+    }
+}
+@media screen and (max-width: 767px) {
+    .dashboard-cards {
+        height: 41px;
+    }
+    .dispensers-dashboard-cards, .events-dashboard-cards, .staff-dashboard-cards {
+        height: 23px;
+    }
+}
+@media screen and (max-width: 649px) {
+    .dashboard-cards {
+        height: 59px;
+    }
+}
+@media screen and (max-width: 576px) {
+    .dashboard-cards, .events-dashboard-cards {
+        height: 41px;
+    }
+}
+@media screen and (max-width: 500px) {
+    .staff-dashboard-cards {
+        height: 41px;
+    }
+}
+@media screen and (max-width: 420px) {
+    .dispensers-dashboard-cards {
+        height: 41px;
+    }
+}
+@media screen and (max-width: 361px) {
+    .events-dashboard-cards {
+        height: 59px;
+    }
+}
+@media screen and (max-width: 349px) {
+    .dashboard-cards, .staff-dashboard-cards {
+        height: 59px;
     }
 }

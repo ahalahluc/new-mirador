@@ -149,7 +149,7 @@ class RenderUtil {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
                     
-                    $tag .= '<select class="form-control '.$searchableSelectClass.$requiredClass.'" id='.$componentName.' name='.$componentName.' '.$disabled.' '.$multiple.' '.$onChange.' placeholderName="'.self::getFieldLabelName($column).'">';
+                    $tag .= '<select class="form-control '.$searchableSelectClass.$requiredClass.'" id='.$componentName.' name='.$componentName.' '.$disabled.' '.$multiple.' '.$onChange.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         $tag .= '<option></option>';
                         foreach ($options as $value=>$name){
@@ -234,7 +234,7 @@ class RenderUtil {
             $onChange = 'onchange="setDepartment(\''.$organizationSelectId.'\', \''.$departmentSelectId.'\')"';
             $tag .= '<div class="row p-0 col-12 col-sm-12 mb-2" id="orgDeptSection'.$i.'">';
             $tag .= '<div class="col-5 col-sm-5 mr-2">';
-            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$organizationSelectId.' name="organizationId[]" '.$onChange.' placeholderName="'.self::getFieldLabelName($column).'">';
+            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$organizationSelectId.' name="organizationId[]" '.$onChange.' placeholdername="'.self::getFieldLabelName($column).'">';
             if (!empty($options)) {
                 $tag .= '<option></option>';
                 foreach ($options as $value=>$name){
@@ -248,7 +248,7 @@ class RenderUtil {
             $tag .= '</select>';
             $tag .= '</div>';
             $tag .= '<div class="col-5 col-sm-5">';
-            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$departmentSelectId.' name="departmentId[]" placeholderName="Department">';
+            $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$departmentSelectId.' name="departmentId[]" placeholdername="Department">';
             $departmentOptions = self::getOptionData("select d.`id` as value, d.`name` as name from department d left join organization o on o.id=d.organization_id where o.name='".$organization."' and d.is_deleted=0");
             $tag .= '<option></option>';
             if (!empty($departmentOptions)) {
@@ -323,7 +323,7 @@ class RenderUtil {
                     if (!empty($column['onChange'])) {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
-                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholderName="'.self::getFieldLabelName($column).'">';
+                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         $tag .= '<option></option>';
                         foreach ($options as $value=>$name){
@@ -361,8 +361,8 @@ class RenderUtil {
         if (!empty($bulkActionOptions) && $roleId>0) {
             $htmlCode .= '<input type="hidden" id="type" name="type" value="'.$type.'">';
             $htmlCode .= '<div id="bulk_action_section" class="row form-group" style="display: none; padding: 0 7.5px;">';
-            $htmlCode .= '<select name="update_action" id="update_action" class="w-25 mr-2 form-control float-left" onchange=\'changeBulkActionOption('.json_encode($bulkActionOptions).')\'>';
-            $htmlCode .= '<option value="">Bulk Action</option>';
+            $htmlCode .= '<select name="update_action" id="update_action" class="w-25 mr-2 form-control float-left" onchange=\'changeBulkActionOption('.json_encode($bulkActionOptions).')\' placeholdername="Bulk Action">';
+            $htmlCode .= '<option></option>';
             foreach ($bulkActionOptions as $key=>$value) {
                 if (isset($value['checkRole']) && (($value['checkRole'] && $roleId<=2) || !$value['checkRole'])) {
                     $htmlCode .= '<option value="'.$key.'">'.$value['Label'].'</option>';
@@ -385,15 +385,15 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionOrganizationForm" name="bulkActionOrganizationForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_organization_id" id="update_organization_id" class="w-50 mr-2 form-control float-left" onchange="setDepartment(\'update_organization_id\', \'update_department_id\')">';
-        $htmlCode .= '<option value="">Select Organization</option>';
+        $htmlCode .= '<select name="update_organization_id" id="update_organization_id" class="w-50 mr-2 form-control float-left" onchange="setDepartment(\'update_organization_id\', \'update_department_id\')" placeholdername="Organization">';
+        $htmlCode .= '<option></option>';
         $organizations = self::getOptionData($option['sql']);
         foreach ($organizations as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
         $htmlCode .= '</select>';
-        $htmlCode .= '<select name="update_department_id" id="update_department_id" class="w-50 form-control float-left">';
-        $htmlCode .= '<option value="">Select Department</option>';
+        $htmlCode .= '<select name="update_department_id" id="update_department_id" class="w-50 form-control float-left" placeholdername="Department">';
+        $htmlCode .= '<option></option>';
         $htmlCode .= '</select>';
         $htmlCode .= '</div>';
         $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionOrganizationForm\', \'updateOrganizationDepartment\')">Submit</a></div>';
@@ -406,8 +406,8 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionOrganizationForm" name="bulkActionOrganizationForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="updateorganization_id" id="updateorganization_id" class="mr-2 form-control float-left">';
-        $htmlCode .= '<option value="">Select Organization</option>';
+        $htmlCode .= '<select name="updateorganization_id" id="updateorganization_id" class="mr-2 form-control float-left" placeholdername="Organization">';
+        $htmlCode .= '<option></option>';
         $organizations = self::getOptionData($option['sql']);
         foreach ($organizations as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
@@ -424,8 +424,8 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionFirmwareForm" name="bulkActionFirmwareForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_firware_id" id="update_firware_id" class="w-50 mr-2 form-control float-left">';
-        $htmlCode .= '<option value="">Select RTOS Firmware</option>';
+        $htmlCode .= '<select name="update_firware_id" id="update_firware_id" class="w-50 mr-2 form-control float-left" placeholdername="RTOS Firmware">';
+        $htmlCode .= '<option></option>';
         $otaFirmware = self::getOptionData($option['sql']);
         foreach ($otaFirmware as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
@@ -447,8 +447,8 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionBleFirmwareForm" name="bulkActionBleFirmwareForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_ble_firware_id" id="update_ble_firware_id" class="w-50 mr-2 form-control float-left">';
-        $htmlCode .= '<option value="">Select BLE Firmware</option>';
+        $htmlCode .= '<select name="update_ble_firware_id" id="update_ble_firware_id" class="w-50 mr-2 form-control float-left" placeholdername="BLE Firmware">';
+        $htmlCode .= '<option></option>';
         $otaFirmware = self::getOptionData($option['sql']);
         foreach ($otaFirmware as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
@@ -470,8 +470,8 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionConfigurationForm" name="bulkActionConfigurationForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_configuration" id="update_configuration" class="w-50 mr-2 form-control float-left">';
-        $htmlCode .= '<option value="">Select Configuration</option>';
+        $htmlCode .= '<select name="update_configuration" id="update_configuration" class="w-50 mr-2 form-control float-left" placeholdername="Configuration">';
+        $htmlCode .= '<option></option>';
         $configurations = self::getOptionData($option['sql']);
         foreach ($configurations as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
@@ -488,8 +488,8 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionStatusForm" name="bulkActionStatusForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_status" id="update_status" class="w-50 mr-2 form-control float-left">';
-        $htmlCode .= '<option value="">Select Status</option>';
+        $htmlCode .= '<select name="update_status" id="update_status" class="w-50 mr-2 form-control float-left" placeholdername="Status">';
+        $htmlCode .= '<option></option>';
         foreach ($option['data'] as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
@@ -505,15 +505,15 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionWifiSettingForm" name="bulkActionWifiSettingForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_wifi_setting" id="update_wifi_setting" class="w-50 mr-2 form-control float-left">';
-        $htmlCode .= '<option value="">Select Wi-Fi Settings</option>';
+        $htmlCode .= '<select name="update_wifi_setting" id="update_wifi_setting" class="w-50 mr-2 form-control float-left" placeholdername="Wi-Fi Settings">';
+        $htmlCode .= '<option></option>';
         $wifiSettings = self::getOptionData($option['sql']);
         foreach ($wifiSettings as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
         $htmlCode .= '</select>';
-        $htmlCode .= '<select name="update_switchnow" id="update_switchnow" class="form-control ml-2" style="display: unset;">';
-        $htmlCode .= '<option value="">Switch Now</option>';
+        $htmlCode .= '<select name="update_switchnow" id="update_switchnow" class="form-control ml-2" style="display: unset;" placeholdername="Switch Now">';
+        $htmlCode .= '<option></option>';
         $htmlCode .= '<option value="0">No</option>';
         $htmlCode .= '<option value="1">Yes</option>';
         $htmlCode .= '</select>';
@@ -533,8 +533,8 @@ class RenderUtil {
         $htmlCode = '<form id="bulkActionDispenserGroupForm" name="bulkActionDispenserGroupForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_dispenser_group" id="update_dispenser_group" class="w-50 mr-2 form-control float-left">';
-        $htmlCode .= '<option value="">Select Dispenser Group</option>';
+        $htmlCode .= '<select name="update_dispenser_group" id="update_dispenser_group" class="w-50 mr-2 form-control float-left" placeholdername="Dispenser Group">';
+        $htmlCode .= '<option></option>';
         $dispenserGroups = self::getOptionData($option['sql']);
         foreach ($dispenserGroups as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';

@@ -50,8 +50,8 @@
                 <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto mr-md-3 col-12 col-md-auto px-0">
                     <label class="color-white col-6 col-md-auto px-0">Organization&nbsp;&nbsp;</label>
                     <div class="col-6 col-md-auto px-0">
-                        <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="setDispenserGroup('organizationId', 'dispenserRoomId'); refreshEventsDashboard();">
-                            <option value="">Select Organization</option>
+                        <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="setDispenserGroup('organizationId', 'dispenserRoomId'); refreshEventsDashboard();" placeholdername="Organization">
+                            <option></option>
                             <?php
                             $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                             foreach ($organizationList as $key=>$value) {
@@ -69,8 +69,8 @@
                 <div class="d-flex row align-items-baseline m-0 col-12 col-md-auto px-0">
                     <label class="color-white col-6 col-md-auto px-0">Group&nbsp;&nbsp;</label>
                     <div class="col-6 col-md-auto px-0">
-                        <select id="dispenserRoomId" name="dispenserRoomId" class="searchableSelectClass" onchange="refreshEventsDashboard()">
-                            <option value="">Select Group</option>
+                        <select id="dispenserRoomId" name="dispenserRoomId" class="searchableSelectClass" onchange="refreshEventsDashboard()" placeholdername="Group">
+                            <option></option>
                             <?php
                             $dispenserGroupList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id'));
                             foreach ($dispenserGroupList as $key=>$value) {

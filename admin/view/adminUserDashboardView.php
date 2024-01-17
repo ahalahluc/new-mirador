@@ -94,8 +94,8 @@
                         <div class="d-flex col-12 col-lg-8 row justify-content-lg-end">
                             <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-md-auto px-0">
                                 <div class="col-12 col-md-auto px-0">
-                                    <select id="dashboardOrganizationFilter" name="dashboardOrganizationFilter" class="searchableSelectClass col-12 col-sm-5" onchange="dashboardRefreshCharts()">
-                                        <option value="">Select Organization</option>
+                                    <select id="dashboardOrganizationFilter" name="dashboardOrganizationFilter" class="searchableSelectClass col-12 col-sm-5" onchange="dashboardRefreshCharts()" placeholdername="Organization">
+                                        <option></option>
                                         <?php
                                         $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                                         foreach ($organizationList as $key=>$value) {
@@ -108,8 +108,8 @@
 
                             <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-md-auto px-0">
                                 <div class="col-12 col-md-auto px-0">
-                                    <select id="dashboardUserRoleFilter" name="dashboardUserRoleFilter" class="searchableSelectClass col-12 col-sm-4" onchange="dashboardRefreshCharts()">
-                                        <option value="">Select User Role</option>
+                                    <select id="dashboardUserRoleFilter" name="dashboardUserRoleFilter" class="searchableSelectClass col-12 col-sm-4" onchange="dashboardRefreshCharts()" placeholdername="User Role">
+                                        <option></option>
                                         <?php
                                         $userTypeList = $dashboardController->getAllUserType();
                                         foreach ($userTypeList as $userType) {
@@ -122,7 +122,7 @@
 
                             <div class="d-flex row align-items-baseline m-0 col-12 col-md-auto px-0">
                                 <div class="col-12 col-md-auto px-0">
-                                    <select id="dashboardDuration" name="dashboardDuration" onchange="dashboardRefreshCharts()" class="col-12 col-sm-3">
+                                    <select id="dashboardDuration" name="dashboardDuration" onchange="dashboardRefreshCharts()" class="col-12 col-sm-3" placeholdername="Duration">
                                         <option value="Monthly" selected="">Monthly</option>
                                         <option value="BiWeekly">Two Weeks</option>
                                         <option value="Weekly">Weekly</option>

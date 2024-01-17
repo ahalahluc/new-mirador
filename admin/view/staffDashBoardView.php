@@ -53,8 +53,8 @@
                         <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto mr-md-3 col-12 col-md-auto px-0">
                             <label class="color-white col-6 col-md-auto px-0">Organization&nbsp;&nbsp;</label>
                             <div class="col-6 col-md-auto px-0">
-                                <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="setDepartment('organizationId', 'departmentId'); saffDashboardRefreshCharts();">
-                                    <option value="">Select Organization</option>
+                                <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="setDepartment('organizationId', 'departmentId'); saffDashboardRefreshCharts();" placeholdername="Organization">
+                                    <option></option>
                                     <?php
                                     $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                                     foreach ($organizationList as $key=>$value) {
@@ -72,8 +72,8 @@
                         <div class="d-flex row align-items-baseline m-0 col-12 col-md-auto px-0">
                             <label class="color-white col-6 col-md-auto px-0">Department&nbsp;&nbsp;</label>
                             <div class="col-6 col-md-auto px-0">
-                                <select id="departmentId" name="departmentId" class="searchableSelectClass" onchange="saffDashboardRefreshCharts();">
-                                    <option value="">Select Department</option>
+                                <select id="departmentId" name="departmentId" class="searchableSelectClass" onchange="saffDashboardRefreshCharts();" placeholdername="Department">
+                                    <option></option>
                                 </select>
                             </div>
                         </div>

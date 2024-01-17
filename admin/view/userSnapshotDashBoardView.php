@@ -27,8 +27,8 @@
                         <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto mr-md-3 col-12 col-md-auto px-0">
                             <label class="color-white col-6 col-md-auto px-0">User&nbsp;&nbsp;</label>
                             <div class="col-6 col-md-auto px-0">
-                                <select id="userId" name="userId" class="searchableSelectClass" onchange="refreshUserSnapshot()">
-                                    <option value="">Select User</option>
+                                <select id="userId" name="userId" class="searchableSelectClass" onchange="refreshUserSnapshot()" placeholdername="User">
+                                    <option></option>
                                     <?php
                                     $userList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'));
                                     foreach ($userList as $key=>$value) {
@@ -46,7 +46,7 @@
                         <div class="d-flex row align-items-baseline m-0 col-12 col-md-auto px-0">
                             <label class="color-white col-6 col-md-auto px-0">Date Range&nbsp;&nbsp;</label>
                             <div class="col-6 col-md-auto px-0">
-                                <select id="duration" name="duration" onchange="refreshUserSnapshot()">
+                                <select id="duration" name="duration" onchange="refreshUserSnapshot()" placeholdername="Duration">
                                     <option value="Monthly" selected="">Monthly</option>
                                     <option value="BiWeekly">Two Weeks</option>
                                     <option value="Weekly">Weekly</option>

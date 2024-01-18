@@ -17,7 +17,7 @@
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
                                 </div>
-                                <h3 id="compliance" class="m-0"><?=$staffController->getMonthToDateCompliance()?></h3>
+                                <h3 id="compliance" class="m-0"><?=$staffController->getMonthToDateCompliance()?>%</h3>
                             </div>
                         </div>
                     </div>

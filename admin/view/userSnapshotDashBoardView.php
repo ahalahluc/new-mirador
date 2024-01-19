@@ -23,10 +23,9 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row bg-color-teal m-0 mb-3 rounded-edges p-3">
-                    <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0">
-                        <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto mr-md-3 col-12 col-md-auto px-0">
-                            <label class="color-white col-6 col-md-auto px-0">User&nbsp;&nbsp;</label>
-                            <div class="col-6 col-md-auto px-0">
+                    <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto">
+                        <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
+                            <div class="col-11 col-md-auto px-0">
                                 <select id="userId" name="userId" class="searchableSelectClass" onchange="refreshUserSnapshot()" placeholdername="User">
                                     <option></option>
                                     <?php
@@ -43,9 +42,8 @@
                             </div>
                         </div>
 
-                        <div class="d-flex row align-items-baseline m-0 col-12 col-md-auto px-0">
-                            <label class="color-white col-6 col-md-auto px-0">Date Range&nbsp;&nbsp;</label>
-                            <div class="col-6 col-md-auto px-0">
+                        <div class="d-flex row align-items-baseline m-0 col-12 col-sm-6 col-md-auto px-0">
+                            <div class="col-11 col-md-auto px-0">
                                 <select id="duration" name="duration" onchange="refreshUserSnapshot()" placeholdername="Duration">
                                     <option value="Monthly" selected="">Monthly</option>
                                     <option value="BiWeekly">Two Weeks</option>

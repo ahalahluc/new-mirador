@@ -26,7 +26,7 @@ define('BATTERY_LEVEL_ZERO_OFFSET', '0.03');
 define('MAX_LIQUID_LEVEL', '3000');
 define('LIQUID_LEVEL1', '750');
 define('LIQUID_LEVEL2', '300');
-define('FROM_EMAIL_ADDERSS', 'info@miradorhealth.com');
+define('FROM_EMAIL_ADDERSS', 'DoNotReply@miradorhealth.com');
 define('EMAIL_MESSAGE_TYPE', 'text/html');
 define('EMAIL_FROM_NAME', 'Mirador Health');
 

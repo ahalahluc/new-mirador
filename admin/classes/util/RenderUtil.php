@@ -293,7 +293,7 @@ class RenderUtil {
                 case DATEFILTER:
                     $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
-                    $tag .= '<label for="'.$label.'" class="col-sm-6" style="justify-content:left">'.$label.$prefix.' :&nbsp;</label>';
+                    $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
                     $tag .= '<div class="col-sm-6 p-0" style="float:left;">';
                     $tag .= '<input class="form-control dateRangeInput " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" />';
                     $tag .= '</div></div></div>';
@@ -315,7 +315,7 @@ class RenderUtil {
                     $elementId = self::getElementId($label);
                     $tag = '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
                     $tag .= '<div id="'.$elementId.'_filter_container" class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
-                    $tag .= '<label class="col-sm-6 justify-content-start">'.$label.$prefix.' : </label>';
+                    $tag .= '<label class="col-sm-4 justify-content-start">'.$label.$prefix.' </label>';
                     $searchableSelectClass = "";
                     if (in_array($key, RenderUtil::$showSearchableSelect)) {
                         $searchableSelectClass = " searchableSelectClass ";

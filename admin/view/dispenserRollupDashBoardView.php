@@ -19,8 +19,7 @@
             <div class="container-fluid">
                 <div class="row bg-color-teal mb-3 mx-0 rounded-edges" style="padding: .75rem 1.25rem;">
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
-                        <label class="color-white">Organization&nbsp;&nbsp;</label>
-                        <div style="width: 200px; margin-right: 10px;">
+                        <div style="width: 250px;">
                             <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard();" placeholdername="Organization">
                                 <option></option>
                                 <?php

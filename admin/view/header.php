@@ -5,8 +5,8 @@ $role = (!empty($_SESSION['role'])?$_SESSION['role']:"");
 
 $sideBarMenuArray = array(
     'Dispensers'=>array('DispenserStatus'=>'Dispenser Status', 'DispenserBatteryHistory'=>'Dispenser Battery History', 'Sanitizations'=>'Dispense Count', 'DispenserRollup'=>'Dispenser Rollup'),
-    'Events'=>array('CompliantEvents'=>'Compliant Events', 'MissedOpportunities'=>'Missed Opportunities', 'TagHistory'=>'Event History'),
-    'Staff'=>array('UnresponsiveUsers'=>'Unresponsive Users', 'StaffPerformance'=>'Staff Performance', 'UserSnapshot'=>'User Snapshot'),
+    'Events'=>array('TagHistory'=>'Event History', 'CompliantEvents'=>'Compliant Events', 'MissedOpportunities'=>'Missed Opportunities'),
+    'Staff'=>array('StaffPerformance'=>'Staff Performance', 'UnresponsiveUsers'=>'Unresponsive Users', 'UserSnapshot'=>'User Snapshot'),
     'Management'=>array('Dispenser'=>'Dispensers', 'DispenserGroup'=>'Dispenser Groups', 'Tag'=>'Tags', 'User'=>'Users', 'WifiSetting'=>'Wi-Fi Settings'),
     'Util'=>array('Role'=>'Role', 'Permission'=>'Permission', 'RolePermission'=>'Role Permission', 'DispenserTagActivity'=>'Dispenser Tag Activity', 'DispenserDetail'=>'Dispenser Detail', 'DispenserHistory'=>'Dispenser History'),
     'MiradorAdmin'=>array('Firmware'=>'OTA Firmware', 'Organization'=>'Organizations', 'Department'=>'Departments', 'DispenserModel'=>'Dispenser Models',

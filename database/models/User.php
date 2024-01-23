@@ -733,7 +733,7 @@ class User extends BaseModel {
         $conn = DbUtil::connect();
         $searchResult = array();
 
-        $sql = "select concat('".$className."', ' = ', `id`) as `id`, concat(`first_name`, ' ', `last_name`) as `name` from `".$className::$tableName."` where (";
+        $sql = "select concat('".$className."', ' = ', `id`) as `id`, concat(`first_name`, ' ', `last_name`) as `name` from ".$className::$tableName." where (";
         $searchFieldsList = explode(",", $className::$searchFields);
         foreach($searchFieldsList as $field) {
             $sql .= trim($field)." LIKE '%".trim($searchString)."%' OR ";

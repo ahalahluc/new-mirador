@@ -186,7 +186,7 @@ abstract class BaseModel {
         $conn = DbUtil::connect();
         $searchResult = array();
 
-        $sql = "select concat('".$className."', ' = ', `id`) as `id`, `name` from `".$className::$tableName."` where (";
+        $sql = "select concat('".$className."', ' = ', `id`) as `id`, `name` from ".$className::$tableName." where (";
         $searchFieldsList = explode(",", $className::$searchFields);
         foreach($searchFieldsList as $field) {
             $sql .= trim($field)." LIKE '%".trim($searchString)."%' OR ";

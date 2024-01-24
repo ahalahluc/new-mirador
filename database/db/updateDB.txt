@@ -1,5 +1,1 @@
-INSERT INTO `role_permission` (`role_id`,`permission_id`) VALUES (4, (SELECT id FROM mirador_insights.permission where entity='ORGANIZATION' AND operation='PUT' limit 1));
-INSERT INTO `role_permission` (`role_id`,`permission_id`) VALUES (4, (SELECT id FROM mirador_insights.permission where entity='DEPARTMENT' AND operation='PUT' limit 1));
-
-ALTER TABLE `email` ADD COLUMN `is_read` TINYINT NULL DEFAULT 0 AFTER `application`;
-UPDATE `email` SET is_read=1 WHERE DATE(sent_date)<DATE_SUB(CURDATE(), INTERVAL 7 DAY);
+ALTER TABLE `asynchronous_download` CHANGE COLUMN `table_name` `entity_name` VARCHAR(64) NOT NULL ;

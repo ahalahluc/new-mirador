@@ -79,7 +79,7 @@ CREATE TABLE `asynchronous_download` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `user_id` bigint NOT NULL,
   `guid_code` varchar(64) DEFAULT NULL,
-  `table_name` varchar(64) NOT NULL,
+  `entity_name` varchar(64) NOT NULL,
   `file_format` varchar(4) NOT NULL,
   `filter_options` varchar(512) DEFAULT NULL,
   `query` text NOT NULL,

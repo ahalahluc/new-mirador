@@ -54,10 +54,9 @@
                                 <h3 class="card-title">Compliance Trend</h3>
                             </div>
                             <div class="card-body">
-                                <?php echo RenderUtil::getLegendHtml('complianceTrendChart', 'User', 'Organization'); ?>
                                 <div class="chart">
-                                    <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                                    <div id="complianceTrendChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$barChartHeight?>px; display: none;">
+                                    <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="complianceTrendChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                         <b>No Data Available</b>
                                     </div>
                                 </div>

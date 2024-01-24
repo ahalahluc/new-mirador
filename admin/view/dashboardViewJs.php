@@ -77,7 +77,7 @@ $(document).ready(function() {
         }
     }
     if ($('#dispenseEventsByDepartmentChart').length) {
-        barChartSingle(<?=(!empty($dispenseEventsByDepartment['name'])?json_encode($dispenseEventsByDepartment['name']):json_encode(array()))?>, <?=(!empty($dispenseEventsByDepartment['sanitizations'])?json_encode($dispenseEventsByDepartment['sanitizations']):json_encode(array()))?>, 'Sanitization', 'dispenseEventsByDepartmentChart');
+        barChartSingle(<?=(!empty($dispenseEventsByDepartment['name'])?json_encode($dispenseEventsByDepartment['name']):json_encode(array()))?>, <?=(!empty($dispenseEventsByDepartment['sanitizations'])?json_encode($dispenseEventsByDepartment['sanitizations']):json_encode(array()))?>, 'Dispense Events', 'dispenseEventsByDepartmentChart');
         if (isDispenseEventsByDepartmentDataExists) {
             $('#dispenseEventsByDepartmentChart').css('display', 'block');
             $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');

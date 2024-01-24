@@ -161,10 +161,9 @@
                         <h3 class="card-title">Compliance by Room Entry & Exit</h3>
                     </div>
                     <div class="card-body">
-                        <?php echo RenderUtil::getLegendHtml('dispenseEventsByEntryExitChart', 'Room Entry', 'Room Exit'); ?>
                         <div class="chart">
-                            <canvas id="dispenseEventsByEntryExitChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="dispenseEventsByEntryExitChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="dispenseEventsByEntryExitChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseEventsByEntryExitChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -212,10 +211,9 @@
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
                     <div class="card-body" style="padding: 0.43rem 1.25rem;">
-                        <?php echo RenderUtil::getLegendHtml('dispenseEventsByTypeChart', 'Sanitizer', 'Soap'); ?>
                         <div id="dispenseEventsByTypeChart" class="chart text-center">
-                            <canvas id="dispenseEventsByType" style="display: block;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="dispenseEventsByTypeNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="dispenseEventsByType" style="display: block;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseEventsByTypeNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>

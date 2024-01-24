@@ -626,7 +626,7 @@ function staffUserDashboardRefreshCharts(userId) {
                     if (isDispenseEventsByDepartmentDataExists) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
-                        barChartSingle(value['name'], value['sanitizations'], 'Sanitization', 'dispenseEventsByDepartmentChart');
+                        barChartSingle(value['name'], value['sanitizations'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
                     } else {
                         $('#dispenseEventsByDepartmentChart').css('display', 'none');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'block');
@@ -688,7 +688,7 @@ function dispensersDashboardRefreshCharts() {
                             $('#criticalRefileAlertsChart').css('display', 'block');
                             $('#criticalRefileAlertsGraphDataLegend').css('display', 'flex');
                             $('#criticalRefileAlertsChartNoData').css('display', 'none');
-                            barChart(value['name'], value['soapDispenserCount'], 'Soap Dispensers', value['sanitizeDispenserCount'], 'Sanitize Dispensers', 'criticalRefileAlertsChart', true);
+                            barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'criticalRefileAlertsChart', true);
                         } else {
                             $('#criticalRefileAlertsChart').css('display', 'none');
                             $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');

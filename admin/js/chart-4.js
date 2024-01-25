@@ -64,13 +64,13 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                         },
                     },
                     y: {
+                        min: 0,
                         stacked, stacked,
                         grid: {
                             display: true,
                             color: '#efefef',
                         },
                         ticks: {
-                            min: 0,
                             callback: function(value, index, values) {
                                 if (Math.floor(value) === value) {
                                     return value;
@@ -193,13 +193,13 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                         },
                     },
                     y: {
+                        min: 0,
                         stacked: true,
                         grid: {
                             display: true,
                             color: '#efefef',
                         },
                         ticks: {
-                            min: 0,
                             callback: function(value, index, values) {
                                 if (Math.floor(value) === value) {
                                     return value;
@@ -424,6 +424,7 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                         },
                     },
                     y: {
+                        min: 0,
                         grid: {
                             display: true,
                             color: '#efefef',

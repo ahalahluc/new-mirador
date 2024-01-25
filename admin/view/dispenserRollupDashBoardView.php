@@ -59,7 +59,7 @@
             <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title">Total Dispense Count by Volume - Top Ten Dispensers Last 30 Days</h3>
+                        <h3 class="card-title">Top Ten Dispensers Last 30 Days</h3>
                     </div>
                     <div class="card-body p-0" style="margin: 1.25rem;">
                         <div id="sanitizationByDispensersChart" class="chart text-center">
@@ -152,7 +152,8 @@ function refreshDispenserRollupDashboard(dateFilter) {
                         $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
                         $('#sanitizationChartByDispensers').css('display', 'block');
                         $('#sanitizationChartByDispensersNoData').css('display', 'none');
-                        doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispensers');
+                        //doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispensers');
+                        barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
                     } else {
                         $('#sanitizationChartByDispensersChart').parent().css('margin', '');
                         $('#sanitizationChartByDispensers').remove();

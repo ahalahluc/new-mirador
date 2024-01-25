@@ -138,9 +138,9 @@
 
         <div class="row content m-0">
             <?php $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance Trend</h3>
                     </div>
                     <div class="card-body">
@@ -155,9 +155,9 @@
             </div>
 
             <?php $dispenseEventsByEntryExitChart = $dashboardController->getComplianceByEntryExitData('getMonthlyComplianceByEntryExit', 'Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+            <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance by Room Entry & Exit</h3>
                     </div>
                     <div class="card-body">
@@ -172,9 +172,9 @@
             </div>
 
             <?php $missedOpportunitiesByUser = $dashboardController->getMissedOpportunitiesByUser('Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
+            <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
                         <h3 class="card-title">Compliance Rank - Highest Missed Opportunities</h3>
                     </div>
                     <div class="card-body">
@@ -205,9 +205,9 @@
             </div>
 
             <?php $dispenseEventsByType = $dashboardController->getDispenseEventsByType('getMonthlyDispenseEventsByType', 'Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
+            <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
                     <div class="card-body" style="padding: 0.43rem 1.25rem;">

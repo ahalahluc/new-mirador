@@ -1138,7 +1138,10 @@ class DispenserTagActivity extends BaseModel {
     public static function getSanitizationsByDispenser($startDate, $endDate, $organizationIdsList=null) {
         $conn = DbUtil::connect();
 
-        $sql = "SELECT dispenser.name AS name, SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql = "SELECT dispenser.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
         $sql .= "WHERE dispenser_tag_activity.created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
         if (!empty($organizationIdsList)) {
@@ -1148,7 +1151,7 @@ class DispenserTagActivity extends BaseModel {
         $sql .= "LIMIT 10";
 
         $res = DbUtil::getSelectResult($conn, $sql);
-        return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
+        return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
     }
 
     public static function getMonthlyMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null) {

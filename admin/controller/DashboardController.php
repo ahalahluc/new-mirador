@@ -373,7 +373,8 @@ class DashboardController extends BaseController {
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['dispensers'][] = $row->name;
-                $responseData['sanitizations'][] = $row->sanitizations;
+                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }
         return $responseData;

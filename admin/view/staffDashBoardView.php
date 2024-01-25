@@ -125,7 +125,7 @@
             <div id="totalEventsByUsersDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title">Total Events by Volume - Top Ten Users Last 30 Days</h3>
+                        <h3 class="card-title">Top Ten Users Last 30 Days</h3>
                     </div>
                     <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
                         <div id="totalEventsByUsersChart" class="chart text-center">

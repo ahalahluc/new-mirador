@@ -28,6 +28,7 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                     borderColor: barColor[0],
                     backgroundColor: barColor[0],
                     barPercentage: 0.95,
+                    borderRadius: 5
                 },
                 {
                     label: chartDataLabel2,
@@ -35,6 +36,7 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                     borderColor: barColor[1],
                     backgroundColor: barColor[1],
                     barPercentage: 0.95,
+                    borderRadius: 5
                 },
             ]
         };
@@ -49,8 +51,8 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                 scales: {
                     x: {
                         stacked: stacked,
-                        gridLines: {
-                            display: true,
+                        grid: {
+                            drawOnChartArea: false
                         },
                         ticks: {
                             minRotation: 20,
@@ -63,6 +65,10 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                     },
                     y: {
                         stacked, stacked,
+                        grid: {
+                            display: true,
+                            color: '#efefef',
+                        },
                         ticks: {
                             min: 0,
                             callback: function(value, index, values) {
@@ -76,9 +82,6 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                                 weight: 'bold'
                             }
                         },
-                        gridLines: {
-                            display: true,
-                        },
                     }
                 },
                 plugins: {
@@ -89,10 +92,37 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                             font: {
                                 size: fontSize,
                             },
-                            boxHeight: 2,
-                            boxWidth: 25,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxHeight: 10,
                         },
                     },
+                    tooltip: {
+                        backgroundColor: '#FFFFFF',
+                        bodyColor: '#000000',
+                        bodySpacing: 15,
+                        titleColor: '#000000',
+                        titleMarginBottom: 15,
+                        padding: 15,
+                        usePointStyle: true,
+                        borderColor: '#ebedee',
+                        borderWidth: 2,
+                        callbacks: {
+                            labelPointStyle: function(context) {
+                                return {
+                                    pointStyle: 'circle',
+                                    rotation: 0,
+                                };
+                            },
+                            label: function(context) {
+                                var label = '  '+context.dataset.label || '';
+                                if (context.parsed.y !== null) {
+                                    label += ' '+context.parsed.y;
+                                }
+                                return label;
+                            },
+                        },
+                    }
                 },
             },
         };
@@ -135,6 +165,7 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                     backgroundColor: barColor,
                     barPercentage: 0.95,
                     categoryPercentage: 0.6,
+                    borderRadius: 5
                 }
             ]
         };
@@ -149,8 +180,8 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                 scales: {
                     x: {
                         stacked: true,
-                        gridLines: {
-                            display: true,
+                        grid: {
+                            drawOnChartArea: false
                         },
                         ticks: {
                             minRotation: 20,
@@ -163,6 +194,10 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                     },
                     y: {
                         stacked: true,
+                        grid: {
+                            display: true,
+                            color: '#efefef',
+                        },
                         ticks: {
                             min: 0,
                             callback: function(value, index, values) {
@@ -176,9 +211,6 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                                 weight: 'bold'
                             }
                         },
-                        gridLines: {
-                            display: true,
-                        },
                     }
                 },
                 plugins: {
@@ -189,10 +221,37 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                             font: {
                                 size: fontSize,
                             },
-                            boxHeight: 2,
-                            boxWidth: 25,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxHeight: 10,
                         },
                     },
+                    tooltip: {
+                        backgroundColor: '#FFFFFF',
+                        bodyColor: '#000000',
+                        bodySpacing: 15,
+                        titleColor: '#000000',
+                        titleMarginBottom: 15,
+                        padding: 15,
+                        usePointStyle: true,
+                        borderColor: '#ebedee',
+                        borderWidth: 2,
+                        callbacks: {
+                            labelPointStyle: function(context) {
+                                return {
+                                    pointStyle: 'circle',
+                                    rotation: 0,
+                                };
+                            },
+                            label: function(context) {
+                                var label = '  '+context.dataset.label || '';
+                                if (context.parsed.y !== null) {
+                                    label += ' '+context.parsed.y;
+                                }
+                                return label;
+                            },
+                        },
+                    }
                 },
             },
         };
@@ -234,8 +293,6 @@ function doughnutChart(labels, chartData, chartId) {
             datasets: [{
                 data: chartData,
                 backgroundColor: backgroundColors,
-                borderColor: backgroundColors,
-                hoverOffset: 4
             }]
         };
 
@@ -244,18 +301,34 @@ function doughnutChart(labels, chartData, chartId) {
             maintainAspectRatio: false,
             cutout: '80%',
             plugins: {
-                labels: {
-                    render: 'percentage',
-                    fontColor: 'white',
-                    precision: 0,
-                    overlap: false
-                },
                 legend: {
                     display: true,
                     position: legendPosition,
                     labels: {
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        boxHeight: 10,
                         size: fontSize,
                     }
+                },
+                tooltip: {
+                    backgroundColor: '#FFFFFF',
+                    bodyColor: '#000000',
+                    bodySpacing: 15,
+                    titleColor: '#000000',
+                    titleMarginBottom: 15,
+                    padding: 15,
+                    usePointStyle: true,
+                    borderColor: '#ebedee',
+                    borderWidth: 2,
+                    callbacks: {
+                        labelPointStyle: function(context) {
+                            return {
+                                pointStyle: 'circle',
+                                rotation: 0,
+                            };
+                        },
+                    },
                 }
             }
         };
@@ -311,8 +384,11 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                 backgroundColor: gradient,
                 barPercentage: 0.95,
                 categoryPercentage: 0.6,
-                lineTension: 0,
+                lineTension: 0.8,
                 pointBackgroundColor: color[i]['color'],
+                cubicInterpolationMode: 'monotone',
+                radius: 0,
+                hoverRadius: 4,
             });
             i++;
         });
@@ -328,22 +404,14 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                 render: false,
                 responsive: true,
                 maintainAspectRatio: false,
-                tooltips: {
-                    callbacks: {
-                        label: function(tooltipItem, data) {
-                            var label = data.datasets[tooltipItem.datasetIndex].label+': '+tooltipItem.value;
-                            if (showPercentageSign) {
-                                label += '%';
-                            }
-                            return label;
-                        }
-                    }
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
                 },
                 scales: {
                     x: {
                         grid: {
                             drawOnChartArea: false,
-                            color: '#6C757D'
                         },
                         ticks: {
                             font: {
@@ -357,10 +425,15 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                     },
                     y: {
                         grid: {
-                            display: true
+                            display: true,
+                            color: '#efefef',
                         },
                         ticks: {
-                            min: 0,
+                            font: {
+                                size: fontSize,
+                                color: '#262626',
+                                weight: 'bold'
+                            },
                             callback: function(value, index, values) {
                                 if (Math.floor(value) === value) {
                                     if (showPercentageSign) {
@@ -368,11 +441,6 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                                     }
                                     return value;
                                 }
-                            },
-                            font: {
-                                size: fontSize,
-                                color: '#262626',
-                                weight: 'bold'
                             },
                             padding: 5
                         },
@@ -383,11 +451,41 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                         display: displayLegend,
                         position: 'top',
                         labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxHeight: 10,
                             font: {
                                 size: fontSize,
                             },
-                            boxHeight: 0,
-                            boxWidth: 25,
+                        },
+                    },
+                    tooltip: {
+                        backgroundColor: '#FFFFFF',
+                        bodyColor: '#000000',
+                        bodySpacing: 15,
+                        titleColor: '#000000',
+                        titleMarginBottom: 15,
+                        padding: 15,
+                        usePointStyle: true,
+                        borderColor: '#ebedee',
+                        borderWidth: 2,
+                        callbacks: {
+                            labelPointStyle: function(context) {
+                                return {
+                                    pointStyle: 'circle',
+                                    rotation: 0,
+                                };
+                            },
+                            label: function(context) {
+                                var label = '  '+context.dataset.label || '';
+                                if (context.parsed.y !== null) {
+                                    label += ' '+context.parsed.y;
+                                    if (showPercentageSign) {
+                                        label += '%';
+                                    }
+                                }
+                                return label;
+                            },
                         },
                     },
                 },

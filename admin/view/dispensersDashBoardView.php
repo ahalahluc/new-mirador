@@ -86,15 +86,9 @@
                                 </div>
                             </div>
                             <div class="card-body">
-                                <div id="criticalRefileAlertsGraphDataLegend" class="chart-legend justify-content-center w-100" style="display: flex;">
-                                    <ul class="3-legend">
-                                        <li><span style="background-color: rgb(112, 24, 81);"></span>Soap</li>
-                                        <li><span style="background-color: rgb(246, 105, 28);"></span>Sanitizer</li>
-                                    </ul>
-                                </div>
                                 <div class="chart">
-                                    <canvas id="criticalRefileAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$missOppoChartHeight?>" class="chartjs-render-monitor"></canvas>
-                                    <div id="criticalRefileAlertsChartNoData" class="w-100 text-center" style="height: <?=$missOppoChartHeight?>px; display: none;">
+                                    <canvas id="criticalRefileAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="criticalRefileAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                         <b>No Data Available for Selected Organization</b>
                                     </div>
                                 </div>
@@ -141,7 +135,7 @@
 var charts=[];
 $(document).ready(function() {
     let isCriticalRefileAlerts = <?=!empty($criticalRefileAlerts)?'true':'false'?>;
-    barChart(<?=(!empty($criticalRefileAlerts['name'])?json_encode($criticalRefileAlerts['name']):json_encode(array()))?>, <?=(!empty($criticalRefileAlerts['soapDispenserCount'])?json_encode($criticalRefileAlerts['soapDispenserCount']):json_encode(array()))?>, 'Soap Dispensers', <?=(!empty($criticalRefileAlerts['sanitizeDispenserCount'])?json_encode($criticalRefileAlerts['sanitizeDispenserCount']):json_encode(array()))?>, 'Sanitize Dispensers', 'criticalRefileAlertsChart', true);
+    barChart(<?=(!empty($criticalRefileAlerts['name'])?json_encode($criticalRefileAlerts['name']):json_encode(array()))?>, <?=(!empty($criticalRefileAlerts['soapDispenserCount'])?json_encode($criticalRefileAlerts['soapDispenserCount']):json_encode(array()))?>, 'Soap', <?=(!empty($criticalRefileAlerts['sanitizeDispenserCount'])?json_encode($criticalRefileAlerts['sanitizeDispenserCount']):json_encode(array()))?>, 'Sanitizer', 'criticalRefileAlertsChart', true);
     if (isCriticalRefileAlerts) {
         $('#criticalRefileAlertsChart').css('display', 'block');
         $('#criticalRefileAlertsGraphDataLegend').css('display', 'flex');

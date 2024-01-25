@@ -162,7 +162,7 @@ class BaseHelper {
             $response['date'] = $responseData['date'];
         }
         if (!empty($responseData['compliance'])) {
-            $response['compliance']['Organization'] = $responseData['compliance'];
+            $response['compliance']['Compliance'] = $responseData['compliance'];
         }
         return $response;
     }

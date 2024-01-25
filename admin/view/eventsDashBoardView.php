@@ -92,10 +92,9 @@
                         <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
                     </div>
                     <div class="card-body">
-                        <?php echo RenderUtil::getLegendHtml('missedOpportunitiesVSSanitizationChart', 'Compliant Events', 'Missed Opportunities'); ?>
                         <div class="chart">
-                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -137,8 +136,8 @@
                     </div>
                     <div class="card-body">
                         <div class="chart">
-                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -153,8 +152,8 @@
                     </div>
                     <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
                         <div id="sanitizationByDispensersChart" class="chart text-center">
-                            <canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="sanitizationChartByDispenserGroupNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartByDispenserGroupNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -220,7 +219,7 @@ function refreshEventsDashboard() {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#sanitizationByDispensersChart').parent().css('margin', '1.25rem');
                         $('#sanitizationChartByDispenserGroup').remove();
-                        $('<canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$pieChartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispenserGroupNoData');
+                        $('<canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispenserGroupNoData');
                         $('#sanitizationChartByDispenserGroup').css('display', 'block');
                         $('#sanitizationChartByDispenserGroupNoData').css('display', 'none');
                         doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispenserGroup');

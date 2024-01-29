@@ -360,8 +360,12 @@ class DashboardController extends BaseController {
         if (!empty($responseData['date'])) {
             $response['date'] = $responseData['date'];
         }
+        $labelName = "Dispense Events";
+        if (!empty($userTagged)) {
+            $labelName = ucfirst($userTagged)." ".$labelName;
+        }
         if (!empty($responseData['sanitizations'])) {
-            $response['sanitizations']['Dispense Events'] = $responseData['sanitizations'];
+            $response['sanitizations'][$labelName] = $responseData['sanitizations'];
         }
         return $response;
     }

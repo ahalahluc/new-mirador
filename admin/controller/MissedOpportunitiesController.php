@@ -23,7 +23,8 @@ class MissedOpportunitiesController extends ReportController {
         $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
         $sql .= "LEFT JOIN user on user.id=tag.user_id ";
         $sql .= "WHERE tag_history.is_compliant=0 AND organization.is_active=1 AND organization.is_deleted=0 ";
-        $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
+        $sql .= "AND tag_history.event in ('Check In', 'Check Out') ";
         return $sql;
     }
 

@@ -35,6 +35,8 @@
     var useCookie = "<?=(!empty($_GET['ref'])?false:true)?>";
     var cookieName = type;
     var ajaxUrl = "<?=BASE_ADMIN.$type?>/?ajax=true";
+    var reverseConditionAdditionFilter = ['Sanitizations', 'MissedOpportunities', 'CompliantEvents'];
+    let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
 
     if (useCookie) {
         var cookieUrl = getCookie(cookieName);
@@ -114,6 +116,13 @@
                     $('#dispenser_group_id').trigger('change');
                 }, 500);
                 baseUrl += "&dispenser_group_id="+filterDispenserGroupId;
+            }
+            if ($('#additionalFilter').length) {
+                if ((!reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() == additionalFilterText) || (reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() != additionalFilterText)) {
+                    baseUrl += '&additionalFilter=true';
+                } else {
+                    baseUrl += '&additionalFilter=false';
+                }
             }
             ajaxUrl = baseUrl;
         }
@@ -212,8 +221,6 @@
             showFilters();
         }
         var baseUrl = "<?=BASE_ADMIN.$type?>";
-        let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
-        var reverseConditionAdditionFilter = ['Sanitizations', 'MissedOpportunities', 'CompliantEvents'];
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
             baseUrl += $('#filterForm').serialize();

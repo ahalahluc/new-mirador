@@ -59,7 +59,6 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                             font: {
                                 size: fontSize,
                                 color: '#262626',
-                                weight: 'bold'
                             }
                         },
                     },
@@ -79,7 +78,6 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                             font: {
                                 color: '#262626',
                                 size: fontSize,
-                                weight: 'bold'
                             }
                         },
                     }
@@ -188,7 +186,6 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                             font: {
                                 color: '#262626',
                                 size: fontSize,
-                                weight: 'bold'
                             }
                         },
                     },
@@ -208,7 +205,6 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                             font: {
                                 color: '#262626',
                                 size: fontSize,
-                                weight: 'bold'
                             }
                         },
                     }
@@ -417,7 +413,6 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                             font: {
                                 size: fontSize,
                                 color: '#262626',
-                                weight: 'bold'
                             },
                             minRotation: 20,
                             padding: 10
@@ -433,7 +428,6 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                             font: {
                                 size: fontSize,
                                 color: '#262626',
-                                weight: 'bold'
                             },
                             callback: function(value, index, values) {
                                 if (Math.floor(value) === value) {

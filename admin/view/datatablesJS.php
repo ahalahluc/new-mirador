@@ -132,7 +132,12 @@
             "serverSide": true,
             "scrollX": true,
             "order": [[ sortIndex, sortOrder ]],
-            "ajax": ajaxUrl,
+            "ajax": {
+                "url": ajaxUrl,
+                error: function() {
+                    redirectPage(BASE_ADMIN);
+                }
+            },
             "columns": <?=$columnStr?>,
             "bInfo": bInfo,
             "searching": searching,
@@ -263,7 +268,12 @@
             "serverSide": true,
             "scrollX": true,
             "order": [[ sortIndex, sortOrder ]],
-            "ajax": baseUrl,
+            "ajax": {
+                "url": baseUrl,
+                error: function() {
+                    redirectPage(BASE_ADMIN);
+                }
+            },
             "columns": <?=$columnStr?>,
             "bInfo": bInfo,
             "searching": searching,

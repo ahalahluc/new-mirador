@@ -16,9 +16,17 @@ class DispensersController extends BaseController {
     }
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
-        $criticalRefileAlerts = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+        if (!empty($params) && !empty($params['alertType'])) {
+            if ($params['alertType'] == 'refileAlerts') {
+                $label = 'criticalRefileAlerts';
+                $criticalAlerts = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+            } else if ($params['alertType'] == 'batteryAlerts') {
+                $label = 'criticalBatteryAlerts';
+                $criticalAlerts = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+            }
+        }
         if ($ajax) {
-            $response['criticalRefileAlerts'] = $criticalRefileAlerts;
+            $response[$label] = $criticalAlerts;
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             $subOrganizationlist = Organization::getSubOrganizationList($this->getOrganizationId());
@@ -32,5 +40,9 @@ class DispensersController extends BaseController {
 
     public function getCriticalRefileAlertsGraphData($organizationId) {
         return Dispenser::getCriticalLiquidCountByDepartment($organizationId, 'critical_liquid_threshold');
+    }
+
+    public function getCriticalBatteryAlertsGraphData($organizationId) {
+        return Dispenser::getCriticalBatteryCountByDepartment($organizationId, 'critical_battery_threshold');
     }
 }

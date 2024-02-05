@@ -1254,5 +1254,26 @@ class DispenserTagActivity extends BaseModel {
         }
         return 0;
     }
+
+    public static function getTotalEventsByTags($startDate, $endDate, $organizationIdsList, $dispenserGroupIdsList, $assignedTags) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT name, organizationName, totalEvents ";
+        $sql .= "FROM (SELECT tag.name, organization.name as organizationName, count(dta.id)*2 as totalEvents ";
+        $sql .= "FROM dispenser_tag_activity as dta LEFT JOIN tag on tag.id=dta.tag_id ";
+        $sql .= "LEFT JOIN organization on organization.id=tag.organization_id ";
+        $sql .= "WHERE dta.created_at BETWEEN '".$startDate."' AND '".$endDate."' AND dta.user_id IS NULL AND dta.tag_id IS NOT NULL ";
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dta.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        $sql .= " GROUP BY dta.tag_id ORDER BY totalEvents) AS totalEventsData ";
+        $sql .= " ORDER BY totalEvents DESC LIMIT 5 ";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return TotalEventsByTags::renderResultSet($res, TotalEventsByTags::$fieldMap, new TotalEventsByTags);
+    }
 }
 ?>

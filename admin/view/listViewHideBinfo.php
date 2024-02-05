@@ -20,7 +20,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 } else {
 ?>
 
-<div class="content-wrapper bg-color-light-teal float-right dataTableContent" style="min-height: 593px;">
+<div class="content-wrapper bg-color-light-teal" style="min-height: 593px;">
     <section class="content pt-4">
         <div class="container-fluid">
             <div class="row bg-color-teal rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">

@@ -68,12 +68,12 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
-                    <div id="criticalRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-9 p-0">
+                    <div id="criticalRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color-teal">
                                 <h3 class="btn card-title pl-0 color-white">Critical Refill Alerts By Department</h3>
                                 <div class="col-12 col-md-5 col-lg-3 float-right">
-                                    <select id="graphOrgId" name="graphOrgId" onchange="dispensersDashboardRefreshCharts()" placeholdername="Organization">
+                                    <select id="graphOrgId" name="graphOrgId" onchange="dispensersDashboardRefreshCharts('refileAlerts', 'graphOrgId')" placeholdername="Organization">
                                         <option></option>
                                         <?php foreach ($organizationDropDownList as $id=>$name) {
                                             $selected = "";
@@ -96,22 +96,29 @@
                         </div>
                     </div>
 
-                    <div id="relatedRecordsSection" class="col-12 col-sm-12 col-xl-3 mb-xl-3 h-auto">
+                    <div id="criticalBatteryAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 pr-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color-teal">
-                                <h3 class="btn card-title pl-0 color-white">Related Records</h3>
+                                <h3 class="btn card-title pl-0 color-white">Critical Battery Alerts By Department</h3>
+                                <div class="col-12 col-md-5 col-lg-3 float-right">
+                                    <select id="batteryGraphOrgId" name="batteryGraphOrgId" onchange="dispensersDashboardRefreshCharts('batteryAlerts', 'batteryGraphOrgId')" placeholdername="Organization">
+                                        <option></option>
+                                        <?php foreach ($organizationDropDownList as $id=>$name) {
+                                            $selected = "";
+                                            if ($id == $_SESSION['organizationId']) {
+                                                $selected = " selected ";
+                                            }
+                                            echo '<option value="'.$id.'" '.$selected.'>'.$name.'</option>';
+                                        } ?>
+                                    </select>
+                                </div>
                             </div>
                             <div class="card-body">
-                                <div class="form-group">
-                                    <a class="ahref" href="<?=BASE_ADMIN?>DispenserBatteryHistory">Dispenser Battery History</a>
-                                </div>
-                                <hr/>
-                                <div class="form-group">
-                                    <a class="ahref" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Rollup</a>
-                                </div>
-                                <hr/>
-                                <div class="form-group">
-                                    <a class="ahref" href="<?=BASE_ADMIN?>Sanitizations">Dispense Count</a>
+                                <div class="chart">
+                                    <canvas id="criticalBatteryAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="criticalBatteryAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                        <b>No Data Available for Selected Organization</b>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -144,6 +151,18 @@ $(document).ready(function() {
         $('#criticalRefileAlertsChart').css('display', 'none');
         $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
         $('#criticalRefileAlertsChartNoData').css('display', 'block');
+    }
+
+    let isCriticalBatteryAlerts = <?=!empty($criticalBatteryAlerts)?'true':'false'?>;
+    barChart(<?=(!empty($criticalBatteryAlerts['name'])?json_encode($criticalBatteryAlerts['name']):json_encode(array()))?>, <?=(!empty($criticalBatteryAlerts['soapDispenserCount'])?json_encode($criticalBatteryAlerts['soapDispenserCount']):json_encode(array()))?>, 'Soap', <?=(!empty($criticalBatteryAlerts['sanitizeDispenserCount'])?json_encode($criticalBatteryAlerts['sanitizeDispenserCount']):json_encode(array()))?>, 'Sanitizer', 'criticalBatteryAlertsChart', true);
+    if (isCriticalBatteryAlerts) {
+        $('#criticalBatteryAlertsChart').css('display', 'block');
+        $('#criticalBatteryAlertsGraphDataLegend').css('display', 'flex');
+        $('#criticalBatteryAlertsChartNoData').css('display', 'none');
+    } else {
+        $('#criticalBatteryAlertsChart').css('display', 'none');
+        $('#criticalBatteryAlertsGraphDataLegend').css('display', 'none');
+        $('#criticalBatteryAlertsChartNoData').css('display', 'block');
     }
 });
 </script>

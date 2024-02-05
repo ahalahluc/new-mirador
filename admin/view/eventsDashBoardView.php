@@ -102,27 +102,23 @@
                 </div>
             </div>
 
-            <div id="relatedRecordsSection" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
+            <div id="activeTagsWithNoUser" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title pl-0 color-white">Related Records</h3>
+                        <h3 class="card-title pl-0 color-white">Active Tags With No User</h3>
                     </div>
                     <div class="card-body">
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>CompliantEvents">Compliant Events</a>
-                        </div>
-                        <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>MissedOpportunities">Missed Opportunities</a>
-                        </div>
-                        <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>TagHistory">Event History</a>
-                        </div>
-                        <!-- <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="#">Room Rounding</a>
-                        </div> -->
+                        <table class='w-100'>
+                            <thead>
+                                <tr class="row py-3" style="background-color: #f2f2f2;">
+                                    <td class="col-5">Name</td>
+                                    <td class="col-4">Organization</td>
+                                    <td class="text-center col-3">Total Events</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -230,6 +226,17 @@ function refreshEventsDashboard() {
                     }
                 }
 
+                if (index == "activeTagsWithNoUser") {
+                    if (jQuery.isEmptyObject(value)) {
+                        $('#activeTagsWithNoUser thead').css('display', 'none');
+                        value = '<tr><td class="text-center col-12"><b>No Data Available</b></td></tr>';
+                    } else {
+                        $('#activeTagsWithNoUser thead').css('display', 'block');
+                    }
+                    $('#activeTagsWithNoUser tbody').empty();
+                    $('#activeTagsWithNoUser tbody').html(value);
+                }
+
                 if (index == 'tagHistory') {
                     if (!jQuery.isEmptyObject(value[0])) {
                         $('#organization_id').val(value[0]).change();
@@ -255,6 +262,8 @@ function refreshEventsDashboard() {
                     $('#sanitizationChartByDispenserGroupDiv .card').css('height', '');
                     $('#complianceChartDiv .card').css('height', $('#sanitizationChartByDispenserGroupDiv .card').height());
                 }
+
+                $('#activeTagsWithNoUser .card').css('height', $('#missedOpportunitiesVSSanitizationChartDiv .card').height());
             }
         }
     });

@@ -50,7 +50,7 @@ class DispenserStatusController extends ReportController {
 
     public function getTopOptions() {
         return array(
-            'name'=>'Dispenser Status Report',
+            'name'=>'Dispenser Status',
             'showInNav'=>true,
             'bulkAction'=>false,
             'uploadOption'=>false,

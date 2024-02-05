@@ -81,7 +81,7 @@
         </section>
 
         <div class="row content mx-0">
-            <div id="totalMissedOpportunitiesChartDiv" class="col-12 col-sm-12 col-xl-8 p-0">
+            <div id="totalMissedOpportunitiesChartDiv" class="col-12 p-0">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
                         <h3 class="card-title">Total Missed Opportunities</h3>
@@ -93,31 +93,6 @@
                                 <b>No Data Available</b>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="relatedRecordsSection" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
-                <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
-                        <h3 class="card-title pl-0 color-white">Related Records</h3>
-                    </div>
-                    <div class="card-body">
-                        <!-- <div class="form-group">
-                            <a class="ahref" href="#">Staff Rounding</a>
-                        </div>
-                        <hr/> -->
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a>
-                        </div>
-                        <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>UserSnapshot">User Snapshot</a>
-                        </div>
-                        <!-- <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="#">User Rounding</a>
-                        </div> -->
                     </div>
                 </div>
             </div>

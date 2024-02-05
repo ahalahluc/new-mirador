@@ -4,9 +4,6 @@ $currSection = null;
 $role = (!empty($_SESSION['role'])?$_SESSION['role']:"");
 
 $sideBarMenuArray = array(
-    'Dispensers'=>array('DispenserStatus'=>'Dispenser Status', 'DispenserBatteryHistory'=>'Dispenser Battery History', 'Sanitizations'=>'Dispense Count', 'DispenserRollup'=>'Dispenser Rollup'),
-    'Events'=>array('TagHistory'=>'Event History', 'CompliantEvents'=>'Compliant Events', 'MissedOpportunities'=>'Missed Opportunities'),
-    'Staff'=>array('StaffPerformance'=>'Staff Performance', 'UnresponsiveUsers'=>'Unresponsive Users', 'UserSnapshot'=>'User Snapshot'),
     'Management'=>array('Dispenser'=>'Dispensers', 'DispenserGroup'=>'Dispenser Groups', 'Tag'=>'Tags', 'User'=>'Users', 'WifiSetting'=>'Wi-Fi Settings'),
     'Util'=>array('Role'=>'Role', 'Permission'=>'Permission', 'RolePermission'=>'Role Permission', 'DispenserTagActivity'=>'Dispenser Tag Activity', 'DispenserDetail'=>'Dispenser Detail', 'DispenserHistory'=>'Dispenser History'),
     'MiradorAdmin'=>array('Firmware'=>'OTA Firmware', 'Organization'=>'Organizations', 'Department'=>'Departments', 'DispenserModel'=>'Dispenser Models',
@@ -14,10 +11,16 @@ $sideBarMenuArray = array(
     'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History', 'AdminLog'=>'Audit Trail')
 );
 
+$hightlightMenu = array('Dispensers'=>'Dispensers', 'DispenserStatus'=>'Dispensers', 'DispenserBatteryHistory'=>'Dispensers', 'Sanitizations'=>'Dispensers',
+    'DispenserRollup'=>'Dispensers', 'Events'=>'Events', 'TagHistory'=>'Events', 'CompliantEvents'=>'Events', 'MissedOpportunities'=>'Events',
+    'Staff'=>'Staff', 'StaffPerformance'=>'Staff', 'UnresponsiveUsers'=>'Staff');
+
 $userRole = $_SESSION['roleId'];
 $menuHighlight = 'Dashboard';
 if ($type == 'OrganizationHierarchy') {
     $menuHighlight = 'Organizations';
+} else if (array_key_exists($type, $hightlightMenu)) {
+    $menuHighlight = $hightlightMenu[$type];
 } else if ($type == 'UserSnapshot') {
     if ($userRole == 6) {
         $menuHighlight = 'Snapshot';
@@ -62,7 +65,7 @@ if ($userRole != 6) {
                 </div>
 
                 <!-- Right navbar links -->
-                <div class="row col-xl-9 p-0 right-header d-none d-sm-none d-md-none d-lg-none d-xl-flex">
+                <div class="row col-xl-9 p-0 right-header d-none d-xl-flex">
                     <span class="color-dark-grey" style="margin: auto 1rem auto 0;">
                         <b>Time is displayed in UTC</b>
                     </span>
@@ -124,9 +127,9 @@ if ($userRole != 6) {
                         </div>
                     </span>
                 </div>
-                <div class="d-flex d-sm-flex d-md-flex d-lg-flex d-xl-none">
+                <div class="d-flex d-xl-none">
                     <ul class="nav nav-pills ml-auto">
-                        <li class="nav-item dropdown">
+                        <li class="nav-item dropdown my-auto">
                             <a data-toggle="dropdown" href="#">
                                 <i class="fa fa-cog" aria-hidden="true" style="color: darkgray; font-size: 1.5rem;"></i>
                             </a>

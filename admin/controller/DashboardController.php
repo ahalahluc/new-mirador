@@ -421,6 +421,18 @@ class DashboardController extends BaseController {
         return $responseData;
     }
 
+    public function getTotalEventsByTags($duration, $organizationIdsList, $dispenserGroupIdsList, $assignedTags=false) {
+        $html = "";
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getTotalEventsByTags($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $dispenserGroupIdsList, $assignedTags);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $html .= $this->getTotalEventsByTagsHtml($row);
+            }
+        }
+        return $html;
+    }
+
     public function getMissedOpportunitiesByUserHtml($row) {
         $html = '<tr class="row py-1">';
         $html .= '<td class="col-3">'.$row->name.'<br><span class="color-grey" style="font-size: 0.8rem;">'.$row->userType.'</span></td>';
@@ -433,6 +445,13 @@ class DashboardController extends BaseController {
         $html .= '</td>';
         $html .= '<td class="text-center col-3 m-auto">'.$row->missedOpportunities.'</td>';
         $html .= '</tr>';
+        return $html;
+    }
+
+    public function getTotalEventsByTagsHtml($row) {
+        $html = '<tr class="row py-3"><td class="col-5">'.$row->name.'</td>';
+        $html .= '<td class="col-4">'.$row->organizationName.'</td>';
+        $html .= '<td class="col-3 text-center">'.$row->totalEvents.'</td></tr>';
         return $html;
     }
 }

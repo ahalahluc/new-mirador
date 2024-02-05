@@ -5,7 +5,7 @@
     $dispenserEventHistoryController = new DispenserEventHistoryController(false);
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal float-right dataTableContent " style="min-height: 588px;">
+    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">

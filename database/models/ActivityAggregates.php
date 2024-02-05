@@ -162,4 +162,22 @@ class DepartmentAggregates extends Aggregates {
     **/
     var $missedOpportunities;
 }
+
+class TotalEventsByTags extends Aggregates {
+
+    public static $fieldMap = array('name'=>'name', 'organizationName'=>'organizationName', 'totalEvents'=>'totalEvents');
+
+    /**
+    *@var $name
+    **/
+    var $name;
+    /**
+    *@var $organizationName
+    **/
+    var $organizationName;
+    /**
+    *@var $totalEvents
+    **/
+    var $totalEvents;
+}
 ?>

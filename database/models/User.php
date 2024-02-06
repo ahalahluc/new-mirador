@@ -360,10 +360,6 @@ class User extends BaseModel {
         $insert = true;
         if ($this->id > 0) {
             $insert = false;
-        } else {
-            if (!isset($this->email) || empty($this->email)) {
-                throw new Exception("Email is required!\n");
-            }
         }
 
         $conn = DbUtil::connect();

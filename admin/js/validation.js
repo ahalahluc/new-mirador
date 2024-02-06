@@ -1,9 +1,6 @@
 var alphaNumerals = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 function validateEmail(str) {
-    if(typeof(str) === 'undefined' || str == "") {
-        return false;
-    }
     var emailChars = alphaNumerals+'@.+-_~';
     str = str.toLowerCase();
     str = str.trim();
@@ -167,7 +164,7 @@ function validateForm(formId) {
                 error = true;
             }
 
-            if(this.id == 'email' && !validateEmail(inputVal)) {
+            if(this.id == 'email' && (typeof(inputVal) === 'undefined' || inputVal == "" || !validateEmail(inputVal))) {
                 inputId.addClass("is-invalid");
                 errorMessage += "<br>Enter Valid Email Address";
                 error = true;
@@ -188,6 +185,14 @@ function validateForm(formId) {
             if (this.type == 'file' && !validateFileName(inputVal)) {
                 inputId.addClass("is-invalid");
                 errorMessage += "<br>File name should not contain any characters other than alphabets(a-z, A-Z), numbers(0-9), hyphen(-), underscore(_) and full stop(.)";
+                error = true;
+            }
+        }
+
+        if (formId == 'UserForm' && this.id == 'email') {
+            if (typeof(inputVal) !== 'undefined' && inputVal != "" && !validateEmail(inputVal)) {
+                inputId.addClass("is-invalid");
+                errorMessage += "<br>Enter Valid Email Address";
                 error = true;
             }
         }

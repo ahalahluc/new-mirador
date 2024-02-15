@@ -311,6 +311,9 @@ class User extends BaseModel {
      *@param $email
      */
     public static function isDuplicateEmail($email) {
+        if (empty($email)) {
+            return false;
+        }
         $conn = DbUtil::connect();
         $sql = "SELECT count(*) as total FROM ".self::$tableName." WHERE email='".$email."'\n";
         $res = DbUtil::getSelectResult($conn, $sql);

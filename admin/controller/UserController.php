@@ -418,6 +418,10 @@ class UserController extends BulkActionController {
             if (($handle = fopen($tmpName, 'r')) !== FALSE) {
                 $inc = 0;
                 while (($data = fgetcsv($handle)) !== FALSE) {
+                    $sendWelcomeEmail = $sendEmail;
+                    if (empty($data[2])) {
+                        $sendWelcomeEmail = false;
+                    }
                     $lineNo = $inc+1;
                     $error = false;
                     $data = array_map('trim', $data);
@@ -453,7 +457,7 @@ class UserController extends BulkActionController {
                             $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $this->getModel(), $oldEntity, $entity);
                             $userOrganizationDepartmentId = $this->saveUserOrganizationDepartment($entity->id, array('organizationId'=>$organizationId, 'departmentId'=>$departmentId));
                             $this->saveUserRole($userOrganizationDepartmentId, $roleId);
-                            if ($sendEmail) {
+                            if ($sendWelcomeEmail) {
                                 $this->sendWelcomeEmail($entity);
                             }
                         } else {
@@ -478,13 +482,19 @@ class UserController extends BulkActionController {
 
     private function getUserObject($email) {
         $object = new User();
-        $entity = $object->find(array('email'=>$email), User::$tableName, User::$fieldMap);
-        if (!$entity) {
+        if (empty($email)) {
             $entity = $object->get(-1);
-            $entity->email = $email;
+            $entity->email = "";
             $entity->password = "password";
-        } else if (!empty($entity[0])) {
-            $entity = $entity[0];
+        } else {
+            $entity = $object->find(array('email'=>$email), User::$tableName, User::$fieldMap);
+            if (!$entity) {
+                $entity = $object->get(-1);
+                $entity->email = $email;
+                $entity->password = "password";
+            } else if (!empty($entity[0])) {
+                $entity = $entity[0];
+            }
         }
         return $entity;
     }

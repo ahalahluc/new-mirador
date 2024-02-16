@@ -1,3 +1,7 @@
+        <?php
+        $monthlyCompliantEvents = $dashboardController->getMonthlyCompliantEvents();
+        $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+        ?>
         <section class="content px-3 pt-4">
             <div class="container-fluid p-0">
                 <div class="row">
@@ -13,24 +17,50 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard')">
-                        <div class="small-box bg-color-teal color-white">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Daily Missed Opportunities</p>
-                                </div>
-                                <h3 id="totalMissedOpportunities" class="mb-0"><?=$dashboardController->getDailyMissedOpportunitiesCount();?></h3>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Sanitizations?ref=dashboard')">
                         <div class="small-box bg-color-teal color-white">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Daily Sanitization Count</p>
+                                    <p class="mb-0">Compliant Events</p>
+                                    <p class="mb-0">Last 30 Days</p>
                                 </div>
-                                <h3 id="totalSanitization" class="mb-0"><?=$dashboardController->getDailySanitizationCount();?></h3>
+                                <h3 id="totalSanitization" class="mb-0"><?=$monthlyCompliantEvents;?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard')">
+                        <div class="small-box bg-color-teal color-white">
+                            <div class="inner">
+                                <div class="dashboard-cards">
+                                    <p class="mb-0">Missed Opportunities</p>
+                                    <p class="mb-0">Last 30 Days</p>
+                                </div>
+                                <h3 id="totalMissedOpportunities" class="mb-0"><?=$monthlyMissedOpportunities;?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboardBox cursorPointer" onclick="">
+                        <div class="small-box bg-color-teal color-white">
+                            <div class="inner">
+                                <div class="dashboard-cards">
+                                    <p class="mb-0">Untagged Events</p>
+                                    <p class="mb-0">Last 30 Days</p>
+                                </div>
+                                <h3 id="untaggedEvents" class="mb-0"><?=$dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboardBox cursorPointer" onclick="">
+                        <div class="small-box bg-color-teal color-white">
+                            <div class="inner">
+                                <div class="dashboard-cards">
+                                    <p class="mb-0">Total Events</p>
+                                    <p class="mb-0">Last 30 Days</p>
+                                </div>
+                                <h3 id="totalEvents" class="mb-0"><?=$monthlyCompliantEvents+$monthlyMissedOpportunities;?></h3>
                             </div>
                         </div>
                     </div>

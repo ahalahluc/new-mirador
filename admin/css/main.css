@@ -534,7 +534,7 @@ body:not(.layout-fixed) .main-sidebar {
         position:  unset;
     }
     .dashboardBox {
-        width: 14.28%;
+        width: 25%;
     }
     #missedOpportunitiesBreakupByDepartment {
         max-height: 40%;
@@ -556,6 +556,9 @@ body:not(.layout-fixed) .main-sidebar {
     }
     #relatedRecordsSection .card {
         height: 100%;
+    }
+    .dashboardBox {
+        width: 11.11%;
     }
 }
 

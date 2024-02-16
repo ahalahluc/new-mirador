@@ -29,7 +29,7 @@
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Missed Opportunities Last 30 Days</p>
                                 </div>
-                                <h3 id="totalMissedOpportunities" class="m-0"><?=$dashboardController->getMonthlyMissedOpportunitiesCount(array($user->id));?></h3>
+                                <h3 id="totalMissedOpportunities" class="m-0"><?=$dashboardController->getMonthlyMissedOpportunitiesCount(null, array($user->id));?></h3>
                             </div>
                         </div>
                     </div>

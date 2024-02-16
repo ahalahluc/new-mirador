@@ -105,7 +105,7 @@
             <div id="activeTagsWithNoUser" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title pl-0 color-white">Active Tags With No User</h3>
+                        <h3 class="card-title pl-0 color-white">Active Tags With No User Last 7 Days</h3>
                     </div>
                     <div class="card-body">
                         <table class='w-100'>

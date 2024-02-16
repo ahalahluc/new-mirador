@@ -68,6 +68,9 @@ class DashboardController extends BaseController {
         if ($duration == 'Weekly') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 weeks")), 'endDate'=>date("Y-m-d"));
         }
+        if ($duration == 'Week') {
+            return array('startDate'=>date("Y-m-d", strtotime("-7 days")), 'endDate'=>date("Y-m-d"));
+        }
         if ($duration == 'Daily') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
         }

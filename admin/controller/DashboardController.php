@@ -35,8 +35,8 @@ class DashboardController extends BaseController {
         return DispenserTagActivity::getDailyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
     }
 
-    public function getMonthlyMissedOpportunitiesCount($userIdsList=null) {
-        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount(null, $userIdsList);
+    public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null) {
+        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList);
     }
 
     public function getWeeklyUnresponsiveUsersCount() {
@@ -456,5 +456,15 @@ class DashboardController extends BaseController {
         $html .= '<td class="col-4">'.$row->organizationName.'</td>';
         $html .= '<td class="col-3 text-center">'.$row->totalEvents.'</td></tr>';
         return $html;
+    }
+
+    public function getMonthlyCompliantEvents() {
+        $startEndDate = $this->getStartEndDate('Month');
+        return DispenserTagActivity::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate']);
+    }
+
+    public function getUntaggedEventsCount($duration, $organizationIdsList) {
+        $startEndDate = $this->getStartEndDate('Month');
+        return DispenserTagActivity::getUntaggedEventsCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
     }
 }

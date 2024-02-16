@@ -1275,5 +1275,24 @@ class DispenserTagActivity extends BaseModel {
         $res = DbUtil::getSelectResult($conn, $sql);
         return TotalEventsByTags::renderResultSet($res, TotalEventsByTags::$fieldMap, new TotalEventsByTags);
     }
+
+    public static function getUntaggedEventsCount($startDate, $endDate, $organizationIdsList) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT count(*) as untaggedEvents FROM dispenser_tag_activity WHERE user_id IS NULL AND modified_at IS NOT NULL ";
+        $sql .= "AND created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND organization_id IN (".$organizationIdsList.") ";
+        }
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        if ($res && $untaggedEventsCount = $res->fetch_assoc()) {
+            if (empty($untaggedEventsCount['untaggedEvents'])) {
+                return 0;
+            }
+            return ($untaggedEventsCount['untaggedEvents']*2);
+        }
+        return 0;
+    }
 }
 ?>

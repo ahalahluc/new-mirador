@@ -1,6 +1,7 @@
         <?php
         $monthlyCompliantEvents = $dashboardController->getMonthlyCompliantEvents();
         $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+        $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));
         ?>
         <section class="content px-3 pt-4">
             <div class="container-fluid p-0">
@@ -48,7 +49,7 @@
                                     <p class="mb-0">Untagged Events</p>
                                     <p class="mb-0">Last 30 Days</p>
                                 </div>
-                                <h3 id="untaggedEvents" class="mb-0"><?=$dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));?></h3>
+                                <h3 id="untaggedEvents" class="mb-0"><?=$monthlyUntaggedEvents;?></h3>
                             </div>
                         </div>
                     </div>
@@ -60,7 +61,7 @@
                                     <p class="mb-0">Total Events</p>
                                     <p class="mb-0">Last 30 Days</p>
                                 </div>
-                                <h3 id="totalEvents" class="mb-0"><?=$monthlyCompliantEvents+$monthlyMissedOpportunities;?></h3>
+                                <h3 id="totalEvents" class="mb-0"><?=$monthlyCompliantEvents+$monthlyMissedOpportunities+$monthlyUntaggedEvents;?></h3>
                             </div>
                         </div>
                     </div>

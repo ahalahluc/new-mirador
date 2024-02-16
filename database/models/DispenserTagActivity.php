@@ -1237,7 +1237,7 @@ class DispenserTagActivity extends BaseModel {
 
         $sql = "SELECT (SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 AND (created_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)";
         $sql .= "+SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND (modified_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)) AS compliantCount";
-        $sql .= " FROM `dispenser_tag_activity` WHERE 1=1";
+        $sql .= " FROM `dispenser_tag_activity` WHERE tag_id IS NOT NULL ";
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".$organizationIdsList.")";
         }

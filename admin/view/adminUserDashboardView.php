@@ -1,3 +1,8 @@
+        <?php
+        $monthlyCompliantEvents = $dashboardController->getMonthlyCompliantEvents();
+        $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+        $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));
+        ?>
         <section class="content px-3 pt-4">
             <div class="container-fluid p-0">
                 <div class="row">
@@ -13,24 +18,50 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard')">
-                        <div class="small-box bg-color-teal color-white">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Daily Missed Opportunities</p>
-                                </div>
-                                <h3 id="totalMissedOpportunities" class="mb-0"><?=$dashboardController->getDailyMissedOpportunitiesCount();?></h3>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Sanitizations?ref=dashboard')">
                         <div class="small-box bg-color-teal color-white">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Daily Sanitization Count</p>
+                                    <p class="mb-0">Compliant Events</p>
+                                    <p class="mb-0">Last 30 Days</p>
                                 </div>
-                                <h3 id="totalSanitization" class="mb-0"><?=$dashboardController->getDailySanitizationCount();?></h3>
+                                <h3 id="totalSanitization" class="mb-0"><?=$monthlyCompliantEvents;?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard')">
+                        <div class="small-box bg-color-teal color-white">
+                            <div class="inner">
+                                <div class="dashboard-cards">
+                                    <p class="mb-0">Missed Opportunities</p>
+                                    <p class="mb-0">Last 30 Days</p>
+                                </div>
+                                <h3 id="totalMissedOpportunities" class="mb-0"><?=$monthlyMissedOpportunities;?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboardBox cursorPointer" onclick="">
+                        <div class="small-box bg-color-teal color-white">
+                            <div class="inner">
+                                <div class="dashboard-cards">
+                                    <p class="mb-0">Untagged Events</p>
+                                    <p class="mb-0">Last 30 Days</p>
+                                </div>
+                                <h3 id="untaggedEvents" class="mb-0"><?=$monthlyUntaggedEvents;?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboardBox cursorPointer" onclick="">
+                        <div class="small-box bg-color-teal color-white">
+                            <div class="inner">
+                                <div class="dashboard-cards">
+                                    <p class="mb-0">Total Events</p>
+                                    <p class="mb-0">Last 30 Days</p>
+                                </div>
+                                <h3 id="totalEvents" class="mb-0"><?=$monthlyCompliantEvents+$monthlyMissedOpportunities+$monthlyUntaggedEvents;?></h3>
                             </div>
                         </div>
                     </div>
@@ -138,9 +169,9 @@
 
         <div class="row content m-0">
             <?php $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance Trend</h3>
                     </div>
                     <div class="card-body">
@@ -155,16 +186,15 @@
             </div>
 
             <?php $dispenseEventsByEntryExitChart = $dashboardController->getComplianceByEntryExitData('getMonthlyComplianceByEntryExit', 'Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+            <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance by Room Entry & Exit</h3>
                     </div>
                     <div class="card-body">
-                        <?php echo RenderUtil::getLegendHtml('dispenseEventsByEntryExitChart', 'Room Entry', 'Room Exit'); ?>
                         <div class="chart">
-                            <canvas id="dispenseEventsByEntryExitChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="dispenseEventsByEntryExitChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="dispenseEventsByEntryExitChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseEventsByEntryExitChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -173,9 +203,9 @@
             </div>
 
             <?php $missedOpportunitiesByUser = $dashboardController->getMissedOpportunitiesByUser('Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
+            <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
                         <h3 class="card-title">Compliance Rank - Highest Missed Opportunities</h3>
                     </div>
                     <div class="card-body">
@@ -206,16 +236,15 @@
             </div>
 
             <?php $dispenseEventsByType = $dashboardController->getDispenseEventsByType('getMonthlyDispenseEventsByType', 'Monthly', $_SESSION['organizationIdList']); ?>
-            <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6 cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
+            <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
                     <div class="card-body" style="padding: 0.43rem 1.25rem;">
-                        <?php echo RenderUtil::getLegendHtml('dispenseEventsByTypeChart', 'Sanitizer', 'Soap'); ?>
                         <div id="dispenseEventsByTypeChart" class="chart text-center">
-                            <canvas id="dispenseEventsByType" style="display: block;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="dispenseEventsByTypeNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="dispenseEventsByType" style="display: block;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseEventsByTypeNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>

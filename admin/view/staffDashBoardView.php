@@ -81,15 +81,15 @@
         </section>
 
         <div class="row content mx-0">
-            <div id="totalMissedOpportunitiesChartDiv" class="col-12 col-sm-12 col-xl-8 p-0">
+            <div id="totalMissedOpportunitiesChartDiv" class="col-12 p-0">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
                         <h3 class="card-title">Total Missed Opportunities</h3>
                     </div>
                     <div class="card-body">
                         <div class="chart">
-                            <canvas id="totalMissedOpportunitiesChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="totalMissedOpportunitiesChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="totalMissedOpportunitiesChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="totalMissedOpportunitiesChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -97,40 +97,15 @@
                 </div>
             </div>
 
-            <div id="relatedRecordsSection" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
-                <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
-                        <h3 class="card-title pl-0 color-white">Related Records</h3>
-                    </div>
-                    <div class="card-body">
-                        <!-- <div class="form-group">
-                            <a class="ahref" href="#">Staff Rounding</a>
-                        </div>
-                        <hr/> -->
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a>
-                        </div>
-                        <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>UserSnapshot">User Snapshot</a>
-                        </div>
-                        <!-- <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="#">User Rounding</a>
-                        </div> -->
-                    </div>
-                </div>
-            </div>
-
             <div id="totalEventsByUsersDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title">Total Events by Volume - Top Ten Users Last 30 Days</h3>
+                        <h3 class="card-title">Top Ten Users Last 30 Days</h3>
                     </div>
                     <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
                         <div id="totalEventsByUsersChart" class="chart text-center">
-                            <canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$pieChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="totalEventsByUsersNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="totalEventsByUsersNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -145,8 +120,8 @@
                     </div>
                     <div class="card-body">
                         <div class="chart d-flex justify-content-center">
-                            <canvas id="missedOpportunitiesBreakupByDepartment" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="missedOpportunitiesBreakupByDepartmentNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="missedOpportunitiesBreakupByDepartment" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="missedOpportunitiesBreakupByDepartmentNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -201,7 +176,7 @@ function saffDashboardRefreshCharts(dateFilter) {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#totalEventsByUsersChart').parent().css('margin', '1.25rem');
                         $('#totalEventsByUsers').remove();
-                        $('<canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$pieChartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#totalEventsByUsersNoData');
+                        $('<canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#totalEventsByUsersNoData');
                         $('#totalEventsByUsers').css('display', 'block');
                         $('#totalEventsByUsersNoData').css('display', 'none');
                         doughnutChart(value['users'], value['events'], 'totalEventsByUsers');

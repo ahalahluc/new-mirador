@@ -38,6 +38,7 @@ class EventsController extends BaseController {
             $response['complianceTrend'] = $complianceTrendData;
             $response['sanitizationsByDispenserGroup'] = $sanitizationsByDispenserGroup;
             $response['tagHistory'] = array($organizationId, $dispenserGroupId);
+            $response['activeTagsWithNoUser'] = $dashboardController->getTotalEventsByTags('Week', $organizationIdsList, $dispenserGroupIdsList, false);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             $complianceAverageMTD = $this->getMonthToDateCompliance();

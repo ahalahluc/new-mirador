@@ -90,8 +90,8 @@
                         </div>
                         <div class="card-body">
                           <div class="chart">
-                            <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="complianceTrendChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="complianceTrendChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                           </div>
@@ -108,8 +108,8 @@
                             </div>
                             <div class="card-body">
                                 <div class="chart">
-                                    <canvas id="dispenseEventsByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                                    <div id="dispenseEventsByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                                    <canvas id="dispenseEventsByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="dispenseEventsByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                         <b>No Data Available</b>
                                     </div>
                                 </div>
@@ -124,8 +124,8 @@
                             </div>
                             <div class="card-body">
                                 <div class="chart">
-                                    <canvas id="missedOpportunitiesByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                                    <div id="missedOpportunitiesByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                                    <canvas id="missedOpportunitiesByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="missedOpportunitiesByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                         <b>No Data Available</b>
                                     </div>
                                 </div>
@@ -207,7 +207,7 @@ function refreshUserSnapshot() {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
-                        barChartSingle(value['name'], value['sanitizations'], 'Sanitization', 'dispenseEventsByDepartmentChart');
+                        barChartSingle(value['name'], value['sanitizations'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
                     } else {
                         $('#dispenseEventsByDepartmentChart').css('display', 'none');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'block');

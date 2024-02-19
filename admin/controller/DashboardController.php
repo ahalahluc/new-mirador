@@ -35,8 +35,8 @@ class DashboardController extends BaseController {
         return DispenserTagActivity::getDailyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
     }
 
-    public function getMonthlyMissedOpportunitiesCount($userIdsList=null) {
-        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount(null, $userIdsList);
+    public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null) {
+        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList);
     }
 
     public function getWeeklyUnresponsiveUsersCount() {
@@ -67,6 +67,9 @@ class DashboardController extends BaseController {
         }
         if ($duration == 'Weekly') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 weeks")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == 'Week') {
+            return array('startDate'=>date("Y-m-d", strtotime("-7 days")), 'endDate'=>date("Y-m-d"));
         }
         if ($duration == 'Daily') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
@@ -360,8 +363,12 @@ class DashboardController extends BaseController {
         if (!empty($responseData['date'])) {
             $response['date'] = $responseData['date'];
         }
+        $labelName = "Dispense Events";
+        if (!empty($userTagged)) {
+            $labelName = ucfirst($userTagged)." ".$labelName;
+        }
         if (!empty($responseData['sanitizations'])) {
-            $response['sanitizations']['Dispense Events'] = $responseData['sanitizations'];
+            $response['sanitizations'][$labelName] = $responseData['sanitizations'];
         }
         return $response;
     }
@@ -373,7 +380,8 @@ class DashboardController extends BaseController {
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['dispensers'][] = $row->name;
-                $responseData['sanitizations'][] = $row->sanitizations;
+                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }
         return $responseData;
@@ -416,6 +424,18 @@ class DashboardController extends BaseController {
         return $responseData;
     }
 
+    public function getTotalEventsByTags($duration, $organizationIdsList, $dispenserGroupIdsList, $assignedTags=false) {
+        $html = "";
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getTotalEventsByTags($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $dispenserGroupIdsList, $assignedTags);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $html .= $this->getTotalEventsByTagsHtml($row);
+            }
+        }
+        return $html;
+    }
+
     public function getMissedOpportunitiesByUserHtml($row) {
         $html = '<tr class="row py-1">';
         $html .= '<td class="col-3">'.$row->name.'<br><span class="color-grey" style="font-size: 0.8rem;">'.$row->userType.'</span></td>';
@@ -429,5 +449,22 @@ class DashboardController extends BaseController {
         $html .= '<td class="text-center col-3 m-auto">'.$row->missedOpportunities.'</td>';
         $html .= '</tr>';
         return $html;
+    }
+
+    public function getTotalEventsByTagsHtml($row) {
+        $html = '<tr class="row py-3"><td class="col-5">'.$row->name.'</td>';
+        $html .= '<td class="col-4">'.$row->organizationName.'</td>';
+        $html .= '<td class="col-3 text-center">'.$row->totalEvents.'</td></tr>';
+        return $html;
+    }
+
+    public function getMonthlyCompliantEvents() {
+        $startEndDate = $this->getStartEndDate('Month');
+        return DispenserTagActivity::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate']);
+    }
+
+    public function getUntaggedEventsCount($duration, $organizationIdsList) {
+        $startEndDate = $this->getStartEndDate('Month');
+        return DispenserTagActivity::getUntaggedEventsCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
     }
 }

@@ -675,7 +675,7 @@ DROP TABLE IF EXISTS `user`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `user` (
   `id` bigint NOT NULL AUTO_INCREMENT,
-  `email` varchar(64) NOT NULL,
+  `email` varchar(64) DEFAULT NULL,
   `password` varchar(64) DEFAULT NULL,
   `first_name` varchar(32) DEFAULT NULL,
   `last_name` varchar(32) DEFAULT NULL,

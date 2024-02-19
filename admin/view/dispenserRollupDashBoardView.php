@@ -5,7 +5,7 @@
     $dispenserEventHistoryController = new DispenserEventHistoryController(false);
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal float-right dataTableContent " style="min-height: 588px;">
+    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -47,8 +47,8 @@
                     </div>
                     <div class="card-body">
                         <div class="chart">
-                            <canvas id="sanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="sanitizationChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="sanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -59,12 +59,12 @@
             <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title">Total Dispense Count by Volume - Top Ten Dispensers Last 30 Days</h3>
+                        <h3 class="card-title">Top Ten Dispensers Last 30 Days</h3>
                     </div>
                     <div class="card-body p-0" style="margin: 1.25rem;">
                         <div id="sanitizationByDispensersChart" class="chart text-center">
-                            <canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$pieChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="sanitizationChartByDispensersNoData" class="w-100 text-center" style="width: 100%; height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartByDispensersNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -79,8 +79,8 @@
                     </div>
                     <div class="card-body">
                         <div class="chart">
-                            <canvas id="taggedSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="taggedSanitizationChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="taggedSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="taggedSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -95,8 +95,8 @@
                     </div>
                     <div class="card-body">
                         <div class="chart">
-                            <canvas id="unTaggedSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="unTaggedSanitizationChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="unTaggedSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="unTaggedSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -149,10 +149,11 @@ function refreshDispenserRollupDashboard(dateFilter) {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#sanitizationChartByDispensersChart').parent().css('margin', '1.25rem');
                         $('#sanitizationChartByDispensers').remove();
-                        $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$pieChartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
+                        $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
                         $('#sanitizationChartByDispensers').css('display', 'block');
                         $('#sanitizationChartByDispensersNoData').css('display', 'none');
-                        doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispensers');
+                        //doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispensers');
+                        barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
                     } else {
                         $('#sanitizationChartByDispensersChart').parent().css('margin', '');
                         $('#sanitizationChartByDispensers').remove();

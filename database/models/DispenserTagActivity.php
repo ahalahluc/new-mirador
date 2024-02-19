@@ -1138,7 +1138,10 @@ class DispenserTagActivity extends BaseModel {
     public static function getSanitizationsByDispenser($startDate, $endDate, $organizationIdsList=null) {
         $conn = DbUtil::connect();
 
-        $sql = "SELECT dispenser.name AS name, SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql = "SELECT dispenser.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
         $sql .= "WHERE dispenser_tag_activity.created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
         if (!empty($organizationIdsList)) {
@@ -1148,7 +1151,7 @@ class DispenserTagActivity extends BaseModel {
         $sql .= "LIMIT 10";
 
         $res = DbUtil::getSelectResult($conn, $sql);
-        return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
+        return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
     }
 
     public static function getMonthlyMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null) {
@@ -1234,7 +1237,7 @@ class DispenserTagActivity extends BaseModel {
 
         $sql = "SELECT (SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 AND (created_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)";
         $sql .= "+SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND (modified_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)) AS compliantCount";
-        $sql .= " FROM `dispenser_tag_activity` WHERE 1=1";
+        $sql .= " FROM `dispenser_tag_activity` WHERE tag_id IS NOT NULL ";
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".$organizationIdsList.")";
         }
@@ -1248,6 +1251,46 @@ class DispenserTagActivity extends BaseModel {
                 return 0;
             }
             return $sanitizationCount['compliantCount'];
+        }
+        return 0;
+    }
+
+    public static function getTotalEventsByTags($startDate, $endDate, $organizationIdsList, $dispenserGroupIdsList, $assignedTags) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT name, organizationName, totalEvents ";
+        $sql .= "FROM (SELECT tag.name, organization.name as organizationName, count(dta.id)*2 as totalEvents ";
+        $sql .= "FROM dispenser_tag_activity as dta LEFT JOIN tag on tag.id=dta.tag_id ";
+        $sql .= "LEFT JOIN organization on organization.id=tag.organization_id ";
+        $sql .= "WHERE dta.created_at BETWEEN '".$startDate."' AND '".$endDate."' AND dta.user_id IS NULL AND dta.tag_id IS NOT NULL ";
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dta.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        $sql .= " GROUP BY dta.tag_id ORDER BY totalEvents) AS totalEventsData ";
+        $sql .= " ORDER BY totalEvents DESC LIMIT 5 ";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return TotalEventsByTags::renderResultSet($res, TotalEventsByTags::$fieldMap, new TotalEventsByTags);
+    }
+
+    public static function getUntaggedEventsCount($startDate, $endDate, $organizationIdsList) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT count(*) as untaggedEvents FROM dispenser_tag_activity WHERE user_id IS NULL AND modified_at IS NOT NULL ";
+        $sql .= "AND created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND organization_id IN (".$organizationIdsList.") ";
+        }
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        if ($res && $untaggedEventsCount = $res->fetch_assoc()) {
+            if (empty($untaggedEventsCount['untaggedEvents'])) {
+                return 0;
+            }
+            return ($untaggedEventsCount['untaggedEvents']*2);
         }
         return 0;
     }

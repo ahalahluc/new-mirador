@@ -62,7 +62,7 @@ class UserController extends BulkActionController {
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>$this->hasEditPermission, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'lastName' => array('Label'=>'Last Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'last_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'id')),
             'firstName' => array('Label'=>'First Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'first_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'email' => array('Label'=>'Email', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'email', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'email' => array('Label'=>'Email', 'Style'=>TEXTFIELD, 'dbFieldName'=>'email', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'roleId' => array('Label'=>'Role', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'Required'=>REQUIRED, 'dbFieldName'=>'role_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'password' => array('Label'=>'Password', 'Style'=>PASSWORD, 'Required'=>REQUIRED, 'dbFieldName'=>'password', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'setDepartment(\'organizationId\', \'departmentId\')', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id', 'multipleValue'=>true)),
@@ -418,6 +418,10 @@ class UserController extends BulkActionController {
             if (($handle = fopen($tmpName, 'r')) !== FALSE) {
                 $inc = 0;
                 while (($data = fgetcsv($handle)) !== FALSE) {
+                    $sendWelcomeEmail = $sendEmail;
+                    if (empty($data[2])) {
+                        $sendWelcomeEmail = false;
+                    }
                     $lineNo = $inc+1;
                     $error = false;
                     $data = array_map('trim', $data);
@@ -453,7 +457,7 @@ class UserController extends BulkActionController {
                             $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $this->getModel(), $oldEntity, $entity);
                             $userOrganizationDepartmentId = $this->saveUserOrganizationDepartment($entity->id, array('organizationId'=>$organizationId, 'departmentId'=>$departmentId));
                             $this->saveUserRole($userOrganizationDepartmentId, $roleId);
-                            if ($sendEmail) {
+                            if ($sendWelcomeEmail) {
                                 $this->sendWelcomeEmail($entity);
                             }
                         } else {
@@ -478,13 +482,19 @@ class UserController extends BulkActionController {
 
     private function getUserObject($email) {
         $object = new User();
-        $entity = $object->find(array('email'=>$email), User::$tableName, User::$fieldMap);
-        if (!$entity) {
+        if (empty($email)) {
             $entity = $object->get(-1);
-            $entity->email = $email;
+            $entity->email = "";
             $entity->password = "password";
-        } else if (!empty($entity[0])) {
-            $entity = $entity[0];
+        } else {
+            $entity = $object->find(array('email'=>$email), User::$tableName, User::$fieldMap);
+            if (!$entity) {
+                $entity = $object->get(-1);
+                $entity->email = $email;
+                $entity->password = "password";
+            } else if (!empty($entity[0])) {
+                $entity = $entity[0];
+            }
         }
         return $entity;
     }

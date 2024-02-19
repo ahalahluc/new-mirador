@@ -127,6 +127,28 @@ class DispenserAggregates extends Aggregates {
     var $sanitizations;
 }
 
+class DispenserTagUntagAggregates extends Aggregates {
+
+    public static $fieldMap = array('name'=>'name', 'sanitizations'=>'sanitizations', 'taggedSanitizations'=>'taggedSanitizations', 'untaggedSanitizations'=>'untaggedSanitizations');
+
+    /**
+    *@var $name
+    **/
+    var $name;
+    /**
+    *@var $sanitizations
+    **/
+    var $sanitizations;
+    /**
+    *@var $taggedSanitizations
+    **/
+    var $taggedSanitizations;
+    /**
+    *@var $untaggedSanitizations
+    **/
+    var $untaggedSanitizations;
+}
+
 class DepartmentAggregates extends Aggregates {
 
     public static $fieldMap = array('name'=>'name', 'missedOpportunities'=>'missedOpportunities');
@@ -139,5 +161,23 @@ class DepartmentAggregates extends Aggregates {
     *@var $missedOpportunities
     **/
     var $missedOpportunities;
+}
+
+class TotalEventsByTags extends Aggregates {
+
+    public static $fieldMap = array('name'=>'name', 'organizationName'=>'organizationName', 'totalEvents'=>'totalEvents');
+
+    /**
+    *@var $name
+    **/
+    var $name;
+    /**
+    *@var $organizationName
+    **/
+    var $organizationName;
+    /**
+    *@var $totalEvents
+    **/
+    var $totalEvents;
 }
 ?>

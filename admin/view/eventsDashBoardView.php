@@ -92,10 +92,9 @@
                         <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
                     </div>
                     <div class="card-body">
-                        <?php echo RenderUtil::getLegendHtml('missedOpportunitiesVSSanitizationChart', 'Compliant Events', 'Missed Opportunities'); ?>
                         <div class="chart">
-                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -103,27 +102,23 @@
                 </div>
             </div>
 
-            <div id="relatedRecordsSection" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
+            <div id="activeTagsWithNoUser" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title pl-0 color-white">Related Records</h3>
+                        <h3 class="card-title pl-0 color-white">Active Tags With No User Last 7 Days</h3>
                     </div>
                     <div class="card-body">
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>CompliantEvents">Compliant Events</a>
-                        </div>
-                        <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>MissedOpportunities">Missed Opportunities</a>
-                        </div>
-                        <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="<?=BASE_ADMIN?>TagHistory">Event History</a>
-                        </div>
-                        <!-- <hr/>
-                        <div class="form-group">
-                            <a class="ahref" href="#">Room Rounding</a>
-                        </div> -->
+                        <table class='w-100'>
+                            <thead>
+                                <tr class="row py-3" style="background-color: #f2f2f2;">
+                                    <td class="col-5">Name</td>
+                                    <td class="col-4">Organization</td>
+                                    <td class="text-center col-3">Total Events</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -137,8 +132,8 @@
                     </div>
                     <div class="card-body">
                         <div class="chart">
-                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -149,12 +144,12 @@
             <div id="sanitizationChartByDispenserGroupDiv" class="col-12 col-sm-12 col-xl-6 p-0 pl-xl-2">
                 <div class="card card-gray">
                     <div class="card-header bg-color-teal">
-                        <h3 class="card-title">Total Events – Top Ten Groups Last 30 Days</h3>
+                        <h3 class="card-title">Top Ten Groups Last 30 Days</h3>
                     </div>
                     <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
                         <div id="sanitizationByDispensersChart" class="chart text-center">
-                            <canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$barChartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="sanitizationChartByDispenserGroupNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$barChartHeight?>px; display: none;">
+                            <canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartByDispenserGroupNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -220,7 +215,7 @@ function refreshEventsDashboard() {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#sanitizationByDispensersChart').parent().css('margin', '1.25rem');
                         $('#sanitizationChartByDispenserGroup').remove();
-                        $('<canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$pieChartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispenserGroupNoData');
+                        $('<canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispenserGroupNoData');
                         $('#sanitizationChartByDispenserGroup').css('display', 'block');
                         $('#sanitizationChartByDispenserGroupNoData').css('display', 'none');
                         doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispenserGroup');
@@ -229,6 +224,17 @@ function refreshEventsDashboard() {
                         $('#sanitizationByDispensersChart').parent().css('margin', '');
                         $('#sanitizationChartByDispenserGroupNoData').css('display', 'block');
                     }
+                }
+
+                if (index == "activeTagsWithNoUser") {
+                    if (jQuery.isEmptyObject(value)) {
+                        $('#activeTagsWithNoUser thead').css('display', 'none');
+                        value = '<tr><td class="text-center col-12"><b>No Data Available</b></td></tr>';
+                    } else {
+                        $('#activeTagsWithNoUser thead').css('display', 'block');
+                    }
+                    $('#activeTagsWithNoUser tbody').empty();
+                    $('#activeTagsWithNoUser tbody').html(value);
                 }
 
                 if (index == 'tagHistory') {
@@ -256,6 +262,8 @@ function refreshEventsDashboard() {
                     $('#sanitizationChartByDispenserGroupDiv .card').css('height', '');
                     $('#complianceChartDiv .card').css('height', $('#sanitizationChartByDispenserGroupDiv .card').height());
                 }
+
+                $('#activeTagsWithNoUser .card').css('height', $('#missedOpportunitiesVSSanitizationChartDiv .card').height());
             }
         }
     });

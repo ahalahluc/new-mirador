@@ -840,6 +840,7 @@ $(document).ready(function() {
         setDispenserGroup('organization_id', 'dispenser_group_id');
     }
 
+    var selectWidth = {'entriesPerPage':'25%', 'update_action':'25%', 'update_organization_id':'48%', 'update_department_id':'47%', 'update_firware_id':'48%', 'update_ble_firware_id':'48%', 'update_switchnow':'32.4%', 'update_wifi_setting':'32.4%', 'organizationUser':'26rem', 'staffDashboardDuration':'26rem'};
     var allDropdowns = $(".searchableSelectClass");
     var searchableSelectDropDowns = [];
     allDropdowns.each(function(){
@@ -851,13 +852,14 @@ $(document).ready(function() {
             });
             if (this.id.indexOf("dashboardOrganizationFilter") !== -1 || this.id.indexOf("dashboardUserRoleFilter") !== -1 || this.id.indexOf("dashboardDuration") !== -1) {
                 $("select#"+this.id).next("span").css("min-width", "12rem");
+            } else if (this.id in selectWidth) {
+                $("select#"+this.id).next("span").css("width", selectWidth[this.id]);
             } else {
                 $("select#"+this.id).next("span").css("width", "100%");
             }
         }
     });
 
-    var selectWidth = {'entriesPerPage':'25%', 'update_action':'25%', 'update_organization_id':'48%', 'update_department_id':'47%', 'update_firware_id':'48%', 'update_ble_firware_id':'48%', 'update_switchnow':'32.4%', 'update_wifi_setting':'32.4%', 'organizationUser':'26rem', 'staffDashboardDuration':'26rem'};
     var dropdowns = $("select");
     dropdowns.each(function() {
         if (this.id && searchableSelectDropDowns.indexOf(this.id) === -1) {

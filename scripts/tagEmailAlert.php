@@ -4,10 +4,26 @@ include_once dirname(dirname(__FILE__)).'/admin/conf/config.php';
 include_once (UTIL.'dbUtil.php');
 require_once (SERVICE.'EmailService.php');
 
+function getEmailListByOrganization($organizationId, $notificationType) {
+    $userEmailList = array();
+    $conn = DbUtil::connect();
+    $sql = "SELECT CONCAT(u.first_name, '', u.last_name) as name, u.email FROM user AS u";
+    $sql .= " LEFT JOIN user_organization_department uod ON uod.user_id=u.id";
+    $sql .= " LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id";
+    $sql .= " WHERE uod.organization_id=".$organizationId." AND (ur.role_id=4 OR ur.role_id=5) AND u.is_active=1 AND u.is_deleted=0";
+    $sql .= " AND u.email IS NOT NULL AND u.".$notificationType."=1";
+
+    $res = DbUtil::getSelectResult($conn, $sql);
+    while ($rec = $res->fetch_assoc()) {
+        $userEmailList[$rec['email']] = $rec['name'];
+    }
+    return $userEmailList;
+}
+
 $con = DbUtil::connect();
 $currentDate = date('Y-m-d H:i:s');
 
-$tagListQry = "select GROUP_CONCAT(tag.id) as ids, GROUP_CONCAT(tag.mac_address) as mac_addresses, GROUP_CONCAT(tag.name) as names, o.id as organization_id, o.name as organization_name, o.email ";
+$tagListQry = "select GROUP_CONCAT(tag.id) as ids, GROUP_CONCAT(tag.mac_address) as mac_addresses, GROUP_CONCAT(tag.name) as names, o.id as organization_id, o.name as organization_name ";
 $tagListQry .= "FROM tag, organization o where tag.organization_id=o.id and tag.email_notification=0 and tag.is_active=1 and ";
 $tagListQry .= "DATEDIFF(DATE_ADD(activation_date, INTERVAL lifespan WEEK), CURDATE()) BETWEEN 0 AND 90 ";
 $tagListQry .= "group by tag.organization_id";
@@ -25,6 +41,10 @@ if ($tagListRes = $con->query($tagListQry)) {
     $message .= "The Mirador Team";
 
     while ($tagListRec = $tagListRes->fetch_assoc()) {
+        $emailList = getEmailListByOrganization($tagListRec['organization_id'], 'tag_expiry_notification');
+        if (empty($emailList)) {
+            continue;
+        }
         $tagNames = explode(",", $tagListRec['names']);
         $tagList = "";
         foreach ($tagNames as $tagName) {
@@ -34,7 +54,7 @@ if ($tagListRes = $con->query($tagListQry)) {
         $modifiedMessage = str_replace('##TAGLIST##', $tagList, $modifiedMessage);
 
         $emailData = new stdClass();
-        $emailData->to = $tagListRec['email'];
+        $emailData->to = $emailList;
         $emailData->toName = "";
         $emailData->from = FROM_EMAIL_ADDERSS;
         $emailData->fromName = EMAIL_FROM_NAME;
@@ -48,7 +68,7 @@ if ($tagListRes = $con->query($tagListQry)) {
 }
 
 $tagListQry = "select GROUP_CONCAT(tag.id) as ids, GROUP_CONCAT(tag.mac_address) as mac_addresses, GROUP_CONCAT(tag.name) as names, o.id as organization_id, ";
-$tagListQry .= "o.name as organization_name, o.email FROM tag, organization o where tag.is_active=1 and ";
+$tagListQry .= "o.name as organization_name FROM tag, organization o where tag.is_active=1 and ";
 $tagListQry .= "tag.organization_id=o.id and tag.email_notification=0 and CURDATE() >= DATE_ADD(tag.activation_date, INTERVAL tag.lifespan WEEK) ";
 $tagListQry .= "group by tag.organization_id";
 
@@ -65,6 +85,10 @@ if ($tagListRes = $con->query($tagListQry)) {
     $message .= "The Mirador Team";
 
     while ($tagListRec = $tagListRes->fetch_assoc()) {
+        $emailList = getEmailListByOrganization($tagListRec['organization_id'], 'tag_expiry_notification');
+        if (empty($emailList)) {
+            continue;
+        }
         $tagNames = explode(",", $tagListRec['names']);
         $tagList = "";
         foreach ($tagNames as $tagName) {
@@ -74,7 +98,7 @@ if ($tagListRes = $con->query($tagListQry)) {
         $modifiedMessage = str_replace('##TAGLIST##', $tagList, $modifiedMessage);
 
         $emailData = new stdClass();
-        $emailData->to = $tagListRec['email'];
+        $emailData->to = $emailList;
         $emailData->toName = "";
         $emailData->from = FROM_EMAIL_ADDERSS;
         $emailData->fromName = EMAIL_FROM_NAME;

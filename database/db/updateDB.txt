@@ -2,3 +2,10 @@ ALTER TABLE `asynchronous_download` CHANGE COLUMN `table_name` `entity_name` VAR
 
 ALTER TABLE `user` CHANGE COLUMN `email` `email` VARCHAR(64) NULL DEFAULT NULL;
 ALTER TABLE `user` DROP INDEX `UK_user-email`;
+
+ALTER TABLE `user` 
+ADD COLUMN `offline_dispenser_notification` TINYINT NULL DEFAULT 0 AFTER `last_login`,
+ADD COLUMN `liquid_battery_notification` TINYINT NULL DEFAULT 0 AFTER `offline_dispenser_notification`,
+ADD COLUMN `tag_expiry_notification` TINYINT NULL DEFAULT 0 AFTER `liquid_battery_notification`;
+
+ALTER TABLE `organization` ADD COLUMN `organization_administrator_id` BIGINT NULL DEFAULT 0 AFTER `email`;

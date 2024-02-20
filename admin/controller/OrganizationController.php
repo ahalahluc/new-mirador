@@ -5,14 +5,16 @@ require_once (DB_MODEL.'User.php');
 
 class OrganizationController extends BaseController {
 
-    public $searchFields = "`organization`.`name`, `organization`.`code`, `organization`.`email`, `organization`.`city`, `organization`.`state`";
+    public $searchFields = "`organization`.`name`, `organization`.`code`, `organization`.`city`, `organization`.`state`";
+    protected static $USERSQL = 'SELECT u.`id` AS value, CONCAT(u.`first_name`, " ", u.`last_name`, " (", u.email, ")") AS name FROM user u LEFT JOIN user_organization_department uod ON u.id=uod.user_id LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id WHERE u.is_active=1 AND u.is_deleted=0 AND u.email IS NOT NULL AND ur.role_id=4 AND uod.organization_id=##VALUES##';
 
     public function getModel() {
         return "Organization";
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url, organization.email,";
+        $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url,";
+        $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
         $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
         $sql .= " po.name AS parent_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
         $sql .= " (CASE WHEN (organization.parent_id IS NOT NULL) THEN (SELECT o3.code FROM organization o2 JOIN organization o3 ON o3.id=o2.parent_id WHERE o2.id=organization.parent_id) ELSE NULL END) AS grand_parent_id,";
@@ -21,6 +23,7 @@ class OrganizationController extends BaseController {
         $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) AS created_by,  organization.created_at,";
         $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by,  organization.modified_at";
         $sql .= " FROM organization";
+        $sql .= " LEFT JOIN user u ON u.id=organization.organization_administrator_id";
         $sql .= " LEFT JOIN user c ON c.id=organization.created_by";
         $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
         $sql .= " LEFT JOIN organization po ON po.id = organization.parent_id";
@@ -36,7 +39,7 @@ class OrganizationController extends BaseController {
             'code' => array('Label'=>'Code', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'code', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'url' => array('Label'=>'Url', 'Style'=>TEXTFIELD, 'dbFieldName'=>'url', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'email' => array('Label'=>'Email', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'email', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'organizationAdministratorId' => array('Label'=>'Primary Organization Administrator', 'sql'=>OrganizationController::$USERSQL, 'Style'=>OPTIONS, 'dbFieldName'=>'organization_administrator_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'phone' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'phone', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationTypeId' => array('Label'=>'Organization Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$ORGANIZATIONTYPESQL, 'Required'=>REQUIRED, 'dbFieldName'=>'organization_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'parentId' => array('Label'=>'Parent Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'parent_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -81,13 +84,14 @@ class OrganizationController extends BaseController {
 
     public function showEntity($id, $type, $editPermission=false, $deletePermission=false, $ajax=false) {
         $columns = $this->getColumnSpecs();
+        $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
         $className = $this->getModel();
         $object = new $className();
         $entity = $object->get($id, null, true);
         $topOptions = $this->getTopOptions();
         if ($ajax) {
             $columns['code']['visibleInDetail'] = false;
-            $columns['email']['visibleInDetail'] = false;
+            //$columns['email']['visibleInDetail'] = false;
             include VIEW.'listEntityDetail.php';
         } else {
             include VIEW.'listEntity.php';
@@ -97,6 +101,7 @@ class OrganizationController extends BaseController {
     public function editEntity($id, $type) {
         if (in_array($id, $_SESSION['organizationIdList']) || $id < 0) {
             $columns = $this->getColumnSpecs();
+            $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
             $className = $this->getModel();
             $object = new $className();
             $entity = $object->get($id, null, true);

@@ -105,7 +105,7 @@ class DepartmentController extends BaseController {
 
     public function editEntity($id, $type) {
         $departmentListIds = Department::getDepartmentsIdsByOrganizationIds($_SESSION['organizationIdList']);
-        if (in_array($id, $departmentListIds)) {
+        if (in_array($id, $departmentListIds) or $id<0) {
             parent::editEntity($id, $type);
         } else {
             $errorMessage = "You do not have permission to perform the task!!";

@@ -6,7 +6,8 @@ include_once DB_MODEL.'Department.php';
 class Organization extends BaseModel {
 
     public static $tableName = 'organization';
-    public static $fieldMap = array('id'=>'id', 'code'=>'code', 'name'=>'name', 'description'=>'description', 'url'=>'url', 'email'=>'email', 'phone'=>'phone',
+    public static $fieldMap = array('id'=>'id', 'code'=>'code', 'name'=>'name', 'description'=>'description', 'url'=>'url',
+        'organizationAdministratorId'=>'organization_administrator_id', 'phone'=>'phone',
         'address'=>'address', 'city'=>'city', 'state'=>'state', 'zipcode'=>'zipcode', 'logoImage'=>'logo_image', 'parentId'=>'parent_id',
         'organizationTypeId'=>'organization_type_id', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'configuration'=>'configuration',
         'timezone'=>'timezone', 'entryCompliantDuration'=>'entry_compliant_duration', 'exitCompliantDuration'=>'exit_compliant_duration',
@@ -34,9 +35,9 @@ class Organization extends BaseModel {
     **/
     var $url;
     /**
-    *@var $email
+    * @var $organizationAdministratorId
     **/
-    var $email;
+    var $organizationAdministratorId;
     /**
     *@var $phone
     **/
@@ -148,7 +149,8 @@ class Organization extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url, organization.email,";
+            $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url,";
+            $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
             $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
             $sql .= " CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
@@ -156,6 +158,7 @@ class Organization extends BaseModel {
             $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) as created_by, organization.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at";
             $sql .= " FROM ".self::$tableName;
+            $sql .= " LEFT JOIN user u ON u.id=organization.organization_administrator_id";
             $sql .= " LEFT JOIN user c ON c.id=organization.created_by";
             $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
             $sql .= " LEFT JOIN organization po ON po.id=organization.parent_id";
@@ -178,7 +181,8 @@ class Organization extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url, organization.email,";
+            $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url,";
+            $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
             $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
             $sql .= " CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
@@ -186,6 +190,7 @@ class Organization extends BaseModel {
             $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) as created_by, organization.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at";
             $sql .= " FROM ".self::$tableName;
+            $sql .= " LEFT JOIN user u ON u.id=organization.organization_administrator_id";
             $sql .= " LEFT JOIN user c ON c.id=organization.created_by";
             $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
             $sql .= " LEFT JOIN organization po ON po.id=organization.parent_id";

@@ -34,6 +34,16 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                     <?=RenderUtil::getColumnComponent($key, $column, $entity, $prefilled)?>
                                 </div>
                             <?php } ?>
+                            <div class="form-group row mx-0">
+                                <div class="col-6 p-0">
+                                    <label>Notification Emails:</label>
+                                </div>
+                                <div class="col-6 p-0">
+                                    <div><input type="checkbox" name="offlineDispenserNotification" id="offlineDispenserNotification" value="1" class="mr-2" <?=($entity->offlineDispenserNotification)?'checked':''?> />Offline Dispensers</div>
+                                    <div><input type="checkbox" name="liquidBatteryNotification" id="liquidBatteryNotification" value="1" class="mr-2" <?=($entity->liquidBatteryNotification)?'checked':''?> />Liquid & Battery Alerts</div>
+                                    <div><input type="checkbox" name="tagExpiryNotification" id="tagExpiryNotification" value="1" class="mr-2" <?=($entity->tagExpiryNotification)?'checked':''?> />Tag Expiry</div>
+                                </div>
+                            </div>
                             <button type="submit" id="submit" value="submit" class="btn btn-dark" name="submit">Submit</button>
                             <button type="reset" id="reset" class="btn btn-secondary">Reset</button>
                             <a class="btn btn-secondary" data-dismiss="modal">Cancel</a><hr>

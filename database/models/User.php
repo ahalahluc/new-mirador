@@ -9,7 +9,12 @@ include_once DB_MODEL.'Organization.php';
 class User extends BaseModel {
 
     public static $tableName = 'user';
-    public static $fieldMap = array('id'=>'id', 'email'=>'email', 'password'=>'password', 'firstName'=>'first_name', 'lastName'=>'last_name', 'phone'=>'phone', 'profileImage'=>'profile_image', 'userTypeId'=>'user_type_id', 'invalidLoginAttempts'=>'invalid_login_attempts', 'entriesPerPage'=>'entries_per_page', 'timezone'=>'timezone', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'externalId'=>'external_id', 'lastLogin'=>'last_login', 'createdAt'=>'created_at', 'createdBy'=>'created_by', 'modifiedAt'=>'modified_at', 'modifiedBy'=>'modified_by');
+    public static $fieldMap = array('id'=>'id', 'email'=>'email', 'password'=>'password', 'firstName'=>'first_name', 'lastName'=>'last_name',
+        'phone'=>'phone', 'profileImage'=>'profile_image', 'userTypeId'=>'user_type_id', 'invalidLoginAttempts'=>'invalid_login_attempts',
+        'entriesPerPage'=>'entries_per_page', 'timezone'=>'timezone', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'externalId'=>'external_id',
+        'lastLogin'=>'last_login', 'offlineDispenserNotification'=>'offline_dispenser_notification',
+        'liquidBatteryNotification'=>'liquid_battery_notification', 'tagExpiryNotification'=>'tag_expiry_notification',
+        'createdAt'=>'created_at', 'createdBy'=>'created_by', 'modifiedAt'=>'modified_at', 'modifiedBy'=>'modified_by');
     public static $searchFields = "`first_name`, `last_name`";
 
     /**
@@ -72,6 +77,18 @@ class User extends BaseModel {
     *@var $lastLogin
     **/
     var $lastLogin;
+    /**
+    *@var $offlineDispenserNotification
+    **/
+    var $offlineDispenserNotification;
+    /**
+    *@var $liquidBatteryNotification
+    **/
+    var $liquidBatteryNotification;
+    /**
+    *@var $liquid_battery_notification
+    **/
+    var $liquid_battery_notification;
     /**
     *@var $createdAt
     **/
@@ -154,7 +171,8 @@ class User extends BaseModel {
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.external_id, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
-            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone, u.last_login ";
+            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone, u.last_login, ";
+            $sql .= "u.offline_dispenser_notification, u.liquid_battery_notification, u.tag_expiry_notification ";
             $sql .= "from ".self::$tableName." u ";
             $sql .= "LEFT JOIN user c ON c.id = u.created_by ";
             $sql .= "LEFT JOIN user m ON m.id = u.modified_by ";
@@ -193,7 +211,8 @@ class User extends BaseModel {
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
-            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone ";
+            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone, ";
+            $sql .= "u.offline_dispenser_notification, u.liquid_battery_notification, u.tag_expiry_notification ";
             $sql .= "from ".self::$tableName." u ";
             $sql .= "LEFT JOIN user c ON c.id = u.created_by ";
             $sql .= "LEFT JOIN user m ON m.id = u.modified_by ";
@@ -216,7 +235,8 @@ class User extends BaseModel {
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
-            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone ";
+            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone, ";
+            $sql .= "u.offline_dispenser_notification, u.liquid_battery_notification, u.tag_expiry_notification ";
             $sql .= "from ".self::$tableName." u ";
             $sql .= "LEFT JOIN user c ON c.id = u.created_by ";
             $sql .= "LEFT JOIN user m ON m.id = u.modified_by ";
@@ -227,7 +247,8 @@ class User extends BaseModel {
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
-            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone ";
+            $sql .= "u.profile_image, ut.name as user_type_id, u.invalid_login_attempts, u.entries_per_page, u.timezone, ";
+            $sql .= "u.offline_dispenser_notification, u.liquid_battery_notification, u.tag_expiry_notification ";
             $sql .= "from ".self::$tableName." u ";
             $sql .= "LEFT JOIN user c ON c.id = u.created_by ";
             $sql .= "LEFT JOIN user m ON m.id = u.modified_by ";
@@ -384,15 +405,24 @@ class User extends BaseModel {
                 $sql .= "last_name='".mysqli_real_escape_string($conn, $this->lastName)."', phone='".$this->phone."', profile_image='".$this->profileImage."', ";
                 $sql .= "user_type_id=".$this->userTypeId.", entries_per_page=".$this->entriesPerPage.", timezone='".$this->timezone."', ";
                 $sql .= "is_deleted=".$this->isDeleted.", is_active=".$this->isActive.", external_id='".$this->externalId."'";
+                if (isset($this->offlineDispenserNotification)) {
+                    $sql .= ", offline_dispenser_notification=".$this->offlineDispenserNotification;
+                }
+                if (isset($this->liquidBatteryNotification)) {
+                    $sql .= ", liquid_battery_notification=".$this->liquidBatteryNotification;
+                }
+                if (isset($this->tagExpiryNotification)) {
+                    $sql .= ", tag_expiry_notification=".$this->tagExpiryNotification;
+                }
                 if ($isLoginCall) {
-                    $sql .= ", last_login='".$this->lastLogin."' ";
+                    $sql .= ", last_login='".$this->lastLogin."'";
                 } else if (!empty($this->modifiedBy)) {
-                    $sql .= ", modified_at='".gmdate('Y-m-d H:i:s')."', modified_by=".$this->modifiedBy." ";
+                    $sql .= ", modified_at='".gmdate('Y-m-d H:i:s')."', modified_by=".$this->modifiedBy;
                 }
                 if (isset($this->invalidLoginAttempts)) {
-                    $sql .= ", invalid_login_attempts=".$this->invalidLoginAttempts." ";
+                    $sql .= ", invalid_login_attempts=".$this->invalidLoginAttempts;
                 }
-                $sql .= "where id=".$this->id."\n";
+                $sql .= " where id=".$this->id."\n";
             } else if ($existing) {
                 return 'Provided email exists in the system.';
             } else {
@@ -818,6 +848,22 @@ class User extends BaseModel {
             return $user->lastLogin;
         }
         return "";
+    }
+
+    public static function getEmailListByOrganization($organizationId, $notificationType) {
+        $userEmailList = array();
+        $conn = DbUtil::connect();
+        $sql = "SELECT CONCAT(u.first_name, '', u.last_name) as name, u.email FROM user AS u";
+        $sql .= " LEFT JOIN user_organization_department uod ON uod.user_id=u.id";
+        $sql .= " LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id";
+        $sql .= " WHERE uod.organization_id=".$organizationId." AND (ur.role_id=4 OR ur.role_id=5) AND u.is_active=1 AND u.is_deleted=0";
+        $sql .= " AND u.email IS NOT NULL AND u.".$notificationType."=1";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        while ($rec = $res->fetch_assoc()) {
+            $userEmailList[$rec['email']] = $rec['name'];
+        }
+        return $userEmailList;
     }
 }
 ?>

@@ -298,7 +298,7 @@ class UserController extends BulkActionController {
                 $response = new Response;
                 if ($res === true) {
                     $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
-                    if (!empty($params['sendEmail'])) {
+                    if (!empty($params['sendEmail']) && !empty($entity->email)) {
                         $this->sendWelcomeEmail($entity);
                     }
                     $response->code = 0;

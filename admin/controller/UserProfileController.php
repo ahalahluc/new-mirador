@@ -31,7 +31,10 @@ class UserProfileController extends BaseController {
             'roleId' => array('Label'=>'Role', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'Required'=>REQUIRED, 'dbFieldName'=>'role_id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'profileImage' => array('Label'=>'Profile Image', 'Style'=>TEXTFIELD, 'dbFieldName'=>'profile_image', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'entriesPerPage' => array('Label'=>'Entries Per Page', 'Style'=>OPTIONS, 'data'=>array(10=>10, 25=>25, 50=>50, 100=>100), 'dbFieldName'=>'entries_per_page', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'timezone' => array('Label'=>'Timezone', 'Style'=>OPTIONS, 'dbFieldName'=>'timezone', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false)
+            'timezone' => array('Label'=>'Timezone', 'Style'=>OPTIONS, 'dbFieldName'=>'timezone', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'offlineDispenserNotification' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'offline_dispenser_notification', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'liquidBatteryNotification' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'liquid_battery_notification', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'tagExpiryNotification' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_expiry_notification', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
         );
     }
 
@@ -100,6 +103,16 @@ class UserProfileController extends BaseController {
                 if ($key != 'profileImage' && property_exists($entity, $key)) {
                     $entity->$key = $value;
                 }
+            }
+
+            if (!array_key_exists('offlineDispenserNotification', $params)) {
+                $entity->offlineDispenserNotification = 0;
+            }
+            if (!array_key_exists('liquidBatteryNotification', $params)) {
+                $entity->liquidBatteryNotification = 0;
+            }
+            if (!array_key_exists('tagExpiryNotification', $params)) {
+                $entity->tagExpiryNotification = 0;
             }
 
             if (property_exists($entity, 'modifiedBy')) {

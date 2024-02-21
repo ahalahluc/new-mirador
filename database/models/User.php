@@ -86,9 +86,9 @@ class User extends BaseModel {
     **/
     var $liquidBatteryNotification;
     /**
-    *@var $liquid_battery_notification
+    *@var $tagExpiryNotification
     **/
-    var $liquid_battery_notification;
+    var $tagExpiryNotification;
     /**
     *@var $createdAt
     **/

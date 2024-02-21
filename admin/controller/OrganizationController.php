@@ -91,7 +91,6 @@ class OrganizationController extends BaseController {
         $topOptions = $this->getTopOptions();
         if ($ajax) {
             $columns['code']['visibleInDetail'] = false;
-            //$columns['email']['visibleInDetail'] = false;
             include VIEW.'listEntityDetail.php';
         } else {
             include VIEW.'listEntity.php';

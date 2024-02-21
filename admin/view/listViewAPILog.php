@@ -259,7 +259,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             rowCallback: function (row, data) {
                 $(row).addClass('cursorPointer');
             },
-            colReorder: true,
+            colReorder: false,
             stateSave: true
         });
 
@@ -381,7 +381,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             rowCallback: function (row, data) {
                 $(row).addClass('cursorPointer');
             },
-            colReorder: true,
+            colReorder: false,
             stateSave: true
         });
 

@@ -88,6 +88,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
     var sortIndex = <?=$sortIndex?>;
     var sortOrder = "<?=$sortOrder?>";
     var columnStr = <?=$columnStr?>;
+    var dataTableColumnStr = columnStr;
     var pageLength = <?=(!empty($_SESSION['user']->entriesPerPage)?$_SESSION['user']->entriesPerPage:10)?>;
     var filterOrganizationId = "<?=(!empty($filterOrganizationId)?$filterOrganizationId:null)?>";
     var columnsList = [];
@@ -111,6 +112,20 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
         });
         $('.dataTables_scrollBody').scroll(function() {
             $('.dataTables_scrollHead').scrollLeft($('.dataTables_scrollBody').scrollLeft());
+        });
+        datatable.on('column-reorder', function() {
+            var newColOrder = [];
+            let newColumnStr = [];
+            newColumnStr.push(dataTableColumnStr[0]);
+            var colReorder = datatable.colReorder.order();
+            $.each(colReorder, function(key, value) {
+                if (columnsList.includes(value) && value != 0) {
+                    newColOrder.push(value);
+                    newColumnStr.push(dataTableColumnStr[value]);
+                }
+            });
+            columnStr = newColumnStr;
+            $(this).off(event);
         });
     });
 
@@ -147,7 +162,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "scrollX": true,
             "order": [[ sortIndex, sortOrder ]],
             "ajax": baseUrl,
-            "columns": <?=$columnStr?>,
+            "columns": columnStr,
             "searching": false,
             "pageLength": pageLength,
             "language": {

@@ -2,11 +2,12 @@
 <script>
     var sortIndex = <?=$sortIndex?>;
     var sortOrder = "<?=$sortOrder?>";
-    var columnListCounter = "<?=(!empty($columnListCounter)?$columnListCounter:0);?>";
+    var columnListCounter = <?=(!empty($columnListCounter)?$columnListCounter:0);?>;
     if (type.indexOf('Log')>0) {
         sortOrder = "desc";
     }
     var columnStr = <?=$columnStr?>;
+    var dataTableColumnStr = columnStr;
     var pageLength = <?=(!empty($_SESSION['user']->entriesPerPage)?$_SESSION['user']->entriesPerPage:10)?>;
     var searching = <?=(isset($searching)?'false':'true')?>;
     var applyFilter = <?=(isset($applyFilter) && $applyFilter)?$applyFilter:0?>;
@@ -138,7 +139,7 @@
                     redirectPage(BASE_ADMIN);
                 }
             },
-            "columns": <?=$columnStr?>,
+            "columns": columnStr,
             "bInfo": bInfo,
             "searching": searching,
             "pageLength": pageLength,
@@ -216,6 +217,20 @@
         $('.dataTables_scrollBody').scroll(function() {
             $('.dataTables_scrollHead').scrollLeft($('.dataTables_scrollBody').scrollLeft());
         });
+        datatable.on('column-reorder', function() {
+            var newColOrder = [];
+            let newColumnStr = [];
+            newColumnStr.push(dataTableColumnStr[0]);
+            var colReorder = datatable.colReorder.order();
+            $.each(colReorder, function(key, value) {
+                if (columnsList.includes(value) && value != 0) {
+                    newColOrder.push(value);
+                    newColumnStr.push(dataTableColumnStr[value]);
+                }
+            });
+            columnStr = newColumnStr;
+            $(this).off(event);
+        });
         if (applyFilter || (showFilterOptions && $("#filters").is(":visible") == false)) {
             showFilters();
         }
@@ -274,7 +289,7 @@
                     redirectPage(BASE_ADMIN);
                 }
             },
-            "columns": <?=$columnStr?>,
+            "columns": columnStr,
             "bInfo": bInfo,
             "searching": searching,
             "pageLength": pageLength,

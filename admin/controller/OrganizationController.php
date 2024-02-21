@@ -28,7 +28,7 @@ class OrganizationController extends BaseController {
         $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
         $sql .= " LEFT JOIN organization po ON po.id = organization.parent_id";
         $sql .= " LEFT JOIN organization_type ot ON ot.id = organization.organization_type_id";
-        $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0";
+        $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0 AND organization.id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 
@@ -49,7 +49,6 @@ class OrganizationController extends BaseController {
             'state' => array('Label'=>'State', 'Style'=>TEXTFIELD, 'dbFieldName'=>'state', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'zipcode' => array('Label'=>'Zipcode', 'Style'=>TEXTFIELD, 'dbFieldName'=>'zipcode', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'logoImage' => array('Label'=>'Logo Image', 'Style'=>IMAGE, 'dbFieldName'=>'logo_image', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'timezone' => array('Label'=>'Timezone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'timezone', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'entryCompliantDuration' => array('Label'=>'Entry Compliant Duration', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'entry_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -82,18 +81,70 @@ class OrganizationController extends BaseController {
         );
     }
 
-    public function showEntity($id, $type, $editPermission=false, $deletePermission=false, $ajax=false) {
-        $columns = $this->getColumnSpecs();
-        $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
-        $className = $this->getModel();
-        $object = new $className();
-        $entity = $object->get($id, null, true);
-        $topOptions = $this->getTopOptions();
-        if ($ajax) {
+    public function updateColumns($columns) {
+        if ($_SESSION['roleId'] > 3) {
+            $columns['code']['visibleInList'] = false;
             $columns['code']['visibleInDetail'] = false;
-            include VIEW.'listEntityDetail.php';
+            $columns['code']['visibleInCreate'] = false;
+            $columns['code']['visibleInEdit'] = false;
+            $columns['parentId']['visibleInList'] = false;
+            $columns['parentId']['visibleInDetail'] = false;
+            $columns['parentId']['visibleInCreate'] = false;
+            $columns['parentId']['visibleInEdit'] = false;
+            $columns['entryCompliantDuration']['visibleInList'] = false;
+            $columns['entryCompliantDuration']['visibleInDetail'] = false;
+            $columns['entryCompliantDuration']['visibleInCreate'] = false;
+            $columns['entryCompliantDuration']['visibleInEdit'] = false;
+            $columns['exitCompliantDuration']['visibleInList'] = false;
+            $columns['exitCompliantDuration']['visibleInDetail'] = false;
+            $columns['exitCompliantDuration']['visibleInCreate'] = false;
+            $columns['exitCompliantDuration']['visibleInEdit'] = false;
+            $columns['isActive']['visibleInList'] = false;
+            $columns['isActive']['visibleInDetail'] = false;
+            $columns['isActive']['visibleInCreate'] = false;
+            $columns['isActive']['visibleInEdit'] = false;
+        }
+        return $columns;
+    }
+
+    public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
+        $columns = $this->getColumnSpecs();
+        $columns = $this->updateColumns($columns);
+        $topFilters = $this->getTopFilters();
+        $topOptions = $this->getTopOptions();
+        if (method_exists($this, 'getDashboardFilterField')) {
+            $dashboardFilterField = $this->getDashboardFilterField($params);
+        }
+        if (method_exists($this, 'getAdditionalFilter')) {
+            $getAdditionalFilter = $this->getAdditionalFilter();
+        }
+        if ($this->ajax) {
+            $dbcolumns = $this->getDbFields();
+            include VIEW.'jsonDataList.php';
         } else {
-            include VIEW.'listEntity.php';
+            include VIEW.'listView.php';
+        }
+    }
+
+    public function showEntity($id, $type, $editPermission=false, $deletePermission=false, $ajax=false) {
+        if (in_array($id, $_SESSION['organizationIdList']) || $id < 0) {
+            $columns = $this->getColumnSpecs();
+            $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
+            $columns = $this->updateColumns($columns);
+            $className = $this->getModel();
+            $object = new $className();
+            $entity = $object->get($id, null, true);
+            $topOptions = $this->getTopOptions();
+            if ($ajax) {
+                $columns['code']['visibleInDetail'] = false;
+                include VIEW.'listEntityDetail.php';
+            } else {
+                include VIEW.'listEntity.php';
+            }
+        } else {
+            $errorMessage = "You do not have permission to perform the task!!";
+            $_SESSION['displaySidebarMenu'] = false;
+            include VIEW.'dashboardView.php';
         }
     }
 
@@ -101,6 +152,7 @@ class OrganizationController extends BaseController {
         if (in_array($id, $_SESSION['organizationIdList']) || $id < 0) {
             $columns = $this->getColumnSpecs();
             $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
+            $columns = $this->updateColumns($columns);
             $className = $this->getModel();
             $object = new $className();
             $entity = $object->get($id, null, true);

@@ -74,7 +74,7 @@ if ($tagListRes = $con->query($tagListQry)) {
 
 $tagListQry = "select GROUP_CONCAT(tag.id) as ids, GROUP_CONCAT(tag.mac_address) as mac_addresses, GROUP_CONCAT(tag.name) as names, o.id as organization_id, ";
 $tagListQry .= "o.name as organization_name FROM tag, organization o where tag.is_active=1 and ";
-$tagListQry .= "tag.organization_id=o.id and tag.email_notification=1 and CURDATE() >= DATE_ADD(tag.activation_date, INTERVAL tag.lifespan WEEK) ";
+$tagListQry .= "tag.organization_id=o.id and CURDATE() >= DATE_ADD(tag.activation_date, INTERVAL tag.lifespan WEEK) ";
 $tagListQry .= "group by tag.organization_id";
 
 if ($tagListRes = $con->query($tagListQry)) {
@@ -120,5 +120,10 @@ if ($tagListRes = $con->query($tagListQry)) {
         }
     }
 }
+
+$tagUpdateQry = "update tag set is_active=2 where tag.is_active=0 and CURDATE() >= DATE_ADD(tag.activation_date, INTERVAL tag.lifespan WEEK) and id>0";
+$tagListRes = $con->query($tagUpdateQry);
+
+$con->close();
 echo "Tag Email Alert Script Run Successfully - ".$currentDate.PHP_EOL;
 ?>

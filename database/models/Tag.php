@@ -140,7 +140,7 @@ class Tag extends BaseModel {
             $sql = "select t.id, t.mac_address, t.name, t.description, o.name as organization_id,";
             $sql .= " t.user_id, CONCAT(u.first_name, ' ', u.last_name) as user_name, t.assigned_date, t.ble_badge,";
             $sql .= " t.major, t.minor, t.activation_date, t.lifespan,";
-            $sql .= " CASE WHEN t.is_active=0 THEN 'Inactive' WHEN t.is_active=1 THEN 'Active' END AS is_active,";
+            $sql .= " CASE WHEN t.is_active=0 THEN 'Inactive' WHEN t.is_active=1 THEN 'Active' ELSE 'Expired' END AS is_active,";
             $sql .= " CASE WHEN t.is_deleted=0 THEN 'NO' WHEN t.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " t.last_api_call_received,";
             $sql .= " CASE WHEN t.email_notification=0 THEN 'Active' WHEN t.email_notification=1 THEN '30 days expiry mail sent' WHEN t.email_notification=2 THEN 'Expired, mail sent' END AS email_notification,";
@@ -173,7 +173,7 @@ class Tag extends BaseModel {
             $sql = "select t.id, t.mac_address, t.name, t.description, o.name as organization_id,";
             $sql .= " t.user_id, CONCAT(u.first_name, ' ', u.last_name) as user_name, t.assigned_date, t.ble_badge,";
             $sql .= " t.major, t.minor, t.activation_date, t.lifespan,";
-            $sql .= " CASE WHEN t.is_active=0 THEN 'Inactive' WHEN t.is_active=1 THEN 'Active' END AS is_active,";
+            $sql .= " CASE WHEN t.is_active=0 THEN 'Inactive' WHEN t.is_active=1 THEN 'Active' ELSE 'Expired' END AS is_active,";
             $sql .= " CASE WHEN t.is_deleted=0 THEN 'NO' WHEN t.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " t.last_api_call_received,";
             $sql .= " CASE WHEN t.email_notification=0 THEN 'Active' WHEN t.email_notification=1 THEN '30 days expiry mail sent' WHEN t.email_notification=2 THEN 'Expired, mail sent' END AS email_notification,";

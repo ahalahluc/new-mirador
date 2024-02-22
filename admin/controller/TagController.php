@@ -20,7 +20,7 @@ class TagController extends BulkActionController {
         $sql = "SELECT tag.id, tag.mac_address, tag.name, tag.description, o.id AS org_id, o.name AS organization_id,";
         $sql .= " tag.user_id, CONCAT(u.first_name, ' ', u.last_name) AS user_name, tag.ble_badge,";
         $sql .= " tag.major, tag.minor, tag.activation_date, tag.lifespan, tag.last_api_call_received,";
-        $sql .= " CASE WHEN tag.is_active=0 THEN 'Inactive' WHEN tag.is_active=1 THEN 'Active' END AS is_active,";
+        $sql .= " CASE WHEN tag.is_active=0 THEN 'Inactive' WHEN tag.is_active=1 THEN 'Active' ELSE 'Expired' END AS is_active,";
         $sql .= " CASE WHEN tag.is_deleted=0 THEN 'NO' WHEN tag.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CASE WHEN tag.email_notification=0 THEN 'Active' WHEN tag.email_notification=1 THEN '30 days expiry mail sent' WHEN tag.email_notification=2 THEN 'Expired, mail sent' END AS email_notification,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, tag.created_at,";
@@ -41,7 +41,7 @@ class TagController extends BulkActionController {
 
     public function getAdditionalConditionForTable($filterSql="") {
         if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'is_active') === false)) {
-            $sql = " tag.is_active=1";
+            $sql = " tag.is_active!=0";
             return $sql;
         }
         return "";
@@ -65,7 +65,7 @@ class TagController extends BulkActionController {
             'lifespan' => array('Label'=>'Lifespan (weeks)', 'Style'=>OPTIONS, 'Range'=>array(0, 100), 'Required'=>REQUIRED, 'dbFieldName'=>'lifespan', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'lastApiCallReceived' => array('Label'=>'Last Api Call Received', 'Style'=>DATE, 'dbFieldName'=>'last_api_call_received', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'emailNotification' => array('Label'=>'Email Notification', 'Style'=>OPTIONS, 'data'=>TagController::$TAGEMAILNOTIFICATION, 'dbFieldName'=>'email_notification', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$TAGSTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -96,14 +96,14 @@ class TagController extends BulkActionController {
     public function getBulkActionOptions() {
         return array(
             'update_organization'=>array('Label'=>'Organization', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'function'=>'getOrgOptionHtml', 'checkRole'=>false),
-            'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false)
+            'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$TAGSTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false)
         );
     }
 
     public function getTopFilters() {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
-            'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS)
+            'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$TAGSTATUS)
         );
     }
 

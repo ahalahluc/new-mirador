@@ -32,18 +32,34 @@ include 'header.php';
                     </div>
                 </div>
 
-                <div class="card card-body login-card-body w-75" style="margin: 0 auto;">
-                    <?php foreach($columns as $key=>$column) {
-                        if(isset($column['visibleInDetail']) && $column['visibleInDetail']==false) {
-                            continue;
-                        } ?>
+                <div class="card w-75" style="margin: 0 auto;">
+                    <div class="card-body login-card-body">
+                        <?php foreach($columns as $key=>$column) {
+                            if(isset($column['visibleInDetail']) && $column['visibleInDetail']==false) {
+                                continue;
+                            } ?>
+                            <div class="form-group">
+                                <?php echo '<label>'.RenderUtil::getColumnName($column).':&nbsp;&nbsp;</label>'.(property_exists($entity, $key)?$entity->$key:(!empty($otherData[$key])?$otherData[$key]:'')); ?>
+                            </div>
+                            <hr>
+                        <?php } ?>
                         <div class="form-group">
-                            <?php echo '<label>'.RenderUtil::getColumnName($column).':&nbsp;&nbsp;</label>'.(property_exists($entity, $key)?$entity->$key:(!empty($otherData[$key])?$otherData[$key]:'')); ?>
+                            <label>Notification Emails:&nbsp;&nbsp;</label>
+                            <?php
+                            $notificationEmails = array();
+                            if (property_exists($entity, 'offlineDispenserNotification') && $entity->offlineDispenserNotification) { $notificationEmails[] = 'Offline Dispensers'; }
+                            if (property_exists($entity, 'liquidBatteryNotification') && $entity->liquidBatteryNotification) { $notificationEmails[] = 'Liquid & Battery Alerts'; }
+                            if (property_exists($entity, 'tagExpiryNotification') && $entity->tagExpiryNotification) { $notificationEmails[] = 'Tag Expiry'; }
+                            if (!empty($notificationEmails)) {
+                                echo implode(", ", $notificationEmails);
+                            } else {
+                                echo 'None';
+                            }
+                            ?>
                         </div>
                         <hr>
-                    <?php }
-                    echo '<div class="row m-0"><button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" onclick="editProfileModal()">Edit</button></div>';
-                    ?>
+                        <div class="row m-0"><button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" onclick="editProfileModal()">Edit</button></div>
+                    </div>
                 </div>
             </div>
         </div>

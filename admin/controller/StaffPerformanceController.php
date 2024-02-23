@@ -38,7 +38,7 @@ class StaffPerformanceController extends ReportController {
     }
 
     public function getFinalSql($sql) {
-        return "select usr_id, org_id, dept_id, first_name, last_name, organization_id, department_id, role_id, events, opportunities, ROUND((events/(events+opportunities))*100,2) AS compliance from (".$sql.") as staffPerformance";
+        return "select usr_id, org_id, dept_id, first_name, last_name, organization_id, department_id, role_id, events, opportunities, COALESCE(ROUND((events/(events+opportunities))*100,2), 0) AS compliance from (".$sql.") as staffPerformance";
     }
 
     public function getColumnSpecs() {

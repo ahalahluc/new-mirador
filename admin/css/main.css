@@ -601,6 +601,9 @@ body:not(.layout-fixed) .main-sidebar {
 .dashboard-cards {
     height: 53px;
 }
+.dashboard-cards + h3 {
+    font-size: 1.8rem;
+}
 .dispensers-dashboard-cards, .events-dashboard-cards, .staff-dashboard-cards {
     height: 29px;
 }
@@ -619,7 +622,7 @@ body:not(.layout-fixed) .main-sidebar {
         height: 53px;
     }
 }
-@media screen and (max-width: 802px) {
+@media screen and (max-width: 840px) {
     .dashboard-cards {
         height: 77px;
     }

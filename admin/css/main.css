@@ -604,7 +604,7 @@ body:not(.layout-fixed) .main-sidebar {
 .dispensers-dashboard-cards, .events-dashboard-cards, .staff-dashboard-cards {
     height: 29px;
 }
-@media screen and (max-width: 1370px) {
+@media screen and (max-width: 1830px) {
     .dashboard-cards {
         height: 77px;
     }

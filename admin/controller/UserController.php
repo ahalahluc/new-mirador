@@ -27,11 +27,14 @@ class UserController extends BulkActionController {
         $sql .= " GROUP_CONCAT(r.role) as role_id, GROUP_CONCAT(organization.id) AS org_id, GROUP_CONCAT(organization.name) AS organization_id,";
         $sql .= " GROUP_CONCAT(department.id) as dept_id, GROUP_CONCAT(department.name) as department_id,";
         $sql .= " COALESCE((SELECT t.id FROM tag t WHERE t.user_id=user.id AND t.is_active=1 ORDER BY t.id LIMIT 1),";
-        $sql .= " (SELECT t.id FROM tag t WHERE t.user_id=user.id AND t.is_active=0 ORDER BY t.id LIMIT 1)) AS t_id,";
+        $sql .= " (SELECT t.id FROM tag t WHERE t.user_id=user.id AND t.is_active=0 ORDER BY t.id LIMIT 1),";
+        $sql .= " (SELECT t.id FROM tag t WHERE t.user_id=user.id AND t.is_active=2 ORDER BY t.id LIMIT 1)) AS t_id,";
         $sql .= " COALESCE((SELECT t.name FROM tag t WHERE t.user_id=user.id AND t.is_active=1 ORDER BY t.id LIMIT 1),";
-        $sql .= " (SELECT t.name FROM tag t WHERE t.user_id=user.id AND t.is_active=0 ORDER BY t.id LIMIT 1)) AS tag_id,";
-        $sql .= " COALESCE((SELECT CASE WHEN DATE_ADD(t.activation_date, INTERVAL t.lifespan WEEK)>DATE(now()) THEN 'Active' ELSE 'Expired' END FROM tag t WHERE t.user_id=user.id AND t.is_active=1 ORDER BY t.id LIMIT 1),";
-        $sql .= " (SELECT CASE WHEN DATE_ADD(t.activation_date, INTERVAL t.lifespan WEEK)>DATE(now()) THEN 'Inactive' ELSE 'Expired' END FROM tag t WHERE t.user_id=user.id AND t.is_active=0 ORDER BY t.id LIMIT 1)) AS tag_status";
+        $sql .= " (SELECT t.name FROM tag t WHERE t.user_id=user.id AND t.is_active=0 ORDER BY t.id LIMIT 1),";
+        $sql .= " (SELECT t.name FROM tag t WHERE t.user_id=user.id AND t.is_active=2 ORDER BY t.id LIMIT 1)) AS tag_id,";
+        $sql .= " COALESCE((SELECT 'Active' FROM tag t WHERE t.user_id=user.id AND t.is_active=1 ORDER BY t.id LIMIT 1),";
+        $sql .= " (SELECT 'Inactive' FROM tag t WHERE t.user_id=user.id AND t.is_active=0 ORDER BY t.id LIMIT 1),";
+        $sql .= " (SELECT 'Expired' FROM tag t WHERE t.user_id=user.id AND t.is_active=2 ORDER BY t.id LIMIT 1)) AS tag_status";
         $sql .= " from user LEFT JOIN user c ON c.id = user.created_by";
         $sql .= " LEFT JOIN user m ON m.id=user.modified_by";
         $sql .= " LEFT JOIN user_type ut ON ut.id=user.user_type_id";
@@ -77,7 +80,7 @@ class UserController extends BulkActionController {
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id'), 'dbFieldName'=>'tag_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
             'tagStatus' => array('Label'=>'Tag Status', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_status', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'isDeleted' => array('Label'=>'Is Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'isDeleted' => array('Label'=>'Is Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>DATE, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'modifiedAt' => array('Label'=>'Modified At', 'Style'=>DATE, 'dbFieldName'=>'modified_at', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -298,7 +301,7 @@ class UserController extends BulkActionController {
                 $response = new Response;
                 if ($res === true) {
                     $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
-                    if (!empty($params['sendEmail'])) {
+                    if (!empty($params['sendEmail']) && !empty($entity->email)) {
                         $this->sendWelcomeEmail($entity);
                     }
                     $response->code = 0;

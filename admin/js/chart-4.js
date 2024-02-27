@@ -397,6 +397,7 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
             type: 'line',
             data: data,
             options: {
+                clip: false,
                 render: false,
                 responsive: true,
                 maintainAspectRatio: false,

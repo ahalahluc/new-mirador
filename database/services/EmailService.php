@@ -4,6 +4,7 @@ require_once (ROOT.'vendor/autoload.php');
 include_once DB_SERVICE.'BaseService.php';
 include_once DB_MODEL.'Email.php';
 include_once DB_MODEL.'Organization.php';
+include_once DB_MODEL.'User.php';
 
 class EmailService extends BaseService {
 
@@ -25,6 +26,10 @@ class EmailService extends BaseService {
 
     private static function getEmailFromName() {
         return EMAIL_FROM_NAME;
+    }
+
+    private static function getEmailList($organizationId) {
+        return User::getEmailListByOrganization($organizationId, 'liquid_battery_notification');
     }
 
     private function getEmailSubject($entity, $status) {
@@ -63,14 +68,16 @@ class EmailService extends BaseService {
     }
 
     private function validateEmailParams($emailData) {
+        if (empty($emailData->to)) {
+            return false;
+        }
         return true;
     }
 
     public function getEmailData($dispenser, $entity, $status) {
         $emailData = new stdClass();
         $organization = $this->getOrganization($dispenser->organizationId);
-        $emailData->to = $organization->email;
-        $emailData->toName = $organization->name;
+        $emailData->to = $this->getEmailList($organization->id);
         $emailData->from = EmailService::getEmailFromAddress();
         $emailData->fromName = EmailService::getEmailFromName();
         $emailData->subject = $this->getEmailSubject($entity, $status);
@@ -83,7 +90,11 @@ class EmailService extends BaseService {
     public function createEmailLog($emailData, $application='api') {
         $email = new Email();
         $email->from = $emailData->from;
-        $email->to = $emailData->to;
+        if (is_array($emailData->to)) {
+            $email->to = implode(',', array_keys($emailData->to));
+        } else {
+            $email->to = $emailData->to;
+        }
         $email->subject = $emailData->subject;
         $email->message = $emailData->message;
         $email->response = $emailData->response;
@@ -105,12 +116,15 @@ class EmailService extends BaseService {
     }
 
     public function sendMail($emailData) {
-        /**
         $email = new \SendGrid\Mail\Mail();
 
         $email->setFrom($emailData->from, $emailData->fromName);
         $email->setSubject($emailData->subject);
-        $email->addTo($emailData->to, $emailData->toName);
+        if (is_array($emailData->to)) {
+            $email->addTos($emailData->to);
+        } else {
+            $email->addTo($emailData->to, $emailData->toName);
+        }
         $email->addContent($emailData->messageType, $emailData->message);
 
         $sendgrid = new \SendGrid(SENDGRID_API_KEY);
@@ -129,9 +143,8 @@ class EmailService extends BaseService {
             $response['message'] = $e->getMessage();
         }
         return $response;
-        */
 
-        return array('code'=>202, 'message'=>'Mail sent successfully', 'response'=>'This is message response');
+        //return array('code'=>202, 'message'=>'Mail sent successfully', 'response'=>'This is message response');
     }
 }
 ?>

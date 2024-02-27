@@ -4,11 +4,27 @@ include_once dirname(dirname(__FILE__)).'/admin/conf/config.php';
 include_once(UTIL.'/dbUtil.php');
 include_once(SERVICE.'/EmailService.php');
 
+function getEmailListByOrganization($organizationId, $notificationType) {
+    $userEmailList = array();
+    $conn = DbUtil::connect();
+    $sql = "SELECT CONCAT(u.first_name, '', u.last_name) as name, u.email FROM user AS u";
+    $sql .= " LEFT JOIN user_organization_department uod ON uod.user_id=u.id";
+    $sql .= " LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id";
+    $sql .= " WHERE uod.organization_id=".$organizationId." AND (ur.role_id=4 OR ur.role_id=5) AND u.is_active=1 AND u.is_deleted=0";
+    $sql .= " AND u.email IS NOT NULL AND u.".$notificationType."=1";
+
+    $res = DbUtil::getSelectResult($conn, $sql);
+    while ($rec = $res->fetch_assoc()) {
+        $userEmailList[$rec['email']] = $rec['name'];
+    }
+    return $userEmailList;
+}
+
 $con = DbUtil::connect();
 
 $currentDate = date('Y-m-d H:i:s');
 
-$deviceStatusQry = "SELECT d.id, d.mac_address, d.name, d.organization_id, o.email ";
+$deviceStatusQry = "SELECT d.id, d.mac_address, d.name, d.organization_id ";
 $deviceStatusQry .= " FROM dispenser d ";
 $deviceStatusQry .= " LEFT JOIN organization o ON o.id=d.organization_id ";
 $deviceStatusQry .= " LEFT JOIN dispenser_detail dd ON dd.dispenser_id=d.id ";
@@ -31,10 +47,14 @@ $message .= "Warm Regards,<br>The Mirador Team";
 
 if ($res = $con->query($deviceStatusQry)) {
     while ($rec = $res->fetch_assoc()) {
+        $emailList = getEmailListByOrganization($rec['organization_id'], 'offline_dispenser_notification');
+        if (empty($emailList)) {
+            continue;
+        }
         $emailMessage = str_replace('##NAME##', $rec['name'], $message);
         $emailMessage = str_replace('##MACADDRESS##', $rec['mac_address'], $emailMessage);
         $emailData->message = $emailMessage;
-        $emailData->to = $rec['email'];
+        $emailData->to = $emailList;
         $emailData->toName = "";
         $emailService = new EmailService();
         $mailSend = $emailService->sendMail($emailData);

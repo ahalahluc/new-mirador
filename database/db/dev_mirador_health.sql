@@ -449,6 +449,7 @@ CREATE TABLE `organization` (
   `description` varchar(1024) DEFAULT NULL,
   `url` varchar(512) DEFAULT NULL,
   `email` varchar(128) DEFAULT NULL,
+  `organization_administrator_id` bigint DEFAULT '0',
   `phone` varchar(16) DEFAULT NULL,
   `address` varchar(128) DEFAULT NULL,
   `city` varchar(64) DEFAULT NULL,
@@ -689,12 +690,14 @@ CREATE TABLE `user` (
   `is_active` tinyint DEFAULT '1' COMMENT '0 = Inactive, 1 = Active',
   `external_id` varchar(32) DEFAULT NULL,
   `last_login` datetime DEFAULT NULL,
+  `offline_dispenser_notification` tinyint DEFAULT '0',
+  `liquid_battery_notification` tinyint DEFAULT '0',
+  `tag_expiry_notification` tinyint DEFAULT '0',
   `created_at` datetime DEFAULT NULL,
   `created_by` int DEFAULT '0',
   `modified_at` datetime DEFAULT NULL,
   `modified_by` int DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `UK_user-email` (`email`)
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

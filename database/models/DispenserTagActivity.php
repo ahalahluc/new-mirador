@@ -392,7 +392,7 @@ class DispenserTagActivity extends BaseModel {
         if (empty($utcCurrentDate))
             $utcCurrentDate = gmdate('Y-m-d H:i:s');
 
-        $sql = "SELECT FORMAT(((compliance.entry_compliant+compliance.exit_compliant)/(compliance.entry_compliant+compliance.exit_compliant+compliance.entry_missed_opportunity+compliance.exit_missed_opportunity))*100, 2) AS complianceAverage";
+        $sql = "SELECT COALESCE(FORMAT(((compliance.entry_compliant+compliance.exit_compliant)/(compliance.entry_compliant+compliance.exit_compliant+compliance.entry_missed_opportunity+compliance.exit_missed_opportunity))*100, 2), 0) AS complianceAverage";
         $sql .= " FROM (SELECT SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS entry_compliant,";
         $sql .= " SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS exit_compliant,";
         $sql .= " SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS entry_missed_opportunity,";
@@ -731,8 +731,8 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
 
         $sql = "SELECT activityDate, ";
-        $sql .= "ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2) AS roomEntryCompliance, ";
-        $sql .= "ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2) AS roomExitCompliance ";
+        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
+        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
         $sql .= "FROM (SELECT DATE(sanitized_at) AS activityDate, ";
         $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
         $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
@@ -766,8 +766,8 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2) AS roomEntryCompliance, ";
-        $sql .= "ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2) AS roomExitCompliance ";
+        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
+        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
         $sql .= "FROM (SELECT WEEK(sanitized_at, 1) AS week_number, YEAR(sanitized_at) AS year_number, ";
         $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
         $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
@@ -801,8 +801,8 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2) AS roomEntryCompliance, ";
-        $sql .= "ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2) AS roomExitCompliance ";
+        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
+        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
         $sql .= "FROM (SELECT WEEK(sanitized_at, 1) DIV 2 AS week_number, YEAR(sanitized_at) AS year_number, ";
         $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
         $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
@@ -837,8 +837,8 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, ";
-        $sql .= "ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2) AS roomEntryCompliance, ";
-        $sql .= "ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2) AS roomExitCompliance ";
+        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
+        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
         $sql .= "FROM (SELECT MONTH(sanitized_at) AS month_number, YEAR(sanitized_at) AS year_number, ";
         $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
         $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
@@ -981,7 +981,7 @@ class DispenserTagActivity extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT CONCAT(complianceData.first_name, ' ', complianceData.last_name) AS name, missedOpportunities, ";
-        $sql .= "ROUND(((sanitizations / (sanitizations + missedOpportunities))*100), 2) AS compliance, userType, ";
+        $sql .= "COALESCE(ROUND(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance, userType, ";
         $sql .= "(SELECT created_at FROM tag_history WHERE user_id=userId AND event='Sanitized' ORDER BY created_at DESC LIMIT 1) AS lastDispenseEvent ";
         $sql .= "FROM (SELECT user.first_name, user.last_name, user.id AS userId, user_type.name as userType, ";
         $sql .= "(SUM(CASE WHEN dta.entry_compliant=1 AND dta.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
@@ -1007,7 +1007,7 @@ class DispenserTagActivity extends BaseModel {
     public static function getDailyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
         $conn = DbUtil::connect();
 
-        $sql = "SELECT created_at AS activityDate, FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2) AS compliance ";
+        $sql = "SELECT created_at AS activityDate, COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
         $sql .= "FROM (SELECT DATE(created_at) AS created_at, ";
         $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
         $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
@@ -1032,7 +1032,7 @@ class DispenserTagActivity extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2) AS compliance ";
+        $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
         $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, ";
         $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
         $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
@@ -1057,7 +1057,7 @@ class DispenserTagActivity extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2) AS compliance ";
+        $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
         $sql .= "FROM (SELECT WEEK(created_at, 1) DIV 2 AS week_number, YEAR(created_at) AS year_number, ";
         $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
         $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
@@ -1083,7 +1083,7 @@ class DispenserTagActivity extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, ";
-        $sql .= "FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2) AS compliance ";
+        $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
         $sql .= "FROM (SELECT MONTH(created_at) AS month_number, YEAR(created_at) AS year_number, ";
         $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
         $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";

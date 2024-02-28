@@ -118,11 +118,23 @@ if ($userRole != 6) {
                         </a>
                         <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right" style="margin-top: 0.5rem;">
                             <a href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>" class="dropdown-item">
-                                <i class="fa fa-external-link mr-2"></i> Profile Settings
+                                <i class="fa fa-external-link mr-2 btn"></i> Profile Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="javascript:changeTheme('light')" class="dropdown-item">
+                                <i class="fa fa-sun-o mr-2 btn" style="background-color:#CBEEF1;color:#CBEEF1;"></i> Light (Default) Theme
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="javascript:changeTheme('bright')" class="dropdown-item">
+                                <i class="fa fa-sun-o mr-2 btn" style="background-color:#25B9C0;;color:#25B9C0;"></i> Bright Theme
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="javascript:changeTheme('dark')" class="dropdown-item btn">
+                                <i class="fa fa-sun-o mr-2 btn" style="background-color:#441B3D;;color:#441B3D;"></i> Dark Theme
                             </a>
                             <div class="dropdown-divider"></div>
                             <a href="<?=BASE_ADMIN?>logout" class="dropdown-item">
-                                <i class="fa fa-sign-out mr-2"></i> Logout
+                                <i class="fa fa-sign-out mr-2 btn"></i> Logout
                             </a>
                         </div>
                     </span>

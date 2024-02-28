@@ -1,3 +1,11 @@
+function changeTheme(theme){
+    var d = new Date();
+    d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
+    var expires = "expires=" + d.toUTCString();
+    document.cookie = themeCookieName + "=" + theme + ";" + expires + ";path=/";
+    location.reload();
+}
+
 function advSearch(searchTerm) {
     if (typeof searchTerm !== "undefined" && searchTerm && searchTerm.length > 2) {
         $.ajax({

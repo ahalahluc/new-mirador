@@ -15,6 +15,24 @@
         <link rel="stylesheet" href="<?=CSS?>font-awesome.min.css">
         <link rel="stylesheet" href="<?=CSS?>bootstrap-datepicker.min.css">
         <link rel="stylesheet" href="<?=CSS?>main.css">
+
+        <?php
+            $theme = "light";
+            $logoUrl = IMAGEURL."logo_blue.png";
+            if(isset($_SESSION["user"])){
+                $cookie_name = $_SESSION["user"]->id ."::theme";
+                echo "<script>var themeCookieName = '".$cookie_name."'</script>";
+                if(isset($_COOKIE[$cookie_name]))
+                    $theme = $_COOKIE[$cookie_name];
+            }
+            $themeCSS = CSS."main-".$theme.".css";
+            if($theme == "dark")
+                $logoUrl = IMAGEURL."logo_white.png";
+
+            echo "<script>var activeTheme = '".$theme."'</script>";
+        ?>
+        <link rel="stylesheet" href="<?=$themeCSS?>">
+
         <link rel="stylesheet" href="<?=BASE_ADMIN?>fonts/stylesheet.css">
         <script>
             document.cookie = "screenWidth="+screen.width+";30;path=/";

@@ -67,12 +67,6 @@ body {
     color: #404040;
 }
 
-.dropdown-menu{
-  background-color: #FFFFFF;
-  box-shadow: 0rem 0.2rem 0.5rem #CBEEF1;
-  border: 1px solid #CBEEF1;
-}
-
 .report-header .btn{
     color: #404040;
 }
@@ -109,13 +103,19 @@ body {
     border-color:#999999;
 }
 
-.dropdown-item {    
+.dropdown-menu{
+  background-color: #FFFFFF;
+  box-shadow: 0rem 0.2rem 0.5rem #CBEEF1;
+  border: 1px solid #CBEEF1;
+}
+
+.dropdown-item {
     color: #666666;
 }
 
 .dropdown-item:focus, .dropdown-item:hover {    
     color: #404040;
-    background-color: #F2F2F2;
+    background-color: #F2F2F2 !important;
 }
 
 .search-btn{

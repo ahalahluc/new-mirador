@@ -103,12 +103,19 @@ body {
     border-color:#CBEEF1;
 }
 
-.dropdown-menu .dropdown-item {    
-    background-color: #FFFFFF;
+.dropdown-menu{
+  background-color: #FFFFFF;
+  box-shadow: 0rem 0.2rem 0.5rem #CBEEF1;
+  border: 1px solid #CBEEF1;
+}
+
+.dropdown-item {
+    color: #666666;
 }
 
 .dropdown-item:focus, .dropdown-item:hover {    
-    background-color: #F2F2F2;
+    color: #404040;
+    background-color: #F2F2F2 !important;
 }
 
 .search-btn{

@@ -108,7 +108,11 @@ body {
 
 .dropdown-item:focus, .dropdown-item:hover {
     color: #FFFFFF;
-    background-color: #000000;
+    background-color: #000000 !important;
+}
+
+.dropdown-item .btn{
+  color:#FFFFFF;
 }
 
 .nav-item>.dropdown-item:focus, .nav-item>.dropdown-item:hover {
@@ -203,7 +207,7 @@ body {
 
 .select2-container--default .select2-selection--single .select2-selection__rendered
 {
-  color: unset;
+  color: #FFFFFF;
 }
 
 .select2-selection__clear{

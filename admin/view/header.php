@@ -48,7 +48,7 @@ if ($userRole != 6) {
                 <!-- Left navbar links -->
                 <div class="col-9 col-sm-9 col-md-9 col-lg-9 col-xl-3 p-0 d-flex">
                     <a href="<?=BASE_ADMIN?>">
-                        <img src="<?=IMAGEURL?>logo.png" alt="Mirador Logo" class="brand-image" style="margin: 0; height: 40px;">
+                        <img src="<?=$logoUrl?>" alt="Mirador Logo" class="brand-image" style="margin: 0; height: 40px;">
                     </a>
                     <span class="d-flex">
                         <div class="form-inline ml-3">

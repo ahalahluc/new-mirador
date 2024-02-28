@@ -22,7 +22,7 @@
 
         <section class="content">
             <div class="container-fluid">
-                <div class="row bg-color m-0 mb-3 rounded-edges p-3">
+                <div class="row report-header m-0 mb-3 rounded-edges p-3">
                     <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto">
                         <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
                             <div class="col-11 col-md-auto px-0">
@@ -83,10 +83,8 @@
                 <div class="row m-0">
                     <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-12 p-0">
                       <div class="card card-gray">
-                        <div id="complianceTrendChartLegend" class="chart-legend d-flex justify-content-center w-100">
-                            <ul class="3-legend">
-                                <li><h5 class="m-0" style="color: #666;">Compliance Trend</h5></li>
-                            </ul>
+                        <div class="card-header bg-color">
+                            <h1 class="card-title">Compliance Trend</h1>
                         </div>
                         <div class="card-body">
                           <div class="chart">

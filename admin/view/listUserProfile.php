@@ -14,7 +14,7 @@ include 'header.php';
                         <h1 class="m-0 color-dark-grey">Profile</h1>
                     </div>
                     <div class="col-6">
-                        <a class="color-teal" href="<?=BASE_ADMIN?>User/<?=$_SESSION['userId']?>/ChangePassword" style="float: right; font-size: 1.2rem;">Change Password</a>
+                        <a class="ahref" href="<?=BASE_ADMIN?>User/<?=$_SESSION['userId']?>/ChangePassword" style="float: right; font-size: 1.2rem;">Change Password</a>
                     </div>
                 </div>
 
@@ -33,7 +33,7 @@ include 'header.php';
                 </div>
 
                 <div class="card w-75" style="margin: 0 auto;">
-                    <div class="card-body login-card-body">
+                    <div class="card-body">
                         <?php foreach($columns as $key=>$column) {
                             if(isset($column['visibleInDetail']) && $column['visibleInDetail']==false) {
                                 continue;

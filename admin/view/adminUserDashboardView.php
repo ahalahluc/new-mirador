@@ -115,7 +115,7 @@
 
         <section class="content mb-4">
             <div class="container-fluid">
-                <div class="row m-0 bg-color rounded-edges">
+                <div class="row m-0 report-header rounded-edges">
                     <div class="dashboardFilterSection w-100" style="padding: 9px 7.5px;">
                         <div class="float-left col-12 col-lg-4">
                             <a class="btn" id="pdfPrint">PDF</a>
@@ -209,28 +209,30 @@
                         <h3 class="card-title">Compliance Rank - Highest Missed Opportunities</h3>
                     </div>
                     <div class="card-body">
-                        <table class='w-100'>
-                            <?php if (!empty($missedOpportunitiesByUser)) { ?>
-                            <thead>
-                                <tr class="row py-3" style="background-color: #f2f2f2;">
-                                    <td class="col-3">Name</td>
-                                    <td class="col-3">Last Dispense Event</td>
-                                    <td class="text-center col-3">Compliance</td>
-                                    <td class="text-center col-3">Missed Opportunities</td>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($missedOpportunitiesByUser as $row) {
-                                    echo $dashboardController->getMissedOpportunitiesByUserHtml($row);
-                                }
-                            } else {
-                            ?>
-                                <tr class="row py-1">
-                                    <td class="text-center col-12"><b>No Data Available</b></td>
-                                </tr>
-                            <?php } ?>
-                            </tbody>
-                        </table>
+                        <div class="chart">
+                            <table class='w-100'>
+                                <?php if (!empty($missedOpportunitiesByUser)) { ?>
+                                <thead>
+                                    <tr class="row py-3 card-body-table-header">
+                                        <td class="col-3">Name</td>
+                                        <td class="col-3">Last Dispense Event</td>
+                                        <td class="text-center col-3">Compliance</td>
+                                        <td class="text-center col-3">Missed Opportunities</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($missedOpportunitiesByUser as $row) {
+                                        echo $dashboardController->getMissedOpportunitiesByUserHtml($row);
+                                    }
+                                } else {
+                                ?>
+                                    <tr class="row py-1">
+                                        <td class="text-center col-12"><b>No Data Available</b></td>
+                                    </tr>
+                                <?php } ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -241,8 +243,8 @@
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
-                    <div class="card-body" style="padding: 0.43rem 1.25rem;">
-                        <div id="dispenseEventsByTypeChart" class="chart text-center">
+                    <div class="card-body">
+                        <div id="dispenseEventsByTypeChart" class="chart text-center" style="height:100%;">
                             <canvas id="dispenseEventsByType" style="display: block;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="dispenseEventsByTypeNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>

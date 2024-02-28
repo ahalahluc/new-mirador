@@ -29,7 +29,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
         <section class="content">
             <div class="container-fluid">
                 <div class="card container col-12 col-sm-12 col-md-8 col-lg-7 col-xl-6 p-0">
-                    <div class="card-body login-card-body">
+                    <div class="card-body">
                         <form method="post" id="changePassword" action="<?=BASE_ADMIN?>User/<?=$_SESSION['user']->id?>/SavePassword" onsubmit="return validateChangePasswordForm()" >
                             <div id="edit-error" class="d-block"></div>
                             <span id="cpasswordErr" class="invalid-feedback d-block"></span>

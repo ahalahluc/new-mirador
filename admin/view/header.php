@@ -44,7 +44,7 @@ if ($userRole != 6) {
     <?php include 'htmlHeader.php'; ?>
     <body class="layout-top-nav bg-color-white">
         <div class="wrapper" style="padding: 1rem;">
-            <nav class="main-header navbar navbar-white navbar-light" style="border: unset; padding: 0; margin-bottom: 1rem; margin-left: 0;">
+            <nav class="main-header navbar">
                 <!-- Left navbar links -->
                 <div class="col-9 col-sm-9 col-md-9 col-lg-9 col-xl-3 p-0 d-flex">
                     <a href="<?=BASE_ADMIN?>">
@@ -53,9 +53,9 @@ if ($userRole != 6) {
                     <span class="d-flex">
                         <div class="form-inline ml-3">
                             <div class="input-group input-group-sm">
-                                <input class="form-control form-control-navbar bg-color-white" type="search" placeholder="Search" aria-label="Search" onkeyup="advSearch(this.value)">
+                                <input class="form-control" type="search" placeholder="Search" aria-label="Search" onkeyup="advSearch(this.value)">
                                 <div class="input-group-append">
-                                    <button class="btn btn-navbar" type="submit" style="background: white;">
+                                    <button class="btn btn-navbar search-btn" type="submit">
                                         <i class="fas fa-search"></i>
                                     </button>
                                 </div>
@@ -88,20 +88,20 @@ if ($userRole != 6) {
                     <?php } ?>
                     <span class="nav-item dropdown my-auto">
                         <a href="https://medguardtechnologies.atlassian.net/servicedesk/customer/portal/1/article/44400843" class="dropdown-item" style="padding: 0 .25rem;" target="_blank">
-                            <i class="fa fa-question" aria-hidden="true" style="color: darkgray; font-size: 1.7rem;"></i>
+                            <i class="fa fa-question nav-icon" aria-hidden="true" style="font-size: 1.7rem;"></i>
                         </a>
                     </span>
                     <?php if (!empty($userRole) && $userRole < 3) { ?>
                         <span class="nav-item dropdown my-auto">
                             <a href="<?=BASE_ADMIN?>Firmware" class="dropdown-item" style="padding: 0 .25rem;">
-                                <i class="fa fa-cog" aria-hidden="true" style="color: darkgray; font-size: 1.5rem;"></i>
+                                <i class="fa fa-cog nav-icon" aria-hidden="true" style="font-size: 1.5rem;"></i>
                             </a>
                         </span>
                     <?php } ?>
                     <?php if (!empty($userRole) && $userRole < 6) { ?>
                         <span class="nav-item dropdown my-auto">
                             <a href="<?=BASE_ADMIN?>Email" class="iconClass dropdown-item" style="padding: 0 .25rem;">
-                                <i class="fa fa-bell" aria-hidden="true" style="color: darkgray; font-size: 1.35rem;"></i>
+                                <i class="fa fa-bell nav-icon" aria-hidden="true" style="font-size: 1.35rem;"></i>
                                 <?php if (isset($_SESSION['emailNotificationUnRead']) && $_SESSION['emailNotificationUnRead']>0) {
                                     echo '<span class="badge rounded-pill badge-notification bg-danger">'.$_SESSION['emailNotificationUnRead'].'</span>';
                                 } ?>

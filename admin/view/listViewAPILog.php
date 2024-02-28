@@ -15,9 +15,9 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 ?>
 
 <div class="content-wrapper bg-color float-right dataTableContent" style="min-height: 593px;">
-    <section class="content pt-4">
+    <section class="content">
         <div class="container-fluid">
-            <div class="row bg-color rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">
+            <div class="row bg-color report-header rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">
                 <div class="col-12 col-md-5 col-xl-4">
                     <div id="export">
                     </div>
@@ -27,12 +27,12 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 </div>
                 <div class="col-12 col-md-7 col-xl-8">
                     <div style="float:right; display: table;" class="dt-buttons">
-                        <a class="btn" onclick="showModal('downloadArchiveFiles')">Download Archive Files</a>
+                        <a class="btn ahref" onclick="showModal('downloadArchiveFiles')">Download Archive Files</a>
                         <?php if ($authenticationController->userHasPermission($user, $type, 'POST')) { ?>
-                            <a class="btn" href="<?=BASE_ADMIN.$type?>/-1/POST" style="min-width:50px;">Create New</a>
+                            <a class="btn ahref" href="<?=BASE_ADMIN.$type?>/-1/POST" style="min-width:50px;">Create New</a>
                         <?php } ?>
                         <?php if (!empty($topFilters)) { ?>
-                            <button class="btn bg-color-white" onclick="showFilters()" style="min-width:50px;margin-right:0px;">
+                            <button class="btn filter-btn" onclick="showFilters()" style="min-width:50px;margin-right:0px;">
                                 <i class="fa fa-filter fa-1x" aria-hidden="true" style="line-height: 1.4em;"></i>
                             </button>
                         <?php } ?>
@@ -199,6 +199,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "columnDefs": [
                 { "visible": false, "targets": [3, 4, 6] }
             ],
+            dom: 'flrtip',
             buttons: [
                 {
                     extend: 'csv',
@@ -334,6 +335,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "columnDefs": [
                 { "visible": false, "targets": [3, 4, 6] }
             ],
+            dom: 'flrtip',
             buttons: [
                 {
                     extend: 'csv',

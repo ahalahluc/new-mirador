@@ -21,7 +21,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
         <section class="content">
             <div class="container-fluid">
                 <div class="card container">
-                    <div class="card-body login-card-body">
+                    <div class="card-body">
                         <div id="formMessage" class="invalid-feedback d-block" style="font-size: 0.85rem;"></div>
                         <form method="post" name="<?=$type?>Form" id="<?=$type?>Form" enctype="multipart/form-data" action="POST" onsubmit="return validateForm('<?=$type?>Form')">
                             <input type="hidden" id=<?=SAVE?> name=<?=SAVE?> value=<?=SAVE?>>

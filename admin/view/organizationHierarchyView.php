@@ -58,7 +58,7 @@ $organization = $res->fetch_assoc();
 $organizationList = organizationTreeStructure($subOrganizationList, $organizationDepartmentList, $organization['id']);
 ?>
 
-<div class="content-wrapper bg-color-light-teal" style="min-height: 588px;">
+<div class="content-wrapper bg-color" style="min-height: 588px;">
     <section class="content-header">
         <div class="container-fluid">
             <div class="row mb-2">

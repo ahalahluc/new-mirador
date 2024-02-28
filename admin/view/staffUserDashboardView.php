@@ -2,7 +2,7 @@
             <div class="container-fluid p-0">
                 <div class="row">
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
@@ -13,7 +13,7 @@
                     </div>
 
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Dispense Events Last 30 Days</p>
@@ -24,7 +24,7 @@
                     </div>
 
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Missed Opportunities Last 30 Days</p>
@@ -39,11 +39,11 @@
 
         <section class="content mb-4">
             <div class="container-fluid">
-                <div class="row m-0 bg-color-teal rounded-edges">
+                <div class="row m-0 bg-color rounded-edges">
                     <div class="w-100" style="padding: 9px 7.5px;">
                         <div class="float-left">
-                            <a class="btn color-white" id="pdfPrint">PDF</a>
-                            <a class="btn color-white" id="printbutton">Print</a>
+                            <a class="btn" id="pdfPrint">PDF</a>
+                            <a class="btn" id="printbutton">Print</a>
                         </div>
                         <div class="float-right h-100 d-flex float-right h-100 d-flex p-0" style="max-width: 250px;">
                             <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>')" placeholdername="Duration">
@@ -62,7 +62,7 @@
             <?php $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList'], array($user->id)); ?>
             <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">My Compliance</h3>
                     </div>
                     <div class="card-body">
@@ -79,7 +79,7 @@
             <?php $missedOpportunitiesVSSanitizationChart = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData('Monthly', array($user->id)); ?>
             <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Missed Opportunities vs. Compliant Events</h3>
                     </div>
                     <div class="card-body">
@@ -100,7 +100,7 @@
             ?>
             <div id="dispenseEventsByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Dispense Events By Department</h3>
                     </div>
                     <div class="card-body">
@@ -117,7 +117,7 @@
             <?php $missedOpportunitiesByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, array($user->id)); ?>
             <div id="missedOpportunitiesByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Missed Opportunities By Department</h3>
                     </div>
                     <div class="card-body">

@@ -11,7 +11,7 @@ if (!isset($columns) || empty($columns)) {
 if (isset($errorMessage) && !empty($errorMessage)) {
     echo $errorMessage;
 } else { ?>
-    <div class="content-wrapper bg-color-light-teal float-right dataTableContent" style="min-height: 489px;">
+    <div class="content-wrapper bg-color float-right dataTableContent" style="min-height: 489px;">
         <section class="content pt-4">
             <div class="container-fluid">
                 <div style="width: 85%; margin: 0 auto; display: table;">

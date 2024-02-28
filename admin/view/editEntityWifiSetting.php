@@ -20,7 +20,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
         $visibleCheck = 'visibleInEdit';
     }
 ?>
-    <div class="content-wrapper bg-color-light-teal float-right dataTableContent" style="min-height: 489px;">
+    <div class="content-wrapper bg-color float-right dataTableContent" style="min-height: 489px;">
         <section class="content pt-4">
             <div class="container-fluid">
                 <div class="card container">

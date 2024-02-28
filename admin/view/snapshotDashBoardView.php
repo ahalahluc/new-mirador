@@ -5,12 +5,12 @@
     $userTotalEventsController = new UserTotalEventsController(false);
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal py-4 px-3" style="min-height: 588px;">
+    <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-3" style="min-height: 588px;">
         <section class="content p-0">
             <div class="container-fluid p-0">
                 <div class="row">
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
@@ -21,7 +21,7 @@
                     </div>
 
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Dispense Events Last 30 Days</p>
@@ -32,7 +32,7 @@
                     </div>
 
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Missed Opportunities Last 30 Days</p>
@@ -50,7 +50,7 @@
                 <div class="row m-0">
                     <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-8 p-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color-teal">
+                            <div class="card-header bg-color">
                                 <h3 class="card-title">Compliance Trend</h3>
                             </div>
                             <div class="card-body">
@@ -66,8 +66,8 @@
 
                     <div id="relatedRecordsSection" class="col-12 col-sm-12 col-xl-4 mb-xl-3 h-auto">
                         <div class="card card-gray">
-                            <div class="card-header bg-color-teal">
-                                <h3 class="card-title pl-0 color-white">Related Records</h3>
+                            <div class="card-header bg-color">
+                                <h3 class="card-title pl-0">Related Records</h3>
                             </div>
                             <div class="card-body">
                                 <div class="form-group">

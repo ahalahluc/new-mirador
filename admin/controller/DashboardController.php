@@ -437,13 +437,13 @@ class DashboardController extends BaseController {
     }
 
     public function getMissedOpportunitiesByUserHtml($row) {
-        $html = '<tr class="row py-1">';
+        $html = '<tr class="row py-1 card-body-table-row">';
         $html .= '<td class="col-3">'.$row->name.'<br><span class="color-grey" style="font-size: 0.8rem;">'.$row->userType.'</span></td>';
         $html .= '<td class="col-3 m-auto">'.$row->lastDispenseEvent.'</td>';
         $html .= '<td class="text-center col-3 m-auto">';
         $html .= '<div class="float-left mr-3">'.$row->compliance.'%</div>';
         $html .= '<div class="progress progress-xs rounded-edges" style="margin-top: 8px;">';
-        $html .= '<div class="progress-bar bg-color-teal" role="progressbar" aria-valuenow="'.$row->compliance.'" aria-valuemin="0" aria-valuemax="100" style="width: '.$row->compliance.'%">';
+        $html .= '<div class="progress-bar bg-color" role="progressbar" aria-valuenow="'.$row->compliance.'" aria-valuemin="0" aria-valuemax="100" style="width: '.$row->compliance.'%">';
         $html .= '</div></div>';
         $html .= '</td>';
         $html .= '<td class="text-center col-3 m-auto">'.$row->missedOpportunities.'</td>';

@@ -9,7 +9,7 @@ $notificationRes = DbUtil::getSelectResult($conn, $sql);
 $dateArr = array();
 ?>
 
-<div class="content-wrapper bg-color-light-teal float-right w-100">
+<div class="content-wrapper bg-color float-right w-100">
     <section class="content-header">
         <div class="container-fluid">
             <div class="row mb-2">
@@ -34,7 +34,7 @@ $dateArr = array();
                                 while ($notificationRec = $notificationRes->fetch_assoc()) {
                                     if (!in_array($notificationRec['date'], $dateArr)) { ?>
                                         <div class="time-label">
-                                            <span class="bg-color-teal color-white"><?=$notificationRec['date'];?></span>
+                                            <span class="bg-color"><?=$notificationRec['date'];?></span>
                                         </div>
                                 <?php
                                     }
@@ -44,7 +44,7 @@ $dateArr = array();
                                     <?php if ($_SESSION['roleId'] > 3) {
                                         echo '<span id="notificationRead'.$notificationRec['id'].'" class="d-none">'.$notificationRec['is_read'].'</span>';
                                     } ?>
-                                    <i class="fas fa-envelope bg-color-teal color-white"></i>
+                                    <i class="fas fa-envelope bg-color"></i>
                                     <div class="timeline-item">
                                         <span class="time"><i class="fas fa-clock"></i>&nbsp;<?=date("H:i", strtotime($notificationRec['time']));?></span>
                                         <h3 class="timeline-header"><span class="color-blue"><?=$notificationRec['subject'];?></span></h3>

@@ -5,7 +5,7 @@
     $dispenserEventHistoryController = new DispenserEventHistoryController(false);
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal " style="min-height: 588px;">
+    <div id="eventDashboardView" class="content-wrapper bg-color " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -17,7 +17,7 @@
         </section>
         <section class="content">
             <div class="container-fluid">
-                <div class="row bg-color-teal mb-3 mx-0 rounded-edges" style="padding: .75rem 1.25rem;">
+                <div class="row bg-color mb-3 mx-0 rounded-edges" style="padding: .75rem 1.25rem;">
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <div style="width: 250px;">
                             <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard();" placeholdername="Organization">
@@ -42,7 +42,7 @@
         <div class="row content m-0">
             <div id="sanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Total Dispense Count</h3>
                     </div>
                     <div class="card-body">
@@ -58,7 +58,7 @@
 
             <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Top Ten Dispensers Last 30 Days</h3>
                     </div>
                     <div class="card-body p-0" style="margin: 1.25rem;">
@@ -74,7 +74,7 @@
 
             <div id="taggedSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Tagged Dispense Events</h3>
                     </div>
                     <div class="card-body">
@@ -90,7 +90,7 @@
 
             <div id="unTaggedSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Untagged Dispense Events</h3>
                     </div>
                     <div class="card-body">

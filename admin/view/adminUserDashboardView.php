@@ -7,7 +7,7 @@
             <div class="container-fluid p-0">
                 <div class="row">
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Events?ref=dashboard&range=MTD')">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Compliance Average</p>
@@ -19,7 +19,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Sanitizations?ref=dashboard')">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Compliant Events</p>
@@ -31,7 +31,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard')">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Missed Opportunities</p>
@@ -43,7 +43,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Untagged Events</p>
@@ -55,7 +55,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Total Events</p>
@@ -67,7 +67,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=dashboard')">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Unresponsive Users</p>
@@ -78,7 +78,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=offline')">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Offline Dispensers</p>
@@ -89,7 +89,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=lowbattery')">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Dispensers Low Battery</p>
@@ -100,7 +100,7 @@
                     </div>
 
                     <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=lowliquid')">
-                        <div class="small-box bg-color-teal color-white">
+                        <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
                                     <p class="mb-0">Dispensers Low Liquid</p>
@@ -115,11 +115,11 @@
 
         <section class="content mb-4">
             <div class="container-fluid">
-                <div class="row m-0 bg-color-teal rounded-edges">
+                <div class="row m-0 bg-color rounded-edges">
                     <div class="dashboardFilterSection w-100" style="padding: 9px 7.5px;">
                         <div class="float-left col-12 col-lg-4">
-                            <a class="btn color-white" id="pdfPrint">PDF</a>
-                            <a class="btn color-white" id="printbutton">Print</a>
+                            <a class="btn" id="pdfPrint">PDF</a>
+                            <a class="btn" id="printbutton">Print</a>
                         </div>
 
                         <div class="d-flex col-12 col-lg-8 row justify-content-lg-end">
@@ -171,7 +171,7 @@
             <?php $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList']); ?>
             <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance Trend</h3>
                     </div>
                     <div class="card-body">
@@ -188,7 +188,7 @@
             <?php $dispenseEventsByEntryExitChart = $dashboardController->getComplianceByEntryExitData('getMonthlyComplianceByEntryExit', 'Monthly', $_SESSION['organizationIdList']); ?>
             <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance by Room Entry & Exit</h3>
                     </div>
                     <div class="card-body">
@@ -205,7 +205,7 @@
             <?php $missedOpportunitiesByUser = $dashboardController->getMissedOpportunitiesByUser('Monthly', $_SESSION['organizationIdList']); ?>
             <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
                         <h3 class="card-title">Compliance Rank - Highest Missed Opportunities</h3>
                     </div>
                     <div class="card-body">
@@ -238,7 +238,7 @@
             <?php $dispenseEventsByType = $dashboardController->getDispenseEventsByType('getMonthlyDispenseEventsByType', 'Monthly', $_SESSION['organizationIdList']); ?>
             <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
                     <div class="card-body" style="padding: 0.43rem 1.25rem;">

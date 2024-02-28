@@ -348,7 +348,7 @@ class RenderUtil {
                 $htmlCode .= self::getTopFilterComponent($key, $column);
             }
             $htmlCode .= '<div class="form-group form-inline justify-content-center justify-content-md-start">';
-            $htmlCode .= '<button class="btn bg-color-blue color-white float-sm-right mr-2" onclick="filterData(\'filter\')">Submit</button>';
+            $htmlCode .= '<button class="btn btn-dark float-sm-right mr-2" onclick="filterData(\'filter\')">Submit</button>';
             $htmlCode .= '<button class="btn btn-secondary float-sm-right mr-2" onclick="filterData(\'reset\')">Reset Filters</button>';
             $htmlCode .= '</div></form></div></div>';
         }

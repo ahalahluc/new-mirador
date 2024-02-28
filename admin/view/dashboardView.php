@@ -11,7 +11,7 @@
     }
 ?>
 
-    <div class="content-wrapper bg-color-light-teal " style="min-height: 461px;">
+    <div class="content-wrapper bg-color " style="min-height: 461px;">
         <?php
         if ($dashboardController->getUserRole() == 6) {
             include "staffUserDashboardView.php";

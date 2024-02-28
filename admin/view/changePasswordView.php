@@ -15,7 +15,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 } else {
     $validation = new Validation();
 ?>
-    <div class="content-wrapper bg-color-light-teal float-right dataTableContent " style="min-height: 588px;">
+    <div class="content-wrapper bg-color float-right dataTableContent " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -64,7 +64,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             </div>
                             <div class="row">
                                 <div class="col-md-12 col-12 justify-content-center d-flex">
-                                    <button id="submit" name="submit" type="submit" class="btn bg-color-blue color-white btn-block w-50">Change Password</button>
+                                    <button id="submit" name="submit" type="submit" class="btn bg-color-blue btn-block w-50">Change Password</button>
                                 </div>
                             </div>
                         </form>

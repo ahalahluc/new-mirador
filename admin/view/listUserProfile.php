@@ -5,7 +5,7 @@ include 'header.php';
 
 <link rel="stylesheet" href="<?=CSS?>croppie.css" />
 
-<div class="content-wrapper bg-color-light-teal float-right w-100" style="min-height: 489px;">
+<div class="content-wrapper bg-color float-right w-100" style="min-height: 489px;">
     <section class="content">
         <div class="container-fluid">
             <div class="pt-4">

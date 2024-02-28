@@ -35,7 +35,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 } else {
 ?>
 
-<div class="content-wrapper bg-color-light-teal" style="min-height: 593px;">
+<div class="content-wrapper bg-color" style="min-height: 593px;">
     <section class="content-header px-0">
         <div class="container-fluid px-0">
             <div class="row mb-2">
@@ -48,7 +48,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 
     <section class="content px-0">
         <div class="container-fluid px-0">
-            <div class="row bg-color-teal rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">
+            <div class="row bg-color rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">
                 <div class="col-12 col-md-5 col-xl-4">
                     <div id="export">
                     </div>
@@ -59,7 +59,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 <div class="col-12 col-md-7 col-xl-8">
                     <div style="float:right; display: table;" class="dt-buttons">
                         <?php if (!empty($getAdditionalFilter)) { ?>
-                            <a id="additionalFilter" class="btn color-white" onclick='applyAdditionalFilter(<?=json_encode($getAdditionalFilter)?>)'><?=$getAdditionalFilter['title']?></a>
+                            <a id="additionalFilter" class="btn" onclick='applyAdditionalFilter(<?=json_encode($getAdditionalFilter)?>)'><?=$getAdditionalFilter['title']?></a>
                         <?php } ?>
                         <?php if ((!empty($topOptions['showFilterIcon']) && $topOptions['showFilterIcon']) || (!isset($topOptions['showFilterIcon']) && !empty($topFilters))) { ?>
                             <button class="btn bg-color-white" onclick="showFilters()" style="min-width:50px;margin-right:0px;">

@@ -2,9 +2,15 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
     if (typeof(stacked) === 'undefined') {
         stacked = false;
     }
-    var barColor = ['#F6691C', '#701851'];
+    var barColor = ['#25B9C0', '#F6691C'];
+    var gridColor = '#F2F2F2';
+    var fontColor = '#404040';
+    if(activeTheme == "dark"){
+        gridColor = '#374557';
+        fontColor = '#FFFFFF';
+    }
     if (stacked) {
-        barColor = ['#701851', '#F6691C'];
+        barColor = ['#F6691C', '#25B9C0'];
     }
     var fontSize = 12;
     let screenWidth = $(document).width();
@@ -56,9 +62,9 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                         },
                         ticks: {
                             minRotation: 20,
+                            color: fontColor,
                             font: {
                                 size: fontSize,
-                                color: '#262626',
                             }
                         },
                     },
@@ -67,7 +73,7 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                         stacked, stacked,
                         grid: {
                             display: true,
-                            color: '#efefef',
+                            color: gridColor,
                         },
                         ticks: {
                             callback: function(value, index, values) {
@@ -75,8 +81,8 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                                     return value;
                                 }
                             },
+                            color: fontColor,
                             font: {
-                                color: '#262626',
                                 size: fontSize,
                             }
                         },
@@ -87,6 +93,7 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                         display: true,
                         position: 'top',
                         labels: {
+                            color: fontColor,
                             font: {
                                 size: fontSize,
                             },
@@ -137,9 +144,15 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
 
 function barChartSingle(labels, chartData, chartDataLabel, chartId) {
     var chartElement = document.getElementById(chartId);
-    var barColor = '#701851';
+    var barColor = '#25B9C0';
     if (chartDataLabel == 'Sanitization' || chartDataLabel == 'Dispense Events') {
-        barColor = '#F6691C';
+        barColor = '#25B9C0';
+    }
+    var gridColor = '#F2F2F2';
+    var fontColor = '#404040';
+    if(activeTheme == "dark"){
+        gridColor = '#374557';
+        fontColor = '#FFFFFF';
     }
     var fontSize = 12;
     let screenWidth = $(document).width();
@@ -179,12 +192,12 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                     x: {
                         stacked: true,
                         grid: {
-                            drawOnChartArea: false
+                            drawOnChartArea: false,
                         },
                         ticks: {
                             minRotation: 20,
+                            color: fontColor,
                             font: {
-                                color: '#262626',
                                 size: fontSize,
                             }
                         },
@@ -194,7 +207,7 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                         stacked: true,
                         grid: {
                             display: true,
-                            color: '#efefef',
+                            color: gridColor,
                         },
                         ticks: {
                             callback: function(value, index, values) {
@@ -202,8 +215,8 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                                     return value;
                                 }
                             },
+                            color: fontColor,
                             font: {
-                                color: '#262626',
                                 size: fontSize,
                             }
                         },
@@ -214,6 +227,7 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                         display: true,
                         position: 'top',
                         labels: {
+                            color: fontColor,
                             font: {
                                 size: fontSize,
                             },
@@ -282,13 +296,18 @@ function doughnutChart(labels, chartData, chartId) {
     }
     var chartElement = document.getElementById(chartId);
     if (typeof(chartElement) !== 'undefined' && chartElement != null) {
-        var backgroundColors = ['#701851', '#25B9C0', '#F6691C', '#83898e', '#0A286A', '#FAB217', '#3c8dbc', '#39cccc', '#3d9970', '#adb5bd'];
+        var backgroundColors = ['#25B9C0', '#0A286A', '#701851', '#FAB217', '#0063e1', '#F6691C', '#3c8dbc', '#39cccc', '#3d9970', '#adb5bd'];
+        var fontColor = '#404040';
+        if(activeTheme == "dark"){
+            backgroundColors = ['#25B9C0', '#F6691C', '#0063e1', '#FAB217', '#701851', '#E9F8F9', '#3c8dbc', '#39cccc', '#3d9970', '#adb5bd'];
+            fontColor = '#FFFFFF';
+        }
 
         const data = {
             labels: labels,
             datasets: [{
                 data: chartData,
-                backgroundColor: backgroundColors,
+                backgroundColor: backgroundColors
             }]
         };
 
@@ -305,6 +324,7 @@ function doughnutChart(labels, chartData, chartId) {
                         pointStyle: 'circle',
                         boxHeight: 10,
                         size: fontSize,
+                        color: fontColor,
                     }
                 },
                 tooltip: {
@@ -348,9 +368,14 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
         showPercentageSign = false;
     }
     var chartElement = document.getElementById(chartId);
-    var color = [];
-    color[0] = {'color':'#0A286A', 'gradient': 'rgba(10, 40, 106, 1)', 'gradient1': 'rgba(10, 40, 106, 0)'};
-    color[1] = {'color':'#701851', 'gradient': 'rgba(112, 24, 81, 1)', 'gradient1': 'rgba(112, 24, 81, 0)'};
+    var color = ['#25B9C0', '#0A286A'];
+    var gridColor = '#F2F2F2';
+    var fontColor = '#404040';
+    if(activeTheme == "dark"){
+        color = ['#25B9C0', '#F6691C'];
+        gridColor = '#374557';
+        fontColor = '#FFFFFF';
+    }
 
     var fontSize = 12;
     let screenWidth = $(document).width();
@@ -376,12 +401,12 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
             datasets.push({
                 label: key,
                 data: value,
-                borderColor: color[i]['color'],
+                borderColor: color[i],
                 backgroundColor: gradient,
                 barPercentage: 0.95,
                 categoryPercentage: 0.6,
                 lineTension: 0.8,
-                pointBackgroundColor: color[i]['color'],
+                pointBackgroundColor: color[i],
                 cubicInterpolationMode: 'monotone',
                 radius: 0,
                 hoverRadius: 4,
@@ -411,9 +436,9 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                             drawOnChartArea: false,
                         },
                         ticks: {
+                            color: fontColor,
                             font: {
                                 size: fontSize,
-                                color: '#262626',
                             },
                             minRotation: 20,
                             padding: 10
@@ -423,12 +448,12 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                         min: 0,
                         grid: {
                             display: true,
-                            color: '#efefef',
+                            color: gridColor,
                         },
                         ticks: {
+                            color: fontColor,
                             font: {
                                 size: fontSize,
-                                color: '#262626',
                             },
                             callback: function(value, index, values) {
                                 if (Math.floor(value) === value) {
@@ -450,6 +475,7 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
                             usePointStyle: true,
                             pointStyle: 'circle',
                             boxHeight: 10,
+                            color: fontColor,
                             font: {
                                 size: fontSize,
                             },

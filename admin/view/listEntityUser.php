@@ -11,12 +11,12 @@ if (!isset($columns) || empty($columns)) {
 if (isset($errorMessage) && !empty($errorMessage)) {
     echo $errorMessage;
 } else { ?>
-    <div class="content-wrapper bg-color-light-teal float-right dataTableContent" style="min-height: 489px;">
-        <section class="content pt-4">
+    <div class="content-wrapper bg-color float-right dataTableContent" style="min-height: 489px;">
+        <section class="content">
             <div class="container-fluid">
                 <div style="width: 85%; margin: 0 auto; display: table;">
                     <div class="card container float-left" style="box-shadow: none; width: 65%;">
-                        <div class="card-body login-card-body">
+                        <div class="card-body">
                             <?php
                             foreach($columns as $key=>$column) {
                                 if(isset($column['visibleInDetail']) && $column['visibleInDetail']==false) {
@@ -28,19 +28,19 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                 <hr>
                             <?php } ?>
                             <?php if ($editPermission) { ?>
-                                <a href="<?=BASE_ADMIN.$type?>/<?=$id?>/PUT" class="mr-2" style="color:#343a40">
+                                <a href="<?=BASE_ADMIN.$type?>/<?=$id?>/PUT" class="mr-2 ahref">
                                     <i class="fa fa-pencil fa-fw" style="font-size: 1.4rem"></i>
                                 </a>
                             <?php } ?>
                             <?php if ($deletePermission) { ?>
-                                <a class="mr-2 float-right" role="button" style="color:#343a40" onclick="deleteRecord(<?=$id?>)">
+                                <a class="mr-2 ahref float-right" role="button" onclick="deleteRecord(<?=$id?>)">
                                     <i class="fa fa-trash" style="font-size: 1.4rem"></i>
                                 </a>
                             <?php } ?>
                         </div>
                     </div>
                     <div class="card container float-left" style="margin: 5% 0 0 2%; width: 33%; box-shadow: none;">
-                        <div class="card-body login-card-body">
+                        <div class="card-body">
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
                             <div class="form-group">

@@ -63,7 +63,7 @@ body {
 }
 
 .card-body-table-header{
-    background-color: #7F7F7F;
+    background-color: #374557;
     margin: unset;
 }
 
@@ -102,6 +102,10 @@ body {
     color: #FFFFFF;
 }
 
+.dropdown-menu>li:hover{
+    background-color: #000000;
+}
+
 .dropdown-item{
     color: #FFFFFF;
 }
@@ -131,6 +135,18 @@ body {
     background-color: #222A35;
     border: 1px solid #374557;
     color:#FFFFFF;
+}
+
+.btn:hover{
+  color:#CCCCCC;
+}
+
+.cursorPointer{
+  color:#CCCCCC !important;
+}
+
+.cursorPointer:hover{
+  color:#FFFFFF !important;
 }
 
 .table-hover tbody tr:hover {
@@ -305,6 +321,24 @@ a:hover {
   color: #FFFAE7;
   background-color: #FBBE6D;
   padding: 0.3rem;
+}
+
+.timeline-item, .time-label>span{
+  background-color: #222A35 !important;
+  color:#FFFFFF !important;
+  border: 1px solid #7F7F7F;
+  box-shadow: 0rem 0rem 0.2rem #7F7F7F !important ;
+}
+
+.timeline-header{
+  background-color: #222A35 !important;
+  color:#FFFFFF !important;
+  border-bottom: 1px solid #7F7F7F !important;
+}
+
+.timeline .bg-color{
+  background-color: #222A35 !important;
+  border: 1px solid #7F7F7F;
 }
 
 .pagination .page-item.active .page-link

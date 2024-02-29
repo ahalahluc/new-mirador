@@ -122,15 +122,15 @@ if ($userRole != 6) {
                             </a>
                             <div class="dropdown-divider"></div>
                             <a href="javascript:changeTheme('light')" class="dropdown-item">
-                                <i class="fa fa-sun-o mr-2 btn" style="background-color:#CBEEF1;color:#CBEEF1;"></i> Light (Default) Theme
+                                <i class="fa fa-circle mr-2 btn" style="background-color:#CBEEF1;color:#CBEEF1;"></i> Light (Default) Theme
                             </a>
                             <div class="dropdown-divider"></div>
                             <a href="javascript:changeTheme('bright')" class="dropdown-item">
-                                <i class="fa fa-sun-o mr-2 btn" style="background-color:#25B9C0;;color:#25B9C0;"></i> Bright Theme
+                                <i class="fa fa-circle mr-2 btn" style="background-color:#25B9C0;;color:#25B9C0;"></i> Bright Theme
                             </a>
                             <div class="dropdown-divider"></div>
                             <a href="javascript:changeTheme('dark')" class="dropdown-item btn">
-                                <i class="fa fa-sun-o mr-2 btn" style="background-color:#441B3D;;color:#441B3D;"></i> Dark Theme
+                                <i class="fa fa-circle mr-2 btn" style="background-color:#441B3D;;color:#441B3D;"></i> Dark Theme
                             </a>
                             <div class="dropdown-divider"></div>
                             <a href="<?=BASE_ADMIN?>logout" class="dropdown-item">
@@ -156,6 +156,15 @@ if ($userRole != 6) {
                                 <?php } ?>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>Email">Notifications</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>">Profile</a>
+                                <a href="javascript:changeTheme('light')" class="dropdown-item">
+                                    <i class="fa fa-circle mr-2" style="color:#CBEEF1;"></i> Light (Default) Theme
+                                </a>
+                                <a href="javascript:changeTheme('bright')" class="dropdown-item">
+                                    <i class="fa fa-circle mr-2" style="color:#25B9C0;"></i> Bright Theme
+                                </a>
+                                <a href="javascript:changeTheme('dark')" class="dropdown-item btn">
+                                    <i class="fa fa-circle mr-2" style="color:#441B3D;"></i> Dark Theme
+                                </a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>logout">Logout</a>
                             </div>
                         </li>

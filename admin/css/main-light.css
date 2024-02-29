@@ -260,6 +260,15 @@ body {
   color: #404040;
 }
 
+.timeline .bg-color{
+  background-color: #FFFFFF !important;
+  border: 1px solid #F2F2F2;
+}
+
+.timeline::before{
+  background-color: #FFFFFF !important;
+}
+
 .pagination .page-item.active .page-link
 {
   background: rgba(255,255,255,0.6) !important;

@@ -86,7 +86,7 @@
                     <div class="card-header bg-color">
                         <h3 class="card-title">Total Missed Opportunities</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="totalMissedOpportunitiesChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="totalMissedOpportunitiesChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
@@ -102,7 +102,7 @@
                     <div class="card-header bg-color">
                         <h3 class="card-title">Top Ten Users Last 30 Days</h3>
                     </div>
-                    <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
+                    <div class="card-body chart-body">
                         <div id="totalEventsByUsersChart" class="chart text-center">
                             <canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="totalEventsByUsersNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
@@ -118,7 +118,7 @@
                     <div class="card-header bg-color">
                         <h3 class="card-title">Missed Opportunities by Department - Last Month</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart d-flex justify-content-center">
                             <canvas id="missedOpportunitiesBreakupByDepartment" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="missedOpportunitiesBreakupByDepartmentNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -174,14 +174,12 @@ function saffDashboardRefreshCharts(dateFilter) {
                 if (index == "totalEventsByUsers") {
                     $('#totalEventsByUsersDiv .card').css('height', '');
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#totalEventsByUsersChart').parent().css('margin', '1.25rem');
                         $('#totalEventsByUsers').remove();
                         $('<canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#totalEventsByUsersNoData');
                         $('#totalEventsByUsers').css('display', 'block');
                         $('#totalEventsByUsersNoData').css('display', 'none');
                         doughnutChart(value['users'], value['events'], 'totalEventsByUsers');
                     } else {
-                        $('#totalEventsByUsersChart').parent().css('margin', '');
                         $('#totalEventsByUsers').remove();
                         $('#totalEventsByUsersNoData').css('display', 'block');
                     }

@@ -201,9 +201,8 @@ body {
   background: rgba(255,255,255,0.4) !important;
 }
 
-.card > .card-body{    
-    margin: 0.8rem;
-    padding:unset;
+.card > .card-body.chart-body {
+    padding: 0.8rem;
 }
 
 .chart{
@@ -217,11 +216,6 @@ body {
     color: #404040 !important;
     background-color: transparent !important;
     border-bottom:0px;
-}
-
-.form-group
-{
-  margin: 1rem;
 }
 
 .ahref

@@ -197,11 +197,15 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
     background-repeat: unset;
     background-position: unset;
     background-size: unset;
-    border-color: #dc3545;
+    border-color: #dc3545 !important;
 }
 
 table.dataTable > thead .no-sort::before, table.dataTable > thead .no-sort::after { 
     display: none !important;
+}
+
+#filters #filterForm {
+    border-bottom: 1px solid rgb(52, 58, 64);
 }
 
 .rounded-edges {

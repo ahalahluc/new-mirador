@@ -91,7 +91,7 @@
                     <div class="card-header bg-color">
                         <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -107,7 +107,7 @@
                     <div class="card-header bg-color">
                         <h3 class="card-title pl-0">Active Tags With No User Last 7 Days</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <table class='w-100'>
                             <thead>
                                 <tr class="row py-3" style="background-color: #f2f2f2;">
@@ -130,7 +130,7 @@
                     <div class="card-header bg-color">
                         <h3 class="card-title">Compliance Trend</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -146,7 +146,7 @@
                     <div class="card-header bg-color">
                         <h3 class="card-title">Top Ten Groups Last 30 Days</h3>
                     </div>
-                    <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
+                    <div class="card-body chart-body">
                         <div id="sanitizationByDispensersChart" class="chart text-center">
                             <canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="sanitizationChartByDispenserGroupNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
@@ -213,7 +213,6 @@ function refreshEventsDashboard() {
                 if (index == "sanitizationsByDispenserGroup") {
                     $('#sanitizationChartByDispenserGroupDiv .card').css('height', '');
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#sanitizationByDispensersChart').parent().css('margin', '1.25rem');
                         $('#sanitizationChartByDispenserGroup').remove();
                         $('<canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispenserGroupNoData');
                         $('#sanitizationChartByDispenserGroup').css('display', 'block');
@@ -221,7 +220,6 @@ function refreshEventsDashboard() {
                         doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispenserGroup');
                     } else {
                         $('#sanitizationChartByDispenserGroup').remove();
-                        $('#sanitizationByDispensersChart').parent().css('margin', '');
                         $('#sanitizationChartByDispenserGroupNoData').css('display', 'block');
                     }
                 }

@@ -341,7 +341,7 @@ class RenderUtil {
     public static function getTopFilterBarHtml($columnSpec=array()) {
         $htmlCode = '';
         if (!empty($columnSpec)) {
-            $htmlCode .= '<div id="filters" class="row" style="display: none; margin: 0px 0px 10px; border-bottom: 1px solid rgb(52, 58, 64);">';
+            $htmlCode .= '<div id="filters" class="row mb-3" style="display: none;">';
             $htmlCode .= '<div class="col-sm-12">';
             $htmlCode .= '<form id="filterForm" onsubmit="return false;">';
             foreach ($columnSpec as $key=>$column) {
@@ -360,7 +360,7 @@ class RenderUtil {
         $subOptions = '';
         if (!empty($bulkActionOptions) && $roleId>0) {
             $htmlCode .= '<input type="hidden" id="type" name="type" value="'.$type.'">';
-            $htmlCode .= '<div id="bulk_action_section" class="row form-group" style="display: none; padding: 0 7.5px;">';
+            $htmlCode .= '<div id="bulk_action_section" class="row form-group mx-0" style="display: none;">';
             $htmlCode .= '<select name="update_action" id="update_action" class="w-25 mr-2 form-control searchableSelectClass float-left" onchange=\'changeBulkActionOption('.json_encode($bulkActionOptions).')\' placeholdername="Bulk Action">';
             $htmlCode .= '<option></option>';
             foreach ($bulkActionOptions as $key=>$value) {

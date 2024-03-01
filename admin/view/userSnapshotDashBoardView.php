@@ -86,7 +86,7 @@
                         <div class="card-header bg-color">
                             <h1 class="card-title">Compliance Trend</h1>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body chart-body">
                           <div class="chart">
                             <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="complianceTrendChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -104,7 +104,7 @@
                             <div class="card-header bg-color">
                                 <h3 class="card-title">Dispense Events By Department</h3>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="dispenseEventsByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="dispenseEventsByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -120,7 +120,7 @@
                             <div class="card-header bg-color">
                                 <h3 class="card-title">Missed Opportunities By Department</h3>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="missedOpportunitiesByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="missedOpportunitiesByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">

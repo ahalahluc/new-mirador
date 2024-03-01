@@ -174,7 +174,7 @@
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance Trend</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -191,7 +191,7 @@
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
                         <h3 class="card-title">Compliance by Room Entry & Exit</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="dispenseEventsByEntryExitChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="dispenseEventsByEntryExitChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
@@ -208,7 +208,7 @@
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
                         <h3 class="card-title">Compliance Rank - Highest Missed Opportunities</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <table class='w-100'>
                                 <?php if (!empty($missedOpportunitiesByUser)) { ?>
@@ -243,7 +243,7 @@
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div id="dispenseEventsByTypeChart" class="chart text-center" style="height:100%;">
                             <canvas id="dispenseEventsByType" style="display: block;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="dispenseEventsByTypeNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">

@@ -245,9 +245,8 @@ body {
   background: rgba(34, 42, 53,0.4) !important;
 }
 
-.card > .card-body{
-    margin: 0.8rem;
-    padding:unset;
+.card > .card-body.chart-body {
+    padding: 0.8rem;
 }
 
 .chart{
@@ -274,11 +273,6 @@ body {
     border: 1px solid #374557;
     overflow: hidden;
   } */
-
-.form-group
-{
-  margin: 1rem;
-}
 
 a {
   color: #FFFFFF;

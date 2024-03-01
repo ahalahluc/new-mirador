@@ -85,7 +85,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="criticalRefileAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="criticalRefileAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -113,7 +113,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="criticalBatteryAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="criticalBatteryAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">

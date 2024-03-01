@@ -65,7 +65,7 @@ if ($userRole != 6) {
                 </div>
 
                 <!-- Right navbar links -->
-                <div class="row col-xl-9 p-0 right-header d-none d-xl-flex">
+                <div class="row col-xl-9 p-0 right-header d-none d-xl-flex m-0">
                     <span class="color-dark-grey" style="margin: auto 1rem auto 0;">
                         <b>Time is displayed in UTC</b>
                     </span>

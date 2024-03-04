@@ -181,41 +181,57 @@ class TagController extends BulkActionController {
 
     private function handleBulkUpload($params, $files) {
         $organizationId = $params['uploadOrganizationId'];
+        $errorMsg = "";
         if ($files['uploadFile']['error'] == 0) {
             $tmpName = $files['uploadFile']['tmp_name'];
             if (($handle = fopen($tmpName, 'r')) !== FALSE) {
                 $inc = 0;
                 while (($data = fgetcsv($handle)) !== FALSE) {
+                    $lineNo = $inc+1;
+                    $error = false;
                     $data = array_map('trim', $data);
                     if ($inc == 0) {
                         $header = $data;
                     } else {
-                        $oldEntity = null;
-                        $entity = $this->getTagObject($data[1]);
-                        if ($entity->id > 0) {
-                            $oldEntity = unserialize(serialize($entity));
-                            $oldEntity = $oldEntity->toJSON($oldEntity);
+                        if (empty($data[6])) {
+                            $error = true;
+                            $errorMsg .= 'Activation Date ';
                         }
-                        $entity->bleBadge = $data[2];
-                        $entity->name = $data[0];
-                        $entity->description = $data[3];
-                        $entity->major = $data[4];
-                        $entity->minor = $data[5];
-                        $entity->activationDate = date('Y-m-d', strtotime($data[6]));
-                        $entity->isActive = (strtolower($data[7]) == 'active')?1:0;
-                        $entity->lifespan = (!empty($data[8] && is_numeric($data[8]))?$data[8]:52);
-                        $entity->organizationId = $organizationId;
-                        $entity = $this->updateEntityDates($entity);
-                        $res = $entity->save();
-                        $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $entity::class, $oldEntity, $entity);
+                        if (!$error) {
+                            $oldEntity = null;
+                            $entity = $this->getTagObject($data[1]);
+                            if ($entity->id > 0) {
+                                $oldEntity = unserialize(serialize($entity));
+                                $oldEntity = $oldEntity->toJSON($oldEntity);
+                            }
+                            $entity->bleBadge = $data[2];
+                            $entity->name = $data[0];
+                            $entity->description = $data[3];
+                            $entity->major = $data[4];
+                            $entity->minor = $data[5];
+                            $entity->activationDate = date('Y-m-d', strtotime($data[6]));
+                            $entity->isActive = (strtolower($data[7]) == 'active')?1:0;
+                            $entity->lifespan = (!empty($data[8] && is_numeric($data[8]))?$data[8]:52);
+                            $entity->organizationId = $organizationId;
+                            $entity = $this->updateEntityDates($entity);
+                            $res = $entity->save();
+                            $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $entity::class, $oldEntity, $entity);
+                        } else {
+                            $errorMsg .= 'not found - line '.$lineNo.'<br>';
+                        }
                     }
                     $inc++;
                 }
             }
         }
         $response = new Response;
-        $response->code = 0;
-        $response->message = "SUCCESS";
+        if (!empty($errorMsg)) {
+            $response->code = 1;
+            $response->message = $errorMsg;
+        } else {
+            $response->code = 0;
+            $response->message = "SUCCESS";
+        }
         echo json_encode($response);
     }
 

@@ -118,8 +118,8 @@ class UserController extends BulkActionController {
 
     public function getBulkActionOptions() {
         return array(
-            'welcome_email'=>array('Label'=>'Resend Welcome Email', 'checkRole'=>false),
-            'reset_password'=>array('Label'=>'Reset Password Email', 'checkRole'=>false),
+            'welcome_email'=>array('Label'=>'Resend Welcome Email', 'checkRole'=>false, 'function'=>'getBulkActionSubmitButtonHtml'),
+            'reset_password'=>array('Label'=>'Reset Password Email', 'checkRole'=>false, 'function'=>'getBulkActionSubmitButtonHtml'),
             'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false)
         );
     }
@@ -163,6 +163,10 @@ class UserController extends BulkActionController {
 
     public function sendWelcomeEmail($user) {
         $welcomeEmail = Util::sendUserWelcomeEmail($user);
+    }
+
+    public function sendResetPasswordEmail($user) {
+        $welcomeEmail = Util::sendForgotPasswordEmail($user);
     }
 
     public function saveUserRole($userOrganizationDepartmentId, $roleId) {
@@ -517,5 +521,20 @@ class UserController extends BulkActionController {
 
     protected function updateStatus($listValues, $conditionalField, $updateFields) {
         return User::updateByField($listValues, $conditionalField, $updateFields);
+    }
+
+    protected function sendBulkEmail($listValues, $conditionalField, $updateFields) {
+        $className = $this->getModel();
+        $object = new $className();
+        $idsList = explode(",", $listValues);
+        foreach ($idsList as $userId) {
+            $entity = $object->get($userId);
+            if ($updateFields['emailType'] == 'welcome_email') {
+                $this->sendWelcomeEmail($entity);
+            } else if ($updateFields['emailType'] == 'reset_password') {
+                $this->sendResetPasswordEmail($entity);
+            }
+        }
+        return true;
     }
 }

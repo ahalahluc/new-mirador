@@ -146,7 +146,7 @@ class EventService extends DeviceService {
     }
 
     private function updateDispenserSanitizationData($dispenser, $dispenserDetail, $activationNumbers, $activations, $dispenserModelDetails) {
-        if (isset($activations) && ($activations > 0)) {
+        /*if (isset($activations) && ($activations > 0)) {
             $baseCounter = $dispenserModelDetails->maxDipenseCount - $dispenser->sanitizationCounter - $dispenserDetail->sanitizationBaseCounter;
             if ($activations < $baseCounter) {
                 if (empty($dispenserDetail->sanitizationBaseCounter) || ($activations < $baseCounter)) {
@@ -166,6 +166,9 @@ class EventService extends DeviceService {
             $dispenser->sanitizationCounter = $sanitizationCounter;
         } else {
             $dispenser->sanitizationCounter = $dispenser->sanitizationCounter - $activationNumbers;
+        }*/
+        if (!empty($activations) && $activations > 0) {
+            $dispenser->sanitizationCounter = $dispenserModelDetails->maxDipenseCount - $activations;
         }
         return $dispenser;
     }

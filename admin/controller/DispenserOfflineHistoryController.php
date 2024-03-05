@@ -1,9 +1,9 @@
 <?php
-require_once (CONTROLLER.'ReportController.php');
+require_once (CONTROLLER.'BaseController.php');
 require_once (DB_MODEL.'DispenserHistory.php');
 require_once (DB_MODEL.'Dispenser.php');
 
-class DispenserOfflineHistoryController extends ReportController {
+class DispenserOfflineHistoryController extends BaseController {
 
     protected static $STATUS = array(0=>'OFFLINE', 1=>'ONLINE');
 

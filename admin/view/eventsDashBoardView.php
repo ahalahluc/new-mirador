@@ -5,12 +5,12 @@
     $tagHistoryController = new TagHistoryController(false);
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal py-4 px-3 " style="min-height: 588px;">
+    <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-3 " style="min-height: 588px;">
         <section class="content p-0">
             <div class="container-fluid p-0">
                 <div class="row">
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
@@ -21,7 +21,7 @@
                     </div>
 
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
                                     <p class="m-0">Compliant Events Last 30 Days</p>
@@ -32,7 +32,7 @@
                     </div>
 
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
                                     <p class="m-0">Missed Opportunities Last 30 Days</p>
@@ -45,7 +45,7 @@
             </div>
         </section>
 
-        <div class="row bg-color-teal m-0 mb-3 rounded-edges p-3">
+        <div class="row report-header m-0 mb-3 rounded-edges p-3">
             <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto">
                 <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
                     <div class="col-11 col-md-auto px-0">
@@ -88,10 +88,10 @@
         <div class="row content">
             <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-8 px-0">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -104,10 +104,10 @@
 
             <div id="activeTagsWithNoUser" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
-                        <h3 class="card-title pl-0 color-white">Active Tags With No User Last 7 Days</h3>
+                    <div class="card-header bg-color">
+                        <h3 class="card-title pl-0">Active Tags With No User Last 7 Days</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <table class='w-100'>
                             <thead>
                                 <tr class="row py-3" style="background-color: #f2f2f2;">
@@ -127,10 +127,10 @@
         <div class="row content">
             <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6 px-0">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Compliance Trend</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -143,10 +143,10 @@
 
             <div id="sanitizationChartByDispenserGroupDiv" class="col-12 col-sm-12 col-xl-6 p-0 pl-xl-2">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Top Ten Groups Last 30 Days</h3>
                     </div>
-                    <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
+                    <div class="card-body chart-body">
                         <div id="sanitizationByDispensersChart" class="chart text-center">
                             <canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="sanitizationChartByDispenserGroupNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
@@ -213,7 +213,6 @@ function refreshEventsDashboard() {
                 if (index == "sanitizationsByDispenserGroup") {
                     $('#sanitizationChartByDispenserGroupDiv .card').css('height', '');
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#sanitizationByDispensersChart').parent().css('margin', '1.25rem');
                         $('#sanitizationChartByDispenserGroup').remove();
                         $('<canvas id="sanitizationChartByDispenserGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispenserGroupNoData');
                         $('#sanitizationChartByDispenserGroup').css('display', 'block');
@@ -221,7 +220,6 @@ function refreshEventsDashboard() {
                         doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispenserGroup');
                     } else {
                         $('#sanitizationChartByDispenserGroup').remove();
-                        $('#sanitizationByDispensersChart').parent().css('margin', '');
                         $('#sanitizationChartByDispenserGroupNoData').css('display', 'block');
                     }
                 }

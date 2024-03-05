@@ -147,6 +147,7 @@
                 "sZeroRecords": "No records found",
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
             },
+            dom: 'flrtip',
             buttons: [
                 {
                     extend: 'csv',
@@ -297,6 +298,7 @@
                 "sZeroRecords": "No records found",
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
             },
+            dom: 'flrtip',
             buttons: [
                 {
                     extend: 'csv',

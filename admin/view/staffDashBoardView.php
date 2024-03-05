@@ -7,12 +7,12 @@
     $staffPerformanceController = new StaffPerformanceController(false);
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal py-4 px-2 " style="min-height: 588px;">
+    <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
@@ -23,7 +23,7 @@
                     </div>
 
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Active Users</p>
@@ -33,7 +33,7 @@
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Unresponsive Users</p>
@@ -48,7 +48,7 @@
 
         <section class="content">
             <div class="container-fluid p-0">
-                <div class="row bg-color-teal m-0 mb-3 rounded-edges p-3">
+                <div class="row report-header m-0 mb-3 rounded-edges p-3">
                     <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto">
                         <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
                             <div class="col-11 col-md-auto px-0">
@@ -83,10 +83,10 @@
         <div class="row content mx-0">
             <div id="totalMissedOpportunitiesChartDiv" class="col-12 p-0">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Total Missed Opportunities</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart">
                             <canvas id="totalMissedOpportunitiesChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="totalMissedOpportunitiesChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
@@ -99,10 +99,10 @@
 
             <div id="totalEventsByUsersDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Top Ten Users Last 30 Days</h3>
                     </div>
-                    <div class="card-body p-0" style="margin: 0.7rem 1.25rem;">
+                    <div class="card-body chart-body">
                         <div id="totalEventsByUsersChart" class="chart text-center">
                             <canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="totalEventsByUsersNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
@@ -115,10 +115,10 @@
 
             <div id="missedOpportunitiesBreakupByDepartmentDiv" class="col-12 col-sm-12 col-xl-6 p-0 pl-xl-2">
                 <div class="card card-gray">
-                    <div class="card-header bg-color-teal">
+                    <div class="card-header bg-color">
                         <h3 class="card-title">Missed Opportunities by Department - Last Month</h3>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body chart-body">
                         <div class="chart d-flex justify-content-center">
                             <canvas id="missedOpportunitiesBreakupByDepartment" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="missedOpportunitiesBreakupByDepartmentNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -174,14 +174,12 @@ function saffDashboardRefreshCharts(dateFilter) {
                 if (index == "totalEventsByUsers") {
                     $('#totalEventsByUsersDiv .card').css('height', '');
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#totalEventsByUsersChart').parent().css('margin', '1.25rem');
                         $('#totalEventsByUsers').remove();
                         $('<canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#totalEventsByUsersNoData');
                         $('#totalEventsByUsers').css('display', 'block');
                         $('#totalEventsByUsersNoData').css('display', 'none');
                         doughnutChart(value['users'], value['events'], 'totalEventsByUsers');
                     } else {
-                        $('#totalEventsByUsersChart').parent().css('margin', '');
                         $('#totalEventsByUsers').remove();
                         $('#totalEventsByUsersNoData').css('display', 'block');
                     }

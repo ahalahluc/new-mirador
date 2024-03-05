@@ -341,14 +341,14 @@ class RenderUtil {
     public static function getTopFilterBarHtml($columnSpec=array()) {
         $htmlCode = '';
         if (!empty($columnSpec)) {
-            $htmlCode .= '<div id="filters" class="row" style="display: none; margin: 0px 0px 10px; border-bottom: 1px solid rgb(52, 58, 64);">';
+            $htmlCode .= '<div id="filters" class="row mb-3" style="display: none;">';
             $htmlCode .= '<div class="col-sm-12">';
             $htmlCode .= '<form id="filterForm" onsubmit="return false;">';
             foreach ($columnSpec as $key=>$column) {
                 $htmlCode .= self::getTopFilterComponent($key, $column);
             }
             $htmlCode .= '<div class="form-group form-inline justify-content-center justify-content-md-start">';
-            $htmlCode .= '<button class="btn bg-color-blue color-white float-sm-right mr-2" onclick="filterData(\'filter\')">Submit</button>';
+            $htmlCode .= '<button class="btn btn-dark float-sm-right mr-2" onclick="filterData(\'filter\')">Submit</button>';
             $htmlCode .= '<button class="btn btn-secondary float-sm-right mr-2" onclick="filterData(\'reset\')">Reset Filters</button>';
             $htmlCode .= '</div></form></div></div>';
         }
@@ -360,8 +360,9 @@ class RenderUtil {
         $subOptions = '';
         if (!empty($bulkActionOptions) && $roleId>0) {
             $htmlCode .= '<input type="hidden" id="type" name="type" value="'.$type.'">';
-            $htmlCode .= '<div id="bulk_action_section" class="row form-group" style="display: none; padding: 0 7.5px;">';
-            $htmlCode .= '<select name="update_action" id="update_action" class="w-25 mr-2 form-control searchableSelectClass float-left" onchange=\'changeBulkActionOption('.json_encode($bulkActionOptions).')\' placeholdername="Bulk Action">';
+            $htmlCode .= '<div id="bulk_action_section" class="row form-group mx-0" style="display: none;">';
+            $htmlCode .= '<div class="col-12 col-md-3 pl-0">';
+            $htmlCode .= '<select name="update_action" id="update_action" class="mr-2 form-control searchableSelectClass float-left" onchange=\'changeBulkActionOption('.json_encode($bulkActionOptions).')\' placeholdername="Bulk Action">';
             $htmlCode .= '<option></option>';
             foreach ($bulkActionOptions as $key=>$value) {
                 if (isset($value['checkRole']) && (($value['checkRole'] && $roleId<=2) || !$value['checkRole'])) {
@@ -372,10 +373,11 @@ class RenderUtil {
                     }
                 }
             }
-            $htmlCode .= '</select>';
-            $htmlCode .= '<div id="update_configuration_div" class="mr-2" style="width: 35%; display: none;">';
+            $htmlCode .= '</select></div>';
+            $htmlCode .= '<div class="col-12 col-md-9 p-0">';
+            $htmlCode .= '<div id="update_configuration_div" class="mr-2" style="display: none;">';
             $htmlCode .= $subOptions;
-            $htmlCode .= '</div>';
+            $htmlCode .= '</div></div>';
             $htmlCode .= '</div>';
         }
         return $htmlCode;
@@ -384,19 +386,25 @@ class RenderUtil {
     public static function getOrgDeptOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionOrganizationForm" name="bulkActionOrganizationForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
-        $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_organization_id" id="update_organization_id" class="w-50 mr-2 form-control searchableSelectClass float-left" onchange="setDepartment(\'update_organization_id\', \'update_department_id\')" placeholdername="Organization">';
+        $htmlCode .= '<div class="col-12 col-md-10 p-0">';
+        $htmlCode .= '<div class="col-12 col-md-4 px-0 pr-md-2 pt-2 pt-md-0 float-left">';
+        $htmlCode .= '<select name="update_organization_id" id="update_organization_id" class="mr-2 form-control searchableSelectClass" onchange="setDepartment(\'update_organization_id\', \'update_department_id\'); setDispenserGroup(\'update_organization_id\', \'update_dispenser_group\');" placeholdername="Organization">';
         $htmlCode .= '<option></option>';
         $organizations = self::getOptionData($option['sql']);
         foreach ($organizations as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
-        $htmlCode .= '</select>';
-        $htmlCode .= '<select name="update_department_id" id="update_department_id" class="w-50 form-control searchableSelectClass float-left" placeholdername="Department">';
+        $htmlCode .= '</select></div>';
+        $htmlCode .= '<div class="col-12 col-md-4 px-0 pr-md-2 pt-2 pt-md-0 float-left">';
+        $htmlCode .= '<select name="update_department_id" id="update_department_id" class="mr-2 form-control searchableSelectClass" placeholdername="Department">';
         $htmlCode .= '<option></option>';
-        $htmlCode .= '</select>';
+        $htmlCode .= '</select></div>';
+        $htmlCode .= '<div class="col-12 col-md-4 px-0 pr-md-2 py-2 py-md-0 float-left">';
+        $htmlCode .= '<select name="update_dispenser_group" id="update_dispenser_group" class="form-control searchableSelectClass" placeholdername="Group">';
+        $htmlCode .= '<option></option>';
+        $htmlCode .= '</select></div>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionOrganizationForm\', \'updateOrganizationDepartment\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionOrganizationForm\', \'updateOrganizationDepartment\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -405,8 +413,8 @@ class RenderUtil {
     public static function getOrgOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionOrganizationForm" name="bulkActionOrganizationForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
-        $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="updateorganization_id" id="updateorganization_id" class="mr-2 form-control searchableSelectClass float-left" placeholdername="Organization">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="updateorganization_id" id="updateorganization_id" class="mr-2 form-control searchableSelectClass" placeholdername="Organization">';
         $htmlCode .= '<option></option>';
         $organizations = self::getOptionData($option['sql']);
         foreach ($organizations as $key=>$value) {
@@ -414,7 +422,7 @@ class RenderUtil {
         }
         $htmlCode .= '</select>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionOrganizationForm\', \'updateOrganizationDepartment\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionOrganizationForm\', \'updateOrganizationDepartment\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -423,21 +431,22 @@ class RenderUtil {
     public static function getFirmwareOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionFirmwareForm" name="bulkActionFirmwareForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
-        $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_firware_id" id="update_firware_id" class="w-50 mr-2 form-control searchableSelectClass float-left" placeholdername="RTOS Firmware">';
+        $htmlCode .= '<div class="col-12 col-md-10 p-0">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-xl-4 px-0 pr-md-2 pt-2 pt-md-0 float-left">';
+        $htmlCode .= '<select name="update_firware_id" id="update_firware_id" class="mr-2 form-control searchableSelectClass" placeholdername="RTOS Firmware">';
         $htmlCode .= '<option></option>';
         $otaFirmware = self::getOptionData($option['sql']);
         foreach ($otaFirmware as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
-        $htmlCode .= '</select>';
-        $htmlCode .= '<div style="width: 47%; float: right; position: relative;">';
+        $htmlCode .= '</select></div>';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-4 col-xl-3 px-0 pr-md-2 py-2 py-md-0 float-left">';
         $htmlCode .= '<input class="form-control update_datetime" type="text" name="update_firmware_datetime" id="update_firmware_datetime" value="">';
         $htmlCode .= '<input id="rtosTimeZoneOffset" name="rtosTimeZoneOffset" type="hidden">';
-        $htmlCode .= '<span id="rtosTimeZoneSpan" style="position: absolute; right: 10px; top: 7px;"></span>';
+        $htmlCode .= '<span id="rtosTimeZoneSpan" style="position: absolute; right: 10px; top: 25%;"></span>';
         $htmlCode .= '</div>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionFirmwareForm\', \'updateFirmware\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionFirmwareForm\', \'updateFirmware\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -446,21 +455,22 @@ class RenderUtil {
     public static function getBleFirmwareOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionBleFirmwareForm" name="bulkActionBleFirmwareForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
-        $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_ble_firware_id" id="update_ble_firware_id" class="w-50 mr-2 form-control searchableSelectClass float-left" placeholdername="BLE Firmware">';
+        $htmlCode .= '<div class="col-12 col-md-10 p-0">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-xl-4 px-0 pr-md-2 pt-2 pt-md-0 float-left">';
+        $htmlCode .= '<select name="update_ble_firware_id" id="update_ble_firware_id" class="mr-2 form-control searchableSelectClass" placeholdername="BLE Firmware">';
         $htmlCode .= '<option></option>';
         $otaFirmware = self::getOptionData($option['sql']);
         foreach ($otaFirmware as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
-        $htmlCode .= '</select>';
-        $htmlCode .= '<div style="width: 47%; float: right; position: relative;">';
+        $htmlCode .= '</select></div>';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-4 col-xl-3 px-0 pr-md-2 py-2 py-md-0 float-left">';
         $htmlCode .= '<input class="form-control update_datetime" type="text" name="update_ble_firmware_datetime" id="update_ble_firmware_datetime" value="">';
         $htmlCode .= '<input id="bleTimeZoneOffset" name="bleTimeZoneOffset" type="hidden">';
-        $htmlCode .= '<span id="bleTimeZoneSpan" style="position: absolute; right: 10px; top: 7px;"></span>';
+        $htmlCode .= '<span id="bleTimeZoneSpan" style="position: absolute; right: 10px; top: 25%;"></span>';
         $htmlCode .= '</div>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionBleFirmwareForm\', \'updateFirmware\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionBleFirmwareForm\', \'updateFirmware\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -469,8 +479,8 @@ class RenderUtil {
     public static function getConfigurationOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionConfigurationForm" name="bulkActionConfigurationForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
-        $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_configuration" id="update_configuration" class="w-50 mr-2 form-control searchableSelectClass float-left" placeholdername="Configuration">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_configuration" id="update_configuration" class="mr-2 form-control searchableSelectClass" placeholdername="Configuration">';
         $htmlCode .= '<option></option>';
         $configurations = self::getOptionData($option['sql']);
         foreach ($configurations as $key=>$value) {
@@ -478,7 +488,7 @@ class RenderUtil {
         }
         $htmlCode .= '</select>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionConfigurationForm\', \'updateConfiguration\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionConfigurationForm\', \'updateConfiguration\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -487,15 +497,15 @@ class RenderUtil {
     public static function getStatusOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionStatusForm" name="bulkActionStatusForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
-        $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_status" id="update_status" class="w-50 mr-2 form-control float-left" placeholdername="Status">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_status" id="update_status" class="mr-2 form-control" placeholdername="Status">';
         $htmlCode .= '<option></option>';
         foreach ($option['data'] as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
         $htmlCode .= '</select>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionStatusForm\', \'updateStatus\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionStatusForm\', \'updateStatus\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -504,26 +514,28 @@ class RenderUtil {
     public static function getWifiSettingOptionHtml($key, $option) {
         $htmlCode = '<form id="bulkActionWifiSettingForm" name="bulkActionWifiSettingForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
-        $htmlCode .= '<div class="w-75">';
-        $htmlCode .= '<select name="update_wifi_setting" id="update_wifi_setting" class="w-50 mr-2 form-control searchableSelectClass float-left" placeholdername="Wi-Fi Settings">';
+        $htmlCode .= '<div class="col-12 col-md-10 p-0">';
+        $htmlCode .= '<div class="col-12 col-md-4 px-0 pr-md-2 pt-2 pt-md-0 float-left">';
+        $htmlCode .= '<select name="update_wifi_setting" id="update_wifi_setting" class="mr-2 form-control searchableSelectClass" placeholdername="Wi-Fi Settings">';
         $htmlCode .= '<option></option>';
         $wifiSettings = self::getOptionData($option['sql']);
         foreach ($wifiSettings as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
-        $htmlCode .= '</select>';
+        $htmlCode .= '</select></div>';
+        $htmlCode .= '<div class="col-12 col-md-4 px-0 pr-md-2 pt-2 pt-md-0 float-left">';
         $htmlCode .= '<select name="update_switchnow" id="update_switchnow" class="form-control ml-2" style="display: unset;" placeholdername="Switch Now">';
         $htmlCode .= '<option></option>';
         $htmlCode .= '<option value="0">No</option>';
         $htmlCode .= '<option value="1">Yes</option>';
-        $htmlCode .= '</select>';
-        $htmlCode .= '<div style="width: 31.4%; float: right; position: relative;">';
+        $htmlCode .= '</select></div>';
+        $htmlCode .= '<div class="col-12 col-md-4 px-0 pr-md-2 py-2 py-md-0 float-left">';
         $htmlCode .= '<input class="form-control update_datetime" type="text" name="update_wifi_datetime" id="update_wifi_datetime" value="">';
         $htmlCode .= '<input id="wifiTimeZoneOffset" name="wifiTimeZoneOffset" type="hidden">';
-        $htmlCode .= '<span id="wifiTimeZoneSpan" style="position: absolute; right: 10px; top: 7px;"></span>';
+        $htmlCode .= '<span id="wifiTimeZoneSpan" style="position: absolute; right: 10px; top: 25%;"></span>';
         $htmlCode .= '</div>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionWifiSettingForm\', \'updateWifiSetting\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionWifiSettingForm\', \'updateWifiSetting\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -542,6 +554,16 @@ class RenderUtil {
         $htmlCode .= '</select>';
         $htmlCode .= '</div>';
         $htmlCode .= '<div><a class="btn btn-secondary float-right ml-2" style="min-width:50px;" onclick="bulkUpdate(\'bulkActionDispenserGroupForm\', \'updateDispenserGroup\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getBulkActionSubmitButtonHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionSendEmailForm" name="bulkActionSendEmailForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<input type="hidden" id="emailType" name="emailType" value="'.$key.'">';
+        $htmlCode .= '<div class="col-2 p-0 float-left pt-2 pt-md-0"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionSendEmailForm\', \'sendBulkEmail\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;

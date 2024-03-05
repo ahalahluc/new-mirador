@@ -1,3 +1,11 @@
+function changeTheme(theme){
+    var d = new Date();
+    d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
+    var expires = "expires=" + d.toUTCString();
+    document.cookie = themeCookieName + "=" + theme + ";" + expires + ";path=/";
+    location.reload();
+}
+
 function advSearch(searchTerm) {
     if (typeof searchTerm !== "undefined" && searchTerm && searchTerm.length > 2) {
         $.ajax({
@@ -450,12 +458,7 @@ function changeBulkActionOption(options) {
     });
 
     if($("#"+bulkActionOption).length != 0) {
-        if (bulkActionOption == 'update_wifi_settings') {
-            $('#update_configuration_div').css('width', '50%');
-        } else {
-            $('#update_configuration_div').css('width', '40%');
-        }
-        $('#'+bulkActionOption).css('display', 'flex');
+        $('#'+bulkActionOption).css('display', 'block');
         $('#update_configuration_div').css('display', 'block');
     } else {
         $('#update_configuration_div').css('display', 'none');
@@ -472,12 +475,13 @@ function bulkUpdate(formId, updateAction) {
         'updateConfiguration':'Request for update submitted successfully. New Room Types will appear for each dispenser as they are updated.',
         'updateStatus':type+' status has been updated.',
         'updateWifiSetting':'Records Updated Successfully.',
-        'updateDispenserGroup':'Records Updated Successfully.'
+        'updateDispenserGroup':'Records Updated Successfully.',
+        'sendBulkEmail':'Email Send Successfully.'
     };
     var formData = new FormData($("#"+formId)[0]);
 
     for (const [key, value] of formData) {
-        if (!value) {
+        if (!value && key != 'update_department_id') {
             $('#select2-'+key+'-container').parent('.select2-selection').addClass("is-invalid");
             error = true;
         } else {
@@ -840,7 +844,7 @@ $(document).ready(function() {
         setDispenserGroup('organization_id', 'dispenser_group_id');
     }
 
-    var selectWidth = {'entriesPerPage':'25%', 'update_action':'25%', 'update_organization_id':'48%', 'update_department_id':'47%', 'update_firware_id':'48%', 'update_ble_firware_id':'48%', 'update_switchnow':'32.4%', 'update_wifi_setting':'32.4%', 'organizationUser':'26rem', 'staffDashboardDuration':'26rem'};
+    var selectWidth = {'entriesPerPage':'25%', 'organizationUser':'26rem', 'staffDashboardDuration':'26rem'};
     var allDropdowns = $(".searchableSelectClass");
     var searchableSelectDropDowns = [];
     allDropdowns.each(function(){

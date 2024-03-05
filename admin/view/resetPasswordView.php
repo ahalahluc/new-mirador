@@ -7,7 +7,7 @@
     <body class="login-page" style="min-height: 445.2px;">
         <div class="login-box">
             <div class="card">
-                <div class="card-body login-card-body">
+                <div class="card-body">
                     <div class="login-logo">
                         <img class="w-75" src="<?=IMAGEURL?>mirador_insights_logo.png" />
                     </div>

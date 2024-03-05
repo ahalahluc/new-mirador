@@ -18,12 +18,12 @@
     }
 ?>
 
-    <div id="dispenserDashboardView" class="content-wrapper bg-color-light-teal py-4 px-2 " style="min-height: 588px;">
+    <div id="dispenserDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
                     <div class="col-6 col-sm-6 col-md-3">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
                                     <p class="m-0">Active Dispensers</p>
@@ -33,7 +33,7 @@
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-3">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
                                     <p class="m-0">Offline Dispensers</p>
@@ -43,7 +43,7 @@
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-3">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
                                     <p class="m-0">Dispensers Critical Battery</p>
@@ -53,7 +53,7 @@
                         </div>
                     </div>
                     <div class="col-6 col-sm-6 col-md-3">
-                        <div class="small-box bg-color-teal color-white text-center">
+                        <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
                                     <p class="m-0">Dispensers Critical Liquid</p>
@@ -70,8 +70,8 @@
                 <div class="row">
                     <div id="criticalRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color-teal">
-                                <h3 class="btn card-title pl-0 color-white">Critical Refill Alerts By Department</h3>
+                            <div class="card-header bg-color">
+                                <h3 class="btn card-title pl-0">Critical Refill Alerts By Department</h3>
                                 <div class="col-12 col-md-5 col-lg-3 float-right">
                                     <select id="graphOrgId" name="graphOrgId" onchange="dispensersDashboardRefreshCharts('refileAlerts', 'graphOrgId')" placeholdername="Organization">
                                         <option></option>
@@ -85,7 +85,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="criticalRefileAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="criticalRefileAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -98,8 +98,8 @@
 
                     <div id="criticalBatteryAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 pr-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color-teal">
-                                <h3 class="btn card-title pl-0 color-white">Critical Battery Alerts By Department</h3>
+                            <div class="card-header bg-color">
+                                <h3 class="btn card-title pl-0">Critical Battery Alerts By Department</h3>
                                 <div class="col-12 col-md-5 col-lg-3 float-right">
                                     <select id="batteryGraphOrgId" name="batteryGraphOrgId" onchange="dispensersDashboardRefreshCharts('batteryAlerts', 'batteryGraphOrgId')" placeholdername="Organization">
                                         <option></option>
@@ -113,7 +113,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="criticalBatteryAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="criticalBatteryAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">

@@ -58,7 +58,7 @@ $organization = $res->fetch_assoc();
 $organizationList = organizationTreeStructure($subOrganizationList, $organizationDepartmentList, $organization['id']);
 ?>
 
-<div class="content-wrapper bg-color-light-teal" style="min-height: 588px;">
+<div class="content-wrapper bg-color" style="min-height: 588px;">
     <section class="content-header">
         <div class="container-fluid">
             <div class="row mb-2">
@@ -71,7 +71,7 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
 
     <section class="content">
         <div class="container-fluid">
-            <nav class="main-header navbar navbar-light d-block d-lg-none rounded-edges" style="z-index: 99;">
+            <nav class="main-header navbar d-block d-lg-none rounded-edges" style="z-index: 99;">
                 <ul class="navbar-nav">
                     <li class="nav-item">
                         <a class="nav-link" data-widget="pushmenu" href="#"><i class="fa fa-bars"></i></a>
@@ -112,8 +112,8 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
                 </div>
 
                 <div class="col-12 col-lg-3">
-                    <div id="relatedRecordsSection" class="card container-lg" style="box-shadow: none;">
-                        <div class="card-body login-card-body">
+                    <div id="relatedRecordsSection" class="card card-gray container-lg" style="box-shadow: none;">
+                        <div class="card-body">
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
                             <div>
@@ -136,8 +136,8 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
                         </div>
                     </div>
 
-                    <div class="card container-lg" style="box-shadow: none;">
-                        <div class="card-body login-card-body">
+                    <div class="card card-gray container-lg" style="box-shadow: none;">
+                        <div class="card-body">
                             <h5 class="m-0" style="text-align: center;">Daily Summary</h5>
                             <hr style="background-color: #666;">
                             <div>

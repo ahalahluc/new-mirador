@@ -9,7 +9,7 @@
     }
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color-light-teal " style="min-height: 588px;">
+    <div id="eventDashboardView" class="content-wrapper bg-color " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -22,7 +22,7 @@
 
         <section class="content">
             <div class="container-fluid">
-                <div class="row bg-color-teal m-0 mb-3 rounded-edges p-3">
+                <div class="row report-header m-0 mb-3 rounded-edges p-3">
                     <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto">
                         <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
                             <div class="col-11 col-md-auto px-0">
@@ -83,12 +83,10 @@
                 <div class="row m-0">
                     <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-12 p-0">
                       <div class="card card-gray">
-                        <div id="complianceTrendChartLegend" class="chart-legend d-flex justify-content-center w-100">
-                            <ul class="3-legend">
-                                <li><h5 class="m-0" style="color: #666;">Compliance Trend</h5></li>
-                            </ul>
+                        <div class="card-header bg-color">
+                            <h1 class="card-title">Compliance Trend</h1>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body chart-body">
                           <div class="chart">
                             <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="complianceTrendChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -103,10 +101,10 @@
                 <div class="row m-0">
                     <div id="dispenseEventsByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color-teal">
+                            <div class="card-header bg-color">
                                 <h3 class="card-title">Dispense Events By Department</h3>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="dispenseEventsByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="dispenseEventsByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
@@ -119,10 +117,10 @@
 
                     <div id="missedOpportunitiesByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6 p-0 pl-xl-3">
                         <div class="card card-gray">
-                            <div class="card-header bg-color-teal">
+                            <div class="card-header bg-color">
                                 <h3 class="card-title">Missed Opportunities By Department</h3>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body chart-body">
                                 <div class="chart">
                                     <canvas id="missedOpportunitiesByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                     <div id="missedOpportunitiesByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">

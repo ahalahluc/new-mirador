@@ -3,7 +3,7 @@ require_once (CONTROLLER.'ReportController.php');
 require_once (DB_MODEL.'DispenserHistory.php');
 require_once (DB_MODEL.'User.php');
 
-class DispenserHistoryController extends ReportController {
+class DispenserHistoryController extends BaseController {
 
     public function getModel() {
         return "DispenserHistory";

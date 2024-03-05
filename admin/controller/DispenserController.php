@@ -122,13 +122,12 @@ class DispenserController extends BulkActionController {
 
     public function getBulkActionOptions() {
         return array(
-            'update_organization_department'=>array('Label'=>'Organization & Department', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'function'=>'getOrgDeptOptionHtml', 'checkRole'=>false),
+            'update_organization_department'=>array('Label'=>'Organization, Department & Group', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'function'=>'getOrgDeptOptionHtml', 'checkRole'=>false),
             'update_ota_firmware'=>array('Label'=>'RTOS Firmware Update', 'sql'=>BaseController::$RTOSFIRMWARESQL, 'function'=>'getFirmwareOptionHtml', 'checkRole'=>true),
             'update_ble_firmware'=>array('Label'=>'BLE Firmware Update', 'sql'=>BaseController::$BLEFIRMWARESQL, 'function'=>'getBleFirmwareOptionHtml', 'checkRole'=>true),
             'update_configuration'=>array('Label'=>'Update Room Type', 'sql'=>BaseController::$DISPENSERCONFIGURATIONSQL, 'function'=>'getConfigurationOptionHtml', 'checkRole'=>true),
             'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$DISPENSERSTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
-            'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false),
-            'update_dispenser_group'=>array('Label'=>'Update Dispenser Group', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, name from dispenser_group where is_deleted=0', 'organization_id'), 'function'=>'getDispenserGroupOptionHtml', 'checkRole'=>true),
+            'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false)
         );
     }
 

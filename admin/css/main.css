@@ -6,92 +6,61 @@ body {
     max-width: 1920px;
     width: 100%;
     margin: 0 auto;
+    min-height:100vh;
 }
-.color-blue {
-    color: #0A286A;
-}
-.bg-color-blue, .card > .card-header, .sidebar-dark-lightblue .nav-sidebar > .nav-item > .nav-link.active,
-.sidebar-light-lightblue .nav-sidebar > .nav-item > .nav-link.active {
-    background-color: #0A286A !important;
-}
-.color-teal, a.color-teal:hover {
-    color: #25B9C0 !important;
-}
-.bg-color-teal, .card > .bg-color-teal {
-    background-color: #25B9C0 !important;
-}
-.color-light-teal {
-    color: #E9F8F9 !important;
-}
-.bg-color-light-teal {
-    background-color: #E9F8F9 !important;
-}
-.color-purple {
-    color: #701851 !important;
-}
-.bg-color-purple {
-    background-color: #701851 !important;
-}
-.color-orange {
-    color: #F6691C !important;
-}
-.bg-color-orange {
-    background-color: #F6691C !important;
-}
-.color-yellow {
-    color: #FAB217 !important;
-}
-.bg-color-yellow {
-    background-color: #FAB217 !important;
-}
-.color-dark-grey, .dataTables_info {
-    color: #262626 !important;
-}
-.bg-color-dark-grey {
-    background-color: #262626 !important;
-}
-.color-white, .card > .card-header {
-    color: #FFFFFF !important;
-}
-.bg-color-white, .dataTables_scroll {
+
+.bg-color-white{
     background-color: #FFFFFF !important;
 }
-.color-grey {
-    color: #6C757D !important;
+
+.content-wrapper{
+    background-color: unset;
 }
-.bg-color-grey {
-    background-color: #6C757D !important;
+.wrapper{
+    min-height:100vh;
 }
-.color-green {
-    color: #008000;
+.text-background-box-green
+{
+  color: #3CC265;
+  background-color: #DCF6E9;
+  padding: 0.3rem;
 }
-.color-red {
-    color: #ff0000;
+
+.text-background-box-red
+{
+  color: #E72150;
+  background-color: #FCE7E7;
+  padding: 0.3rem;
 }
-.color-orange1 {
-    color: #ffa500;
+
+.text-background-box-yellow
+{
+  color: #EEC654;
+  background-color: #FCF5F5;
+  padding: 0.3rem;
 }
-.bg-color-light-grey {
-    background-color: #04184412;
+
+.progress-bar{
+    background-color: #25B9C0;
 }
-.text-background-box-red {
-    color: #E72150;
-    background-color: #FCE7E7;
-    padding: 0.3rem;
+
+div.dataTables_wrapper div.dataTables_filter{
+  float: left;
 }
-.text-background-box-yellow {
-    color: #EEC654;
-    background-color: #FCF5F5;
-    padding: 0.3rem;
+
+div.dataTables_wrapper div.dataTables_length{
+    text-align: right;
 }
-.text-background-box-green {
-    color: #3CC265;
-    background-color: #DCF6E9;
-    padding: 0.3rem;
+
+div.dataTables_wrapper div.dataTables_info{
+    float: left;
 }
-.error-msg {
-    color: #dc3545;
+
+div.dataTables_wrapper div.dataTables_paginate{
+    text-align: right;
+    margin: 10px 0;
 }
+
 .form-control {
     font-size: 0.85rem;
 }
@@ -123,15 +92,7 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
     background-color: unset;
     border: unset;
 }
-.pagination .page-item .page-link {
-    border: unset;
-    background-color: unset;
-    color: #25B9C0;
-}
-.pagination .page-item.active .page-link {
-    background-color: #25B9C0;
-    color: #FFFFFF;
-}
+
 .user-panel .image {
     padding-left: 0.93rem;
 }
@@ -236,11 +197,15 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
     background-repeat: unset;
     background-position: unset;
     background-size: unset;
-    border-color: #dc3545;
+    border-color: #dc3545 !important;
 }
 
 table.dataTable > thead .no-sort::before, table.dataTable > thead .no-sort::after { 
     display: none !important;
+}
+
+#filters #filterForm {
+    border-bottom: 1px solid rgb(52, 58, 64);
 }
 
 .rounded-edges {
@@ -291,13 +256,6 @@ table.dataTable > thead .no-sort::before, table.dataTable > thead .no-sort::afte
 
 .nav-link {
     padding: .5rem;
-}
-
-.nav-pills .nav-link.active {
-    background-color: #0A286A;
-}
-.nav-pills .nav-link:not(.active), .nav-pills .nav-link:not(.active):hover {
-    color: #262626;
 }
 
 .header-width {
@@ -355,12 +313,6 @@ div.DTCR_pointer {
     background-color: #0259c4;
     z-index: 201;
 }
-.ahref {
-    color: #007bff;
-    text-decoration: none;
-    background-color: transparent;
-    cursor: pointer;
-}
 
 .profilepic {
     position: relative;
@@ -399,7 +351,6 @@ div.DTCR_pointer {
 
 .sidebarMenu {
     width: 13%;
-    background: #ffffff;
     float: left;
     display: block;
 }

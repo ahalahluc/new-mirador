@@ -15,7 +15,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 } else {
     $validation = new Validation();
 ?>
-    <div class="content-wrapper bg-color-light-teal float-right dataTableContent " style="min-height: 588px;">
+    <div class="content-wrapper bg-color float-right dataTableContent " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -29,7 +29,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
         <section class="content">
             <div class="container-fluid">
                 <div class="card container col-12 col-sm-12 col-md-8 col-lg-7 col-xl-6 p-0">
-                    <div class="card-body login-card-body">
+                    <div class="card-body">
                         <form method="post" id="changePassword" action="<?=BASE_ADMIN?>User/<?=$_SESSION['user']->id?>/SavePassword" onsubmit="return validateChangePasswordForm()" >
                             <div id="edit-error" class="d-block"></div>
                             <span id="cpasswordErr" class="invalid-feedback d-block"></span>
@@ -64,7 +64,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             </div>
                             <div class="row">
                                 <div class="col-md-12 col-12 justify-content-center d-flex">
-                                    <button id="submit" name="submit" type="submit" class="btn bg-color-blue color-white btn-block w-50">Change Password</button>
+                                    <button id="submit" name="submit" type="submit" class="btn bg-color-blue btn-block w-50">Change Password</button>
                                 </div>
                             </div>
                         </form>

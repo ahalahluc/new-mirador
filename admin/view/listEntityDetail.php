@@ -13,7 +13,7 @@ if (empty($errorMessage)) {
     $responseHtml .= '<div class="container-fluid p-0">';
     $responseHtml .= '<div style="width: 100%; margin: 0 auto; display: table;">';
     $responseHtml .= '<div class="card container-lg" style="box-shadow: none;">';
-    $responseHtml .= '<div class="card-body login-card-body">';
+    $responseHtml .= '<div class="card-body">';
 
     foreach($columns as $key=>$column) {
         if(isset($column['visibleInDetail']) && $column['visibleInDetail']==false) {
@@ -25,7 +25,7 @@ if (empty($errorMessage)) {
         $responseHtml .= '<hr>';
     }
     if ($editPermission) {
-        $responseHtml .= '<a href="'.BASE_ADMIN.$type.'/'.$id.'/PUT" class="mr-2" style="color:#343a40">';
+        $responseHtml .= '<a href="'.BASE_ADMIN.$type.'/'.$id.'/PUT" class="mr-2 ahref">';
         $responseHtml .= '<i class="fa fa-pencil fa-fw" style="font-size: 1.4rem"></i>';
         $responseHtml .= '</a>';
     }

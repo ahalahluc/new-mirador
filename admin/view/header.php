@@ -44,18 +44,18 @@ if ($userRole != 6) {
     <?php include 'htmlHeader.php'; ?>
     <body class="layout-top-nav bg-color-white">
         <div class="wrapper" style="padding: 1rem;">
-            <nav class="main-header navbar navbar-white navbar-light" style="border: unset; padding: 0; margin-bottom: 1rem; margin-left: 0;">
+            <nav class="main-header navbar">
                 <!-- Left navbar links -->
                 <div class="col-9 col-sm-9 col-md-9 col-lg-9 col-xl-3 p-0 d-flex">
                     <a href="<?=BASE_ADMIN?>">
-                        <img src="<?=IMAGEURL?>logo.png" alt="Mirador Logo" class="brand-image" style="margin: 0; height: 40px;">
+                        <img src="<?=$logoUrl?>" alt="Mirador Logo" class="brand-image" style="margin: 0; height: 40px;">
                     </a>
                     <span class="d-flex">
                         <div class="form-inline ml-3">
                             <div class="input-group input-group-sm">
-                                <input class="form-control form-control-navbar bg-color-white" type="search" placeholder="Search" aria-label="Search" onkeyup="advSearch(this.value)">
+                                <input class="form-control" type="search" placeholder="Search" aria-label="Search" onkeyup="advSearch(this.value)">
                                 <div class="input-group-append">
-                                    <button class="btn btn-navbar" type="submit" style="background: white;">
+                                    <button class="btn btn-navbar search-btn" type="submit">
                                         <i class="fas fa-search"></i>
                                     </button>
                                 </div>
@@ -65,7 +65,7 @@ if ($userRole != 6) {
                 </div>
 
                 <!-- Right navbar links -->
-                <div class="row col-xl-9 p-0 right-header d-none d-xl-flex">
+                <div class="row col-xl-9 p-0 right-header d-none d-xl-flex m-0">
                     <span class="color-dark-grey" style="margin: auto 1rem auto 0;">
                         <b>Time is displayed in UTC</b>
                     </span>
@@ -88,20 +88,20 @@ if ($userRole != 6) {
                     <?php } ?>
                     <span class="nav-item dropdown my-auto">
                         <a href="https://medguardtechnologies.atlassian.net/servicedesk/customer/portal/1/article/44400843" class="dropdown-item" style="padding: 0 .25rem;" target="_blank">
-                            <i class="fa fa-question" aria-hidden="true" style="color: darkgray; font-size: 1.7rem;"></i>
+                            <i class="fa fa-question nav-icon" aria-hidden="true" style="font-size: 1.7rem;"></i>
                         </a>
                     </span>
                     <?php if (!empty($userRole) && $userRole < 3) { ?>
                         <span class="nav-item dropdown my-auto">
                             <a href="<?=BASE_ADMIN?>Firmware" class="dropdown-item" style="padding: 0 .25rem;">
-                                <i class="fa fa-cog" aria-hidden="true" style="color: darkgray; font-size: 1.5rem;"></i>
+                                <i class="fa fa-cog nav-icon" aria-hidden="true" style="font-size: 1.5rem;"></i>
                             </a>
                         </span>
                     <?php } ?>
                     <?php if (!empty($userRole) && $userRole < 6) { ?>
                         <span class="nav-item dropdown my-auto">
                             <a href="<?=BASE_ADMIN?>Email" class="iconClass dropdown-item" style="padding: 0 .25rem;">
-                                <i class="fa fa-bell" aria-hidden="true" style="color: darkgray; font-size: 1.35rem;"></i>
+                                <i class="fa fa-bell nav-icon" aria-hidden="true" style="font-size: 1.35rem;"></i>
                                 <?php if (isset($_SESSION['emailNotificationUnRead']) && $_SESSION['emailNotificationUnRead']>0) {
                                     echo '<span class="badge rounded-pill badge-notification bg-danger">'.$_SESSION['emailNotificationUnRead'].'</span>';
                                 } ?>
@@ -118,11 +118,23 @@ if ($userRole != 6) {
                         </a>
                         <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right" style="margin-top: 0.5rem;">
                             <a href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>" class="dropdown-item">
-                                <i class="fa fa-external-link mr-2"></i> Profile Settings
+                                <i class="fa fa-external-link mr-2 btn"></i> Profile Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="javascript:changeTheme('light')" class="dropdown-item">
+                                <i class="fa fa-circle mr-2 btn" style="background-color:#CBEEF1;color:#CBEEF1;"></i> Light (Default) Theme
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="javascript:changeTheme('bright')" class="dropdown-item">
+                                <i class="fa fa-circle mr-2 btn" style="background-color:#25B9C0;;color:#25B9C0;"></i> Bright Theme
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="javascript:changeTheme('dark')" class="dropdown-item btn">
+                                <i class="fa fa-circle mr-2 btn" style="background-color:#441B3D;;color:#441B3D;"></i> Dark Theme
                             </a>
                             <div class="dropdown-divider"></div>
                             <a href="<?=BASE_ADMIN?>logout" class="dropdown-item">
-                                <i class="fa fa-sign-out mr-2"></i> Logout
+                                <i class="fa fa-sign-out mr-2 btn"></i> Logout
                             </a>
                         </div>
                     </span>
@@ -144,6 +156,15 @@ if ($userRole != 6) {
                                 <?php } ?>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>Email">Notifications</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>">Profile</a>
+                                <a href="javascript:changeTheme('light')" class="dropdown-item">
+                                    <i class="fa fa-circle mr-2" style="color:#CBEEF1;"></i> Light (Default) Theme
+                                </a>
+                                <a href="javascript:changeTheme('bright')" class="dropdown-item">
+                                    <i class="fa fa-circle mr-2" style="color:#25B9C0;"></i> Bright Theme
+                                </a>
+                                <a href="javascript:changeTheme('dark')" class="dropdown-item btn">
+                                    <i class="fa fa-circle mr-2" style="color:#441B3D;"></i> Dark Theme
+                                </a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>logout">Logout</a>
                             </div>
                         </li>

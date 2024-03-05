@@ -166,8 +166,6 @@ class DispenserService extends DeviceService {
             }
             if ($updateOtaFirmware && $dispenser->firmwareUpdateId) {
                 $noUpdates = false;
-                $firmware = $this->getFirmware($dispenser->firmwareUpdateId);
-                $dispenser->firmwareVersion = $firmware->version;
                 $dispenser->firmwareUpdateId = 0;
                 $dispenser->firmwareActivationDate = null;
             }

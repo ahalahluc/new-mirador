@@ -1,6 +1,6 @@
         <?php
-        $monthlyCompliantEvents = $dashboardController->getMonthlyCompliantEvents();
-        $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+        $monthlyCompliantEvents = $baseHelper->getCompliantEventsCount('Month');
+        $monthlyMissedOpportunities = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
         $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));
         ?>
         <section class="content px-3 pt-4">
@@ -13,7 +13,7 @@
                                     <p class="mb-0">Compliance Average</p>
                                     <p class="mb-0">Last 30 Days</p>
                                 </div>
-                                <h3 id="monthToDateCompliance" class="mb-0"><?=$dashboardController->getMonthToDateCompliance();?>%</h3>
+                                <h3 id="monthToDateCompliance" class="mb-0"><?=$baseHelper->getMonthToDateCompliance();?>%</h3>
                             </div>
                         </div>
                     </div>

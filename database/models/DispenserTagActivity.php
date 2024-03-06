@@ -300,119 +300,6 @@ class DispenserTagActivity extends BaseModel {
         return $res;
     }
 
-    public static function getHourlySanitizationCount($organizationIdsList) {
-        $conn = DbUtil::connect();
-        $startDate = gmdate('Y-m-d H:i:s', time() - (60 * 60));
-        $endDate = gmdate('Y-m-d H:i:s');
-        return self::getSanitizationCount($organizationIdsList, $startDate, $endDate);
-    }
-
-    public static function getDailySanitizationCount($organizationIdsList, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $startDate = gmdate('Y-m-d')." 00:00:00";
-        $endDate = gmdate('Y-m-d')." 23:59:59";
-        return self::getSanitizationCount($organizationIdsList, $startDate, $endDate, $userIdsList);
-    }
-
-    public static function getMonthlySanitizationCount($organizationIdsList, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $startDate = gmdate('Y-m-d H:i:s', time() - (60 * 60 * 24 * 30));
-        $endDate = gmdate('Y-m-d H:i:s');
-        return self::getSanitizationCount($organizationIdsList, $startDate, $endDate, $userIdsList);
-    }
-
-    public static function getSanitizationCount($organizationIdsList, $startDate, $endDate, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizationCount";
-        $sql .= " FROM `dispenser_tag_activity` LEFT JOIN dispenser ON dispenser.id=dispenser_tag_activity.dispenser_id";
-        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
-        $sql .= " WHERE dispenser_model.dispenser_type=0";
-        if (!empty($startDate) && !empty($endDate)) {
-            $sql .= " AND (dispenser_tag_activity.sanitized_at BETWEEN '".$startDate."' AND '".$endDate."')";
-        }
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND dispenser_tag_activity.organization_id IN (".$organizationIdsList.")";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND dispenser_tag_activity.user_id IN (".implode(',', $userIdsList).")";
-        }
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        if ($res && $sanitizationCount = $res->fetch_assoc()) {
-            if (empty($sanitizationCount['sanitizationCount'])) {
-                return 0;
-            }
-            return $sanitizationCount['sanitizationCount'];
-        }
-        return 0;
-    }
-
-    public static function getDailyMissedOpportunitiesCount($organizationIdsList, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $startDate = gmdate('Y-m-d')." 00:00:00";
-        $endDate = gmdate('Y-m-d')." 23:59:59";
-        return self::getMissedOpportunitiesCount($organizationIdsList, $startDate, $endDate, $userIdsList);
-    }
-
-    public static function getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $startDate = gmdate('Y-m-d H:i:s', time() - (60 * 60 * 24 * 30));
-        $endDate = gmdate('Y-m-d H:i:s');
-        return self::getMissedOpportunitiesCount($organizationIdsList, $startDate, $endDate, $userIdsList);
-    }
-
-    public static function getMissedOpportunitiesCount($organizationIdsList, $startDate, $endDate, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $utcCurrentDate = gmdate("Y-m-d");
-
-        $sql = "SELECT (SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 AND (created_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)+";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL AND (modified_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)) AS missedOpportunity";
-        $sql .= " FROM dispenser_tag_activity WHERE tag_id IS NOT NULL";
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".$organizationIdsList.")";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(',', $userIdsList).")";
-        }
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        if ($res && $missedOpportunityCountRes = $res->fetch_assoc()) {
-            if (empty($missedOpportunityCountRes['missedOpportunity'])) {
-                return 0;
-            }
-            return $missedOpportunityCountRes['missedOpportunity'];
-        }
-        return 0;
-    }
-
-    public static function getMonthToDateCompliance($organizationIdsList, $utcStartDate=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $utcCurrentDate = $utcStartDate;
-        if (empty($utcCurrentDate))
-            $utcCurrentDate = gmdate('Y-m-d H:i:s');
-
-        $sql = "SELECT COALESCE(FORMAT(((compliance.entry_compliant+compliance.exit_compliant)/(compliance.entry_compliant+compliance.exit_compliant+compliance.entry_missed_opportunity+compliance.exit_missed_opportunity))*100, 2), 0) AS complianceAverage";
-        $sql .= " FROM (SELECT SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS entry_compliant,";
-        $sql .= " SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS exit_compliant,";
-        $sql .= " SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS entry_missed_opportunity,";
-        $sql .= " SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS exit_missed_opportunity";
-        $sql .= " FROM dispenser_tag_activity WHERE (created_at BETWEEN '".$utcCurrentDate."' - INTERVAL 1 MONTH AND '".$utcCurrentDate."')";
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(',', $userIdsList).")";
-        }
-        $sql .= " AND tag_id IS NOT NULL AND organization_id IN (".$organizationIdsList.")) AS compliance";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        if ($res && $complianceAverageRec = $res->fetch_assoc()) {
-            if (empty($complianceAverageRec['complianceAverage'])) {
-                return 0;
-            }
-            return $complianceAverageRec['complianceAverage'];
-        }
-        return 0;
-    }
-
     public static function getLastDispenserUsedByUser($userId) {
         $conn = DbUtil::connect();
         $sql = "SELECT d.name, dta.sanitized_at FROM dispenser_tag_activity dta LEFT JOIN dispenser d ON d.id=dta.dispenser_id";
@@ -445,35 +332,6 @@ class DispenserTagActivity extends BaseModel {
             return $res->fetch_assoc();
         }
         return "";
-    }
-
-    public static function getDispenseEventsByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
-        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
-        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." dispenser_tag_activity.organization_id IN (".$organizationIdsList.") ";
-        }
-        if (!empty($startDate) && !empty($endDate)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." (dispenser_tag_activity.sanitized_at BETWEEN '".$startDate."' AND '".$endDate."') ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." dispenser_tag_activity.user_id IN (".implode(',', $userIdsList).") ";
-        }
-        $sql .= "group by dispenser.department_id";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['name'][] = $rec['name'];
-                $response['sanitizations'][] = $rec['sanitizations'];
-            }
-        }
-        return $response;
     }
 
     public static function getDailyDispenseEventsByType($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
@@ -726,179 +584,6 @@ class DispenserTagActivity extends BaseModel {
         return $response;
     }
 
-    public static function getDailyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT activityDate, ";
-        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
-        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
-        $sql .= "FROM (SELECT DATE(sanitized_at) AS activityDate, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitCompliant, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE sanitized_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        }
-
-        $sql .= " GROUP BY DATE(sanitized_at) ORDER BY DATE(sanitized_at)) AS dispenseEvents ";
-        $sql .= " LIMIT 10 ";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
-                $response['roomEntry'][] = $rec['roomEntryCompliance'];
-                $response['roomExit'][] = $rec['roomExitCompliance'];
-            }
-        }
-        return $response;
-    }
-
-    public static function getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
-        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
-        $sql .= "FROM (SELECT WEEK(sanitized_at, 1) AS week_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitCompliant, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE sanitized_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        }
-
-        $sql .= "GROUP BY YEAR(sanitized_at), WEEK(sanitized_at, 1) ORDER BY YEAR(sanitized_at), WEEK(sanitized_at, 1)) AS dispenseEvents ";
-        $sql .= "LIMIT 10 ";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
-                $response['roomEntry'][] = $rec['roomEntryCompliance'];
-                $response['roomExit'][] = $rec['roomExitCompliance'];
-            }
-        }
-        return $response;
-    }
-
-    public static function getBiWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
-        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
-        $sql .= "FROM (SELECT WEEK(sanitized_at, 1) DIV 2 AS week_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitCompliant, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE sanitized_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        }
-
-        $sql .= "GROUP BY YEAR(sanitized_at), WEEK(sanitized_at, 1) DIV 2 ORDER BY YEAR(sanitized_at), WEEK(sanitized_at, 1) DIV 2) AS dispenseEvents ";
-        $sql .= " WHERE STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') IS NOT NULL ";
-        $sql .= " LIMIT 10 ";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
-                $response['roomEntry'][] = $rec['roomEntryCompliance'];
-                $response['roomExit'][] = $rec['roomExitCompliance'];
-            }
-        }
-        return $response;
-    }
-
-    public static function getMonthlyComplianceByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, ";
-        $sql .= "COALESCE(ROUND(((roomEntryCompliant / (roomEntryCompliant + roomEntryMissedOpportunity))*100), 2), 0) AS roomEntryCompliance, ";
-        $sql .= "COALESCE(ROUND(((roomExitCompliant / (roomExitCompliant + roomExitMissedOpportunity))*100), 2), 0) AS roomExitCompliance ";
-        $sql .= "FROM (SELECT MONTH(sanitized_at) AS month_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitCompliant, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE sanitized_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= "AND user_id IN (".implode(',', $userIdsList).") ";
-        }
-        $sql .= "GROUP BY YEAR(sanitized_at), MONTH(sanitized_at) ORDER BY YEAR(sanitized_at), MONTH(sanitized_at)) AS dispenseEvents ";
-        $sql .= "LIMIT 12 ";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
-                $response['roomEntry'][] = $rec['roomEntryCompliance'];
-                $response['roomExit'][] = $rec['roomExitCompliance'];
-            }
-        }
-        return $response;
-    }
-
-    public static function getMissedOpportunitiesByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate, $departmentIdList=null) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
-        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=0 AND dispenser_tag_activity.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=0 AND dispenser_tag_activity.is_dispenser_hallway=0 AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedopportunities ";
-        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
-        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." dispenser_tag_activity.organization_id IN (".$organizationIdsList.") ";
-        }
-        if (!empty($startDate) && !empty($endDate)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." (dispenser_tag_activity.modified_at BETWEEN '".$startDate."' AND '".$endDate."') ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." dispenser_tag_activity.user_id IN (".implode(',', $userIdsList).") ";
-        }
-        if (!empty($departmentIdList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." department.id IN (".implode(',', $departmentIdList).") ";
-        }
-        $sql .= "group by dispenser.department_id";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['name'][] = $rec['name'];
-                $response['missedopportunities'][] = $rec['missedopportunities'];
-            }
-        }
-        return $response;
-    }
-
     public static function getDailyDispenseEvents($entityName, $idsList) {
         $conn = DbUtil::connect();
         $response = array();
@@ -925,36 +610,6 @@ class DispenserTagActivity extends BaseModel {
             }
         }
         return $response;
-    }
-
-    public static function getMonthlySanitizationMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $dispenserGroupIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, sanitizations, ";
-        $sql .= "missedOpportunities FROM (SELECT MONTH(created_at) AS month_number, YEAR(created_at) AS year_number, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($dispenserIdsList)) {
-            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
-        }
-        if (!empty($dispenserGroupIdsList)) {
-            $sql .= " AND dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        }
-
-        $sql .= " GROUP BY YEAR(created_at), MONTH(created_at) ORDER BY YEAR(created_at), MONTH(created_at)) AS complianceData";
-        $sql .= " LIMIT 12 ";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return SanitizationMissedOpportunityAggregates::renderResultSet($res, SanitizationMissedOpportunityAggregates::$fieldMap, new SanitizationMissedOpportunityAggregates);
     }
 
     public static function getSanitizationsByDispenserGroup($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
@@ -1002,106 +657,6 @@ class DispenserTagActivity extends BaseModel {
 
         $res = DbUtil::getSelectResult($conn, $sql);
         return UserAggregates::renderResultSet($res, UserAggregates::$fieldMap, new UserAggregates);
-    }
-
-    public static function getDailyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT created_at AS activityDate, COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
-        $sql .= "FROM (SELECT DATE(created_at) AS created_at, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-        if (!empty($organizationIdsList))
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        if (!empty($dispenserIdsList))
-            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
-        if (!empty($userIdsList))
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        $sql .= " GROUP BY DATE(created_at) ORDER BY created_at) AS complianceData ";
-        $sql .= " LIMIT 10 ";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
-    }
-
-    public static function getWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
-        $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-        if (!empty($organizationIdsList))
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        if (!empty($dispenserIdsList))
-            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
-        if (!empty($userIdsList))
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        $sql .= " GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS complianceData";
-        $sql .= " LIMIT 10 ";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
-    }
-
-    public static function getBiWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') AS activityDate, ";
-        $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
-        $sql .= "FROM (SELECT WEEK(created_at, 1) DIV 2 AS week_number, YEAR(created_at) AS year_number, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-        if (!empty($organizationIdsList))
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        if (!empty($dispenserIdsList))
-            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
-        if (!empty($userIdsList))
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        $sql .= " GROUP BY YEAR(created_at), WEEK(created_at, 1) DIV 2 ORDER BY YEAR(created_at), WEEK(created_at, 1) DIV 2) AS complianceData ";
-        $sql .= " WHERE STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') IS NOT NULL ";
-        $sql .= " LIMIT 10 ";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
-    }
-
-    public static function getMonthlyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, ";
-        $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
-        $sql .= "FROM (SELECT MONTH(created_at) AS month_number, YEAR(created_at) AS year_number, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
-        $sql .= "(SUM(CASE WHEN entry_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN exit_compliant=0 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-        if (!empty($organizationIdsList))
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        if (!empty($dispenserIdsList))
-            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
-        if (!empty($userIdsList))
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        $sql .= " GROUP BY YEAR(created_at), MONTH(created_at) ORDER BY YEAR(created_at), MONTH(created_at)) AS complianceData";
-        $sql .= " LIMIT 12 ";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
     }
 
     public static function getMonthlySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null) {
@@ -1152,29 +707,6 @@ class DispenserTagActivity extends BaseModel {
 
         $res = DbUtil::getSelectResult($conn, $sql);
         return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
-    }
-
-    public static function getMonthlyMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, missedOpportunities ";
-        $sql .= "FROM (SELECT MONTH(dispenser_tag_activity.modified_at) AS month_number, YEAR(dispenser_tag_activity.modified_at) AS year_number, ";
-        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=0 AND dispenser_tag_activity.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=0 AND dispenser_tag_activity.is_dispenser_hallway=0 AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
-        $sql .= "WHERE dispenser_tag_activity.modified_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($departmentIdList)) {
-            $sql .= " AND dispenser.department_id IN (".implode(",", $departmentIdList).") ";
-        }
-        $sql .= "GROUP BY YEAR(dispenser_tag_activity.modified_at), MONTH(dispenser_tag_activity.modified_at) ";
-        $sql .= "ORDER BY YEAR(dispenser_tag_activity.modified_at), MONTH(dispenser_tag_activity.modified_at)) AS complianceData ";
-        $sql .= "LIMIT 12";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return MissedOpportunityAggregates::renderResultSet($res, MissedOpportunityAggregates::$fieldMap, new MissedOpportunityAggregates);
     }
 
     public static function getTotalEventsByUsers($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null) {
@@ -1232,29 +764,6 @@ class DispenserTagActivity extends BaseModel {
         return;
     }
 
-    public static function getCompliantEventsCount($organizationIdsList, $startDate, $endDate, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT (SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 AND (created_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)";
-        $sql .= "+SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND (modified_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END)) AS compliantCount";
-        $sql .= " FROM `dispenser_tag_activity` WHERE tag_id IS NOT NULL ";
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".$organizationIdsList.")";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(',', $userIdsList).")";
-        }
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        if ($res && $sanitizationCount = $res->fetch_assoc()) {
-            if (empty($sanitizationCount['compliantCount'])) {
-                return 0;
-            }
-            return $sanitizationCount['compliantCount'];
-        }
-        return 0;
-    }
-
     public static function getTotalEventsByTags($startDate, $endDate, $organizationIdsList, $dispenserGroupIdsList, $assignedTags) {
         $conn = DbUtil::connect();
 
@@ -1290,7 +799,7 @@ class DispenserTagActivity extends BaseModel {
             if (empty($untaggedEventsCount['untaggedEvents'])) {
                 return 0;
             }
-            return ($untaggedEventsCount['untaggedEvents']*2);
+            return ($untaggedEventsCount['untaggedEvents']);
         }
         return 0;
     }

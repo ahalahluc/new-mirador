@@ -7,7 +7,7 @@
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
                                 </div>
-                                <h3 id="monthToDateCompliance" class="m-0"><?=$dashboardController->getMonthToDateCompliance(array($user->id));?>%</h3>
+                                <h3 id="monthToDateCompliance" class="m-0"><?=$baseHelper->getMonthToDateCompliance(array($user->id));?>%</h3>
                             </div>
                         </div>
                     </div>
@@ -18,7 +18,7 @@
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Dispense Events Last 30 Days</p>
                                 </div>
-                                <h3 id="totalSanitization" class="m-0"><?=$dashboardController->getMonthlySanitizationCount(array($user->id));?></h3>
+                                <h3 id="totalSanitization" class="m-0"><?=$userSnapshotHelper->getMonthlySanitizationCount(array($user->id));?></h3>
                             </div>
                         </div>
                     </div>
@@ -29,7 +29,7 @@
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Missed Opportunities Last 30 Days</p>
                                 </div>
-                                <h3 id="totalMissedOpportunities" class="m-0"><?=$dashboardController->getMonthlyMissedOpportunitiesCount(null, array($user->id));?></h3>
+                                <h3 id="totalMissedOpportunities" class="m-0"><?=$baseHelper->getMonthlyMissedOpportunitiesCount(implode(",", $_SESSION['organizationIdList']), array($user->id));?></h3>
                             </div>
                         </div>
                     </div>

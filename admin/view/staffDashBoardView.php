@@ -5,6 +5,8 @@
     $staffController = new StaffController();
     include_once CONTROLLER.'StaffPerformanceController.php';
     $staffPerformanceController = new StaffPerformanceController(false);
+    include_once HELPER.'BaseHelper.php';
+    $baseHelper = new BaseHelper();
 ?>
 
     <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
@@ -17,7 +19,7 @@
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
                                 </div>
-                                <h3 id="compliance" class="m-0"><?=$staffController->getMonthToDateCompliance()?>%</h3>
+                                <h3 id="compliance" class="m-0"><?=$baseHelper->getMonthToDateCompliance()?>%</h3>
                             </div>
                         </div>
                     </div>

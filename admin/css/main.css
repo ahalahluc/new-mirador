@@ -121,6 +121,10 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
     display: block;
 }
 
+.dropdown-menu-lg {
+    z-index: 2000;
+}
+
 .nofitication {
     position: fixed;
     right: 30px;

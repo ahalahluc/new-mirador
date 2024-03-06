@@ -15,13 +15,14 @@ class TagHistoryController extends ReportController {
         $sql .= " tag_history.id, tag_history.event, o.name AS organization_id, d.id AS disp_id, d.name AS dispenser_id,";
         $sql .= " dispenser_group.name as dispenser_group_id, t.name AS tag_id, tag_history.tag_rssi, tag_history.created_at,";
         $sql .= " CASE WHEN tag_history.user_id is not null THEN CONCAT(user.first_name, ' ', user.last_name) ELSE '' END AS user_id,";
-        $sql .= " CASE WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=0 THEN 'NO' WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=1 THEN 'YES' END AS is_compliant";
+        $sql .= " CASE WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=0 THEN 'NO' WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=1 THEN 'YES' END AS is_compliant,";
+        $sql .= " CASE WHEN tag_history.is_dispenser_hallway=0 THEN 'NO' WHEN tag_history.is_dispenser_hallway=1 THEN 'YES' END AS is_dispenser_hallway";
         $sql .= " FROM tag_history LEFT JOIN organization o ON o.id=tag_history.organization_id";
         $sql .= " LEFT JOIN dispenser d ON d.id=tag_history.dispenser_id";
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
         $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
-        $sql .= " WHERE (d.is_hallway=0 or (d.is_hallway=1 and tag_history.event='Sanitized'))";
+        $sql .= " WHERE (tag_history.is_dispenser_hallway=0 or (tag_history.is_dispenser_hallway=1 and tag_history.event='Sanitized'))";
         return $sql;
     }
 
@@ -36,6 +37,7 @@ class TagHistoryController extends ReportController {
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
             'tagRssi' => array('Label'=>'Tag RSSI', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_rssi', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isDispenserHallway' => array('Label'=>'Hallway', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_dispenser_hallway', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );
     }

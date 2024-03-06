@@ -1,6 +1,7 @@
 <?php
 require_once (DB_MODEL.'DispenserTagActivity.php');
 require_once (DB_MODEL.'DispenserActivityAggregates.php');
+require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'Dispenser.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'UserType.php');
@@ -17,26 +18,6 @@ class DashboardController extends BaseController {
 
     public function getModel() {
         return null;
-    }
-
-    public function getMonthToDateCompliance($userIdsList=null) {
-        return DispenserTagActivity::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']), null, $userIdsList);
-    }
-
-    public function getDailySanitizationCount($userIdsList=null) {
-        return DispenserTagActivity::getDailySanitizationCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
-    }
-
-    public function getMonthlySanitizationCount($userIdsList=null) {
-        return DispenserTagActivity::getMonthlySanitizationCount(null, $userIdsList);
-    }
-
-    public function getDailyMissedOpportunitiesCount($userIdsList=null) {
-        return DispenserTagActivity::getDailyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
-    }
-
-    public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null) {
-        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList);
     }
 
     public function getWeeklyUnresponsiveUsersCount() {
@@ -204,7 +185,7 @@ class DashboardController extends BaseController {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
         if (!empty($data)) {
             $response['date'] = $data['activityDate'];
             $response['roomEntry'] = $data['roomEntry'];
@@ -231,7 +212,7 @@ class DashboardController extends BaseController {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getMonthlySanitizationMissedOpportunities($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList);
+        $data = TagHistory::getMonthlySanitizationMissedOpportunities($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['date'][] = $row->activityDate;
@@ -394,7 +375,7 @@ class DashboardController extends BaseController {
         if (empty($_SESSION['organizationIdList'])) {
             $organizationIdList = $_SESSION['organizationIdList'];
         }
-        $data = DispenserTagActivity::getMonthlyMissedOpportunities($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdList, $departmentIdList);
+        $data = TagHistory::getMonthlyMissedOpportunities($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdList, $departmentIdList);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['date'][] = $row->activityDate;
@@ -456,11 +437,6 @@ class DashboardController extends BaseController {
         $html .= '<td class="col-4">'.$row->organizationName.'</td>';
         $html .= '<td class="col-3 text-center">'.$row->totalEvents.'</td></tr>';
         return $html;
-    }
-
-    public function getMonthlyCompliantEvents() {
-        $startEndDate = $this->getStartEndDate('Month');
-        return DispenserTagActivity::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate']);
     }
 
     public function getUntaggedEventsCount($duration, $organizationIdsList) {

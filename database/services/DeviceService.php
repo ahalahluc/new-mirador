@@ -109,6 +109,7 @@ class DeviceService extends BaseService {
         $tagHistory->dispenserGroupId = $dispenser->dispenserGroupId;
         $tagHistory->tagRssi = $tagRssi;
         $tagHistory->isCompliant = $isCompliant;
+        $tagHistory->isDispenserHallway = $dispenser->isHallway;
         $tagHistory->createdAt = $dispenserTime;
         $tagHistory->save();
         return $tagHistory;

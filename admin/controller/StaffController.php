@@ -1,5 +1,6 @@
 <?php
 require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'Organization.php');
 require_once (CONTROLLER.'DashboardController.php');
@@ -45,10 +46,6 @@ class StaffController extends BaseController {
         } else {
             include VIEW.'staffDashBoardView.php';
         }
-    }
-
-    public function getMonthToDateCompliance() {
-        return DispenserTagActivity::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']));
     }
 
     public function getWeeklyUnresponsiveUsersCount() {

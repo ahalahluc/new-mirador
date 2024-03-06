@@ -12,3 +12,5 @@ ALTER TABLE `organization` ADD COLUMN `organization_administrator_id` BIGINT NUL
 
 UPDATE mirador_insights.tag set is_active=2 where id>0 and DATE_ADD(activation_date, INTERVAL lifespan WEEK)<DATE(now());
 ALTER TABLE `tag` CHANGE COLUMN `is_active` `is_active` TINYINT NULL DEFAULT '1' COMMENT '0 = Inactive, 1 = Active, 2 = Expired';
+
+ALTER TABLE `tag_history` ADD COLUMN `is_dispenser_hallway` TINYINT NULL DEFAULT 0 AFTER `is_compliant`;

@@ -1,5 +1,6 @@
 <?php
 require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'TagHistory.php');
 require_once (HELPER.'BaseHelper.php');
 include_once CONTROLLER.'DashboardController.php';
 
@@ -41,24 +42,10 @@ class EventsController extends BaseController {
             $response['activeTagsWithNoUser'] = $dashboardController->getTotalEventsByTags('Week', $organizationIdsList, $dispenserGroupIdsList, false);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
-            $complianceAverageMTD = $this->getMonthToDateCompliance();
-            $sanitizationCount = $this->getCompliantEventsCount();
-            $missedOpportunitiesCount = $this->getMonthlyMissedOpportunitiesCount();
+            $complianceAverageMTD = $baseHelper->getMonthToDateCompliance();
+            $sanitizationCount = $baseHelper->getCompliantEventsCount('Month');
+            $missedOpportunitiesCount = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
             include VIEW.'eventsDashBoardView.php';
         }
-    }
-
-    public function getMonthToDateCompliance() {
-        return DispenserTagActivity::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']));
-    }
-
-    public function getMonthlyMissedOpportunitiesCount() {
-        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']));
-    }
-
-    public function getCompliantEventsCount() {
-        $startDate = gmdate('Y-m-d H:i:s', time() - (60 * 60 * 24 * 30));
-        $endDate = gmdate('Y-m-d H:i:s');
-        return DispenserTagActivity::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startDate, $endDate);
     }
 }

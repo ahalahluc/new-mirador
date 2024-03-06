@@ -39,7 +39,7 @@
 
         <section class="content mb-4">
             <div class="container-fluid">
-                <div class="row m-0 bg-color rounded-edges">
+                <div class="row m-0 report-header rounded-edges">
                     <div class="w-100" style="padding: 9px 7.5px;">
                         <div class="float-left">
                             <a class="btn" id="pdfPrint">PDF</a>

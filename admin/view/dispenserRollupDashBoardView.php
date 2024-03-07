@@ -17,7 +17,7 @@
         </section>
         <section class="content">
             <div class="container-fluid">
-                <div class="row bg-color mb-3 mx-0 rounded-edges" style="padding: .75rem 1.25rem;">
+                <div class="row mb-3 mx-0 report-header rounded-edges" style="padding: .75rem 1.25rem;">
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <div style="width: 250px;">
                             <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard();" placeholdername="Organization">

@@ -69,7 +69,11 @@ if (!empty($topOptions['useSqlForCount']) && $topOptions['useSqlForCount']) {
 }
 
 if (!empty($requestData['order'])) {
-    $sql .= " ORDER BY `".$dbcolumns[$requestData['order'][0]['column']]."` ".$requestData['order'][0]['dir']." ";
+    if (!empty($requestData['order'][0]['column']) && !empty($requestData['columns'][$requestData['order'][0]['column']]['data'])) {
+        $sql .= " ORDER BY `".$requestData['columns'][$requestData['order'][0]['column']]['data']."` ".$requestData['order'][0]['dir']." ";
+    } else {
+        $sql .= " ORDER BY `".$dbcolumns[$requestData['order'][0]['column']]."` ".$requestData['order'][0]['dir']." ";
+    }
 } else if (!empty($topOptions['orderByColumn'])) {
     $sql .= " ORDER BY `".$topOptions['orderByColumn']."` ".$topOptions['order']." ";
 }

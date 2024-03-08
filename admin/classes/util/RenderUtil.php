@@ -569,6 +569,15 @@ class RenderUtil {
         return $htmlCode;
     }
 
+    public static function getUnassignTagHtml($key, $option) {
+        $htmlCode = '<form id="unassignTagForm" name="unassignTagForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-2 p-0 float-left pt-2 pt-md-0"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'unassignTagForm\', \'unassignTag\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {

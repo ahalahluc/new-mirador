@@ -476,7 +476,8 @@ function bulkUpdate(formId, updateAction) {
         'updateStatus':type+' status has been updated.',
         'updateWifiSetting':'Records Updated Successfully.',
         'updateDispenserGroup':'Records Updated Successfully.',
-        'sendBulkEmail':'Email Send Successfully.'
+        'sendBulkEmail':'Email Send Successfully.',
+        'unassignTag':'Tags Unassign Successfully.'
     };
     var formData = new FormData($("#"+formId)[0]);
 

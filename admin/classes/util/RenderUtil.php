@@ -607,11 +607,11 @@ class RenderUtil {
         return $sql;
     }
 
-    public static function getSearchSql($searchFields, $searchValue) {
+    public static function getSearchSql($conn, $searchFields, $searchValue) {
         $sql = " (";
         $searchFieldsList = explode(",", $searchFields);
         foreach($searchFieldsList as $field) {
-            $sql .= trim($field)." LIKE '%".trim($searchValue)."%' OR ";
+            $sql .= trim($field)." LIKE '%".trim(mysqli_real_escape_string($conn, $searchValue))."%' OR ";
         }
         $sql = rtrim($sql, " OR ");
         $sql .= ") ";

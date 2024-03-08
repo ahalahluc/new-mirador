@@ -118,9 +118,10 @@ class UserController extends BulkActionController {
 
     public function getBulkActionOptions() {
         return array(
-            'welcome_email'=>array('Label'=>'Resend Welcome Email', 'checkRole'=>false, 'function'=>'getBulkActionSubmitButtonHtml'),
-            'reset_password'=>array('Label'=>'Reset Password Email', 'checkRole'=>false, 'function'=>'getBulkActionSubmitButtonHtml'),
-            'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false)
+            'welcome_email'=>array('Label'=>'Resend Welcome Email', 'function'=>'getBulkActionSubmitButtonHtml', 'checkRole'=>false),
+            'reset_password'=>array('Label'=>'Reset Password Email', 'function'=>'getBulkActionSubmitButtonHtml', 'checkRole'=>false),
+            'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
+            'update_unassign_tag'=>array('Label'=>'Unassign Tag', 'function'=>'getUnassignTagHtml', 'checkRole'=>false)
         );
     }
 
@@ -187,10 +188,10 @@ class UserController extends BulkActionController {
     }
 
     public function saveUserTag($userId, $tagId) {
-        $tags = Tag::find(array('user_id'=>$userId, 'is_active'=>1), Tag::$tableName, Tag::$fieldMap);
+        $tags = Tag::find(array('user_id'=>$userId), Tag::$tableName, Tag::$fieldMap);
         if ($tags) {
             foreach ($tags as $tag) {
-                if ($tag->id != $tagId && (($tagId == 0) || (gmdate('Y-m-d', strtotime('+'.$tag->lifespan.' week', strtotime($tag->activationDate))) > gmdate('Y-m-d')))) {
+                if ($tag->id != $tagId) {
                     $oldEntity = unserialize(serialize($tag));
                     $oldEntity = $oldEntity->toJSON($oldEntity);
                     $tag->userId = "";
@@ -534,6 +535,14 @@ class UserController extends BulkActionController {
             } else if ($updateFields['emailType'] == 'reset_password') {
                 $this->sendResetPasswordEmail($entity);
             }
+        }
+        return true;
+    }
+
+    protected function unassignTag($listValues, $conditionalField, $updateFields) {
+        $idsList = explode(",", $listValues);
+        foreach ($idsList as $userId) {
+            $this->saveUserTag($userId, 0);
         }
         return true;
     }

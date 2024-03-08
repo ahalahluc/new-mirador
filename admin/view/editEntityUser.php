@@ -42,7 +42,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                     echo '<div class="form-group">';
                                     $tagEntity = new StdClass();
                                     $tagEntity->tagId = (!empty($otherData['tagId'])?$otherData['tagId']:"");
-                                    $column['sql'] .= ' union select `id` as value, `name` as name from tag where user_id='.$id;
+                                    $column['sql'] .= ' union select `id` as value, `name` as name from tag where user_id='.$id.' and is_active=1';
                                     echo RenderUtil::getColumnComponent($key, $column, $tagEntity, $prefilled);
                                     echo '</div>';
                                 } else { ?>

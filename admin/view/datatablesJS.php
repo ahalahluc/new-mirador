@@ -40,6 +40,7 @@
     let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
     let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
     let setDateRangeFilters = {};
+    let additionalFilterOption = {'Sanitizations':'true', 'StaffPerformance':'false', 'Dispenser':'false', 'Tag':'false', 'User':'false', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
 
     if (useCookie) {
         var cookieUrl = getCookie(cookieName);
@@ -68,7 +69,7 @@
                             } else {
                                 $('#filterForm #'+param[0]).val(param[1]);
                             }
-                        } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
+                        } else if (param[0] == 'additionalFilter' && param[1] == additionalFilterOption[type]) {
                             $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
                         } else {
                             $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);

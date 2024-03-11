@@ -815,10 +815,14 @@ $(document).ready(function() {
     $('.dateRangeInput').daterangepicker({
         opens: 'left',
         locale: {
-            format: 'YYYY-MM-DD'
+            format: 'YYYY-MM-DD',
+            cancelLabel: 'Clear'
         }
     });
     $('.dateRangeInput').val('');
+    $('.dateRangeInput').on('cancel.daterangepicker', function(ev, picker) {
+        $(this).val('');
+    });
 
     let todayDate = new Date().toLocaleString("sv-SE");
     $('.update_datetime').daterangepicker({
@@ -828,7 +832,8 @@ $(document).ready(function() {
         opens: 'left',
         minDate: todayDate,
         locale: {
-            format: 'YYYY-MM-DD HH:mm'
+            format: 'YYYY-MM-DD HH:mm',
+            cancelLabel: 'Clear'
         }
     });
 

@@ -39,44 +39,52 @@
     var reverseConditionAdditionFilter = ['Sanitizations', 'MissedOpportunities', 'CompliantEvents'];
     let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
 
-    $(document).ready(function() {
-        if (useCookie) {
-            var cookieUrl = getCookie(cookieName);
-            if (typeof cookieUrl !== 'undefined' && cookieUrl) {
-                ajaxUrl = cookieUrl;
-            }
-            setCookie(cookieName, ajaxUrl, 30);
+    if (useCookie) {
+        var cookieUrl = getCookie(cookieName);
+        if (typeof cookieUrl !== 'undefined' && cookieUrl) {
+            ajaxUrl = cookieUrl;
+        }
+        setCookie(cookieName, ajaxUrl, 30);
 
-            if (ajaxUrl.includes("filter")) {
-                var params = ajaxUrl.split('?');
-                if (params.length > 1) {
-                    params = params[1].split('&');
-                    if (params.includes("filter=true")) {
-                        showFilters();
-                    }
+        if (ajaxUrl.includes("filter")) {
+            var params = ajaxUrl.split('?');
+            if (params.length > 1) {
+                params = params[1].split('&');
+                if (params.includes("filter=true")) {
+                    showFilters();
                 }
-                for (let i=0; i<params.length; i++) {
-                    let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
-                    var param = params[i].split('=');
-                    if (param.length > 1) {
-                        if ($('#'+param[0]).length > 0 && param[1].length > 0) {
-                            if ($('#filterForm #'+param[0]).prop('type') == 'text') {
-                                if (dateRangeFilters.includes(param[0])) {
-                                    param[1] = param[1].replaceAll('+', ' ');
-                                    $('#filterForm #'+param[0]).val(param[1]);
-                                } else {
-                                    $('#filterForm #'+param[0]).val(param[1]);
-                                }
-                            } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
-                                $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
+            }
+            for (let i=0; i<params.length; i++) {
+                var param = params[i].split('=');
+                if (param.length > 1) {
+                    if ($('#'+param[0]).length > 0 && param[1].length > 0) {
+                        if ($('#filterForm #'+param[0]).prop('type') == 'text') {
+                            if (param[0] == 'modified_on' || param[0] == 'created_on') {
+                                let dates = param[1].split(' - ');
+                                $('#filterForm #'+param[0]).val(param[1]);
+                                $('.dateRangeInput').daterangepicker({
+                                    opens: 'left',
+                                    locale: {
+                                        format: 'YYYY-MM-DD'
+                                    },
+                                    startDate: dates[0],
+                                    endDate: dates[1]
+                                });
                             } else {
-                                $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
+                                $('#filterForm #'+param[0]).val(param[1]);
                             }
+                        } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
+                            $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
+                        } else {
+                            $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
                         }
                     }
                 }
             }
         }
+    }
+
+    $(document).ready(function() {
         if (applyFilter) {
             var baseUrl = "<?=BASE_ADMIN.$type?>/?ajax=true&filter=true";
             if (startDate) {

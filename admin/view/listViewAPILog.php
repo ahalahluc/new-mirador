@@ -133,6 +133,43 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
     }
     setCookie(cookieName, ajaxUrl, 30);
 
+    if (ajaxUrl.includes("filter")) {
+        var params = ajaxUrl.split('?');
+        if (params.length > 1) {
+            params = params[1].split('&');
+            if (params.includes("filter=true")) {
+                showFilters();
+            }
+        }
+        for (let i=0; i<params.length; i++) {
+            var param = params[i].split('=');
+            if (param.length > 1) {
+                if ($('#'+param[0]).length > 0 && param[1].length > 0) {
+                    if ($('#filterForm #'+param[0]).prop('type') == 'text') {
+                        if (param[0] == 'modified_on' || param[0] == 'created_on') {
+                            let dates = param[1].split(' - ');
+                            $('#filterForm #'+param[0]).val(param[1]);
+                            $('.dateRangeInput').daterangepicker({
+                                opens: 'left',
+                                locale: {
+                                    format: 'YYYY-MM-DD'
+                                },
+                                startDate: dates[0],
+                                endDate: dates[1]
+                            });
+                        } else {
+                            $('#filterForm #'+param[0]).val(param[1]);
+                        }
+                    } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
+                        $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
+                    } else {
+                        $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
+                    }
+                }
+            }
+        }
+    }
+
     function format(d) {
         return (
             'Header: ' +
@@ -147,35 +184,6 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
     }
 
     $(document).ready(function() {
-        if (ajaxUrl.includes("filter")) {
-            var params = ajaxUrl.split('?');
-            if (params.length > 1) {
-                params = params[1].split('&');
-                if (params.includes("filter=true")) {
-                    showFilters();
-                }
-            }
-            for (let i=0; i<params.length; i++) {
-                var param = params[i].split('=');
-                if (param.length > 1) {
-                    if ($('#'+param[0]).length > 0 && param[1].length > 0) {
-                        if ($('#filterForm #'+param[0]).prop('type') == 'text') {
-                            if (param[0] == 'requested_at') {
-                                param[1] = param[1].replaceAll('+', ' ');
-                                $('#filterForm #'+param[0]).val(param[1]);
-                            } else {
-                                $('#filterForm #'+param[0]).val(param[1]);
-                            }
-                        } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
-                            $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
-                        } else {
-                            $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
-                        }
-                    }
-                }
-            }
-        }
-
         datatable = $('#records').DataTable({
             "processing": true,
             "serverSide": true,

@@ -83,7 +83,7 @@
     $(document).ready(function() {
         if (!$.isEmptyObject(setDateRangeFilters)) {
             for (var key in setDateRangeFilters) {
-                $('#filterForm #'+key).val(setDateRangeFilters[key]);
+                $('#filterForm #'+key).val(setDateRangeFilters[key]).trigger('change');
             }
         }
         if (applyFilter) {
@@ -255,7 +255,7 @@
             datatable.state.clear();
             $('#filterForm *').filter(':input').each(function() {
                 if ($(this).prop('type') == 'text') {
-                    $(this).val('');
+                    $(this).val('').trigger("change");
                 } else {
                     $(this).val(null).trigger("change");
                 }

@@ -785,6 +785,16 @@ function organizationHierarchyRedirect(url) {
     window.location = url;
 }
 
+function changeDateRange(value) {
+    if (value) {
+        $('.cancelButton').removeClass('d-none');
+        $('.cancelButton').addClass('d-block');
+    } else {
+        $('.cancelButton').removeClass('d-block');
+        $('.cancelButton').addClass('d-none');
+    }
+}
+
 $(document).click(function(e) {
     if($(e.target).closest('#related-search-result').length != 0) return false;
     $('#related-search-result').hide();
@@ -819,9 +829,12 @@ $(document).ready(function() {
             cancelLabel: 'Clear'
         }
     });
-    $('.dateRangeInput').val('');
+    $('.dateRangeInput').val('').trigger("change");
     $('.dateRangeInput').on('cancel.daterangepicker', function(ev, picker) {
-        $(this).val('');
+        $(this).val('').trigger("change");
+    });
+    $('.cancelButton').click(function() {
+        $(this).prev().val('').trigger("change");
     });
 
     let todayDate = new Date().toLocaleString("sv-SE");

@@ -180,7 +180,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
     $(document).ready(function() {
         if (!$.isEmptyObject(setDateRangeFilters)) {
             for (var key in setDateRangeFilters) {
-                $('#filterForm #'+key).val(setDateRangeFilters[key]);
+                $('#filterForm #'+key).val(setDateRangeFilters[key]).trigger('change');
             }
         }
         datatable = $('#records').DataTable({
@@ -310,7 +310,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             datatable.state.clear();
             $('#filterForm *').filter(':input').each(function() {
                 if ($(this).prop('type') == 'text') {
-                    $(this).val('');
+                    $(this).val('').trigger("change");
                 } else {
                     $(this).val(null).trigger("change");
                 }

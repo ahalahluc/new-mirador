@@ -215,6 +215,18 @@ table.dataTable > thead .no-sort::before, table.dataTable > thead .no-sort::afte
 .rounded-edges {
     border-radius: .25rem;
 }
+.cancelButton {
+    float: right;
+    font-weight: bold;
+    height: 38px;
+    background-color: transparent;
+    border: none;
+    font-size: 1em;
+    color: #404040;
+    padding: unset;
+    left: -30px;
+    position: relative;
+}
 
 /* Chart CSS*/
 .chart-legend {

@@ -10,7 +10,7 @@ class User extends BaseModel {
 
     public static $tableName = 'user';
     public static $fieldMap = array('id'=>'id', 'email'=>'email', 'password'=>'password', 'firstName'=>'first_name', 'lastName'=>'last_name',
-        'phone'=>'phone', 'profileImage'=>'profile_image', 'userTypeId'=>'user_type_id', 'invalidLoginAttempts'=>'invalid_login_attempts',
+        'description'=>'description', 'phone'=>'phone', 'profileImage'=>'profile_image', 'userTypeId'=>'user_type_id', 'invalidLoginAttempts'=>'invalid_login_attempts',
         'entriesPerPage'=>'entries_per_page', 'timezone'=>'timezone', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'externalId'=>'external_id',
         'lastLogin'=>'last_login', 'offlineDispenserNotification'=>'offline_dispenser_notification',
         'liquidBatteryNotification'=>'liquid_battery_notification', 'tagExpiryNotification'=>'tag_expiry_notification',
@@ -37,6 +37,10 @@ class User extends BaseModel {
     *@var $lastName
     **/
     var $lastName;
+    /**
+    *@var $description
+    **/
+    var $description;
     /**
     *@var $phone
     **/
@@ -167,7 +171,7 @@ class User extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, ";
+            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, u.description, ";
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.external_id, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
@@ -207,7 +211,7 @@ class User extends BaseModel {
         $user = array();
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, ";
+            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, u.description, ";
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
@@ -231,7 +235,7 @@ class User extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, ";
+            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, u.description, ";
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
@@ -243,7 +247,7 @@ class User extends BaseModel {
             $sql .= "LEFT JOIN user_type ut ON ut.id = u.user_type_id";
             $sql .= "ORDER BY u.id DESC";
         } else {
-            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, ";
+            $sql = "SELECT u.id, u.email, '' as `password`, u.phone, u.first_name, u.last_name, u.description, ";
             $sql .= "CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted, ";
             $sql .= "CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active, u.created_at, ";
             $sql .= "CONCAT(c.first_name, ' ', c.last_name) as created_by, u.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by, ";
@@ -272,7 +276,7 @@ class User extends BaseModel {
         $conn = DbUtil::connect();
 
         if ($full) {
-            $sql = "SELECT u.id, u.email, u.password, u.phone, u.first_name, u.last_name,";
+            $sql = "SELECT u.id, u.email, u.password, u.phone, u.first_name, u.last_name, u.description,";
             $sql .= " CASE WHEN u.is_deleted=0 THEN 'NO' WHEN u.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CASE WHEN u.is_active=0 THEN 'Inactive' WHEN u.is_active=1 THEN 'Active' END AS is_active,";
             $sql .= " u.created_at, CONCAT(c.first_name, ' ', c.last_name) as created_by,";
@@ -395,14 +399,15 @@ class User extends BaseModel {
         }
 
         if ($insert) {
-            $sql = "insert into ".$this->getTableName()." (`email`, `first_name`, `last_name`, `phone`, `profile_image`, `user_type_id`, ";
+            $sql = "insert into ".$this->getTableName()." (`email`, `first_name`, `last_name`, `description`, `phone`, `profile_image`, `user_type_id`, ";
             $sql .= "`invalid_login_attempts`, `entries_per_page`, `timezone`, `is_deleted`, `is_active`, `external_id`, `created_at`, `created_by`)\n";
-            $sql .= "values ('".$this->email."', '".mysqli_real_escape_string($conn, $this->firstName)."', '".mysqli_real_escape_string($conn, $this->lastName)."', '".$this->phone."', '".$this->profileImage."', ".$this->userTypeId.", 0, 10, '".$this->timezone."', 0, ".$this->isActive.", '".$this->externalId."', '".gmdate('Y-m-d H:i:s')."', ".$this->createdBy.")\n";
+            $sql .= "values ('".$this->email."', '".mysqli_real_escape_string($conn, $this->firstName)."', '".mysqli_real_escape_string($conn, $this->lastName)."', '".mysqli_real_escape_string($conn, $this->description)."', '".$this->phone."', '".$this->profileImage."', ".$this->userTypeId.", 0, 10, '".$this->timezone."', 0, ".$this->isActive.", '".$this->externalId."', '".gmdate('Y-m-d H:i:s')."', ".$this->createdBy.")\n";
         } else {
             if ($this->id && $this->id > 0) {
                 $sql = "update ".$this->getTableName()." set ";
                 $sql .= "email='".$this->email."', first_name='".mysqli_real_escape_string($conn, $this->firstName)."', ";
-                $sql .= "last_name='".mysqli_real_escape_string($conn, $this->lastName)."', phone='".$this->phone."', profile_image='".$this->profileImage."', ";
+                $sql .= "last_name='".mysqli_real_escape_string($conn, $this->lastName)."', ";
+                $sql .= "description='".mysqli_real_escape_string($conn, $this->description)."', phone='".$this->phone."', profile_image='".$this->profileImage."', ";
                 $sql .= "user_type_id=".$this->userTypeId.", entries_per_page=".$this->entriesPerPage.", timezone='".$this->timezone."', ";
                 $sql .= "is_deleted=".$this->isDeleted.", is_active=".$this->isActive.", external_id='".$this->externalId."'";
                 if (isset($this->offlineDispenserNotification)) {

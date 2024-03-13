@@ -19,7 +19,7 @@ class UserController extends BulkActionController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT user.id, user.email, '' as `password`, user.phone, user.first_name, user.last_name,";
+        $sql = "SELECT user.id, user.email, '' as `password`, user.phone, user.first_name, user.last_name, user.description,";
         $sql .= " CASE WHEN user.is_deleted=0 THEN 'NO' WHEN user.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CASE WHEN user.is_active=0 THEN 'Inactive' WHEN user.is_active=1 THEN 'Active' END AS is_active, user.external_id, user.created_at,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, user.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by,";
@@ -76,7 +76,8 @@ class UserController extends BulkActionController {
             'invalidLoginAttempts' => array('Label'=>'Invalid Login Attempts', 'Style'=>TEXTFIELD, 'dbFieldName'=>'invalid_login_attempts', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'entriesPerPage' => array('Label'=>'Entries Per Page', 'Style'=>OPTIONS, 'dbFieldName'=>'entries_per_page', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'timezone' => array('Label'=>'Timezone', 'Style'=>OPTIONS, 'dbFieldName'=>'timezone', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'externalId' => array('Label'=>'User ID', 'Style'=>TEXTFIELD, 'dbFieldName'=>'external_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'externalId' => array('Label'=>'User ID', 'Style'=>TEXTFIELD, 'dbFieldName'=>'external_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id'), 'dbFieldName'=>'tag_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
             'tagStatus' => array('Label'=>'Tag Status', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_status', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),

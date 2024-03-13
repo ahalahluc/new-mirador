@@ -18,7 +18,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Sanitizations?ref=dashboard')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>CompliantEvents?ref=dashboard&dateRange=Monthly')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -30,7 +30,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard&dateRange=Monthly')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -42,7 +42,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="">
+                    <div class="dashboardBox" onclick="">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -54,7 +54,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="">
+                    <div class="dashboardBox" onclick="">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">

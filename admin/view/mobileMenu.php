@@ -20,12 +20,12 @@
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Dispensers" style="<?=($menuHighlight == 'Dispensers')?$activeLink:"";?>">Dispensers</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserBatteryHistory">Dispenser Battery History</a></li>
-                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Rollup</a><li>
-                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>Sanitizations">Dispense Count</a></li>
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Activity Rollup</a><li>
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>Sanitizations">Dispenser Activity History</a></li>
                                             </ul>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>Events" style="<?=($menuHighlight == 'Events')?$activeLink:"";?>">Events</a>
+                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>Events" style="<?=($menuHighlight == 'Events')?$activeLink:"";?>">Compliance</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>CompliantEvents">Compliant Events</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>MissedOpportunities">Missed Opportunities</a></li>
@@ -39,7 +39,7 @@
                                             </ul>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>OrganizationHierarchy" style="<?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organizations</a>
+                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>OrganizationHierarchy" style="<?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organization</a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Dispenser" style="<?=($menuHighlight == 'Management')?$activeLink:"";?>">Management</a>

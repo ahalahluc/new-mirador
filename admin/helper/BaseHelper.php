@@ -211,7 +211,7 @@ class BaseHelper {
 
     public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null) {
         $startEndDate = $this->getStartEndDate('Month');
-        return TagHistory::getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList, $startEndDate['startDate'], $startEndDate['endDate']);
+        return TagHistory::getMonthlyMissedOpportunitiesCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
     }
 
     public function getCompliantEventsCount($duration) {

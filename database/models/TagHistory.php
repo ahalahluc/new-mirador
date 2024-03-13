@@ -278,7 +278,7 @@ class TagHistory extends BaseModel {
         return 0;
     }
 
-    public static function getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList=null, $startDate, $endDate) {
+    public static function getMonthlyMissedOpportunitiesCount($startDate, $endDate, $organizationIdsList, $userIdsList=null) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS missedOpportunity";

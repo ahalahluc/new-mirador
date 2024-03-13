@@ -29,7 +29,7 @@ class DispenserController extends BulkActionController {
         $sql .= " CASE WHEN dispenser.firmware_update_id is not null AND dispenser.firmware_update_id>0 THEN CASE WHEN dispenser.firmware_activation_date!=0 AND dispenser.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
         $sql .= " CASE WHEN dispenser.ble_firmware_update_id is not null AND dispenser.ble_firmware_update_id>0 THEN CASE WHEN dispenser.ble_firmware_activation_date!=0 AND dispenser.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
         $sql .= " CASE WHEN dd.wifi_setting_update_id is not null AND dd.wifi_setting_update_id>0 THEN CASE WHEN dd.wifi_activation_date!=0 AND dd.wifi_activation_date>NOW() THEN CONCAT('Scheduled for ', dd.wifi_activation_date) ELSE 'Yes' END ELSE 'No' END AS wifi_setting_update_id,";
-        $sql .= " dispenser.sanitization_counter, dispenser.battery_voltage,";
+        $sql .= " CASE WHEN dispenser.sanitization_counter<0 THEN 0 ELSE dispenser.sanitization_counter END AS sanitization_counter, dispenser.battery_voltage,";
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_api_call_received,";
         $sql .= " CASE WHEN dispenser.sanitization_counter>dispenser_model.low_liquid_threshold THEN '2' WHEN dispenser.sanitization_counter>dispenser_model.critical_liquid_threshold THEN '1' ELSE '0' END AS liquid_status,";
         $sql .= " CASE WHEN dispenser.is_deleted=0 THEN 'NO' WHEN dispenser.is_deleted=1 THEN 'YES' END AS is_deleted,";

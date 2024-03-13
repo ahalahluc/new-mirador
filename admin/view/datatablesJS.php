@@ -239,6 +239,10 @@
     });
 
     function filterData(option) {
+        if ($("#bulk_action_section").is(":visible")) {
+            $('#bulk_action_section').hide();
+            $('#update_action').val('').trigger("change");
+        }
         if ($('#filters').is(":hidden")) {
             showFilters();
         }

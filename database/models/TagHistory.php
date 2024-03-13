@@ -278,10 +278,8 @@ class TagHistory extends BaseModel {
         return 0;
     }
 
-    public static function getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList=null) {
+    public static function getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList=null, $startDate, $endDate) {
         $conn = DbUtil::connect();
-        $startDate = gmdate('Y-m-d H:i:s', time() - (60 * 60 * 24 * 30));
-        $endDate = gmdate('Y-m-d H:i:s');
 
         $sql = "SELECT SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS missedOpportunity";
         $sql .= " FROM tag_history WHERE event!='Sanitized' AND (created_at BETWEEN '".$startDate."' AND '".$endDate."') ";

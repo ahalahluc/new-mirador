@@ -210,11 +210,12 @@ class BaseHelper {
     }
 
     public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null) {
-        return TagHistory::getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList);
+        $startEndDate = $this->getStartEndDate('Month');
+        return TagHistory::getMonthlyMissedOpportunitiesCount($organizationIdsList, $userIdsList, $startEndDate['startDate'], $startEndDate['endDate']);
     }
 
     public function getCompliantEventsCount($duration) {
-        $startEndDate = $this->getStartEndDate('Month');
+        $startEndDate = $this->getStartEndDate($duration);
         return TagHistory::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate']);
     }
 }

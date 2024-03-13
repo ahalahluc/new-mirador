@@ -37,7 +37,7 @@ class SanitizationsController extends ReportController {
     }
 
     public function getAdditionalConditionForTable($filterSql="") {
-        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'user_id') === false)) {
+        if ((!empty($filterSql) && strpos($filterSql, 'user_id') === false)) {
             $sql = " dispenser_tag_activity.user_id is not null AND dispenser_tag_activity.user_id!=0";
             return $sql;
         }

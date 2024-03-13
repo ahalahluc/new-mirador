@@ -92,7 +92,7 @@
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Dispensers Low Battery</p>
+                                    <p class="mb-0">Dispensers Critical Battery</p>
                                 </div>
                                 <h3 id="deviceLowBatteryStatus" class="mb-0"><?=$dashboardController->getLowBatteryCount();?></h3>
                             </div>
@@ -103,7 +103,7 @@
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Dispensers Low Liquid</p>
+                                    <p class="mb-0">Dispensers Critical Liquid</p>
                                 </div>
                                 <h3 id="deviceLowLiquidLevel" class="mb-0"><?=$dashboardController->getLowLiquidLevel2Count();?></h3>
                             </div>

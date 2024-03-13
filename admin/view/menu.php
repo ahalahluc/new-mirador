@@ -16,13 +16,13 @@
                             <div class="dropdown-menu dropdown-menu-lg" aria-labelledby="navbarDropdown" style="margin-top: -2px;">
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserBatteryHistory">Dispenser Battery History</a>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Rollup</a>
+                                <a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Activity Rollup</a>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="<?=BASE_ADMIN?>Sanitizations">Dispense Count</a>
+                                <a class="dropdown-item" href="<?=BASE_ADMIN?>Sanitizations">Dispenser Activity History</a>
                             </div>
                         </li>
                         <li class="nav-item d-flex dropdown dropdown-hover">
-                            <a href="<?=BASE_ADMIN?>Events" style="padding: 1rem; <?=($menuHighlight == 'Events')?$activeLink:"";?>">Events</a>
+                            <a href="<?=BASE_ADMIN?>Events" style="padding: 1rem; <?=($menuHighlight == 'Events')?$activeLink:"";?>">Compliance</a>
                             <div class="dropdown-menu dropdown-menu-lg" aria-labelledby="navbarDropdown" style="margin-top: -2px;">
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>CompliantEvents">Compliant Events</a>
                                 <div class="dropdown-divider"></div>
@@ -38,7 +38,7 @@
                             </div>
                         </li>
                         <li class="nav-item d-flex">
-                            <a href="<?=BASE_ADMIN?>OrganizationHierarchy" style="padding: 1rem; <?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organizations</a>
+                            <a href="<?=BASE_ADMIN?>OrganizationHierarchy" style="padding: 1rem; <?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organization</a>
                         </li>
                         <li class="nav-item d-flex">
                             <a href="<?=BASE_ADMIN?>Dispenser" style="padding: 1rem; <?=($menuHighlight == 'Management')?$activeLink:"";?>">Management</a>

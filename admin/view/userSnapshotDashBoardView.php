@@ -224,7 +224,7 @@ function refreshUserSnapshot() {
                 }
 
                 if (index == 'totalEvents') {
-                    $('#user_id').val(value[0]).change();
+                    $('#user_id').val(value[0]).trigger('change');
                     $('#created_at').val(value[1]);
                     filterData('filter');
                 }

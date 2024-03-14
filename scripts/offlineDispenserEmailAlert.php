@@ -48,16 +48,20 @@ $message .= "Warm Regards,<br>The Mirador Team";
 if ($res = $con->query($deviceStatusQry)) {
     while ($rec = $res->fetch_assoc()) {
         $emailList = getEmailListByOrganization($rec['organization_id'], 'offline_dispenser_notification');
-        if (empty($emailList)) {
-            continue;
-        }
         $emailMessage = str_replace('##NAME##', $rec['name'], $message);
         $emailMessage = str_replace('##MACADDRESS##', $rec['mac_address'], $emailMessage);
         $emailData->message = $emailMessage;
         $emailData->to = $emailList;
         $emailData->toName = "";
+        $emailData->organizationId = $rec['organization_id'];
         $emailService = new EmailService();
-        $mailSend = $emailService->sendMail($emailData);
+        if (empty($emailList)) {
+            $mailSend = array('code'=>202, 'message'=>'no-one opted', 'response'=>'No user opted to receive mail.');
+        } else {
+            $mailSend = $emailService->sendMail($emailData);
+        }
+        $emailData->response = json_encode($mailSend);
+        $emailService->createEmailLog($emailData, 'script');
 
         if ($mailSend['code'] == 202) {
             $updateQry = "update dispenser_detail set offline_dispenser_notification=1 where dispenser_id=".$rec['id'];

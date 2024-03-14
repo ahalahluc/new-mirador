@@ -42,9 +42,6 @@ if ($tagListRes = $con->query($tagListQry)) {
 
     while ($tagListRec = $tagListRes->fetch_assoc()) {
         $emailList = getEmailListByOrganization($tagListRec['organization_id'], 'tag_expiry_notification');
-        if (empty($emailList)) {
-            continue;
-        }
         $tagNames = explode(",", $tagListRec['names']);
         $tagList = "";
         foreach ($tagNames as $tagName) {
@@ -61,9 +58,16 @@ if ($tagListRes = $con->query($tagListQry)) {
         $emailData->subject = "Mirador Alert – Tag Expiration Weekly Digest";
         $emailData->messageType = EMAIL_MESSAGE_TYPE;
         $emailData->message = $modifiedMessage;
+        $emailData->organizationId = $tagListRec['organization_id'];
 
         $mailSend = new EmailService();
-        $mailResponse = $mailSend->sendMail($emailData);
+        if (empty($emailList)) {
+            $mailResponse = array('code'=>202, 'message'=>'no-one opted', 'response'=>'No user opted to receive mail.');
+        } else {
+            $mailResponse = $mailSend->sendMail($emailData);
+        }
+        $emailData->response = json_encode($mailResponse);
+        $mailSend->createEmailLog($emailData, 'script');
 
         if ($mailResponse['code'] == 202) {
             $updateQry = "update tag set email_notification=1 where id in (".$tagListRec['ids'].")";
@@ -91,9 +95,6 @@ if ($tagListRes = $con->query($tagListQry)) {
 
     while ($tagListRec = $tagListRes->fetch_assoc()) {
         $emailList = getEmailListByOrganization($tagListRec['organization_id'], 'tag_expiry_notification');
-        if (empty($emailList)) {
-            continue;
-        }
         $tagNames = explode(",", $tagListRec['names']);
         $tagList = "";
         foreach ($tagNames as $tagName) {
@@ -110,9 +111,16 @@ if ($tagListRes = $con->query($tagListQry)) {
         $emailData->subject = "Mirador Alert – Disabled Tags Weekly Digest";
         $emailData->messageType = EMAIL_MESSAGE_TYPE;
         $emailData->message = $modifiedMessage;
+        $emailData->organizationId = $tagListRec['organization_id'];
 
         $mailSend = new EmailService();
-        $mailResponse = $mailSend->sendMail($emailData);
+        if (empty($emailList)) {
+            $mailResponse = array('code'=>202, 'message'=>'no-one opted', 'response'=>'No user opted to receive mail.');
+        } else {
+            $mailResponse = $mailSend->sendMail($emailData);
+        }
+        $emailData->response = json_encode($mailResponse);
+        $mailSend->createEmailLog($emailData, 'script');
 
         if ($mailResponse['code'] == 202) {
             $updateQry = "update tag set is_active=2, email_notification=2 where id in (".$tagListRec['ids'].")";

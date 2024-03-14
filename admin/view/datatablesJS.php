@@ -239,6 +239,9 @@
     });
 
     function filterData(option) {
+        if (typeof type !== 'undefined' && type == 'UserTotalEvents') {
+            $('#user_id').removeAttr('disabled');
+        }
         if ($("#bulk_action_section").is(":visible")) {
             $('#bulk_action_section').hide();
             $('#update_action').val('').trigger("change");
@@ -272,6 +275,9 @@
             if ($('#additionalFilter').length) {
                 $('#additionalFilter').text(additionalFilterText);
             }
+        }
+        if (typeof type !== 'undefined' && type == 'UserTotalEvents') {
+            $('#user_id').attr('disabled','disabled');
         }
         if ($('#additionalFilter').length) {
             if ((!reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() == additionalFilterText) || (reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() != additionalFilterText)) {

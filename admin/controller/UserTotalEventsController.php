@@ -58,7 +58,6 @@ class UserTotalEventsController extends ReportController {
     }
 
     public function getTopFilters() {
-        $topFiltersArr = array();
         if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6) {
             return array(
                 'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),

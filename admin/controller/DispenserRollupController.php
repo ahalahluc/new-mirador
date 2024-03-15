@@ -36,7 +36,6 @@ class DispenserRollupController extends BaseController {
             $response['sanitizationsByDispenser'] = $sanitizationsByDispenser;
             $response['taggedSanitizationChart'] = $taggedSanitizationChart;
             $response['unTaggedSanitizationChart'] = $unTaggedSanitizationChart;
-            $response['dispenserEventHistory'] = array($organizationId, $dateRange);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             include VIEW.'dispenserRollupDashBoardView.php';

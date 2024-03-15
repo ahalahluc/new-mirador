@@ -41,7 +41,6 @@ class StaffController extends BaseController {
             $response['totalMissedOpportunities'] = $monthlyMissedOpportunities;
             $response['totalEventsByUsers'] = $totalEventsByUsers;
             $response['missedOpportunitiesBreakupByDepartment'] = $missedOpportunitiesBreakupByDepartment;
-            $response['staffPerformance'] = array($organizationId, $departmentId, $dateRange);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             include VIEW.'staffDashBoardView.php';

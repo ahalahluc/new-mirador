@@ -16,19 +16,12 @@ class DispensersController extends BaseController {
     }
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
-        if (!empty($params) && !empty($params['alertType'])) {
-            if ($params['alertType'] == 'refileAlerts') {
-                $label = 'criticalRefileAlerts';
-                $criticalAlerts = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
-            } else if ($params['alertType'] == 'batteryAlerts') {
-                $label = 'criticalBatteryAlerts';
-                $criticalAlerts = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
-            }
-        }
         if ($ajax) {
-            $response[$label] = $criticalAlerts;
+            $response['criticalRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+            $response['criticalBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
+            $organizationId = $this->getOrganizationId();
             $subOrganizationlist = Organization::getSubOrganizationList($this->getOrganizationId());
             include VIEW.'dispensersDashBoardView.php';
         }

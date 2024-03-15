@@ -1,21 +1,11 @@
 <?php
     include_once 'header.php';
-    include_once CONTROLLER.'DispenserStatusController.php';
     include_once CONTROLLER.'DispensersController.php';
     include_once CONTROLLER.'DashboardController.php';
     include_once VIEW.'chart.php';
 
-    $dispenserStatusController = new DispenserStatusController(false);
     $dispensersController = new DispensersController();
     $dashboardController = new DashboardController();
-
-    if (!empty($_SESSION['organizations'])) {
-        $organizationConfiguration = json_decode($_SESSION['organizations'][0]->configuration, true);
-    }
-    $organizationDropDownList = array($_SESSION['organizations'][0]->id=>$_SESSION['organizations'][0]->name);
-    foreach ($subOrganizationlist as $key=>$value) {
-        $organizationDropDownList[$key] = $value['name'];
-    }
 ?>
 
     <div id="dispenserDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
@@ -65,6 +55,31 @@
                 </div>
             </div>
         </section>
+
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row mb-3 mx-0 report-header rounded-edges" style="padding: .75rem 1.25rem;">
+                    <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
+                        <div style="width: 250px;">
+                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="dispensersDashboardRefreshCharts('organizationId');" placeholdername="Organization">
+                                <option></option>
+                                <?php
+                                $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
+                                foreach ($organizationList as $key=>$value) {
+                                    $selected = "";
+                                    if ($key == $organizationId) {
+                                        $selected = "selected";
+                                    }
+                                    echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
@@ -72,18 +87,6 @@
                         <div class="card card-gray">
                             <div class="card-header bg-color">
                                 <h3 class="btn card-title pl-0">Critical Refill Alerts By Department</h3>
-                                <div class="col-12 col-md-5 col-lg-3 float-right">
-                                    <select id="graphOrgId" name="graphOrgId" onchange="dispensersDashboardRefreshCharts('refileAlerts', 'graphOrgId')" placeholdername="Organization">
-                                        <option></option>
-                                        <?php foreach ($organizationDropDownList as $id=>$name) {
-                                            $selected = "";
-                                            if ($id == $_SESSION['organizationId']) {
-                                                $selected = " selected ";
-                                            }
-                                            echo '<option value="'.$id.'" '.$selected.'>'.$name.'</option>';
-                                        } ?>
-                                    </select>
-                                </div>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">
@@ -100,18 +103,6 @@
                         <div class="card card-gray">
                             <div class="card-header bg-color">
                                 <h3 class="btn card-title pl-0">Critical Battery Alerts By Department</h3>
-                                <div class="col-12 col-md-5 col-lg-3 float-right">
-                                    <select id="batteryGraphOrgId" name="batteryGraphOrgId" onchange="dispensersDashboardRefreshCharts('batteryAlerts', 'batteryGraphOrgId')" placeholdername="Organization">
-                                        <option></option>
-                                        <?php foreach ($organizationDropDownList as $id=>$name) {
-                                            $selected = "";
-                                            if ($id == $_SESSION['organizationId']) {
-                                                $selected = " selected ";
-                                            }
-                                            echo '<option value="'.$id.'" '.$selected.'>'.$name.'</option>';
-                                        } ?>
-                                    </select>
-                                </div>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">
@@ -134,28 +125,6 @@
 <script>
 var charts=[];
 $(document).ready(function() {
-    let isCriticalRefileAlerts = <?=!empty($criticalRefileAlerts)?'true':'false'?>;
-    barChart(<?=(!empty($criticalRefileAlerts['name'])?json_encode($criticalRefileAlerts['name']):json_encode(array()))?>, <?=(!empty($criticalRefileAlerts['soapDispenserCount'])?json_encode($criticalRefileAlerts['soapDispenserCount']):json_encode(array()))?>, 'Soap', <?=(!empty($criticalRefileAlerts['sanitizeDispenserCount'])?json_encode($criticalRefileAlerts['sanitizeDispenserCount']):json_encode(array()))?>, 'Sanitizer', 'criticalRefileAlertsChart', true);
-    if (isCriticalRefileAlerts) {
-        $('#criticalRefileAlertsChart').css('display', 'block');
-        $('#criticalRefileAlertsGraphDataLegend').css('display', 'flex');
-        $('#criticalRefileAlertsChartNoData').css('display', 'none');
-    } else {
-        $('#criticalRefileAlertsChart').css('display', 'none');
-        $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
-        $('#criticalRefileAlertsChartNoData').css('display', 'block');
-    }
-
-    let isCriticalBatteryAlerts = <?=!empty($criticalBatteryAlerts)?'true':'false'?>;
-    barChart(<?=(!empty($criticalBatteryAlerts['name'])?json_encode($criticalBatteryAlerts['name']):json_encode(array()))?>, <?=(!empty($criticalBatteryAlerts['soapDispenserCount'])?json_encode($criticalBatteryAlerts['soapDispenserCount']):json_encode(array()))?>, 'Soap', <?=(!empty($criticalBatteryAlerts['sanitizeDispenserCount'])?json_encode($criticalBatteryAlerts['sanitizeDispenserCount']):json_encode(array()))?>, 'Sanitizer', 'criticalBatteryAlertsChart', true);
-    if (isCriticalBatteryAlerts) {
-        $('#criticalBatteryAlertsChart').css('display', 'block');
-        $('#criticalBatteryAlertsGraphDataLegend').css('display', 'flex');
-        $('#criticalBatteryAlertsChartNoData').css('display', 'none');
-    } else {
-        $('#criticalBatteryAlertsChart').css('display', 'none');
-        $('#criticalBatteryAlertsGraphDataLegend').css('display', 'none');
-        $('#criticalBatteryAlertsChartNoData').css('display', 'block');
-    }
+    dispensersDashboardRefreshCharts('organizationId');
 });
 </script>

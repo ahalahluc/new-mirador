@@ -131,6 +131,11 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-12">
+            <hr class="border-dark" style="border-width: medium;">
+        </div>
+
         <div class="row content mx-0">
             <div class="col-12 col-sm-12 col-xl-12 px-0">
                 <?php  $staffPerformanceController->renderReport('StaffPerformance', false, $params);?>
@@ -197,25 +202,6 @@ function saffDashboardRefreshCharts(dateFilter) {
                         $('#missedOpportunitiesBreakupByDepartment').css('display', 'none');
                         $('#missedOpportunitiesBreakupByDepartmentNoData').css('display', 'block');
                     }
-                }
-
-                if (index == 'staffPerformance') {
-                    if (!jQuery.isEmptyObject(value[0])) {
-                        $('#organization_id').val(value[0]).change();
-                    } else {
-                        $('#organization_id').val('').change();
-                    }
-                    setTimeout(() => {
-                        if (!jQuery.isEmptyObject(value[1])) {
-                            $('#department_id').val(value[1]).change();
-                        } else {
-                            $('#department_id').val('').change();
-                        }
-                        if (!jQuery.isEmptyObject(value[2])) {
-                           $('#activity_date').val(value[2]);
-                        }
-                        filterData('filter');
-                    }, 1000);
                 }
             });
 

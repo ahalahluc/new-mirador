@@ -105,6 +105,10 @@
             </div>
         </div>
 
+        <div class="col-12">
+            <hr class="mx-2 mb-0 border-dark" style="border-width: medium;">
+        </div>
+
         <div class="row mx-0">
             <div class="col-12 col-sm-12 col-xl-12">
                 <div style="padding: 0 7.5px 15px;">
@@ -152,7 +156,6 @@ function refreshDispenserRollupDashboard(dateFilter) {
                         $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
                         $('#sanitizationChartByDispensers').css('display', 'block');
                         $('#sanitizationChartByDispensersNoData').css('display', 'none');
-                        //doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispensers');
                         barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
                     } else {
                         $('#sanitizationChartByDispensersChart').parent().css('margin', '');
@@ -182,18 +185,6 @@ function refreshDispenserRollupDashboard(dateFilter) {
                         $('#unTaggedSanitizationChart').css('display', 'none');
                         $('#unTaggedSanitizationChartNoData').css('display', 'block');
                     }
-                }
-
-                if (index == 'dispenserEventHistory') {
-                    if (!jQuery.isEmptyObject(value[0])) {
-                        $('#organization_id').val(value[0]).change();
-                    } else {
-                        $('#organization_id').val('').change();
-                    }
-                    if (!jQuery.isEmptyObject(value[1])) {
-                        $('#created_at').val(value[1]);
-                    }
-                    filterData('filter');
                 }
             });
 

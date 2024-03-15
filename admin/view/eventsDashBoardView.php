@@ -228,22 +228,6 @@ function refreshEventsDashboard() {
                     $('#activeTagsWithNoUser tbody').empty();
                     $('#activeTagsWithNoUser tbody').html(value);
                 }
-
-                if (index == 'tagHistory') {
-                    if (!jQuery.isEmptyObject(value[0])) {
-                        $('#organization_id').val(value[0]).change();
-                    } else {
-                        $('#organization_id').val('').change();
-                    }
-                    setTimeout(() => {
-                        if (!jQuery.isEmptyObject(value[1])) {
-                            $('#dispenser_group_id').val(value[1]).change();
-                        } else {
-                            $('#dispenser_group_id').val('').change();
-                        }
-                        filterData('filter');
-                    }, 1000);
-                }
             });
 
             if (getCookie('screenWidth') >= 1200) {

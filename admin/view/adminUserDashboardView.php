@@ -77,7 +77,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=offline')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=offline')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -88,7 +88,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=lowbattery')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowbattery')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -99,7 +99,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=lowliquid')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowliquid')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">

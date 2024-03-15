@@ -13,12 +13,13 @@
                                     <li>
                                     <?php if ($userRole == 6) { ?>
                                         <li>
-                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>UserSnapshot" style="<?=($menuHighlight == 'Snapshot')?$activeLink:"";?>">Snapshot</a>
+                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>UserTotalEvents" style="<?=($menuHighlight == 'UserTotalEvents')?$activeLink:"";?>">Event History</a>
                                         </li>
                                     <?php } else { ?>
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Dispensers" style="<?=($menuHighlight == 'Dispensers')?$activeLink:"";?>">Dispensers</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserStatus">Dispenser Status</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserBatteryHistory">Dispenser Battery History</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Activity Rollup</a><li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>Sanitizations">Dispenser Activity History</a></li>
@@ -27,19 +28,18 @@
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Events" style="<?=($menuHighlight == 'Events')?$activeLink:"";?>">Compliance</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>TagHistory">Event History</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>CompliantEvents">Compliant Events</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>MissedOpportunities">Missed Opportunities</a></li>
-                                            </ul>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>Staff" style="<?=($menuHighlight == 'Staff')?$activeLink:"";?>">Staff</a>
-                                            <ul class="submenu dropdown-menu dropdown-menu-left">
-                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a></li>
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>Staff">Staff Performance</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UserSnapshot">User Snapshot</a></li>
                                             </ul>
                                         </li>
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>OrganizationHierarchy" style="<?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organization</a>
+                                            <ul class="submenu dropdown-menu dropdown-menu-left">
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a></li>
+                                            </ul>
                                         </li>
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Dispenser" style="<?=($menuHighlight == 'Management')?$activeLink:"";?>">Management</a>

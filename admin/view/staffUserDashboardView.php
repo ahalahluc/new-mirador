@@ -1,3 +1,8 @@
+        <?php
+        $lastLogin = User::getUserLastLogin($user->id);
+        $lastDispenserUsed = DispenserTagActivity::getLastDispenserUsedByUser($user->id);
+        $lastDispenseEvent = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), array($user->id));
+        ?>
         <section class="content px-3 pt-4">
             <div class="container-fluid p-0">
                 <div class="row">
@@ -58,17 +63,38 @@
             </div>
         </section>
 
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row m-0 mb-3">
+                    <div class="row m-0 d-flex w-100" style="padding: .75rem 0;">
+                        <div class="col-12 col-md-4 text-md-left ">
+                            <label>Last Login:&nbsp;&nbsp;</label>
+                            <span class="text-nowrap" id="lastLogin"><?=(!empty($lastLogin)?$lastLogin:'');?></span>
+                        </div>
+                        <div class="col-12 col-md-4 text-md-center">
+                            <label>Last Dispenser Used:&nbsp;&nbsp;</label>
+                            <span class="text-nowrap" id="lastDispenserUsed"><?=(!empty($lastDispenserUsed)?$lastDispenserUsed['name']:'');?></span>
+                        </div>
+                        <div class="col-12 col-md-4 text-md-right">
+                            <label>Last Dispense Event:&nbsp;&nbsp;</label>
+                            <span class="text-nowrap" id="lastDispenseEvent"><?=(!empty($lastDispenseEvent['sanitized_at'])?$lastDispenseEvent['sanitized_at']:'');?></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <div class="row content m-0">
-            <?php $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList'], array($user->id)); ?>
-            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
+            <?php $complianceTrendData = $baseHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList'], array($user->id)); ?>
+            <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">My Compliance</h3>
+                        <h3 class="card-title">Compliance Trends</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
-                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                            <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="complianceTrendChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>

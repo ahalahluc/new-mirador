@@ -294,10 +294,11 @@ class DashboardController extends BaseController {
         }
 
         $complianceTrendFunction = 'get'.$duration.'Agreegates';
-        $complianceTrendData = $userSnapshotHelper->getComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList);
-        $response['complianceTrend'] = $complianceTrendData;
 
         if ($dashboardType == 'adminUser') {
+            $complianceTrendData = $userSnapshotHelper->getComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList);
+            $response['complianceTrend'] = $complianceTrendData;
+
             $dispenseEventsByEntryExitChartFunction = 'get'.$duration.'ComplianceByEntryExit';
             $dispenseEventsByEntryExitChart = $this->getComplianceByEntryExitData($dispenseEventsByEntryExitChartFunction, $duration, $organizationIdsList, $userIdsList);
             $response['dispenseEventsByEntryExitChart'] = $dispenseEventsByEntryExitChart;
@@ -315,6 +316,9 @@ class DashboardController extends BaseController {
             }
             $response['missedOpportunitiesByUser'] = $missedOpportunitiesByUserHtml;
         } else if ($dashboardType == 'staffUser') {
+            $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList);
+            $response['complianceTrend'] = $complianceTrendData;
+
             $dateRange = $userSnapshotHelper->getStartEndDate($duration);
             $dispenseEventsByDepartment = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
             $response['dispenseEventsByDepartment'] = $dispenseEventsByDepartment;

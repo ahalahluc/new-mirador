@@ -124,13 +124,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="row">
-                    <div class="col-12 col-sm-12 col-xl-12 p-0">
-                        <div>
-                            <?php $dispenserStatusController->renderReport('DispenserStatus', false); ?>
-                    </div>
-                </div>
             </div>
         </section>
     </div>

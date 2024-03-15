@@ -13,19 +13,17 @@ $sideBarMenuArray = array(
 
 $hightlightMenu = array('Dispensers'=>'Dispensers', 'DispenserStatus'=>'Dispensers', 'DispenserBatteryHistory'=>'Dispensers', 'Sanitizations'=>'Dispensers',
     'DispenserRollup'=>'Dispensers', 'Events'=>'Events', 'TagHistory'=>'Events', 'CompliantEvents'=>'Events', 'MissedOpportunities'=>'Events',
-    'Staff'=>'Staff', 'StaffPerformance'=>'Staff', 'UnresponsiveUsers'=>'Staff');
+    'Staff'=>'Events', 'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents');
 
 $userRole = $_SESSION['roleId'];
 $menuHighlight = 'Dashboard';
-if ($type == 'OrganizationHierarchy') {
-    $menuHighlight = 'Organizations';
-} else if (array_key_exists($type, $hightlightMenu)) {
+if (array_key_exists($type, $hightlightMenu)) {
     $menuHighlight = $hightlightMenu[$type];
 } else if ($type == 'UserSnapshot') {
     if ($userRole == 6) {
         $menuHighlight = 'Snapshot';
     } else {
-        $menuHighlight = 'Staff';
+        $menuHighlight = 'Events';
     }
 }
 $menuBackgroundColor = 'background-color: #E9F8F9;';

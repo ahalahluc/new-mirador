@@ -618,12 +618,12 @@ function staffUserDashboardRefreshCharts(userId) {
             $.each(jsonData,function(index, value) {
                 if (index == "complianceTrend") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#complianceChart').css('display', 'block');
-                        $('#complianceChartNoData').css('display', 'none');
-                        lineChart(value['date'], value['compliance'], 'complianceChart', false, true);
+                        $('#complianceTrendChart').css('display', 'block');
+                        $('#complianceTrendChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['compliance'], 'complianceTrendChart', true, true);
                     } else {
-                        $('#complianceChart').css('display', 'none');
-                        $('#complianceChartNoData').css('display', 'block');
+                        $('#complianceTrendChart').css('display', 'none');
+                        $('#complianceTrendChartNoData').css('display', 'block');
                     }
                 }
 

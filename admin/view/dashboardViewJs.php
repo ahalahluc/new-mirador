@@ -19,6 +19,16 @@ $(document).ready(function() {
             $('#complianceChartNoData').css('display', 'block');
         }
     }
+    if ($('#complianceTrendChart').length) {
+        lineChart(<?=(!empty($complianceTrendData['date'])?json_encode($complianceTrendData['date']):json_encode(array()))?>, <?=(!empty($complianceTrendData['compliance'])?json_encode($complianceTrendData['compliance']):json_encode(array()))?>, 'complianceTrendChart', true, true);
+        if (isComplianceDataExists) {
+            $('#complianceTrendChart').css('display', 'block');
+            $('#complianceTrendChartNoData').css('display', 'none');
+        } else {
+            $('#complianceTrendChart').css('display', 'none');
+            $('#complianceTrendChartNoData').css('display', 'block');
+        }
+    }
     if ($('#dispenseEventsByEntryExitChart').length) {
         lineChart(<?=(!empty($dispenseEventsByEntryExitChart['date'])?json_encode($dispenseEventsByEntryExitChart['date']):json_encode(array()))?>, <?=(!empty($dispenseEventsByEntryExitChart['sanitizations'])?json_encode($dispenseEventsByEntryExitChart['sanitizations']):json_encode(array()))?>, 'dispenseEventsByEntryExitChart', true, true);
         if (isDispenseEventsByEntryExitDataExists) {

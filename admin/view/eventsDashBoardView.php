@@ -157,12 +157,6 @@
                 </div>
             </div>
         </div>
-
-        <div class="row">
-            <div class="col-12 col-sm-12 col-xl-12">
-                <div>
-                    <?php $tagHistoryController->renderReport('TagHistory', false); ?>
-                </div>
     </div>
 </div>
 

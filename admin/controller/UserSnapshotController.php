@@ -39,7 +39,6 @@ class UserSnapshotController extends BaseController {
             $response['complianceTrendData'] = $userSnapshotHelper->getComplianceTrendData('getMonthlyAgreegates', $duration, array(), $userIdsList);
             $response['dispenseEventsByDepartment'] = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
             $response['missedOpportunitiesByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
-            $response['totalEvents'] = array($userId, $dateRange);
 
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {

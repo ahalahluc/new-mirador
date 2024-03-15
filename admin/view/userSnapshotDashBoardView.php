@@ -132,6 +132,10 @@
                     </div>
                 </div>
 
+                <div class="col-12 p-0">
+                    <hr class="border-dark" style="border-width: medium;">
+                </div>
+
                 <div class="row m-0">
                     <div class="col-12 col-sm-12 col-xl-12 p-0">
                         <div>
@@ -149,11 +153,6 @@
 <script>
 var charts=[];
 $(document).ready(function() {
-    let dateRange = "<?=(!empty($dateRange)?$dateRange:'');?>";
-    $('#filters').css('display', 'none');
-    $('#user_id').val($('#userId').val()).change();
-    $('#created_at').val(dateRange);
-    filterData('filter');
     refreshUserSnapshot();
 });
 
@@ -221,12 +220,6 @@ function refreshUserSnapshot() {
                         $('#missedOpportunitiesByDepartmentChart').css('display', 'none');
                         $('#missedOpportunitiesByDepartmentChartNoData').css('display', 'block');
                     }
-                }
-
-                if (index == 'totalEvents') {
-                    $('#user_id').val(value[0]).trigger('change');
-                    $('#created_at').val(value[1]);
-                    filterData('filter');
                 }
             });
         }

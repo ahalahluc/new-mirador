@@ -676,13 +676,13 @@ function staffUserDashboardRefreshCharts(userId) {
     });
 }
 
-function dispensersDashboardRefreshCharts(alertType, orgField) {
+function dispensersDashboardRefreshCharts(orgField) {
     let organizationId = $('#'+orgField).val();
 
     if (organizationId) {
         $.ajax({
             url: BASE_ADMIN+'Dispensers?ajax=true',
-            data: {"organizationId":organizationId, 'alertType':alertType},
+            data: {"organizationId":organizationId},
             type: 'post',
             success: function(response) {
                 var jsonResponse = JSON.parse(response);
@@ -699,7 +699,8 @@ function dispensersDashboardRefreshCharts(alertType, orgField) {
                             $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
                             $('#criticalRefileAlertsChartNoData').css('display', 'block');
                         }
-                    } else if (index == "criticalBatteryAlerts") {
+                    }
+                    if (index == "criticalBatteryAlerts") {
                         if (!jQuery.isEmptyObject(value)) {
                             $('#criticalBatteryAlertsChart').css('display', 'block');
                             $('#criticalBatteryAlertsGraphDataLegend').css('display', 'flex');

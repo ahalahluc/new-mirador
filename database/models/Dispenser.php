@@ -403,7 +403,7 @@ class Dispenser extends BaseModel {
             "update_organization_id"=>"organization_id", "update_department_id"=>"department_id", "update_firware_id"=>"firmware_update_id",
             "update_firmware_datetime"=>"firmware_activation_date", "update_configuration"=>"configuration_update_id", "update_status"=>"status",
             "update_dispenser_group"=>"dispenser_group_id", "update_ble_firware_id"=>"ble_firmware_update_id",
-            "update_ble_firmware_datetime"=>"ble_firmware_activation_date");
+            "update_ble_firmware_datetime"=>"ble_firmware_activation_date", "update_dispenser_model"=>"dispenser_model_id");
 
         $sql = "UPDATE ".self::$tableName." set ";
         foreach ($updateFields as $key=>$value) {

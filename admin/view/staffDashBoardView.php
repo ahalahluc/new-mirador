@@ -10,6 +10,15 @@
 ?>
 
     <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
+        <section class="content-header">
+            <div class="container-fluid p-0">
+                <div class="row mb-2">
+                    <div class="col-12">
+                        <h1 class="m-0 color-dark-grey">Staff Performance</h1>
+                    </div>
+                </div>
+            </div>
+        </section>
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
@@ -137,7 +146,7 @@
         </div>
 
         <div class="row content mx-0">
-            <div class="col-12 col-sm-12 col-xl-12 px-0">
+            <div class="col-12 col-sm-12 col-xl-12 px-0 mt-3">
                 <?php  $staffPerformanceController->renderReport('StaffPerformance', false, $params);?>
             </div>
         </div>

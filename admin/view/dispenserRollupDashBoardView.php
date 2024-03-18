@@ -106,11 +106,11 @@
         </div>
 
         <div class="col-12">
-            <hr class="mx-2 mb-0 border-dark" style="border-width: medium;">
+            <hr class="mx-2 border-dark" style="border-width: medium;">
         </div>
 
         <div class="row mx-0">
-            <div class="col-12 col-sm-12 col-xl-12">
+            <div class="col-12 col-sm-12 col-xl-12 mt-3">
                 <div style="padding: 0 7.5px 15px;">
                     <?php $dispenserEventHistoryController->renderReport('DispenserEventHistory', false); ?>
                 </div>

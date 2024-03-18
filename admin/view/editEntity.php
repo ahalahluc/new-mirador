@@ -55,7 +55,6 @@ $(document).ready( function() {
         var formSubmitResult = validateForm(type+"Form");
         if (formSubmitResult === true) {
             var formData = $("#<?=$type?>Form").serializeArray();
-            console.log(formData);
             var url = window.location.href;
             $.ajax({
                 url : url,

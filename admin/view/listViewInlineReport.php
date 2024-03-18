@@ -36,16 +36,6 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 ?>
 
 <div class="content-wrapper bg-color" style="min-height: 593px;">
-    <section class="content-header px-0">
-        <div class="container-fluid px-0">
-            <div class="row mb-2">
-                <div class="col-12">
-                    <h1 class="m-0 color-dark-grey"><?=$topOptions['name']?></h1>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <section class="content px-0">
         <div class="container-fluid px-0">
             <div class="row bg-color report-header rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">

@@ -137,7 +137,7 @@
                 </div>
 
                 <div class="row m-0">
-                    <div class="col-12 col-sm-12 col-xl-12 p-0">
+                    <div class="col-12 col-sm-12 col-xl-12 p-0 mt-3">
                         <div>
                             <?php
                             $userTotalEventsController->renderReport('UserTotalEvents', false);

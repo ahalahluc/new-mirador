@@ -26,7 +26,7 @@
                         <li class="nav-item d-flex dropdown dropdown-hover">
                             <a href="<?=BASE_ADMIN?>Events" style="padding: 1rem; <?=($menuHighlight == 'Events')?$activeLink:"";?>">Compliance</a>
                             <div class="dropdown-menu dropdown-menu-lg" aria-labelledby="navbarDropdown" style="margin-top: -2px;">
-                                <a class="dropdown-item" href="<?=BASE_ADMIN?>TagHistory">Event History</a>
+                                <a class="dropdown-item" href="<?=BASE_ADMIN?>TagHistory">Tag History</a>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>CompliantEvents">Compliant Events</a>
                                 <div class="dropdown-divider"></div>

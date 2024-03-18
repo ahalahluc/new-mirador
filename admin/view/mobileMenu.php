@@ -28,7 +28,7 @@
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Events" style="<?=($menuHighlight == 'Events')?$activeLink:"";?>">Compliance</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
-                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>TagHistory">Event History</a></li>
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>TagHistory">Tag History</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>CompliantEvents">Compliant Events</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>MissedOpportunities">Missed Opportunities</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>Staff">Staff Performance</a></li>

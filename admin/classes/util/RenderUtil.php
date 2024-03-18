@@ -579,6 +579,24 @@ class RenderUtil {
         return $htmlCode;
     }
 
+    public static function getModelOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionDispenserModelForm" name="bulkActionDispenserModelForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_dispenser_model" id="update_dispenser_model" class="mr-2 form-control searchableSelectClass" placeholdername="Dispenser Model">';
+        $htmlCode .= '<option></option>';
+        $dispenserModels = self::getOptionData($option['sql']);
+        foreach ($dispenserModels as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionDispenserModelForm\', \'updateDispenserModel\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {

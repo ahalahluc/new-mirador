@@ -127,7 +127,8 @@ class DispenserController extends BulkActionController {
             'update_ble_firmware'=>array('Label'=>'BLE Firmware Update', 'sql'=>BaseController::$BLEFIRMWARESQL, 'function'=>'getBleFirmwareOptionHtml', 'checkRole'=>true),
             'update_configuration'=>array('Label'=>'Update Room Type', 'sql'=>BaseController::$DISPENSERCONFIGURATIONSQL, 'function'=>'getConfigurationOptionHtml', 'checkRole'=>true),
             'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$DISPENSERSTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
-            'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false)
+            'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false),
+            'update_model'=>array('Label'=>'Update Model', 'sql'=>BaseController::$DISPENSERMODELSQL, 'function'=>'getModelOptionHtml', 'checkRole'=>false)
         );
     }
 
@@ -274,6 +275,10 @@ class DispenserController extends BulkActionController {
             Dispenser::updateIsHallway(null, $listValues, $dispenserGroup->isHallway);
         }
         return $response;
+    }
+
+    protected function updateDispenserModel($listValues, $conditionalField, $updateFields) {
+        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
     }
 
     private function handleBulkUpload($params, $files) {

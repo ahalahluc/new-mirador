@@ -477,7 +477,8 @@ function bulkUpdate(formId, updateAction) {
         'updateWifiSetting':'Records Updated Successfully.',
         'updateDispenserGroup':'Records Updated Successfully.',
         'sendBulkEmail':'Email Send Successfully.',
-        'unassignTag':'Tag(s) Unassigned Successfully.'
+        'unassignTag':'Tag(s) Unassigned Successfully.',
+        'updateDispenserModel':'Records Updated Successfully.'
     };
     var formData = new FormData($("#"+formId)[0]);
 

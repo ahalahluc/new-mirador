@@ -28,7 +28,7 @@ class CompliantEventsController extends ReportController {
     }
 
     public function getAdditionalConditionForTable($filterSql="") {
-        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'user_id') === false)) {
+        if (!empty($filterSql) && strpos($filterSql, 'user_id') === false) {
             $sql = " tag.user_id is not null AND tag.user_id!=0";
             return $sql;
         }

@@ -40,7 +40,7 @@
     let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
     let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
     let setDateRangeFilters = {};
-    let additionalFilterOption = {'Sanitizations':'true', 'StaffPerformance':'false', 'Dispenser':'false', 'Tag':'false', 'User':'false', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
+    let additionalFilterOption = {'Sanitizations':'true', 'StaffPerformance':'false', 'Dispenser':'false', 'Tag':'false', 'User':'false', 'CompliantEvents':'true', 'MissedOpportunities':'true'};
 
     if (useCookie) {
         var cookieUrl = getCookie(cookieName);

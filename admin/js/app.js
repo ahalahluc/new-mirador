@@ -17,7 +17,6 @@ function reloadPage(){
 	request.start = 0;
 	request.limit = $("#records_per_page").val();
 	var newrequest = $.param(request);
-	console.log(newrequest);
 	var url = 'index.php?'+newrequest;
 	window.location = url;
 }
@@ -26,7 +25,6 @@ function goToPage(page){
 	var request = URLToArray(window.location.href);
 	request.start = (page-1)*10;
 	var newrequest = $.param(request);
-	console.log(newrequest);
 	var url = 'index.php?'+newrequest;
 	window.location = url;
 }
@@ -34,12 +32,9 @@ function goToPage(page){
 function sortData(orderDir, orderBy){
 	
 	var request = URLToArray(window.location.href);
-	console.log(request);
 	request.orderBy = orderBy;
 	request.orderDir = orderDir;
-	console.log(request);
 	var newrequest = $.param(request);
-	console.log(newrequest);
 	var url = 'index.php?'+newrequest;
 	window.location = url;
 	
@@ -51,7 +46,6 @@ function showDetails(table, id){
 
 function toggleSidebar(){	
 	//$("body").addClass("sidebar-collapse");	
-	console.log("###"+$('.main-sidebar').width());
 	if($('.main-sidebar').width() == 250){
 		$('.main-sidebar').width(0);								
 		$('.content-wrapper').css("margin-left", "0px");				
@@ -155,7 +149,6 @@ function setCookie(cname, cvalue, exdays) {
 }
 
 function deleteCookie(cname) {
-	console.log("deleteCookie");
 	document.cookie = cname + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT;';
 }
 

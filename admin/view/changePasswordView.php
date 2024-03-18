@@ -117,9 +117,7 @@ $(document).ready(function() {
 
         if (!error) {
             var formData = $("#changePassword").serializeArray();
-            console.log(formData);
             var url = "<?=BASE_ADMIN?>User/<?=$_SESSION['user']->id?>/SavePassword";
-            console.log(url);
 
             $.ajax({
                 url: url,
@@ -127,7 +125,6 @@ $(document).ready(function() {
                 dataType: 'json',
                 data: formData,
                 success: function(response) {
-                    console.log(response.message);
                     let message = response.message;
                     if (response.code == 0) {
                         $("#edit-error").removeClass("invalid-feedback");

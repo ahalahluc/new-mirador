@@ -29,7 +29,7 @@ class DispenserStatusController extends ReportController {
     }
 
     public function getAdditionalConditionForTable($filterSql="") {
-        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'status') === false)) {
+        if (empty($filterSql) || (!empty($filterSql) && substr_count($filterSql, 'status') == 0) || (!empty($filterSql) && substr_count($filterSql, 'battery_status') == 1 && substr_count($filterSql, 'status') == 1)) {
             $sql = " dispenser.status!='Inactive'";
             return $sql;
         }
@@ -71,6 +71,8 @@ class DispenserStatusController extends ReportController {
             'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id')),
             'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id'), 'dbFieldName'=>'dispenser.id'),
+            'battery_status'=>array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'dbFieldName'=>'dispenser.battery_status'),
+            'sanitization_counter'=>array('Label'=>'Liquid Level', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'dbFieldName'=>'dispenser.sanitization_counter')
         );
     }
 

@@ -617,6 +617,15 @@ class RenderUtil {
                     } else {
                         if ($key == 'is_compliant') {
                             $sql .= " AND ".$tableName.".event!='Sanitized' ";
+                        } else if ($key == 'sanitization_counter') {
+                            if ($requestData[$key] == 0) {
+                                $sql .= " AND ".$fieldName."<dispenser_model.critical_liquid_threshold ";
+                            } else if ($requestData[$key] == 1) {
+                                $sql .= " AND (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
+                            } else {
+                                $sql .= " AND ".$fieldName.">dispenser_model.low_liquid_threshold ";
+                            }
+                            continue;
                         }
                         $sql.= " AND ".$fieldName."='".$requestData[$key]."' ";
                     }

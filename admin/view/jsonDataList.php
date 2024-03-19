@@ -22,11 +22,7 @@ if (file_exists($controllerPath)) {
         if (!empty($queryStr))
             parse_str($queryStr, $queryParams);
         if (!empty($queryParams['ref']) && $queryParams['ref'] == 'dashboard' && !empty($queryParams['type'])) {
-            if ($queryParams['type'] == 'lowbattery') {
-                $sql .= " AND dispenser.battery_status=0";
-            } else if ($queryParams['type'] == 'lowliquid') {
-                $sql .= " AND dispenser.sanitization_counter<dispenser_model.critical_liquid_threshold";
-            } else if ($queryParams['type'] == 'offline') {
+            if ($queryParams['type'] == 'offline') {
                 $sql .= " AND (dispenser.last_api_call_received<='".date('Y-m-d H:i:s')."' - INTERVAL 2 HOUR OR dispenser.last_api_call_received IS NULL)";
             }
         }

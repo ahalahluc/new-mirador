@@ -458,7 +458,7 @@ class UserController extends BulkActionController {
                                 $userTypeEntity = $this->getUserTypeObject($data[4]);
                                 $entity->userTypeId = $userTypeEntity->id;
                             }
-                            $entity->externalId = $data[5];
+                            $entity->description = $data[5];
                             $entity->phone = $data[6];
                             $entity->isActive = (strtolower($data[7]) == 'active')?1:0;
                             $entity = $this->updateEntityDates($entity);
@@ -466,6 +466,13 @@ class UserController extends BulkActionController {
                             $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $this->getModel(), $oldEntity, $entity);
                             $userOrganizationDepartmentId = $this->saveUserOrganizationDepartment($entity->id, array('organizationId'=>$organizationId, 'departmentId'=>$departmentId));
                             $this->saveUserRole($userOrganizationDepartmentId, $roleId);
+                            if (!empty($data[8])) {
+                                $tags = Tag::find(array('ble_badge'=>$data[8]), Tag::$tableName, Tag::$fieldMap);
+                                if ($tags) {
+                                    $tag = $tags[0];
+                                    $this->saveUserTag($entity->id, $tag->id);
+                                }
+                            }
                             if ($sendWelcomeEmail) {
                                 $this->sendWelcomeEmail($entity);
                             }

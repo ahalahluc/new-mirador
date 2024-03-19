@@ -97,6 +97,7 @@ function setDepartment(organizationField, departmentField) {
 }
 
 function setDispenserGroup(organizationField, dispenserGroupField) {
+    $('#'+dispenserGroupField).prop('disabled', true);
     let organizationId = 0;
     let dispenserGroupId = '';
     let selected = '';
@@ -130,6 +131,7 @@ function setDispenserGroup(organizationField, dispenserGroupField) {
                     options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                 }
                 $('#'+dispenserGroupField).append(options);
+                $('#'+dispenserGroupField).prop('disabled', false);
             } else if (jsonResponse.success == -1) {
                 redirectPage(BASE_ADMIN);
             }

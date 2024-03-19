@@ -92,30 +92,25 @@
                 $('#'+filterField).val(startDate + ' - ' + endDate);
                 baseUrl += "&"+filterField+"="+startDate + ' - ' + endDate;
             }
+            if (filterOrganizationId) {
+                $('#organization_id').val(filterOrganizationId).trigger('change');
+                baseUrl += "&organization_id="+filterOrganizationId;
+            }
             if (userId) {
-                $('#'+filterField).val(userId);
-                $('#'+filterField).trigger('change');
+                $('#'+filterField).val(userId).trigger('change');
                 baseUrl += "&"+filterField+"="+userId;
             }
             if (filterUserTypeId) {
-                $('#role_id').val(filterUserTypeId);
-                $('#role_id').trigger('change');
+                $('#role_id').val(filterUserTypeId).trigger('change');
                 baseUrl += "&role_id="+filterUserTypeId;
             }
-            if (filterOrganizationId) {
-                $('#organization_id').val(filterOrganizationId);
-                $('#organization_id').trigger('change');
-                baseUrl += "&organization_id="+filterOrganizationId;
-            }
             if (filterDispenserId) {
-                $('#dispenser_id').val(filterDispenserId);
-                $('#dispenser_id').trigger('change');
+                $('#dispenser_id').val(filterDispenserId).trigger('change');
                 baseUrl += "&dispenser_id="+filterDispenserId;
             }
             if (filterDispenserGroupId) {
                 setTimeout(function(){
-                    $('#dispenser_group_id').val(filterDispenserGroupId);
-                    $('#dispenser_group_id').trigger('change');
+                    $('#dispenser_group_id').val(filterDispenserGroupId).trigger('change');
                 }, 500);
                 baseUrl += "&dispenser_group_id="+filterDispenserGroupId;
             }
@@ -257,6 +252,9 @@
             datatable.search('');
             datatable.colReorder.reset();
             datatable.state.clear();
+            if ($('#dispenser_group_id').length) {
+                $('#dispenser_group_id').val(null).trigger("change");
+            }
             $('#filterForm *').filter(':input').each(function() {
                 if ($(this).prop('type') == 'text') {
                     $(this).val('').trigger("change");
@@ -264,11 +262,6 @@
                     $(this).val(null).trigger("change");
                 }
             });
-            setTimeout(function(){
-                if ($('#dispenser_group_id').length) {
-                    $('#dispenser_group_id').val(null).trigger("change");
-                }
-            }, 500);
             if ($('#additionalFilter').length) {
                 $('#additionalFilter').text(additionalFilterText);
             }

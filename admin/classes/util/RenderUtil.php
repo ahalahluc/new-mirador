@@ -88,7 +88,7 @@ class RenderUtil {
                     break;
 
                 case TEXTFIELD:
-                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(!empty($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.'/>';
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(isset($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.'/>';
                     break;
 
                 case PASSWORD:

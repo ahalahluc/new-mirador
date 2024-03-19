@@ -59,6 +59,9 @@ include 'footer.php';
 ?>
 <script>
 $(document).ready( function() {
+    if ($('#type').val() == 'Persistent') {
+        $('#inactivityTimeout').prop('readonly', true);
+    }
     $('#submit').on('click', function(e) {
         e.preventDefault();
         var formSubmitResult = validateForm(type+"Form");

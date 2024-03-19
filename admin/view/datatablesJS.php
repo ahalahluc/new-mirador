@@ -18,6 +18,8 @@
     var filterDispenserGroupId = "<?=(!empty($filterDispenserGroupId)?$filterDispenserGroupId:null)?>";
     var filterUserTypeId = "<?=(!empty($filterUserTypeId)?$filterUserTypeId:null)?>";
     var filterOrganizationId = "<?=(!empty($filterOrganizationId)?$filterOrganizationId:null)?>";
+    var filterBatteryStatus = "<?=(isset($filterBatteryStatus)?$filterBatteryStatus:null)?>";
+    var filterLiquidLevel = "<?=(isset($filterLiquidLevel)?$filterLiquidLevel:null)?>";
     var filterField = "<?=!empty($dashboardFilterField)?$dashboardFilterField:null?>";
     var bInfo = "<?=(isset($bInfo)?$bInfo:true)?>";
     var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
@@ -113,6 +115,14 @@
                     $('#dispenser_group_id').val(filterDispenserGroupId).trigger('change');
                 }, 500);
                 baseUrl += "&dispenser_group_id="+filterDispenserGroupId;
+            }
+            if (filterBatteryStatus) {
+                $('#battery_status').val(filterBatteryStatus).trigger('change');
+                baseUrl += "&battery_status="+filterBatteryStatus;
+            }
+            if (filterLiquidLevel) {
+                $('#sanitization_counter').val(filterLiquidLevel).trigger('change');
+                baseUrl += "&sanitization_counter="+filterLiquidLevel;
             }
             if ($('#additionalFilter').length) {
                 if ((!reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() == additionalFilterText) || (reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() != additionalFilterText)) {

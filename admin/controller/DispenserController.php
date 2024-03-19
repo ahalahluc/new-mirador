@@ -50,7 +50,7 @@ class DispenserController extends BulkActionController {
     }
 
     public function getAdditionalConditionForTable($filterSql="") {
-        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'status') === false)) {
+        if (empty($filterSql) || (!empty($filterSql) && substr_count($filterSql, 'status') == 0) || (!empty($filterSql) && substr_count($filterSql, 'battery_status') == 1 && substr_count($filterSql, 'status') == 1)) {
             $sql = " dispenser.status!='Inactive'";
             return $sql;
         }
@@ -116,7 +116,9 @@ class DispenserController extends BulkActionController {
             'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
             'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL),
             'dispenser_model_id'=>array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL),
-            'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS)
+            'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS),
+            'battery_status'=>array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS),
+            'sanitization_counter'=>array('Label'=>'Liquid Level', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS)
         );
     }
 

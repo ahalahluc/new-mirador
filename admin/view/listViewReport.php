@@ -5,6 +5,7 @@ if ($this->ajax != true) {
     include 'header.php';
 }
 $applyFilter = 0;
+
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($dashboardFilterField)) {
     $applyFilter = 1;
     $startDate = gmdate('Y-m-d');
@@ -50,6 +51,15 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport'
     }
     $endDate = gmdate('Y-m-d');
 }
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowbattery') {
+    $applyFilter = 1;
+    $filterBatteryStatus = 0;
+}
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowliquid') {
+    $applyFilter = 1;
+    $filterLiquidLevel = 0;
+}
+
 if (!isset($columns) || empty($columns)) {
     $errorMessage = "Column list not found!";
 }

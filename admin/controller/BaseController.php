@@ -34,7 +34,7 @@ abstract class BaseController {
     protected static $OFFLINEDISPENSERNOTIFICATIONSTATUS = array(0=>'Active', 1=>'Offline, mail sent');
     protected static $TAGSTATUS = array('1'=>'Active', '0'=>'Inactive', '2'=>'Expired');
     protected static $DISPENSERSTATUS = array('Approved'=>'Approved', 'Approval Pending'=>'Approval Pending', 'Inactive'=>'Inactive');
-    protected static $BATTERYSTATUS = array(0=>'CRITICAL', 1=>'LOW', 2=>'GOOD');
+    protected static $BATTERYSTATUS = array(0=>'Critical', 1=>'Low', 2=>'Good');
     protected static $ORDERSTATUS = array(0=>'New', 1=>'Processing', 2=>'Shipped', 3=>'Done', 4=>'Cancelled');
     protected static $DISPENSERHISTORYSTATUS = array(0=>'OFFLINE', 1=>'ONLINE');
     protected static $TYPEARRAY = array(0=>'Sanitizer', 1=>'Soap');

@@ -25,12 +25,12 @@ if (!empty($requestData['dispenser_id'])) {
     if (!empty($requestData['search']['value'])) { // if there is a search parameter, $requestData['search']['value'] contains search parameter
         $searchFields = $controller->getSearchFields();
         if (!empty($searchFields)) {
-            $searchSql = Util::getSqlConditionalOperator($sql).RenderUtil::getSearchSql($conn, $searchFields, $requestData['search']['value']);
+            $searchSql = BaseController::getSqlConditionalOperator($sql).RenderUtil::getSearchSql($conn, $searchFields, $requestData['search']['value']);
             $sql .= $searchSql;
         }
     }
     if (!empty($requestData['filter'])) {
-        $filterSql = Util::getSqlConditionalOperator($sql).RenderUtil::getFilteredSql($topFilters, $requestData, $tableName);
+        $filterSql = BaseController::getSqlConditionalOperator($sql).RenderUtil::getFilteredSql($topFilters, $requestData, $tableName);
         $sql .= $filterSql;
     }
 

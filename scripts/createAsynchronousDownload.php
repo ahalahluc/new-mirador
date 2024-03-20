@@ -39,7 +39,7 @@ $currentDate = date('Y-m-d H:i:s');
 
 $qry = "SELECT ad.*, au.email, CONCAT(au.first_name, ' ', au.last_name) AS admin_user_name ";
 $qry .= "FROM asynchronous_download ad, `user` au ";
-$qry .= "WHERE ad.user_id=au.id AND ad.status=0 ORDER BY ad.created_at ASC limit 1";
+$qry .= "WHERE ad.user_id=au.id AND ad.status=0 ORDER BY ad.created_at ASC";
 
 $emailData = new stdClass();
 $emailData->subject = "Mirador Health - Your report is ready to download";

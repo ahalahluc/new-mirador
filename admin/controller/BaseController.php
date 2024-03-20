@@ -123,8 +123,16 @@ abstract class BaseController {
         return $this->searchFields;
     }
 
+    public static function getSqlConditionalOperator($sql) {
+        if (strpos($sql, "WHERE") !== false || strpos($sql, "where") !== false) {
+            return ' and ';
+        } else {
+            return ' where ';
+        }
+    }
+
     public static function getFilteredSqlForOrganization ($sql, $fieldName='id') {
-        $sql .= Util::getSqlConditionalOperator($sql).$fieldName.' in ('.implode(",", $_SESSION['organizationIdList']).')';
+        $sql .= self::getSqlConditionalOperator($sql).$fieldName.' in ('.implode(",", $_SESSION['organizationIdList']).')';
         return $sql;
     }
 

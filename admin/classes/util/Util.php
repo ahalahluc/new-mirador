@@ -104,13 +104,5 @@ class Util {
         $finalUrl = substr($finalUrl, 0, 150);
         return $finalUrl;
     }
-
-    public static function getSqlConditionalOperator($sql) {
-        if (strpos($sql, "WHERE") !== false || strpos($sql, "where") !== false) {
-            return ' and ';
-        } else {
-            return ' where ';
-        }
-    }
 }
 ?>

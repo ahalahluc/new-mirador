@@ -154,7 +154,7 @@ class DispenserService extends DeviceService {
             $updateConfiguration = (empty($updates) || (!empty($updates) && (in_array('configuration', $updates))));
             $updateOtaFirmware = (empty($updates) || (!empty($updates) && ((in_array('ota', $updates)) || (in_array('rtos', $updates)))));
             $updateBleFirmware = (empty($updates) || (!empty($updates) && (in_array('ble', $updates))));
-            $updateWifi = (empty($updates) || (!empty($updates) && (in_array('wifi', $updates))));
+            $updateWifi = (empty($updates) || (!empty($updates) && (in_array('wifisetting', $updates))));
             $noUpdates = true;
             if ($updateConfiguration && $dispenser->configurationUpdateId) {
                 $noUpdates = false;

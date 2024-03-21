@@ -154,10 +154,8 @@ class DispenserService extends DeviceService {
             $updateConfiguration = (empty($updates) || (!empty($updates) && (in_array('configuration', $updates))));
             $updateOtaFirmware = (empty($updates) || (!empty($updates) && ((in_array('ota', $updates)) || (in_array('rtos', $updates)))));
             $updateBleFirmware = (empty($updates) || (!empty($updates) && (in_array('ble', $updates))));
-            $updateWifi = (empty($updates) || (!empty($updates) && (in_array('wifi', $updates))));
-            $noUpdates = true;
+            $updateWifi = (empty($updates) || (!empty($updates) && (in_array('wifisetting', $updates))));
             if ($updateConfiguration && $dispenser->configurationUpdateId) {
-                $noUpdates = false;
                 $oldConfigurationId = $dispenser->configurationId;
                 $newConfigurationId = $dispenser->configurationUpdateId;
                 $dispenser->configurationId = $dispenser->configurationUpdateId;
@@ -165,19 +163,16 @@ class DispenserService extends DeviceService {
                 $this->logConfigurationUpdateHistory($dispenser, $oldConfigurationId, $newConfigurationId);
             }
             if ($updateOtaFirmware && $dispenser->firmwareUpdateId) {
-                $noUpdates = false;
                 $dispenser->firmwareUpdateId = 0;
                 $dispenser->firmwareActivationDate = null;
             }
             if ($updateBleFirmware && $dispenser->bleFirmwareUpdateId) {
-                $noUpdates = false;
                 $dispenser->bleFirmwareUpdateId = 0;
                 $dispenser->bleFirmwareActivationDate = null;
             }
             if ($updateWifi) {
                 $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
                 if ($dispenserDetail->wifiSettingUpdateId) {
-                    $noUpdates = false;
                     $wifiSettings = $this->getWifiSettings($dispenserDetail->wifiSettingUpdateId);
                     $dispenserDetail->wifiSettingSsid = $wifiSettings->ssid;
                     $dispenserDetail->wifiSettingUpdateId = 0;
@@ -185,9 +180,6 @@ class DispenserService extends DeviceService {
                     $dispenserDetail->wifiIsPrimary = 0;
                     $dispenserDetail->save();
                 }
-            }
-            if ($noUpdates) {
-                $response['message'] = 'No update available for '.$dispenser->macAddress;
             }
         }
         $this->updateLastApiCall($dispenser);

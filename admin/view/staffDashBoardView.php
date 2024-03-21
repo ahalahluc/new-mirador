@@ -5,9 +5,20 @@
     $staffController = new StaffController();
     include_once CONTROLLER.'StaffPerformanceController.php';
     $staffPerformanceController = new StaffPerformanceController(false);
+    include_once HELPER.'BaseHelper.php';
+    $baseHelper = new BaseHelper();
 ?>
 
     <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
+        <section class="content-header">
+            <div class="container-fluid p-0">
+                <div class="row mb-2">
+                    <div class="col-12">
+                        <h1 class="m-0 color-dark-grey">Staff Performance</h1>
+                    </div>
+                </div>
+            </div>
+        </section>
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
@@ -17,7 +28,7 @@
                                 <div class="staff-dashboard-cards">
                                     <p class="m-0">Compliance Average Last 30 Days</p>
                                 </div>
-                                <h3 id="compliance" class="m-0"><?=$staffController->getMonthToDateCompliance()?>%</h3>
+                                <h3 id="compliance" class="m-0"><?=$baseHelper->getMonthToDateCompliance()?>%</h3>
                             </div>
                         </div>
                     </div>
@@ -129,8 +140,13 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-12">
+            <hr class="border-dark" style="border-width: medium;">
+        </div>
+
         <div class="row content mx-0">
-            <div class="col-12 col-sm-12 col-xl-12 px-0">
+            <div class="col-12 col-sm-12 col-xl-12 px-0 mt-3">
                 <?php  $staffPerformanceController->renderReport('StaffPerformance', false, $params);?>
             </div>
         </div>
@@ -195,25 +211,6 @@ function saffDashboardRefreshCharts(dateFilter) {
                         $('#missedOpportunitiesBreakupByDepartment').css('display', 'none');
                         $('#missedOpportunitiesBreakupByDepartmentNoData').css('display', 'block');
                     }
-                }
-
-                if (index == 'staffPerformance') {
-                    if (!jQuery.isEmptyObject(value[0])) {
-                        $('#organization_id').val(value[0]).change();
-                    } else {
-                        $('#organization_id').val('').change();
-                    }
-                    setTimeout(() => {
-                        if (!jQuery.isEmptyObject(value[1])) {
-                            $('#department_id').val(value[1]).change();
-                        } else {
-                            $('#department_id').val('').change();
-                        }
-                        if (!jQuery.isEmptyObject(value[2])) {
-                           $('#activity_date').val(value[2]);
-                        }
-                        filterData('filter');
-                    }, 1000);
                 }
             });
 

@@ -25,12 +25,12 @@ if (!empty($requestData['dispenser_id'])) {
     if (!empty($requestData['search']['value'])) { // if there is a search parameter, $requestData['search']['value'] contains search parameter
         $searchFields = $controller->getSearchFields();
         if (!empty($searchFields)) {
-            $searchSql = Util::getSqlConditionalOperator($sql).RenderUtil::getSearchSql($searchFields, $requestData['search']['value']);
+            $searchSql = BaseController::getSqlConditionalOperator($sql).RenderUtil::getSearchSql($conn, $searchFields, $requestData['search']['value']);
             $sql .= $searchSql;
         }
     }
     if (!empty($requestData['filter'])) {
-        $filterSql = Util::getSqlConditionalOperator($sql).RenderUtil::getFilteredSql($topFilters, $requestData, $tableName);
+        $filterSql = BaseController::getSqlConditionalOperator($sql).RenderUtil::getFilteredSql($topFilters, $requestData, $tableName);
         $sql .= $filterSql;
     }
 
@@ -43,7 +43,11 @@ if (!empty($requestData['dispenser_id'])) {
     }
 
     if (!empty($requestData['order'])) {
-        $sql .= " ORDER BY ".$dbcolumns[$requestData['order'][0]['column']]." ".$requestData['order'][0]['dir']." ";
+        if (!empty($requestData['order'][0]['column']) && !empty($requestData['columns'][$requestData['order'][0]['column']]['data'])) {
+            $sql .= " ORDER BY `".$requestData['columns'][$requestData['order'][0]['column']]['data']."` ".$requestData['order'][0]['dir']." ";
+        } else {
+            $sql .= " ORDER BY ".$dbcolumns[$requestData['order'][0]['column']]." ".$requestData['order'][0]['dir']." ";
+        }
     } else if (!empty($topOptions['orderByColumn'])) {
         $sql .= " ORDER BY ".$topOptions['orderByColumn']." ".$topOptions['order']." ";
     }

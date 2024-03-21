@@ -1,5 +1,6 @@
 <?php
 require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'Organization.php');
 require_once (CONTROLLER.'DashboardController.php');
@@ -40,15 +41,10 @@ class StaffController extends BaseController {
             $response['totalMissedOpportunities'] = $monthlyMissedOpportunities;
             $response['totalEventsByUsers'] = $totalEventsByUsers;
             $response['missedOpportunitiesBreakupByDepartment'] = $missedOpportunitiesBreakupByDepartment;
-            $response['staffPerformance'] = array($organizationId, $departmentId, $dateRange);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             include VIEW.'staffDashBoardView.php';
         }
-    }
-
-    public function getMonthToDateCompliance() {
-        return DispenserTagActivity::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']));
     }
 
     public function getWeeklyUnresponsiveUsersCount() {

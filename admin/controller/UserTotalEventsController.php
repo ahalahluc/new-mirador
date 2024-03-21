@@ -21,7 +21,10 @@ class UserTotalEventsController extends ReportController {
         $sql .= " LEFT JOIN dispenser d ON d.id=tag_history.dispenser_id";
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
-        $sql .= " WHERE (d.is_hallway=0 or (d.is_hallway=1 and tag_history.event='Sanitized'))";
+        $sql .= " WHERE (tag_history.is_dispenser_hallway=0 or (tag_history.is_dispenser_hallway=1 and tag_history.event='Sanitized'))";
+        if (isset($_SESSION['userRoleId']) && isset($_SESSION['userId']) && $_SESSION['userRoleId'] == 6) {
+            $sql .= " AND tag_history.user_id=".$_SESSION['userId'];
+        }
         return $sql;
     }
 
@@ -55,14 +58,23 @@ class UserTotalEventsController extends ReportController {
     }
 
     public function getTopFilters() {
-        return array(
-            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'), 'Enabled'=>false),
-            'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
-            'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
-            'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY),
-            'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
-            'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
-        );
+        if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6) {
+            return array(
+                'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
+                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY),
+                'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
+                'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
+            );
+        } else {
+            return array(
+                'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
+                'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
+                'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
+                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY),
+                'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
+                'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
+            );
+        }
     }
 
     public function renderReport($type, $ajax=false, $params=null) {

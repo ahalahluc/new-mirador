@@ -1,5 +1,6 @@
 <?php
 require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'User.php');
 require_once (HELPER.'UserSnapshotHelper.php');
 require_once (ADMIN_UTIL.'RenderUtil.php');
@@ -38,14 +39,13 @@ class UserSnapshotController extends BaseController {
             $response['complianceTrendData'] = $userSnapshotHelper->getComplianceTrendData('getMonthlyAgreegates', $duration, array(), $userIdsList);
             $response['dispenseEventsByDepartment'] = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
             $response['missedOpportunitiesByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
-            $response['totalEvents'] = array($userId, $dateRange);
 
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             if ($this->getUserRole() == 6) {
                 $compliancePercentage = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
                 $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
-                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount($userIdsList);
+                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
                 $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {

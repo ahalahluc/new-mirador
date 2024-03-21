@@ -29,7 +29,7 @@ class DispenserController extends BulkActionController {
         $sql .= " CASE WHEN dispenser.firmware_update_id is not null AND dispenser.firmware_update_id>0 THEN CASE WHEN dispenser.firmware_activation_date!=0 AND dispenser.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
         $sql .= " CASE WHEN dispenser.ble_firmware_update_id is not null AND dispenser.ble_firmware_update_id>0 THEN CASE WHEN dispenser.ble_firmware_activation_date!=0 AND dispenser.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
         $sql .= " CASE WHEN dd.wifi_setting_update_id is not null AND dd.wifi_setting_update_id>0 THEN CASE WHEN dd.wifi_activation_date!=0 AND dd.wifi_activation_date>NOW() THEN CONCAT('Scheduled for ', dd.wifi_activation_date) ELSE 'Yes' END ELSE 'No' END AS wifi_setting_update_id,";
-        $sql .= " dispenser.sanitization_counter, dispenser.battery_voltage,";
+        $sql .= " CASE WHEN dispenser.sanitization_counter<0 THEN 0 ELSE dispenser.sanitization_counter END AS sanitization_counter, dispenser.battery_voltage,";
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_api_call_received,";
         $sql .= " CASE WHEN dispenser.sanitization_counter>dispenser_model.low_liquid_threshold THEN '2' WHEN dispenser.sanitization_counter>dispenser_model.critical_liquid_threshold THEN '1' ELSE '0' END AS liquid_status,";
         $sql .= " CASE WHEN dispenser.is_deleted=0 THEN 'NO' WHEN dispenser.is_deleted=1 THEN 'YES' END AS is_deleted,";
@@ -50,7 +50,7 @@ class DispenserController extends BulkActionController {
     }
 
     public function getAdditionalConditionForTable($filterSql="") {
-        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'status') === false)) {
+        if (empty($filterSql) || (!empty($filterSql) && substr_count($filterSql, 'status') == 0) || (!empty($filterSql) && substr_count($filterSql, 'battery_status') == 1 && substr_count($filterSql, 'status') == 1)) {
             $sql = " dispenser.status!='Inactive'";
             return $sql;
         }
@@ -116,7 +116,9 @@ class DispenserController extends BulkActionController {
             'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
             'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL),
             'dispenser_model_id'=>array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL),
-            'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS)
+            'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS),
+            'battery_status'=>array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS),
+            'sanitization_counter'=>array('Label'=>'Liquid Level', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS)
         );
     }
 
@@ -127,7 +129,8 @@ class DispenserController extends BulkActionController {
             'update_ble_firmware'=>array('Label'=>'BLE Firmware Update', 'sql'=>BaseController::$BLEFIRMWARESQL, 'function'=>'getBleFirmwareOptionHtml', 'checkRole'=>true),
             'update_configuration'=>array('Label'=>'Update Room Type', 'sql'=>BaseController::$DISPENSERCONFIGURATIONSQL, 'function'=>'getConfigurationOptionHtml', 'checkRole'=>true),
             'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$DISPENSERSTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
-            'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false)
+            'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false),
+            'update_model'=>array('Label'=>'Update Model', 'sql'=>BaseController::$DISPENSERMODELSQL, 'function'=>'getModelOptionHtml', 'checkRole'=>false)
         );
     }
 
@@ -274,6 +277,10 @@ class DispenserController extends BulkActionController {
             Dispenser::updateIsHallway(null, $listValues, $dispenserGroup->isHallway);
         }
         return $response;
+    }
+
+    protected function updateDispenserModel($listValues, $conditionalField, $updateFields) {
+        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
     }
 
     private function handleBulkUpload($params, $files) {

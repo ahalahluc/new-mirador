@@ -2,6 +2,7 @@
 require_once (HELPER.'BaseHelper.php');
 require_once (DB_MODEL.'DispenserActivityAggregates.php');
 require_once (DB_MODEL.'DispenserTagActivity.php');
+require_once (DB_MODEL.'TagHistory.php');
 
 class UserSnapshotHelper extends BaseHelper {
 
@@ -22,7 +23,7 @@ class UserSnapshotHelper extends BaseHelper {
 
     public function getDispenseEventsByDepartment($dateRange, $userIdsList) {
         list($startDate, $endDate) = explode(" - ", $dateRange);
-        return DispenserTagActivity::getDispenseEventsByDepartment(implode(',', $_SESSION['organizationIdList']), $userIdsList, $startDate, $endDate);
+        return TagHistory::getDispenseEventsByDepartment(implode(',', $_SESSION['organizationIdList']), $userIdsList, $startDate, $endDate);
     }
 
     public function getMissedOpportunitiesByDepartment($dateRange, $userIdsList, $organizationIdList=null, $departmentIdList=null) {
@@ -30,18 +31,10 @@ class UserSnapshotHelper extends BaseHelper {
             $organizationIdList = $_SESSION['organizationIdList'];
         }
         list($startDate, $endDate) = explode(" - ", $dateRange);
-        return DispenserTagActivity::getMissedOpportunitiesByDepartment(implode(',', $organizationIdList), $userIdsList, $startDate, $endDate, $departmentIdList);
-    }
-
-    public function getMonthToDateCompliance($userIdsList) {
-        return DispenserTagActivity::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']), null, $userIdsList);
-    }
-
-    public function getMonthlyMissedOpportunitiesCount($userIdsList) {
-        return DispenserTagActivity::getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+        return TagHistory::getMissedOpportunitiesByDepartment(implode(',', $organizationIdList), $userIdsList, $startDate, $endDate, $departmentIdList);
     }
 
     public function getMonthlySanitizationCount($userIdsList) {
-        return DispenserTagActivity::getMonthlySanitizationCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+        return TagHistory::getMonthlySanitizationCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
     }
 }

@@ -149,7 +149,7 @@ class BaseHelper {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
 
         if (!empty($data)) {
             foreach ($data as $row) {
@@ -172,7 +172,7 @@ class BaseHelper {
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
 
-        $userData = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], array(), null, $userIdsList);
+        $userData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], array(), null, $userIdsList);
         if (!empty($userData)) {
             foreach ($userData as $row) {
                 $responseData['date'][] = $row->activityDate;
@@ -187,7 +187,7 @@ class BaseHelper {
             }
         }
 
-        $organizationData = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, null);
+        $organizationData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, null);
         if (!empty($organizationData)) {
             $responseData = array();
             foreach ($organizationData as $row) {
@@ -203,5 +203,19 @@ class BaseHelper {
             }
         }
         return $response;
+    }
+
+    public function getMonthToDateCompliance($userIdsList=null) {
+        return TagHistory::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']), null, $userIdsList);
+    }
+
+    public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null) {
+        $startEndDate = $this->getStartEndDate('Month');
+        return TagHistory::getMonthlyMissedOpportunitiesCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
+    }
+
+    public function getCompliantEventsCount($duration) {
+        $startEndDate = $this->getStartEndDate($duration);
+        return TagHistory::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate']);
     }
 }

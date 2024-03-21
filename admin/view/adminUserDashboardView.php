@@ -1,6 +1,6 @@
         <?php
-        $monthlyCompliantEvents = $dashboardController->getMonthlyCompliantEvents();
-        $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+        $monthlyCompliantEvents = $baseHelper->getCompliantEventsCount('Month');
+        $monthlyMissedOpportunities = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
         $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));
         ?>
         <section class="content px-3 pt-4">
@@ -13,12 +13,12 @@
                                     <p class="mb-0">Compliance Average</p>
                                     <p class="mb-0">Last 30 Days</p>
                                 </div>
-                                <h3 id="monthToDateCompliance" class="mb-0"><?=$dashboardController->getMonthToDateCompliance();?>%</h3>
+                                <h3 id="monthToDateCompliance" class="mb-0"><?=$baseHelper->getMonthToDateCompliance();?>%</h3>
                             </div>
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Sanitizations?ref=dashboard')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>CompliantEvents?ref=dashboard&dateRange=Monthly')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -30,7 +30,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard&dateRange=Monthly')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -42,7 +42,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="">
+                    <div class="dashboardBox" onclick="">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -54,7 +54,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="">
+                    <div class="dashboardBox" onclick="">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -77,7 +77,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=offline')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=offline')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -88,22 +88,22 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=lowbattery')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowbattery')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Dispensers Low Battery</p>
+                                    <p class="mb-0">Dispensers Critical Battery</p>
                                 </div>
                                 <h3 id="deviceLowBatteryStatus" class="mb-0"><?=$dashboardController->getLowBatteryCount();?></h3>
                             </div>
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Dispensers?ref=dashboard&type=lowliquid')">
+                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowliquid')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Dispensers Low Liquid</p>
+                                    <p class="mb-0">Dispensers Critical Liquid</p>
                                 </div>
                                 <h3 id="deviceLowLiquidLevel" class="mb-0"><?=$dashboardController->getLowLiquidLevel2Count();?></h3>
                             </div>

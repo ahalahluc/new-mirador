@@ -97,6 +97,7 @@ function setDepartment(organizationField, departmentField) {
 }
 
 function setDispenserGroup(organizationField, dispenserGroupField) {
+    $('#'+dispenserGroupField).prop('disabled', true);
     let organizationId = 0;
     let dispenserGroupId = '';
     let selected = '';
@@ -130,6 +131,7 @@ function setDispenserGroup(organizationField, dispenserGroupField) {
                     options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                 }
                 $('#'+dispenserGroupField).append(options);
+                $('#'+dispenserGroupField).prop('disabled', false);
             } else if (jsonResponse.success == -1) {
                 redirectPage(BASE_ADMIN);
             }
@@ -476,7 +478,9 @@ function bulkUpdate(formId, updateAction) {
         'updateStatus':type+' status has been updated.',
         'updateWifiSetting':'Records Updated Successfully.',
         'updateDispenserGroup':'Records Updated Successfully.',
-        'sendBulkEmail':'Email Send Successfully.'
+        'sendBulkEmail':'Email Send Successfully.',
+        'unassignTag':'Tag(s) Unassigned Successfully.',
+        'updateDispenserModel':'Records Updated Successfully.'
     };
     var formData = new FormData($("#"+formId)[0]);
 
@@ -617,12 +621,12 @@ function staffUserDashboardRefreshCharts(userId) {
             $.each(jsonData,function(index, value) {
                 if (index == "complianceTrend") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#complianceChart').css('display', 'block');
-                        $('#complianceChartNoData').css('display', 'none');
-                        lineChart(value['date'], value['compliance'], 'complianceChart', false, true);
+                        $('#complianceTrendChart').css('display', 'block');
+                        $('#complianceTrendChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['compliance'], 'complianceTrendChart', true, true);
                     } else {
-                        $('#complianceChart').css('display', 'none');
-                        $('#complianceChartNoData').css('display', 'block');
+                        $('#complianceTrendChart').css('display', 'none');
+                        $('#complianceTrendChartNoData').css('display', 'block');
                     }
                 }
 
@@ -675,13 +679,13 @@ function staffUserDashboardRefreshCharts(userId) {
     });
 }
 
-function dispensersDashboardRefreshCharts(alertType, orgField) {
+function dispensersDashboardRefreshCharts(orgField) {
     let organizationId = $('#'+orgField).val();
 
     if (organizationId) {
         $.ajax({
             url: BASE_ADMIN+'Dispensers?ajax=true',
-            data: {"organizationId":organizationId, 'alertType':alertType},
+            data: {"organizationId":organizationId},
             type: 'post',
             success: function(response) {
                 var jsonResponse = JSON.parse(response);
@@ -698,7 +702,8 @@ function dispensersDashboardRefreshCharts(alertType, orgField) {
                             $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
                             $('#criticalRefileAlertsChartNoData').css('display', 'block');
                         }
-                    } else if (index == "criticalBatteryAlerts") {
+                    }
+                    if (index == "criticalBatteryAlerts") {
                         if (!jQuery.isEmptyObject(value)) {
                             $('#criticalBatteryAlertsChart').css('display', 'block');
                             $('#criticalBatteryAlertsGraphDataLegend').css('display', 'flex');
@@ -784,6 +789,16 @@ function organizationHierarchyRedirect(url) {
     window.location = url;
 }
 
+function changeDateRange(value) {
+    if (value) {
+        $('.cancelButton').removeClass('d-none');
+        $('.cancelButton').addClass('d-block');
+    } else {
+        $('.cancelButton').removeClass('d-block');
+        $('.cancelButton').addClass('d-none');
+    }
+}
+
 $(document).click(function(e) {
     if($(e.target).closest('#related-search-result').length != 0) return false;
     $('#related-search-result').hide();
@@ -814,10 +829,17 @@ $(document).ready(function() {
     $('.dateRangeInput').daterangepicker({
         opens: 'left',
         locale: {
-            format: 'YYYY-MM-DD'
+            format: 'YYYY-MM-DD',
+            cancelLabel: 'Clear'
         }
     });
-    $('.dateRangeInput').val('');
+    $('.dateRangeInput').val('').trigger("change");
+    $('.dateRangeInput').on('cancel.daterangepicker', function(ev, picker) {
+        $(this).val('').trigger("change");
+    });
+    $('.cancelButton').click(function() {
+        $(this).prev().val('').trigger("change");
+    });
 
     let todayDate = new Date().toLocaleString("sv-SE");
     $('.update_datetime').daterangepicker({
@@ -827,7 +849,8 @@ $(document).ready(function() {
         opens: 'left',
         minDate: todayDate,
         locale: {
-            format: 'YYYY-MM-DD HH:mm'
+            format: 'YYYY-MM-DD HH:mm',
+            cancelLabel: 'Clear'
         }
     });
 

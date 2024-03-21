@@ -10,14 +10,14 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-12">
-                        <h1 class="m-0 color-dark-grey">Dispenser Rollup</h1>
+                        <h1 class="m-0 color-dark-grey">Dispenser Activity Rollup</h1>
                     </div>
                 </div>
             </div>
         </section>
         <section class="content">
             <div class="container-fluid">
-                <div class="row bg-color mb-3 mx-0 rounded-edges" style="padding: .75rem 1.25rem;">
+                <div class="row mb-3 mx-0 report-header rounded-edges" style="padding: .75rem 1.25rem;">
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <div style="width: 250px;">
                             <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard();" placeholdername="Organization">
@@ -105,8 +105,12 @@
             </div>
         </div>
 
+        <div class="col-12">
+            <hr class="mx-2 border-dark" style="border-width: medium;">
+        </div>
+
         <div class="row mx-0">
-            <div class="col-12 col-sm-12 col-xl-12">
+            <div class="col-12 col-sm-12 col-xl-12 mt-3">
                 <div style="padding: 0 7.5px 15px;">
                     <?php $dispenserEventHistoryController->renderReport('DispenserEventHistory', false); ?>
                 </div>
@@ -152,7 +156,6 @@ function refreshDispenserRollupDashboard(dateFilter) {
                         $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
                         $('#sanitizationChartByDispensers').css('display', 'block');
                         $('#sanitizationChartByDispensersNoData').css('display', 'none');
-                        //doughnutChart(value['dispensers'], value['sanitizations'], 'sanitizationChartByDispensers');
                         barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
                     } else {
                         $('#sanitizationChartByDispensersChart').parent().css('margin', '');
@@ -182,18 +185,6 @@ function refreshDispenserRollupDashboard(dateFilter) {
                         $('#unTaggedSanitizationChart').css('display', 'none');
                         $('#unTaggedSanitizationChartNoData').css('display', 'block');
                     }
-                }
-
-                if (index == 'dispenserEventHistory') {
-                    if (!jQuery.isEmptyObject(value[0])) {
-                        $('#organization_id').val(value[0]).change();
-                    } else {
-                        $('#organization_id').val('').change();
-                    }
-                    if (!jQuery.isEmptyObject(value[1])) {
-                        $('#created_at').val(value[1]);
-                    }
-                    filterData('filter');
                 }
             });
 

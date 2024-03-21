@@ -19,7 +19,7 @@ class UserController extends BulkActionController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT user.id, user.email, '' as `password`, user.phone, user.first_name, user.last_name,";
+        $sql = "SELECT user.id, user.email, '' as `password`, user.phone, user.first_name, user.last_name, user.description,";
         $sql .= " CASE WHEN user.is_deleted=0 THEN 'NO' WHEN user.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CASE WHEN user.is_active=0 THEN 'Inactive' WHEN user.is_active=1 THEN 'Active' END AS is_active, user.external_id, user.created_at,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, user.modified_at, CONCAT(m.first_name, ' ', m.last_name) as modified_by,";
@@ -76,7 +76,8 @@ class UserController extends BulkActionController {
             'invalidLoginAttempts' => array('Label'=>'Invalid Login Attempts', 'Style'=>TEXTFIELD, 'dbFieldName'=>'invalid_login_attempts', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'entriesPerPage' => array('Label'=>'Entries Per Page', 'Style'=>OPTIONS, 'dbFieldName'=>'entries_per_page', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'timezone' => array('Label'=>'Timezone', 'Style'=>OPTIONS, 'dbFieldName'=>'timezone', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'externalId' => array('Label'=>'User ID', 'Style'=>TEXTFIELD, 'dbFieldName'=>'external_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'externalId' => array('Label'=>'User ID', 'Style'=>TEXTFIELD, 'dbFieldName'=>'external_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id'), 'dbFieldName'=>'tag_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
             'tagStatus' => array('Label'=>'Tag Status', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_status', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -118,9 +119,10 @@ class UserController extends BulkActionController {
 
     public function getBulkActionOptions() {
         return array(
-            'welcome_email'=>array('Label'=>'Resend Welcome Email', 'checkRole'=>false, 'function'=>'getBulkActionSubmitButtonHtml'),
-            'reset_password'=>array('Label'=>'Reset Password Email', 'checkRole'=>false, 'function'=>'getBulkActionSubmitButtonHtml'),
-            'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false)
+            'welcome_email'=>array('Label'=>'Resend Welcome Email', 'function'=>'getBulkActionSubmitButtonHtml', 'checkRole'=>false),
+            'reset_password'=>array('Label'=>'Reset Password Email', 'function'=>'getBulkActionSubmitButtonHtml', 'checkRole'=>false),
+            'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
+            'update_unassign_tag'=>array('Label'=>'Unassign Tag', 'function'=>'getUnassignTagHtml', 'checkRole'=>false)
         );
     }
 
@@ -187,10 +189,10 @@ class UserController extends BulkActionController {
     }
 
     public function saveUserTag($userId, $tagId) {
-        $tags = Tag::find(array('user_id'=>$userId, 'is_active'=>1), Tag::$tableName, Tag::$fieldMap);
+        $tags = Tag::find(array('user_id'=>$userId), Tag::$tableName, Tag::$fieldMap);
         if ($tags) {
             foreach ($tags as $tag) {
-                if ($tag->id != $tagId && (($tagId == 0) || (gmdate('Y-m-d', strtotime('+'.$tag->lifespan.' week', strtotime($tag->activationDate))) > gmdate('Y-m-d')))) {
+                if ($tag->id != $tagId) {
                     $oldEntity = unserialize(serialize($tag));
                     $oldEntity = $oldEntity->toJSON($oldEntity);
                     $tag->userId = "";
@@ -456,7 +458,7 @@ class UserController extends BulkActionController {
                                 $userTypeEntity = $this->getUserTypeObject($data[4]);
                                 $entity->userTypeId = $userTypeEntity->id;
                             }
-                            $entity->externalId = $data[5];
+                            $entity->description = $data[5];
                             $entity->phone = $data[6];
                             $entity->isActive = (strtolower($data[7]) == 'active')?1:0;
                             $entity = $this->updateEntityDates($entity);
@@ -464,6 +466,13 @@ class UserController extends BulkActionController {
                             $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $this->getModel(), $oldEntity, $entity);
                             $userOrganizationDepartmentId = $this->saveUserOrganizationDepartment($entity->id, array('organizationId'=>$organizationId, 'departmentId'=>$departmentId));
                             $this->saveUserRole($userOrganizationDepartmentId, $roleId);
+                            if (!empty($data[8])) {
+                                $tags = Tag::find(array('ble_badge'=>$data[8]), Tag::$tableName, Tag::$fieldMap);
+                                if ($tags) {
+                                    $tag = $tags[0];
+                                    $this->saveUserTag($entity->id, $tag->id);
+                                }
+                            }
                             if ($sendWelcomeEmail) {
                                 $this->sendWelcomeEmail($entity);
                             }
@@ -534,6 +543,14 @@ class UserController extends BulkActionController {
             } else if ($updateFields['emailType'] == 'reset_password') {
                 $this->sendResetPasswordEmail($entity);
             }
+        }
+        return true;
+    }
+
+    protected function unassignTag($listValues, $conditionalField, $updateFields) {
+        $idsList = explode(",", $listValues);
+        foreach ($idsList as $userId) {
+            $this->saveUserTag($userId, 0);
         }
         return true;
     }

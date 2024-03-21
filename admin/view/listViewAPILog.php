@@ -126,6 +126,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
 
     var cookieName = type;
     var ajaxUrl = "<?=BASE_ADMIN.$type?>/?ajax=true";
+    let setDateRangeFilters = {};
 
     var cookieUrl = getCookie(cookieName);
     if (typeof cookieUrl !== 'undefined' && cookieUrl) {
@@ -146,17 +147,10 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             if (param.length > 1) {
                 if ($('#'+param[0]).length > 0 && param[1].length > 0) {
                     if ($('#filterForm #'+param[0]).prop('type') == 'text') {
-                        if (param[0] == 'modified_on' || param[0] == 'created_on') {
-                            let dates = param[1].split(' - ');
+                        if (param[0] == 'requested_at') {
+                            param[1] = param[1].replaceAll('+', ' ');
                             $('#filterForm #'+param[0]).val(param[1]);
-                            $('.dateRangeInput').daterangepicker({
-                                opens: 'left',
-                                locale: {
-                                    format: 'YYYY-MM-DD'
-                                },
-                                startDate: dates[0],
-                                endDate: dates[1]
-                            });
+                            setDateRangeFilters[param[0]] = param[1];
                         } else {
                             $('#filterForm #'+param[0]).val(param[1]);
                         }
@@ -184,6 +178,11 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
     }
 
     $(document).ready(function() {
+        if (!$.isEmptyObject(setDateRangeFilters)) {
+            for (var key in setDateRangeFilters) {
+                $('#filterForm #'+key).val(setDateRangeFilters[key]).trigger('change');
+            }
+        }
         datatable = $('#records').DataTable({
             "processing": true,
             "serverSide": true,
@@ -308,11 +307,10 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();
             datatable.search('');
-            datatable.colReorder.reset();
             datatable.state.clear();
             $('#filterForm *').filter(':input').each(function() {
                 if ($(this).prop('type') == 'text') {
-                    $(this).val('');
+                    $(this).val('').trigger("change");
                 } else {
                     $(this).val(null).trigger("change");
                 }

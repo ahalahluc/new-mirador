@@ -87,7 +87,6 @@ $(document).ready( function() {
         var formSubmitResult = validateForm(type+"Form");
         if (formSubmitResult === true) {
             var formData = $("#<?=$type?>Form").serializeArray();
-            console.log(formData);
             var url = window.location.href;
             $.ajax({
                 url : url,
@@ -114,7 +113,6 @@ function passwordChangePopup() {
 }
 
 function saveWifiPassword() {
-    console.log("saveWifiPassword: "+$('#password').val());
     let error = false;
     let password = $.trim($('#password').val());
     $('#password').removeClass("is-invalid");
@@ -128,9 +126,7 @@ function saveWifiPassword() {
 
     if (!error) {
         var formData = {'password':password};
-        console.log(formData);
         var url = "<?=BASE_ADMIN?>WifiSetting/<?=$id?>/SavePassword";
-        console.log(url);
 
         $.ajax({
             url: url,
@@ -138,7 +134,6 @@ function saveWifiPassword() {
             dataType: 'json',
             data: formData,
             success: function(response) {
-                console.log(response);
                 let message = response.message;
                 if (response.code == 0) {
                     $('#password').val('');

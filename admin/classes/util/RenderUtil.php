@@ -88,7 +88,7 @@ class RenderUtil {
                     break;
 
                 case TEXTFIELD:
-                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(!empty($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.'/>';
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(isset($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.'/>';
                     break;
 
                 case PASSWORD:
@@ -294,8 +294,9 @@ class RenderUtil {
                     $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
-                    $tag .= '<div class="col-sm-6 p-0" style="float:left;">';
-                    $tag .= '<input class="form-control dateRangeInput " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" />';
+                    $tag .= '<div class="col-6 col-sm-8 col-lg-6 p-0" style="float:left;">';
+                    $tag .= '<input class="form-control dateRangeInput d-inline-block " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" onchange="changeDateRange(this.value)" />';
+                    $tag .= '<button type="button" class="cancelButton d-none"><span aria-hidden="true">×</span></button>';
                     $tag .= '</div></div></div>';
                     break;
 
@@ -569,6 +570,33 @@ class RenderUtil {
         return $htmlCode;
     }
 
+    public static function getUnassignTagHtml($key, $option) {
+        $htmlCode = '<form id="unassignTagForm" name="unassignTagForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-2 p-0 float-left pt-2 pt-md-0"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'unassignTagForm\', \'unassignTag\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getModelOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionDispenserModelForm" name="bulkActionDispenserModelForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_dispenser_model" id="update_dispenser_model" class="mr-2 form-control searchableSelectClass" placeholdername="Dispenser Model">';
+        $htmlCode .= '<option></option>';
+        $dispenserModels = self::getOptionData($option['sql']);
+        foreach ($dispenserModels as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionDispenserModelForm\', \'updateDispenserModel\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {
@@ -589,6 +617,15 @@ class RenderUtil {
                     } else {
                         if ($key == 'is_compliant') {
                             $sql .= " AND ".$tableName.".event!='Sanitized' ";
+                        } else if ($key == 'sanitization_counter') {
+                            if ($requestData[$key] == 0) {
+                                $sql .= " AND ".$fieldName."<dispenser_model.critical_liquid_threshold ";
+                            } else if ($requestData[$key] == 1) {
+                                $sql .= " AND (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
+                            } else {
+                                $sql .= " AND ".$fieldName.">dispenser_model.low_liquid_threshold ";
+                            }
+                            continue;
                         }
                         $sql.= " AND ".$fieldName."='".$requestData[$key]."' ";
                     }
@@ -598,11 +635,11 @@ class RenderUtil {
         return $sql;
     }
 
-    public static function getSearchSql($searchFields, $searchValue) {
+    public static function getSearchSql($conn, $searchFields, $searchValue) {
         $sql = " (";
         $searchFieldsList = explode(",", $searchFields);
         foreach($searchFieldsList as $field) {
-            $sql .= trim($field)." LIKE '%".trim($searchValue)."%' OR ";
+            $sql .= trim($field)." LIKE '%".trim(mysqli_real_escape_string($conn, $searchValue))."%' OR ";
         }
         $sql = rtrim($sql, " OR ");
         $sql .= ") ";

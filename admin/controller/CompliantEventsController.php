@@ -22,13 +22,13 @@ class CompliantEventsController extends ReportController {
         $sql .= "LEFT JOIN organization ON organization.id=tag_history.organization_id ";
         $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
         $sql .= "LEFT JOIN user ON user.id=tag.user_id ";
-        $sql .= "WHERE tag_history.is_compliant=1 AND organization.is_active=1 AND organization.is_deleted=0 ";
+        $sql .= "WHERE tag_history.is_compliant=1 AND tag_history.is_dispenser_hallway=0 AND organization.is_active=1 AND organization.is_deleted=0 ";
         $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 
     public function getAdditionalConditionForTable($filterSql="") {
-        if (empty($filterSql) || (!empty($filterSql) && strpos($filterSql, 'user_id') === false)) {
+        if (!empty($filterSql) && strpos($filterSql, 'user_id') === false) {
             $sql = " tag.user_id is not null AND tag.user_id!=0";
             return $sql;
         }

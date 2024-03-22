@@ -14,7 +14,7 @@ class DispenserStatusController extends ReportController {
     public function getSqlForTable($type) {
         $sql = "SELECT dispenser.id AS dispenser_id, organization.id AS org_id, department.id AS dept_id, dispenser_group.id AS dispenserGroup_id,";
         $sql .= " dispenser.name, organization.name AS organization_id, department.name AS department_id, dispenser_group.name AS dispenser_group_id,";
-        $sql .= " dispenser.battery_voltage, dispenser.battery_status, dispenser.sanitization_counter,";
+        $sql .= " dispenser.battery_voltage, dispenser.battery_status, CASE WHEN dispenser.sanitization_counter<0 THEN 0 ELSE dispenser.sanitization_counter END AS sanitization_counter,";
         $sql .= " CASE WHEN dispenser.sanitization_counter>dispenser_model.low_liquid_threshold THEN '2' WHEN dispenser.sanitization_counter>dispenser_model.critical_liquid_threshold THEN '1' ELSE '0' END AS liquid_status,";
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END as last_api_call_received,";
         $sql .= " CASE WHEN TIMESTAMPDIFF(MINUTE, dispenser.last_api_call_received, NOW()) > 120 THEN 0 ELSE 2 END AS last_api_call_status";

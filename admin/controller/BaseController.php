@@ -132,7 +132,9 @@ abstract class BaseController {
     }
 
     public static function getFilteredSqlForOrganization ($sql, $fieldName='id') {
-        $sql .= self::getSqlConditionalOperator($sql).$fieldName.' in ('.implode(",", $_SESSION['organizationIdList']).')';
+        if (!empty($_SESSION['organizationIdList'])) {
+            $sql .= self::getSqlConditionalOperator($sql).$fieldName.' in ('.implode(",", $_SESSION['organizationIdList']).')';
+        }
         return $sql;
     }
 

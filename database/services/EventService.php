@@ -145,39 +145,15 @@ class EventService extends DeviceService {
         return $dispenser;
     }
 
-    private function updateDispenserSanitizationData($dispenser, $dispenserDetail, $activationNumbers, $activations, $dispenserModelDetails) {
-        /*if (isset($activations) && ($activations > 0)) {
-            $baseCounter = $dispenserModelDetails->maxDipenseCount - $dispenser->sanitizationCounter - $dispenserDetail->sanitizationBaseCounter;
-            if ($activations < $baseCounter) {
-                if (empty($dispenserDetail->sanitizationBaseCounter) || ($activations < $baseCounter)) {
-                    $baseCounter = $dispenserModelDetails->maxDipenseCount - $dispenser->sanitizationCounter;
-                    $dispenserDetail->sanitizationBaseCounter = $baseCounter;
-                    $dispenserDetail->save();
-                } else {
-                    $baseCounter = $dispenserDetail->sanitizationBaseCounter;
-                }
-                $sanitizationCounter = $dispenserModelDetails->maxDipenseCount - $baseCounter - $activations;
-            } else {
-                $sanitizationCounter = $dispenserModelDetails->maxDipenseCount - $dispenserDetail->sanitizationBaseCounter - $activations;
-            }
-            if ($sanitizationCounter < 0) {
-                $sanitizationCounter = 0;
-            }
-            $dispenser->sanitizationCounter = $sanitizationCounter;
-        } else {
-            $dispenser->sanitizationCounter = $dispenser->sanitizationCounter - $activationNumbers;
-        }*/
+    private function updateDispenserSanitizationData($dispenser, $dispenserDetail, $activations, $dispenserModelDetails) {
         if (!empty($activations) && $activations > 0) {
             $dispenser->sanitizationCounter = $dispenserModelDetails->maxDipenseCount - $activations;
         }
         return $dispenser;
     }
 
-    private function processSanitizationEvent($checkInTags, $dispenser, $activationNumbers, $dispenserTime) {
+    private function processSanitizationEvent($checkInTags, $dispenser, $dispenserTime) {
         $utcDateTimeMinusMin = date("Y-m-d H:i:s", strtotime(' -1 minutes', strtotime($dispenserTime)));
-        $tagCount = 0;
-        if ($activationNumbers <= 0)
-            return;
         if (!empty($checkInTags)) {
             foreach ($checkInTags as $macAddress=>$tagRssi) {
                 $checkInProcessed = false;
@@ -186,16 +162,9 @@ class EventService extends DeviceService {
                 $tag = $this->getTagByMacAddress($macAddress);
                 if ($dispenserTagActivities) {
                     foreach ($dispenserTagActivities as $dispenserTagActivity) {
-                        if ($dispenserTagActivity->dispenserGroupId == $dispenser->dispenserGroupId && $dispenserTagActivity->sanitizedAt >= $utcDateTimeMinusMin) {
-                            $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
-                            $dispenserTagActivity->save();
-                            $checkInProcessed = true;
-                            continue;
-                        }
                         if ($dispenserTagActivity->dispenserGroupId != $dispenser->dispenserGroupId) {
                             $dispenserTagActivity = $this->checkoutTag($dispenserTagActivity, $tagRssi, $dispenser->organizationId);
                             $dispenserTagActivity->save();
-                            //$this->updateExitCompliant($dispenserTagActivity->tagId, $dispenserTagActivity->lastUpdatedAt, $dispenser->organizationId);
                             continue;
                         }
                         if (!$dispenserTagActivity->sanitizedAt) {
@@ -208,7 +177,6 @@ class EventService extends DeviceService {
                             }
                             $this->createTagHistory('Sanitized', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime);
                             $checkInProcessed = true;
-                            $tagCount++;
                         } else {
                             $logHistory = false;
                             $dispenserTagActivity = $this->checkoutTag($dispenserTagActivity, $tagRssi, $dispenser->organizationId, $logHistory);
@@ -217,16 +185,14 @@ class EventService extends DeviceService {
                     }
                 }
                 if (!$checkInProcessed && $tag) {
-                    $tagCount++;
                     $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $dispenserTime, $dispenserTime, 1);
-                    if ($logHistory)
+                    if ($logHistory) {
                         $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, 1);
+                    }
                     $this->createTagHistory('Sanitized', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime);
                 }
                 $this->updateEntryCompliant($tag->id, $dispenserTime, $dispenser->organizationId);
                 $this->updateExitCompliant($tag->id, $dispenserTime, $dispenser->organizationId);
-                if ($tagCount >= $activationNumbers)
-                    break;
             }
         } else {
             $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, null, $dispenserTime, $dispenserTime, 0);
@@ -244,22 +210,29 @@ class EventService extends DeviceService {
             $response['code'] = 401;
             $response['message'] = 'Device Approval Pending';
         } else {
-            $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
-            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-            $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
-            $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
-            $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
-            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-            $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
-            $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
-            $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
-            $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
-            $response['update_available'] = $dispenser->isUpdateAvailable();
-            if (isset($batteryStatus))
-                $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+            $dispenserGroupDetails = $this->getDispenserGroup($dispenser->dispenserGroupId);
+            if ($dispenserGroupDetails->isDeleted) {
+                $response['code'] = 401;
+                $response['message'] = 'Dispenser Group Deleted';
+            } else {
+                $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
+                $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
+                $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
+                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
+                $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
+                $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+                $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
+                $response['update_available'] = $dispenser->isUpdateAvailable();
+                if (isset($batteryStatus)) {
+                    $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+                }
 
-            $this->updateSignoflife($dispenser, $dispenserTime);
-            $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
+                $this->updateSignoflife($dispenser, $dispenserTime);
+                $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
+            }
         }
         $this->updateLastApiCall($dispenser, $dispenserTime);
         return $response;
@@ -276,26 +249,32 @@ class EventService extends DeviceService {
             $response['code'] = 401;
             $response['message'] = 'Device Approval Pending';
         } else {
-            $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
-            $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
-            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-            $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'checkinThreshold');
-            $checkInProcessedTagActivityIds = $this->processCheckInTags($dispenser, $checkInTagIds, $dispenserTime);
-            $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
-            $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
-            $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
-            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-            $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
-            $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
-            $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
-            $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
-            $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
-            $this->unsetSignoflife($dispenser);
-            $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
-            $response['update_available'] = $dispenser->isUpdateAvailable();
-            if (isset($batteryStatus))
-                $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
-
+            $dispenserGroupDetails = $this->getDispenserGroup($dispenser->dispenserGroupId);
+            if ($dispenserGroupDetails->isDeleted) {
+                $response['code'] = 401;
+                $response['message'] = 'Dispenser Group Deleted';
+            } else {
+                $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
+                $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'checkinThreshold');
+                $checkInProcessedTagActivityIds = $this->processCheckInTags($dispenser, $checkInTagIds, $dispenserTime);
+                $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
+                $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
+                $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
+                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
+                $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
+                $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+                $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
+                $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
+                $this->unsetSignoflife($dispenser);
+                $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
+                $response['update_available'] = $dispenser->isUpdateAvailable();
+                if (isset($batteryStatus)) {
+                    $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+                }
+            }
         }
         $this->updateLastApiCall($dispenser, $dispenserTime);
         return $response;
@@ -313,32 +292,38 @@ class EventService extends DeviceService {
             $response['code'] = 401;
             $response['message'] = 'Device Approval Pending';
         } else {
-            $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
-            $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
-            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-            $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'hygieneThreshold');
-            $activationNumbers = $this->getStatusParam($statusData, 'activation_num');
-            $activations = $this->getStatusParam($statusData, 'activations');
-            $this->processSanitizationEvent($checkInTagIds, $dispenser, $activationNumbers, $dispenserTime);
-            $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
-            $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
-            $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
-            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-            $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
-            $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activationNumbers, $activations, $dispenserModelDetails);
-            $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
-            $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
-            $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
-            $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
-            $this->unsetSignoflife($dispenser);
-            $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
-            $response['update_available'] = $dispenser->isUpdateAvailable();
-            if (isset($batteryStatus))
-                $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+            $dispenserGroupDetails = $this->getDispenserGroup($dispenser->dispenserGroupId);
+            if ($dispenserGroupDetails->isDeleted) {
+                $response['code'] = 401;
+                $response['message'] = 'Dispenser Group Deleted';
+            } else {
+                $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
+                $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'hygieneThreshold');
+                $activations = $this->getStatusParam($statusData, 'activations');
+                $this->processSanitizationEvent($checkInTagIds, $dispenser, $dispenserTime);
+                $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
+                $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
+                $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
+                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
+                $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activations, $dispenserModelDetails);
+                $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $dispenserModelDetails);
+                $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+                $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
+                $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);
+                $this->unsetSignoflife($dispenser);
+                $this->updateOfflineDispenser($dispenserDetail, $dispenserTime);
+                $response['update_available'] = $dispenser->isUpdateAvailable();
+                if (isset($batteryStatus)) {
+                    $response['status'] = array('battery'=>$this->getBatteryStatusString($batteryStatus), 'liquid'=>$liquidLevelStatus);
+                }
+            }
         }
-        if ($dispenser)
+        if ($dispenser) {
             $this->updateLastApiCall($dispenser, $dispenserTime);
-
+        }
         return $response;
     }
 }

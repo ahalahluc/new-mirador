@@ -93,18 +93,20 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 </div>
                 <div class="modal-body">
                     <div id="upload-error"></div>
-                    <div class="input-group mb-3">
-                        <label>Organization <span class="text-danger"> * </span></label>
-                        <select id="uploadOrganizationId" name="uploadOrganizationId" class="searchableSelectClass required" onChange="setDepartment('uploadOrganizationId', 'uploadDepartmentId')">
-                            <option value="">Select Organization</option>
-                            <?php
-                            $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
-                            foreach ($organizationList as $key=>$value) {
-                                echo '<option value="'.$key.'">'.$value.'</option>';
-                            }
-                            ?>
-                        </select>
-                    </div>
+                    <?php if ($type != 'DispenserGroup') { ?>
+                        <div class="input-group mb-3">
+                            <label>Organization <span class="text-danger"> * </span></label>
+                            <select id="uploadOrganizationId" name="uploadOrganizationId" class="searchableSelectClass required" onChange="setDepartment('uploadOrganizationId', 'uploadDepartmentId')">
+                                <option value="">Select Organization</option>
+                                <?php
+                                $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
+                                foreach ($organizationList as $key=>$value) {
+                                    echo '<option value="'.$key.'">'.$value.'</option>';
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    <?php } ?>
                     <?php if ($type == 'User') { ?>
                         <div class="input-group mb-3">
                             <label>Department</label>

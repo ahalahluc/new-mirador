@@ -176,5 +176,27 @@ class DispenserGroup extends BaseModel {
         }
         return $dispenserGroupList;
     }
+
+    public static function updateByField($listValues, $conditionalField, $updateFields) {
+        $conn = DbUtil::connect();
+        $updateFieldMapping = array("update_hallway"=>"is_hallway");
+
+        $sql = "UPDATE ".self::$tableName." set ";
+        foreach ($updateFields as $key=>$value) {
+            if (array_key_exists($key, $updateFieldMapping)) {
+                $sql .= $updateFieldMapping[$key]."='".$value."', ";
+            } else {
+                $sql .= $key."='".$value."', ";
+            }
+        }
+        $sql = rtrim($sql, ", ");
+        $sql .= " WHERE ".$conditionalField." in (".$listValues.")";
+        $res = DbUtil::insertRecord($conn, $sql);
+        if ($res !== true) {
+            $res = $conn->error;
+        }
+        mysqli_close($conn);
+        return $res;
+    }
 }
 ?>

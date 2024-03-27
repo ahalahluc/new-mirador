@@ -214,16 +214,16 @@ class DispenserController extends BulkActionController {
                     Dispenser::updateIsHallway(null, $entity->id, $dispenserGroup->isHallway);
                 }
                 $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
-                if ($method == 'POST') {
-                    $oldDetailEntity = '';
-                    $detailEntity = $this->getDispenserDetail($entity->id);
-                    if ($detailEntity->id > 0) {
-                        $oldDetailEntity = unserialize(serialize($detailEntity));
-                        $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
-                    }
-                    $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
-                    $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
+
+                $oldDetailEntity = '';
+                $detailEntity = $this->getDispenserDetail($entity->id);
+                if ($detailEntity->id > 0) {
+                    $oldDetailEntity = unserialize(serialize($detailEntity));
+                    $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
                 }
+                $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
+                $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
+
                 $response->code = 0;
                 $response->message = "SUCCESS";
             } else {

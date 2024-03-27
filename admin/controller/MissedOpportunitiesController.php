@@ -16,12 +16,12 @@ class MissedOpportunitiesController extends ReportController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT dispenser_group.id AS dispenserGroup_id, dispenser_group.name as dispenser_group_id, organization.id AS org_id, organization.name as organization_id, ";
-        $sql .= "user.id AS usr_id, CASE WHEN tag_history.tag_id is not null THEN concat(user.first_name, ' ', user.last_name) ELSE NULL END as user_id, ";
+        $sql .= "tag_history.user_id.id AS usr_id, CASE WHEN tag_history.user_id is not null THEN concat(user.first_name, ' ', user.last_name) ELSE NULL END as user_id, ";
         $sql .= "tag_history.created_at FROM tag_history ";
         $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id ";
         $sql .= "LEFT JOIN organization on organization.id=tag_history.organization_id ";
         $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
-        $sql .= "LEFT JOIN user on user.id=tag.user_id ";
+        $sql .= "LEFT JOIN user on user.id=tag_history.user_id ";
         $sql .= "WHERE tag_history.is_compliant=0 AND tag_history.is_dispenser_hallway=0 AND organization.is_active=1 AND organization.is_deleted=0 ";
         $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
         $sql .= "AND tag_history.event!='Sanitized' ";
@@ -66,7 +66,7 @@ class MissedOpportunitiesController extends ReportController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserGroup(\'organization_id\', \'dispenser_group_id\'); setUserDropdown(\'organization_id\', \'user_id\');'),
             'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
-            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'), 'dbFieldName'=>'tag.user_id'),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
             'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
     }

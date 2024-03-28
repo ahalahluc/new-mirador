@@ -55,7 +55,7 @@ class MissedOpportunitiesController extends ReportController {
             'bulkAction'=>false,
             'uploadOption'=>false,
             'showDeleted'=>false,
-            'orderByIndex'=>3,
+            'orderByIndex'=>4,
             'orderByColumn'=>'created_at',
             'order'=>'desc'
         );

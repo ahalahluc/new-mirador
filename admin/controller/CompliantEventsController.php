@@ -15,8 +15,10 @@ class CompliantEventsController extends ReportController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT dispenser_group.id AS dispenserGroup_id, dispenser_group.name AS dispenser_group_id, organization.id AS org_id, organization.name AS organization_id, ";
-        $sql .= "tag_history.user_id AS usr_id, CASE WHEN tag_history.user_id is not null THEN concat(user.first_name, ' ', user.last_name) ELSE NULL END AS user_id, ";
+        $sql = "SELECT dispenser_group.id AS dispenserGroup_id, dispenser_group.name AS dispenser_group_id, organization.id AS org_id, ";
+        $sql .= "organization.name AS organization_id, tag_history.user_id AS usr_id, ";
+        $sql .= "CASE WHEN tag_history.user_id is not null THEN concat(user.first_name, ' ', user.last_name) ELSE NULL END AS user_id, ";
+        $sql .= "tag_history.tag_id as t_id, tag.name AS tag_id, ";
         $sql .= "tag_history.created_at FROM tag_history ";
         $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id ";
         $sql .= "LEFT JOIN organization ON organization.id=tag_history.organization_id ";
@@ -29,7 +31,7 @@ class CompliantEventsController extends ReportController {
 
     public function getAdditionalConditionForTable($filterSql="") {
         if (!empty($filterSql) && strpos($filterSql, 'user_id') === false) {
-            $sql = " tag.user_id is not null AND tag.user_id!=0";
+            $sql = " tag_history.user_id is not null AND tag_history.user_id!=0";
             return $sql;
         }
         return "";
@@ -37,9 +39,10 @@ class CompliantEventsController extends ReportController {
 
     public function getColumnSpecs() {
         return array(
-            'dispenserGroupId' => array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
-            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
+            'dispenserGroupId' => array('Label'=>'Group', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
+            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
+            'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'dbFieldName'=>'tag_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
             'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );
     }

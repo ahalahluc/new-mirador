@@ -165,8 +165,8 @@ class TagHistory extends BaseModel {
 
         $sql = "SELECT created_at AS activityDate, COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
         $sql .= "FROM (SELECT DATE(created_at) AS created_at, ";
-        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END AS sanitizations, ";
-        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END AS missedOpportunities ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history ";
         $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
         if (!empty($organizationIdsList))
@@ -188,8 +188,8 @@ class TagHistory extends BaseModel {
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
         $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
         $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END AS sanitizations, ";
-        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END AS missedOpportunities ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history ";
         $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
         if (!empty($organizationIdsList))
@@ -211,8 +211,8 @@ class TagHistory extends BaseModel {
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') AS activityDate, ";
         $sql .= "COALESCE(FORMAT(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance ";
         $sql .= "FROM (SELECT WEEK(created_at, 1) DIV 2 AS week_number, YEAR(created_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END AS sanitizations, ";
-        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END AS missedOpportunities ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history ";
         $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
         if (!empty($organizationIdsList))

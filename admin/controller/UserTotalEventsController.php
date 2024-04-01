@@ -24,6 +24,8 @@ class UserTotalEventsController extends ReportController {
         $sql .= " WHERE (tag_history.is_dispenser_hallway=0 or (tag_history.is_dispenser_hallway=1 and tag_history.event='Sanitized'))";
         if (isset($_SESSION['userRoleId']) && isset($_SESSION['userId']) && $_SESSION['userRoleId'] == 6) {
             $sql .= " AND tag_history.user_id=".$_SESSION['userId'];
+        } else {
+            $sql .= " AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         }
         return $sql;
     }

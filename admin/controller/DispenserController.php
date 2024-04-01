@@ -25,7 +25,7 @@ class DispenserController extends BulkActionController {
         $sql .= " dispenser.description, o.id AS org_id, o.name AS organization_id, department.id AS dept_id, department.name AS department_id,";
         $sql .= " dispenser_group.id AS dispenserGroup_id, dispenser_group.name as dispenser_group_id, dispenser.status, dc1.name AS configuration_id,";
         $sql .= " CASE WHEN dispenser.configuration_update_id is not null AND dispenser.configuration_update_id>0 THEN 'Yes' ELSE 'No' END AS configuration_update_id,";
-        $sql .= " firmware_version, dispenser.battery_status,";
+        $sql .= " firmware_version, dispenser.battery_status, dd.wifi_setting_ssid,";
         $sql .= " CASE WHEN dispenser.firmware_update_id is not null AND dispenser.firmware_update_id>0 THEN CASE WHEN dispenser.firmware_activation_date!=0 AND dispenser.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
         $sql .= " CASE WHEN dispenser.ble_firmware_update_id is not null AND dispenser.ble_firmware_update_id>0 THEN CASE WHEN dispenser.ble_firmware_activation_date!=0 AND dispenser.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', dispenser.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
         $sql .= " CASE WHEN dd.wifi_setting_update_id is not null AND dd.wifi_setting_update_id>0 THEN CASE WHEN dd.wifi_activation_date!=0 AND dd.wifi_activation_date>NOW() THEN CONCAT('Scheduled for ', dd.wifi_activation_date) ELSE 'Yes' END ELSE 'No' END AS wifi_setting_update_id,";

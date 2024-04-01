@@ -28,6 +28,7 @@ class DispenserTagActivityController extends BaseController {
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=dispenser_tag_activity.tag_id";
         $sql .= " LEFT JOIN organization o ON o.id=dispenser_tag_activity.organization_id";
+        $sql .= " WHERE dispenser_tag_activity.organization_id IN (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 

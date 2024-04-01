@@ -44,7 +44,7 @@ class SearchController extends BaseController {
             foreach ($values as $value) {
                 $response .= $value;
                 if ($inc == 9) {
-                    $response .= '<div style="color: #007bff; text-decoration: none; cursor: pointer; margin: 0.5rem 0; background-color: transparent;" onclick="showMoreSearch(\''.$_POST['searchTerm'].'\', \''.$cookieNames[$entity].'\', \''.BASE_URL.$urlRedirect[$entity].'\')">Show More</div>';
+                    //$response .= '<div style="color: #007bff; text-decoration: none; cursor: pointer; margin: 0.5rem 0; background-color: transparent;" onclick="showMoreSearch(\''.$_POST['searchTerm'].'\', \''.$cookieNames[$entity].'\', \''.BASE_URL.$urlRedirect[$entity].'\')">Show More</div>';
                     break;
                 }
                 $inc++;

@@ -193,9 +193,9 @@ class TagController extends BulkActionController {
                     if ($inc == 0) {
                         $header = $data;
                     } else {
-                        if (empty($data[6])) {
+                        if (empty($data[6]) || (date('m/d/Y', strtotime($data[6])) != $data[6])) {
                             $error = true;
-                            $errorMsg .= 'Activation Date ';
+                            $errorMsg .= 'Invalid Activation Date ';
                         }
                         if (!$error) {
                             $oldEntity = null;
@@ -217,7 +217,7 @@ class TagController extends BulkActionController {
                             $res = $entity->save();
                             $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $entity::class, $oldEntity, $entity);
                         } else {
-                            $errorMsg .= 'not found - line '.$lineNo.'<br>';
+                            $errorMsg .= '- line '.$lineNo.'<br>';
                         }
                     }
                     $inc++;

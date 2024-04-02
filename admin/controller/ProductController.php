@@ -3,7 +3,7 @@ require_once (DB_MODEL.'Product.php');
 
 class ProductController extends BaseController {
 
-    public $searchFields = "`name`, `description`";
+    public $searchFields = "`product`.`name`, `product`.`description`";
 
     public function getModel() {
         return "Product";

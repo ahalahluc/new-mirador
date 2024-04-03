@@ -14,7 +14,7 @@ class DispenserBatteryHistoryController extends ReportController {
         $sql .= " CASE WHEN dispenser_history.battery_voltage>dispenser_model.low_battery_threshold THEN '2' WHEN dispenser_history.battery_voltage>dispenser_model.critical_battery_threshold THEN '1' ELSE '0' END as battery_status";
         $sql .= " FROM dispenser_history LEFT JOIN dispenser ON dispenser.id=dispenser_history.dispenser_id";
         $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
-        $sql .= " WHERE dispenser.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " WHERE dispenser.organization_id in (".implode(",", $_SESSION['organizationIdList']).") AND dispenser_history.battery_voltage IS NOT NULL";
         return $sql;
     }
 

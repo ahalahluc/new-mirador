@@ -109,9 +109,11 @@ class EmailService extends BaseService {
         $emailData = $this->getEmailData($dispenser, $entity, $status);
         if ($this->validateEmailParams($emailData)) {
             $response = $this->sendMail($emailData);
-            $emailData->response = json_encode($response);
-            $this->createEmailLog($emailData);
+        } else {
+            $response = array('code'=>202, 'message'=>'no-one opted', 'response'=>'No user opted to receive mail.');
         }
+        $emailData->response = json_encode($response);
+        $this->createEmailLog($emailData);
         return $response;
     }
 

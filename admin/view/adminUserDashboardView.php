@@ -149,7 +149,7 @@
                                         $userTypeList = $dashboardController->getAllUserType();
                                         foreach ($userTypeList as $userType) {
                                             $selected = "";
-                                            if (!empty($_COOKIE['adminDashboardUserType']) && $key == $_COOKIE['adminDashboardUserType']) {
+                                            if (!empty($_COOKIE['adminDashboardUserType']) && $userType->id == $_COOKIE['adminDashboardUserType']) {
                                                 $selected = "selected";
                                             }
                                             echo '<option value="'.$userType->id.'" '.$selected.'>'.$userType->name.'</option>';

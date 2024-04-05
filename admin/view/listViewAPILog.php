@@ -299,9 +299,11 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             showFilters();
         }
         var baseUrl = "<?=BASE_ADMIN.$type?>";
+        var searchTerm = "";
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
             baseUrl += $('#filterForm').serialize();
+            searchTerm = datatable.search();
             datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
@@ -333,6 +335,9 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "columnDefs": [
                 { "visible": false, "targets": [3, 4, 6] }
             ],
+            "search": {
+                "search": searchTerm
+            },
             dom: 'flrtip',
             buttons: [
                 {

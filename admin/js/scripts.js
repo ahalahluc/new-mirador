@@ -530,6 +530,9 @@ function dashboardRefreshCharts() {
     let userTypeId = $('#dashboardUserRoleFilter').val();
     let dateRange = $('#dashboardDuration').val();
 
+    setCookie('adminDashboardOrganization', organizationId, 30);
+    setCookie('adminDashboardUserType', organizationId, 30);
+    setCookie('adminDashboardDateRange', dateRange, 30);
     $.ajax({
         url: BASE_ADMIN+'Dashboard',
         data: {"type":"adminUser", "organizationId":organizationId, "userTypeId":userTypeId, "duration":dateRange},
@@ -610,6 +613,7 @@ function dashboardRefreshCharts() {
 function staffUserDashboardRefreshCharts(userId) {
     let userIdsList = [userId];
     let dateRange = $('#staffDashboardDuration').val();
+    setCookie('staffDashboardDateRange', dateRange, 30);
 
     $.ajax({
         url: BASE_ADMIN+'Dashboard',
@@ -631,7 +635,7 @@ function staffUserDashboardRefreshCharts(userId) {
                 }
 
                 if (index == 'dispenseEventsByDepartment') {
-                    if (isDispenseEventsByDepartmentDataExists) {
+                    if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
                         barChartSingle(value['name'], value['sanitizations'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
@@ -681,6 +685,7 @@ function staffUserDashboardRefreshCharts(userId) {
 
 function dispensersDashboardRefreshCharts(orgField) {
     let organizationId = $('#'+orgField).val();
+    setCookie('dispenserDashboardOrgId', organizationId, 30);
 
     if (organizationId) {
         $.ajax({
@@ -890,10 +895,14 @@ $(document).ready(function() {
     var dropdowns = $("select");
     dropdowns.each(function() {
         if (this.id && searchableSelectDropDowns.indexOf(this.id) === -1) {
+            let allowClear = true;
+            if (this.id == 'dashboardDuration' || this.id == 'snapshotDuration' || this.id == 'staffDashboardDuration') {
+                allowClear = false;
+            }
             $("select#"+this.id).select2({
                 dropdownCssClass: 'no-search',
                 placeholder: "Select "+$(this).attr('placeholdername'),
-                allowClear: true
+                allowClear: allowClear
             });
             if (this.id in selectWidth) {
                 $("select#"+this.id).next("span").css("width", selectWidth[this.id]);

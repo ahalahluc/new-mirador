@@ -25,5 +25,14 @@
 
     <?php
     include 'footer.php';
-    include 'dashboardViewJs.php';
+    //include 'dashboardViewJs.php';
     ?>
+    <script>
+    var charts=[];
+    if ($('#adminDashboardFilters').length) {
+        dashboardRefreshCharts();
+    }
+    if ($('#saffDashboardFilters').length) {
+        staffUserDashboardRefreshCharts('<?=$user->id;?>');
+    }
+    </script>

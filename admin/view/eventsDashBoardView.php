@@ -55,7 +55,7 @@
                             $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                             foreach ($organizationList as $key=>$value) {
                                 $selected = "";
-                                if ($key == $organizationId) {
+                                if ((empty($_COOKIE['eventsDashboardOrgId']) && $key == $organizationId) || (!empty($_COOKIE['eventsDashboardOrgId']) && $key == $_COOKIE['eventsDashboardOrgId'])) {
                                     $selected = "selected";
                                 }
                                 echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
@@ -73,7 +73,7 @@
                             $dispenserGroupList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id'));
                             foreach ($dispenserGroupList as $key=>$value) {
                                 $selected = "";
-                                if ($key == $dispenserGroupId) {
+                                if ((empty($_COOKIE['eventsDashboardGroupId']) && $key == $dispenserGroupId) || (!empty($_COOKIE['eventsDashboardGroupId']) && $key == $_COOKIE['eventsDashboardGroupId'])) {
                                     $selected = "selected";
                                 }
                                 echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
@@ -170,6 +170,8 @@ $(document).ready(function() {
 function refreshEventsDashboard() {
     var organizationId = $('#organizationId').val();
     var dispenserGroupId = $('#dispenserRoomId').val();
+    setCookie('eventsDashboardOrgId', organizationId, 30);
+    setCookie('eventsDashboardGroupId', dispenserGroupId, 30);
 
     $.ajax({
         url: BASE_ADMIN+'Events?ajax=true',

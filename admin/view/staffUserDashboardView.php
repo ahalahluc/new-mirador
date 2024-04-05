@@ -42,7 +42,7 @@
             </div>
         </section>
 
-        <section class="content mb-4">
+        <section id="saffDashboardFilters" class="content mb-4">
             <div class="container-fluid">
                 <div class="row m-0 report-header rounded-edges">
                     <div class="w-100" style="padding: 9px 7.5px;">
@@ -52,10 +52,10 @@
                         </div>
                         <div class="float-right h-100 d-flex float-right h-100 d-flex p-0" style="max-width: 250px;">
                             <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>')" placeholdername="Duration">
-                                <option value="Monthly" selected="">Monthly</option>
-                                <option value="BiWeekly">Two Weeks</option>
-                                <option value="Weekly">Weekly</option>
-                                <option value="Daily">Daily</option>
+                                <option value="Monthly" <?=(empty($_COOKIE['staffDashboardDateRange']) || (!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Monthly'))?'selected=""':''?>>Monthly</option>
+                                <option value="BiWeekly" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'BiWeekly')?'selected=""':''?>>Two Weeks</option>
+                                <option value="Weekly" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Weekly')?'selected=""':''?>>Weekly</option>
+                                <option value="Daily" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Daily')?'selected=""':''?>>Daily</option>
                             </select>
                         </div>
                     </div>

@@ -532,7 +532,7 @@ function dashboardRefreshCharts() {
     let dateRange = $('#dashboardDuration').val();
 
     setCookie('adminDashboardOrganization', organizationId, 30);
-    setCookie('adminDashboardUserType', organizationId, 30);
+    setCookie('adminDashboardUserType', userTypeId, 30);
     setCookie('adminDashboardDateRange', dateRange, 30);
     $.ajax({
         url: BASE_ADMIN+'Dashboard',

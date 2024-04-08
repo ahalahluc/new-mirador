@@ -437,7 +437,7 @@ class DashboardController extends BaseController {
     }
 
     public function getTotalEventsByTagsHtml($row) {
-        $html = '<tr class="row py-3"><td class="col-5">'.$row->name.'</td>';
+        $html = '<tr class="row py-3 card-body-table-row"><td class="col-5">'.$row->name.'</td>';
         $html .= '<td class="col-4">'.$row->organizationName.'</td>';
         $html .= '<td class="col-3 text-center">'.$row->totalEvents.'</td></tr>';
         return $html;

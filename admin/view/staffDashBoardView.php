@@ -69,7 +69,7 @@
                                     $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                                     foreach ($organizationList as $key=>$value) {
                                         $selected = "";
-                                        if ($key == $organizationId) {
+                                        if ((empty($_COOKIE['staffDashboardOrgId']) && $key == $organizationId) || (!empty($_COOKIE['staffDashboardOrgId']) && $key == $_COOKIE['staffDashboardOrgId'])) {
                                             $selected = "selected";
                                         }
                                         echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
@@ -83,6 +83,15 @@
                             <div class="col-11 col-md-auto px-0">
                                 <select id="departmentId" name="departmentId" class="searchableSelectClass" onchange="saffDashboardRefreshCharts();" placeholdername="Department">
                                     <option></option>
+                                    <?php
+                                    foreach ($departmentList as $key=>$value) {
+                                        $selected = "";
+                                        if (!empty($_COOKIE['staffDashboardDeptId']) && $key == $_COOKIE['staffDashboardDeptId']) {
+                                            $selected = "selected";
+                                        }
+                                        echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
+                                    }
+                                    ?>
                                 </select>
                             </div>
                         </div>
@@ -157,8 +166,9 @@
 <script>
 var charts=[];
 $(document).ready(function() {
-    setDepartment('organizationId', 'departmentId');
-    saffDashboardRefreshCharts(true);
+    setTimeout(() => {
+        saffDashboardRefreshCharts(true);
+    }, 200);
 });
 
 function saffDashboardRefreshCharts(dateFilter) {
@@ -167,6 +177,8 @@ function saffDashboardRefreshCharts(dateFilter) {
     }
     var organizationId = $('#organizationId').val();
     var departmentId = $('#departmentId').val();
+    setCookie('staffDashboardOrgId', organizationId, 30);
+    setCookie('staffDashboardDeptId', departmentId, 30);
 
     $.ajax({
         url: BASE_ADMIN+'Staff?ajax=true',

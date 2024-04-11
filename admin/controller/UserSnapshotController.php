@@ -36,7 +36,8 @@ class UserSnapshotController extends BaseController {
         $response['lastDispenseEvent'] = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), $userIdsList);
 
         if ($ajax) {
-            $response['complianceTrendData'] = $userSnapshotHelper->getComplianceTrendData('getMonthlyAgreegates', $duration, array(), $userIdsList);
+            $functionName = 'get'.$duration.'Agreegates';
+            $response['complianceTrendData'] = $userSnapshotHelper->getComplianceTrendData($functionName, $duration, array(), $userIdsList);
             $response['dispenseEventsByDepartment'] = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
             $response['missedOpportunitiesByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
 

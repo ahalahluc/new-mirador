@@ -26,7 +26,7 @@
                                 $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                                 foreach ($organizationList as $key=>$value) {
                                     $selected = "";
-                                    if ($key == $organizationId) {
+                                    if ((empty($_COOKIE['dispenserRollupOrgId']) && $key == $organizationId) || (!empty($_COOKIE['dispenserRollupOrgId']) && $key == $_COOKIE['dispenserRollupOrgId'])) {
                                         $selected = "selected";
                                     }
                                     echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
@@ -129,6 +129,7 @@ function refreshDispenserRollupDashboard(dateFilter) {
         dateFilter = false;
     }
     var organizationId = $('#organizationId').val();
+    setCookie('dispenserRollupOrgId', organizationId, 30);
 
     $.ajax({
         url: BASE_ADMIN+'DispenserRollup?ajax=true',

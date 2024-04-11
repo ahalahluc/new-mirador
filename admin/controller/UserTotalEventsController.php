@@ -15,12 +15,14 @@ class UserTotalEventsController extends ReportController {
     public function getSqlForTable($type) {
         $sql = "SELECT o.id AS org_id, dispenser_group.id AS dispenserGroup_id, t.id AS t_id, d.id AS disp_id,";
         $sql .= " tag_history.id, tag_history.event, o.name AS organization_id, d.name AS dispenser_id, dispenser_group.name as dispenser_group_id,";
-        $sql .= " t.name AS tag_id, tag_history.tag_rssi, tag_history.created_at,";
+        $sql .= " t.name AS tag_id, tag_history.tag_rssi, tag_history.created_at, tag_history.user_id AS usr_id,";
+        $sql .= " CASE WHEN tag_history.user_id IS NOT NULL THEN concat(user.first_name, ' ', user.last_name) ELSE '' END AS user_id,";
         $sql .= " CASE WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=0 THEN 'NO' WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=1 THEN 'YES' END AS is_compliant";
         $sql .= " FROM tag_history LEFT JOIN organization o ON o.id=tag_history.organization_id";
         $sql .= " LEFT JOIN dispenser d ON d.id=tag_history.dispenser_id";
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
+        $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
         $sql .= " WHERE (tag_history.is_dispenser_hallway=0 or (tag_history.is_dispenser_hallway=1 and tag_history.event='Sanitized'))";
         if (isset($_SESSION['userRoleId']) && isset($_SESSION['userId']) && $_SESSION['userRoleId'] == 6) {
             $sql .= " AND tag_history.user_id=".$_SESSION['userId'];
@@ -36,9 +38,9 @@ class UserTotalEventsController extends ReportController {
             'event' => array('Label'=>'Event', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'event', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'dispenserGroupId' => array('Label'=>'Group', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
-            'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::$TAGSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'tag_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
-            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
+            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
+            'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::$TAGSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'tag_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
             'tagRssi' => array('Label'=>'Tag RSSI (dBm)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_rssi', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)

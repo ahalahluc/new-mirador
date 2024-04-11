@@ -231,6 +231,10 @@ table.dataTable > thead .no-sort::before, table.dataTable > thead .no-sort::afte
     position: relative;
 }
 
+.daterangepicker {
+    color: #404040;
+}
+
 /* Chart CSS*/
 .chart-legend {
     margin: 0 0 8.4px;

@@ -1,9 +1,10 @@
 <?php
+require_once (CONTROLLER.'BulkActionController.php');
 require_once (DB_MODEL.'DispenserGroup.php');
 require_once (DB_MODEL.'Dispenser.php');
 require_once (DB_MODEL.'User.php');
 
-class DispenserGroupController extends BaseController {
+class DispenserGroupController extends BulkActionController {
 
     public $searchFields = "`dispenser_group`.`name`, `dispenser_group`.`description`";
 
@@ -27,7 +28,7 @@ class DispenserGroupController extends BaseController {
 
     public function getColumnSpecs() {
         return array(
-            'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'name' => array('Label'=>'Group', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'id')),
             'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'Required'=>REQUIRED, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
@@ -44,10 +45,10 @@ class DispenserGroupController extends BaseController {
         return array(
             'name'=>'Dispenser Groups',
             'showInNav'=>true,
-            'bulkAction'=>false,
+            'bulkAction'=>true,
             'uploadOption'=>true,
             'showDeleted'=>false,
-            'orderByIndex'=>0,
+            'orderByIndex'=>1,
             'orderByColumn'=>'name',
             'order'=>'asc'
         );
@@ -57,6 +58,12 @@ class DispenserGroupController extends BaseController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
             'is_hallway' => array('Label'=>'Hallway', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY)
+        );
+    }
+
+    public function getBulkActionOptions() {
+        return array(
+            'update_hallway'=>array('Label'=>'Update Hallway', 'data'=>BaseController::$YESNOARRAY, 'function'=>'getHallwayOptionHtml', 'checkRole'=>false),
         );
     }
 
@@ -81,11 +88,12 @@ class DispenserGroupController extends BaseController {
             $columns = $this->getColumnSpecs();
             $topFilters = $this->getTopFilters();
             $topOptions = $this->getTopOptions();
+            $bulkActionOptions = $this->getBulkActionOptions();
             if ($this->ajax) {
                 $dbcolumns = $this->getDbFields();
                 include VIEW.'jsonDataList.php';
             } else {
-                include VIEW.'listViewBulkUpload.php';
+                include VIEW.'listViewBulkAction.php';
             }
         }
     }
@@ -100,7 +108,9 @@ class DispenserGroupController extends BaseController {
     }
 
     public function saveEntity($id, $type, $params, $files) {
-        if (!empty($params['bulkUpload'])) {
+        if (!empty($params['updateAction'])) {
+            $this->handleUpdateAction($params);
+        } else if (!empty($params['bulkUpload'])) {
             $this->handleBulkUpload($params, $files);
         } else {
             try {
@@ -216,6 +226,10 @@ class DispenserGroupController extends BaseController {
             $entity = $entity[0];
         }
         return $entity;
+    }
+
+    protected function updateHallway($listValues, $conditionalField, $updateFields) {
+        return DispenserGroup::updateByField($listValues, $conditionalField, $updateFields);
     }
 }
 ?>

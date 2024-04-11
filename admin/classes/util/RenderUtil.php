@@ -597,6 +597,23 @@ class RenderUtil {
         return $htmlCode;
     }
 
+    public static function getHallwayOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionHallwayForm" name="bulkActionHallwayForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_hallway" id="update_hallway" class="mr-2 form-control" placeholdername="Hallway">';
+        $htmlCode .= '<option></option>';
+        foreach ($option['data'] as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionHallwayForm\', \'updateHallway\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {

@@ -23,6 +23,7 @@ class TagHistoryController extends ReportController {
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
         $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
         $sql .= " WHERE (tag_history.is_dispenser_hallway=0 or (tag_history.is_dispenser_hallway=1 and tag_history.event='Sanitized'))";
+        $sql .= " AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 

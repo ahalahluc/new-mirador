@@ -108,17 +108,19 @@
                         <h3 class="card-title pl-0">Active Tags With No User Last 7 Days</h3>
                     </div>
                     <div class="card-body chart-body">
-                        <table class='w-100'>
-                            <thead>
-                                <tr class="row py-3" style="background-color: #f2f2f2;">
-                                    <td class="col-5">Name</td>
-                                    <td class="col-4">Organization</td>
-                                    <td class="text-center col-3">Total Events</td>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
+                        <div class="chart">
+                            <table class='w-100'>
+                                <thead>
+                                    <tr class="row py-3 card-body-table-header">
+                                        <td class="col-5">Name</td>
+                                        <td class="col-4">Organization</td>
+                                        <td class="text-center col-3">Total Events</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>

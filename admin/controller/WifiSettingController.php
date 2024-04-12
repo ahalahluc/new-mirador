@@ -24,7 +24,7 @@ class WifiSettingController extends BaseController {
         $sql .= " LEFT JOIN organization ON organization.id = wifi_setting.organization_id";
         $sql .= " LEFT JOIN user c ON c.id = wifi_setting.created_by ";
         $sql .= " LEFT JOIN user m ON m.id = wifi_setting.modified_by ";
-        $sql .= " WHERE wifi_setting.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " WHERE wifi_setting.organization_id in (".implode(",", $_SESSION['organizationIdList']).") AND wifi_setting.is_deleted=0";
         return $sql;
     }
 

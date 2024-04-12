@@ -134,9 +134,11 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             showFilters();
         }
         var baseUrl = "<?=BASE_ADMIN.$type?>";
+        var searchTerm = "";
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
             baseUrl += $('#filterForm').serialize();
+            searchTerm = datatable.search();
             if (datatable) {
                 datatable.state.clear();
             }
@@ -168,6 +170,9 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "language": {
                 "sZeroRecords": "No records found",
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+            },
+            "search": {
+                "search": searchTerm
             },
             buttons: [
                 {

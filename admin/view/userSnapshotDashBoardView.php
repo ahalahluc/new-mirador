@@ -32,7 +32,7 @@
                                     $userList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'));
                                     foreach ($userList as $key=>$value) {
                                         $selected = "";
-                                        if ($key == $userId) {
+                                        if ((empty($_COOKIE['userSnapshotUserId']) && $key == $userId) || (!empty($_COOKIE['userSnapshotUserId']) && $key == $_COOKIE['userSnapshotUserId'])) {
                                             $selected = "selected";
                                         }
                                         echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
@@ -44,11 +44,11 @@
 
                         <div class="d-flex row align-items-baseline m-0 col-12 col-sm-6 col-md-auto px-0">
                             <div class="col-11 col-md-auto px-0">
-                                <select id="duration" name="duration" onchange="refreshUserSnapshot()" placeholdername="Duration">
-                                    <option value="Monthly" selected="">Monthly</option>
-                                    <option value="BiWeekly">Two Weeks</option>
-                                    <option value="Weekly">Weekly</option>
-                                    <option value="Daily">Daily</option>
+                                <select id="snapshotDuration" name="snapshotDuration" onchange="refreshUserSnapshot()" placeholdername="Duration">
+                                    <option value="Monthly" <?=(empty($_COOKIE['userSnapshotDuration']) || (!empty($_COOKIE['userSnapshotDuration']) && $_COOKIE['adminDashboardDateRange'] == 'Monthly'))?'selected=""':''?>>Monthly</option>
+                                    <option value="BiWeekly" <?=(!empty($_COOKIE['userSnapshotDuration']) && $_COOKIE['userSnapshotDuration'] == 'BiWeekly')?'selected=""':''?>>Two Weeks</option>
+                                    <option value="Weekly" <?=(!empty($_COOKIE['userSnapshotDuration']) && $_COOKIE['userSnapshotDuration'] == 'Weekly')?'selected=""':''?>>Weekly</option>
+                                    <option value="Daily" <?=(!empty($_COOKIE['userSnapshotDuration']) && $_COOKIE['userSnapshotDuration'] == 'Daily')?'selected=""':''?>>Daily</option>
                                 </select>
                             </div>
                         </div>
@@ -158,7 +158,9 @@ $(document).ready(function() {
 
 function refreshUserSnapshot() {
     var userId = $('#userId').val();
-    var duration = $('#duration').val();
+    var duration = $('#snapshotDuration').val();
+    setCookie('userSnapshotUserId', userId, 30);
+    setCookie('userSnapshotDuration', duration, 30);
 
     $.ajax({
         url: BASE_ADMIN+'UserSnapshot?ajax=true',

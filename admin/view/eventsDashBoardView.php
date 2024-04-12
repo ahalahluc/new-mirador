@@ -55,7 +55,7 @@
                             $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                             foreach ($organizationList as $key=>$value) {
                                 $selected = "";
-                                if ($key == $organizationId) {
+                                if ((empty($_COOKIE['eventsDashboardOrgId']) && $key == $organizationId) || (!empty($_COOKIE['eventsDashboardOrgId']) && $key == $_COOKIE['eventsDashboardOrgId'])) {
                                     $selected = "selected";
                                 }
                                 echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
@@ -73,7 +73,7 @@
                             $dispenserGroupList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id'));
                             foreach ($dispenserGroupList as $key=>$value) {
                                 $selected = "";
-                                if ($key == $dispenserGroupId) {
+                                if ((empty($_COOKIE['eventsDashboardGroupId']) && $key == $dispenserGroupId) || (!empty($_COOKIE['eventsDashboardGroupId']) && $key == $_COOKIE['eventsDashboardGroupId'])) {
                                     $selected = "selected";
                                 }
                                 echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
@@ -108,17 +108,19 @@
                         <h3 class="card-title pl-0">Active Tags With No User Last 7 Days</h3>
                     </div>
                     <div class="card-body chart-body">
-                        <table class='w-100'>
-                            <thead>
-                                <tr class="row py-3" style="background-color: #f2f2f2;">
-                                    <td class="col-5">Name</td>
-                                    <td class="col-4">Organization</td>
-                                    <td class="text-center col-3">Total Events</td>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
+                        <div class="chart">
+                            <table class='w-100'>
+                                <thead>
+                                    <tr class="row py-3 card-body-table-header">
+                                        <td class="col-5">Name</td>
+                                        <td class="col-4">Organization</td>
+                                        <td class="text-center col-3">Total Events</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -170,6 +172,8 @@ $(document).ready(function() {
 function refreshEventsDashboard() {
     var organizationId = $('#organizationId').val();
     var dispenserGroupId = $('#dispenserRoomId').val();
+    setCookie('eventsDashboardOrgId', organizationId, 30);
+    setCookie('eventsDashboardGroupId', dispenserGroupId, 30);
 
     $.ajax({
         url: BASE_ADMIN+'Events?ajax=true',

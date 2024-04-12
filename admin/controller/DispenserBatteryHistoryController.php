@@ -14,14 +14,14 @@ class DispenserBatteryHistoryController extends ReportController {
         $sql .= " CASE WHEN dispenser_history.battery_voltage>dispenser_model.low_battery_threshold THEN '2' WHEN dispenser_history.battery_voltage>dispenser_model.critical_battery_threshold THEN '1' ELSE '0' END as battery_status";
         $sql .= " FROM dispenser_history LEFT JOIN dispenser ON dispenser.id=dispenser_history.dispenser_id";
         $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
-        $sql .= " WHERE dispenser.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " WHERE dispenser.organization_id in (".implode(",", $_SESSION['organizationIdList']).") AND dispenser_history.battery_voltage IS NOT NULL";
         return $sql;
     }
 
     public function getColumnSpecs() {
         return array(
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
-            'batteryVoltage' => array('Label'=>'Battery Level', 'Style'=>TEXTFIELD, 'dbFieldName'=>'battery_voltage', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'colorClass'=>BaseController::$COLORCLASSES),
+            'batteryVoltage' => array('Label'=>'Battery Level (V)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'battery_voltage', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'colorClass'=>BaseController::$COLORCLASSES),
             'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );
     }

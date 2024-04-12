@@ -27,6 +27,7 @@ class DispenserEventHistoryController extends ReportController {
         $sql .= " LEFT JOIN dispenser ON dispenser.id=dispenser_tag_activity.dispenser_id";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0";
+        $sql .= " AND dispenser_tag_activity.organization_id IN (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 

@@ -113,7 +113,7 @@
             </div>
         </section>
 
-        <section class="content mb-4">
+        <section id="adminDashboardFilters" class="content mb-4">
             <div class="container-fluid">
                 <div class="row m-0 report-header rounded-edges">
                     <div class="dashboardFilterSection w-100" style="padding: 9px 7.5px;">
@@ -130,7 +130,11 @@
                                         <?php
                                         $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
                                         foreach ($organizationList as $key=>$value) {
-                                            echo '<option value="'.$key.'">'.$value.'</option>';
+                                            $selected = "";
+                                            if (!empty($_COOKIE['adminDashboardOrganization']) && $key == $_COOKIE['adminDashboardOrganization']) {
+                                                $selected = "selected";
+                                            }
+                                            echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
                                         }
                                         ?>
                                     </select>
@@ -144,7 +148,11 @@
                                         <?php
                                         $userTypeList = $dashboardController->getAllUserType();
                                         foreach ($userTypeList as $userType) {
-                                            echo '<option value="'.$userType->id.'">'.$userType->name.'</option>';
+                                            $selected = "";
+                                            if (!empty($_COOKIE['adminDashboardUserType']) && $userType->id == $_COOKIE['adminDashboardUserType']) {
+                                                $selected = "selected";
+                                            }
+                                            echo '<option value="'.$userType->id.'" '.$selected.'>'.$userType->name.'</option>';
                                         }
                                         ?>
                                     </select>
@@ -154,10 +162,10 @@
                             <div class="d-flex row align-items-baseline m-0 col-12 col-md-auto px-0">
                                 <div class="col-12 col-md-auto px-0">
                                     <select id="dashboardDuration" name="dashboardDuration" onchange="dashboardRefreshCharts()" class="col-12 col-sm-3" placeholdername="Duration">
-                                        <option value="Monthly" selected="">Monthly</option>
-                                        <option value="BiWeekly">Two Weeks</option>
-                                        <option value="Weekly">Weekly</option>
-                                        <option value="Daily">Daily</option>
+                                        <option value="Monthly" <?=(empty($_COOKIE['adminDashboardDateRange']) || (!empty($_COOKIE['adminDashboardDateRange']) && $_COOKIE['adminDashboardDateRange'] == 'Monthly'))?'selected=""':''?>>Monthly</option>
+                                        <option value="BiWeekly" <?=(!empty($_COOKIE['adminDashboardDateRange']) && $_COOKIE['adminDashboardDateRange'] == 'BiWeekly')?'selected=""':''?>>Two Weeks</option>
+                                        <option value="Weekly" <?=(!empty($_COOKIE['adminDashboardDateRange']) && $_COOKIE['adminDashboardDateRange'] == 'Weekly')?'selected=""':''?>>Weekly</option>
+                                        <option value="Daily" <?=(!empty($_COOKIE['adminDashboardDateRange']) && $_COOKIE['adminDashboardDateRange'] == 'Daily')?'selected=""':''?>>Daily</option>
                                     </select>
                                 </div>
                             </div>

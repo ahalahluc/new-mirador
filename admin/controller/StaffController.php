@@ -43,6 +43,11 @@ class StaffController extends BaseController {
             $response['missedOpportunitiesBreakupByDepartment'] = $missedOpportunitiesBreakupByDepartment;
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
+            $deptOrgId = $organizationId;
+            if (!empty($_COOKIE['staffDashboardOrgId'])) {
+                $deptOrgId = $_COOKIE['staffDashboardOrgId'];
+            }
+            $departmentList = RenderUtil::getOptionData(BaseController::$DEPARMENTSQL." AND organization_id=".$deptOrgId);
             include VIEW.'staffDashBoardView.php';
         }
     }

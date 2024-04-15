@@ -368,11 +368,11 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
         showPercentageSign = false;
     }
     var chartElement = document.getElementById(chartId);
-    var color = ['#25B9C0', '#0A286A'];
+    var color = ['#25B9C0', '#0A286A', '#701851', '#FAB217', '#0063e1', '#F6691C'];
     var gridColor = '#F2F2F2';
     var fontColor = '#404040';
     if(activeTheme == "dark"){
-        color = ['#25B9C0', '#F6691C'];
+        color = ['#25B9C0', '#F6691C', '#0063e1', '#FAB217', '#701851', '#E9F8F9'];
         gridColor = '#374557';
         fontColor = '#FFFFFF';
     }

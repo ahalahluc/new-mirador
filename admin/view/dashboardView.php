@@ -33,6 +33,6 @@
         dashboardRefreshCharts();
     }
     if ($('#saffDashboardFilters').length) {
-        staffUserDashboardRefreshCharts('<?=$user->id;?>');
+        staffUserDashboardRefreshCharts('<?=$user->id;?>', '<?=$user->userTypeId;?>');
     }
     </script>

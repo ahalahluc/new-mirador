@@ -47,7 +47,15 @@ class AuthenticationController extends BaseController {
                         $_SESSION['organizations'] = $organizations;
                         $_SESSION['organizationId'] = $organizations[0]->id;
                         $_SESSION['departmentId'] = null;
-                        $_SESSION['organizationIdList'] = $user->getOrganizationIdLists($organizations[0]->id);
+                        if (!empty($_SESSION['roleId']) && $_SESSION['roleId'] == 6) {
+                            $userOrganizationList = array();
+                            foreach ($organizations as $organization) {
+                                $userOrganizationList[] = $organization->id;
+                            }
+                            $_SESSION['organizationIdList'] = $userOrganizationList;
+                        } else {
+                            $_SESSION['organizationIdList'] = $user->getOrganizationIdLists($organizations[0]->id);
+                        }
                         if (!empty($_SESSION['roleId'])) {
                             $_SESSION['userRoleId'] = $_SESSION['roleId'];
                         }

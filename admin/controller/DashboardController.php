@@ -316,7 +316,7 @@ class DashboardController extends BaseController {
             }
             $response['missedOpportunitiesByUser'] = $missedOpportunitiesByUserHtml;
         } else if ($dashboardType == 'staffUser') {
-            $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList);
+            $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList, $params['typeId']);
             $response['complianceTrend'] = $complianceTrendData;
 
             $dateRange = $userSnapshotHelper->getStartEndDate($duration);

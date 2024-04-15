@@ -167,7 +167,7 @@ class BaseHelper {
         return $response;
     }
 
-    public function getUserVSOrganizationComplianceTrendData($functionName, $duration, $organizationIdsList=array(), $userIdsList=array()) {
+    public function getUserVSOrganizationComplianceTrendData($functionName, $duration, $organizationIdsList=array(), $userIdsList=array(), $userTypeId=null) {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
@@ -200,6 +200,27 @@ class BaseHelper {
             }
             if (empty($response['date'])) {
                 $response['date'] = $responseData['date'];
+            }
+        }
+
+        if (!empty($userTypeId)) {
+            $userId = $userIdsList[0];
+            $userListIds = User::getUserIdsByType($userTypeId);
+            unset($userListIds[array_search($userId, $userListIds)]);
+            $typeData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userListIds);
+            if (!empty($typeData)) {
+                $responseData = array();
+                foreach ($typeData as $row) {
+                    $responseData['date'][] = $row->activityDate;
+                    $responseData['compliance'][] = $row->compliance;
+                }
+                $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+                if (!empty($responseData['compliance'])) {
+                    $response['compliance']['Type'] = $responseData['compliance'];
+                }
+                if (empty($response['date'])) {
+                    $response['date'] = $responseData['date'];
+                }
             }
         }
         return $response;

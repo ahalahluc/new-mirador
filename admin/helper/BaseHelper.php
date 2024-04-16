@@ -208,6 +208,7 @@ class BaseHelper {
             $userListIds = User::getUserIdsByType($userTypeId);
             unset($userListIds[array_search($userId, $userListIds)]);
             $typeData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userListIds);
+            $userType = UserType::get($userTypeId);
             if (!empty($typeData)) {
                 $responseData = array();
                 foreach ($typeData as $row) {
@@ -216,7 +217,7 @@ class BaseHelper {
                 }
                 $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
                 if (!empty($responseData['compliance'])) {
-                    $response['compliance']['Type'] = $responseData['compliance'];
+                    $response['compliance'][$userType->name] = $responseData['compliance'];
                 }
                 if (empty($response['date'])) {
                     $response['date'] = $responseData['date'];

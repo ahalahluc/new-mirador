@@ -37,7 +37,7 @@ class UserSnapshotController extends BaseController {
 
         if ($ajax) {
             $functionName = 'get'.$duration.'Agreegates';
-            $response['complianceTrendData'] = $userSnapshotHelper->getComplianceTrendData($functionName, $duration, array(), $userIdsList);
+            $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], $userIdsList);
             $response['dispenseEventsByDepartment'] = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
             $response['missedOpportunitiesByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
 

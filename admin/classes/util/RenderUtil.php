@@ -709,12 +709,12 @@ class RenderUtil {
                 if (!empty($spec['visibleInList']) && $spec['visibleInList']) {
                     if ($editPermission && $dbcolumn == "id" && isset($topOptions['bulkAction']) && $topOptions['bulkAction']) {
                         $nestedData[$dbcolumn] = '<input type="checkbox" name="listIds[]" id="listIds'.$cnt.'" value="'.$recordId.'" onclick="showBulkAction()" />';
-                    } else if ($dbcolumn == 'battery_voltage' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0 && !empty($spec['colorClass'])) {
-                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].'">'.$row[$dbcolumn].'</span>';
-                    } else if ($dbcolumn == 'sanitization_counter' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0) {
-                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].'">'.$row[$dbcolumn].'</span>';
                     } else if ($dbcolumn == 'last_api_call_received' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0) {
                         $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['last_api_call_status']].'" style="white-space: nowrap;">'.$row[$dbcolumn].'</span>';
+                    } else if ($dbcolumn == 'battery_status' && isset($row[$dbcolumn])) {
+                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                    } else if ($dbcolumn == 'liquid_status' && isset($row[$dbcolumn])) {
+                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
                     } else {
                         $columnValue = '';
                         if (isset($row[$dbcolumn])) {

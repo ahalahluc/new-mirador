@@ -481,7 +481,9 @@ function bulkUpdate(formId, updateAction) {
         'sendBulkEmail':'Email Send Successfully.',
         'unassignTag':'Tag(s) Unassigned Successfully.',
         'updateDispenserModel':'Records Updated Successfully.',
-        'updateHallway':'Records Updated Successfully.'
+        'updateHallway':'Records Updated Successfully.',
+        'updateUserRole':'Records Updated Successfully.',
+        'updateUserType':'Records Updated Successfully.'
     };
     var formData = new FormData($("#"+formId)[0]);
 

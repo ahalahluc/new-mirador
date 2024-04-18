@@ -372,6 +372,7 @@ class User extends BaseModel {
             $sql .= "where id=".$this->id."\n";
             $conn = DbUtil::connect();
             $res = DbUtil::insertRecord($conn, $sql);
+            mysqli_close($conn);
         } else {
             throw new Exception("Invalid user data for change of password!!");
         }
@@ -869,6 +870,30 @@ class User extends BaseModel {
             $userEmailList[$rec['email']] = $rec['name'];
         }
         return $userEmailList;
+    }
+
+    public static function updateUserRole($listIds, $roleId) {
+        $response = true;
+        $conn = DbUtil::connect();
+        $sql = "UPDATE user_role SET role_id=".$roleId." WHERE user_organization_department_id in (SELECT id FROM user_organization_department WHERE user_id in (".$listIds."))";
+        $res = DbUtil::insertRecord($conn, $sql);
+        if ($res !== true) {
+            $response = false;
+        }
+        mysqli_close($conn);
+        return $response;
+    }
+
+    public static function updateUserType($listIds, $typeId) {
+        $response = true;
+        $conn = DbUtil::connect();
+        $sql = "UPDATE user SET user_type_id=".$typeId." WHERE id in (".$listIds.")";
+        $res = DbUtil::insertRecord($conn, $sql);
+        if ($res !== true) {
+            $response = false;
+        }
+        mysqli_close($conn);
+        return $response;
     }
 }
 ?>

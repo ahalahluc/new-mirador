@@ -764,15 +764,6 @@ function showPassword(inputId, spanId) {
     }
 }
 
-function applyAdditionalFilter(filterArr) {
-    if ($('#additionalFilter').text() == filterArr['title']) {
-        $('#additionalFilter').text(filterArr['changeTitle']);
-    } else {
-        $('#additionalFilter').text(filterArr['title']);
-    }
-    filterData('filter');
-}
-
 function dashboardRedirect(url) {
     let organizationId = $('#dashboardOrganizationFilter').val();
     let userTypeId = $('#dashboardUserRoleFilter').val();

@@ -447,6 +447,20 @@ body:not(.layout-fixed) .main-sidebar {
     display: block;
 }
 
+.fa-arrow-up-short-wide {
+    background: url('../images/arrow-up-short-wide-solid.svg') no-repeat center;
+}
+
+.fa-arrow-down-short-wide {
+    background: url('../images/arrow-down-short-wide-solid.svg') no-repeat center;
+}
+
+.fa-arrow-up-short-wide, .fa-arrow-down-short-wide {
+    display: block;
+    width: 30px;
+    height: 100%;
+}
+
 @media screen and (min-width: 577px) {
     .sidebarMenu {
         display: none;
@@ -569,6 +583,10 @@ body:not(.layout-fixed) .main-sidebar {
 
     .dashboardFilterSection .select2-container--default {
         width: 100% !important;
+    }
+
+    .fa-arrow-up-short-wide, .fa-arrow-down-short-wide {
+        width: 3vw;
     }
 }
 

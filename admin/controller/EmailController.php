@@ -48,10 +48,66 @@ class EmailController extends BaseController {
     }
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
-        $topOptions = $this->getTopOptions();
+        $emailNotificationSubject = array('OfflineAlerts'=>"'Mirador Alert – Dispenser Offline'",
+                                        'LiquidAlerts'=>"'Mirador Alert – Low Liquid Level', 'Mirador Alert – Critical Liquid Level'",
+                                        'BatteryAlerts'=>"'Mirador Alert – Low Battery Level', 'Mirador Alert – Critical Battery Level'",
+                                        'TagAlerts'=>"'Mirador Alert – Tag Expiration Weekly Digest', 'Mirador Alert – Disabled Tags Weekly Digest'");
         $sql = $this->getSqlForTable($type);
-        $dbcolumns = $this->getDbFields();
-        include VIEW.'emailNotificationView.php';
+        if ($ajax) {
+            if (isset($params['notificationType'])) {
+                $conn = DbUtil::connect();
+
+                if (!empty($params['notificationType'])) {
+                    $sql .= " AND subject in (".$emailNotificationSubject[$params['notificationType']].")";
+                }
+                if (!empty($params['notificationShort'])) {
+                    $sql .= " ORDER BY sent_date ".$params['notificationShort'];
+                }
+                $notificationHtml = "";
+                $notificationRes = DbUtil::getSelectResult($conn, $sql);
+                $dateArr = array();
+
+                while ($notificationRec = $notificationRes->fetch_assoc()) {
+                    if (!in_array($notificationRec['date'], $dateArr)) {
+                        $notificationHtml .= '<div class="time-label">';
+                        $notificationHtml .= '<span class="bg-color">'.$notificationRec['date'].'</span>';
+                        $notificationHtml .= '</div>';
+                    }
+                    array_push($dateArr, $notificationRec['date']);
+                    $notificationHtml .= '<div>';
+                    if ($_SESSION['roleId'] > 3) {
+                        $notificationHtml .= '<span id="notificationRead'.$notificationRec['id'].'" class="d-none">'.$notificationRec['is_read'].'</span>';
+                    }
+                    $notificationHtml .= '<i class="fas fa-envelope bg-color"></i>';
+                    $notificationHtml .= '<div class="timeline-item">';
+                    $notificationHtml .= '<span class="time"><i class="fas fa-clock"></i>&nbsp;'.date("H:i", strtotime($notificationRec['time'])).'</span>';
+                    $notificationHtml .= '<h3 class="timeline-header"><span class="color-blue">'.$notificationRec['subject'].'</span></h3>';
+                    $notificationHtml .= '<div class="timeline-body">';
+                    if (strlen($notificationRec['message']) > 150) {
+                        $notificationHtml .= '<span id="dots'.$notificationRec['id'].'">'.$notificationRec['subject'].'</span>';
+                        $notificationHtml .= '<span id="showCompleteMessage'.$notificationRec['id'].'" style="display: none;">'.$notificationRec['message'].'</span>';
+                        $notificationHtml .= '</div>';
+                        $notificationHtml .= '<div class="timeline-footer">';
+                        $notificationHtml .= '<a id="readMoreBtn'.$notificationRec['id'].'" class="btn btn-dark" onclick="showMessage('.$notificationRec['id'].')">Read</a>';
+                        $notificationHtml .= '<a id="readLessBtn'.$notificationRec['id'].'" class="btn btn-dark" onclick="showMessage('.$notificationRec['id'].')" style="display: none;">Hide</a>';
+                        $notificationHtml .= '</div>';
+                    } else { $notificationHtml .= $notificationRec['message']."</div>"; }
+                    $notificationHtml .= '</div>';
+                    $notificationHtml .= '</div>';
+                }
+
+                $response['notifications'] = $notificationHtml;
+            } else if (isset($params['readAll'])) {
+                $response = Email::updateReadAllNotification($_SESSION['organizationIdList']);
+            } else if (isset($params['unreadNotification'])) {
+                $response = $this->getUnreadNotificationNumber();
+            }
+            echo json_encode(array('success'=>1, 'data'=>$response));
+        } else {
+            $topOptions = $this->getTopOptions();
+            $dbcolumns = $this->getDbFields();
+            include VIEW.'emailNotificationView.php';
+        }
     }
 
     public static function getUnreadNotificationNumber() {

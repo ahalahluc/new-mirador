@@ -29,7 +29,7 @@
                             </select>
                         </div>
                         <?php if ($_SESSION['roleId'] > 3) {
-                            echo '<button value="Read All" id="readAllNotification" name="readAllNotification" class="btn btn-dark" type="button" onclick="readAllMails()">Read All</button>';
+                            echo '<button value="Mark all as read" id="readAllNotification" name="readAllNotification" class="btn btn-dark" type="button" onclick="readAllMails()">Mark all as read</button>';
                         } ?>
                     </div>
                 </div>

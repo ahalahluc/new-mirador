@@ -1,2 +1,2 @@
-ALTER TABLE `prod_mirador_insights_new`.`organization` DROP COLUMN `code`,
+ALTER TABLE `organization` DROP COLUMN `code`,
 DROP INDEX `UK_organization-code`;

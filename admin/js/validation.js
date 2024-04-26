@@ -220,7 +220,7 @@ function validateForm(formId) {
                     error = true;
                 } else if (this.id == 'macAddress' && !validateDeviceId(inputVal)) {
                     inputId.addClass("is-invalid");
-                    errorMessage += "<br>Device ID must include Alphanumeric & : only";
+                    errorMessage += "<br>Device ID must include Alphanumeric (A-F, 0-9) & : only";
                     error = true;
                 } else if (this.id in alphaNumericFields && !validateAlphaNumeric(inputVal)) {
                     inputId.addClass("is-invalid");

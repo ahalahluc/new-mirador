@@ -71,6 +71,11 @@ class RenderUtil {
                 $disabled='disabled';
             }
 
+            $maxlength = '';
+            if (!empty($column['maxlength'])) {
+                $maxlength = ' maxlength="'.$column['maxlength'].'" ';
+            }
+
             $tag = '<label>'.self::getColumnName($column).$prefix.'</label>';
             switch($column['Style']) {
                 case NONE:
@@ -88,7 +93,7 @@ class RenderUtil {
                     break;
 
                 case TEXTFIELD:
-                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(isset($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.'/>';
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(isset($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.' '.$maxlength.'/>';
                     break;
 
                 case PASSWORD:

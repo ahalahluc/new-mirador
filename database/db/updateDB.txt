@@ -1,19 +1,2 @@
-ALTER TABLE `asynchronous_download` CHANGE COLUMN `table_name` `entity_name` VARCHAR(64) NOT NULL ;
-
-ALTER TABLE `user` CHANGE COLUMN `email` `email` VARCHAR(64) NULL DEFAULT NULL;
-ALTER TABLE `user` DROP INDEX `UK_user-email`;
-
-ALTER TABLE `user` 
-ADD COLUMN `offline_dispenser_notification` TINYINT NULL DEFAULT 0 AFTER `last_login`,
-ADD COLUMN `liquid_battery_notification` TINYINT NULL DEFAULT 0 AFTER `offline_dispenser_notification`,
-ADD COLUMN `tag_expiry_notification` TINYINT NULL DEFAULT 0 AFTER `liquid_battery_notification`;
-
-ALTER TABLE `organization` ADD COLUMN `organization_administrator_id` BIGINT NULL DEFAULT 0 AFTER `email`;
-
-UPDATE mirador_insights.tag set is_active=2 where id>0 and DATE_ADD(activation_date, INTERVAL lifespan WEEK)<DATE(now());
-ALTER TABLE `tag` CHANGE COLUMN `is_active` `is_active` TINYINT NULL DEFAULT '1' COMMENT '0 = Inactive, 1 = Active, 2 = Expired';
-
-ALTER TABLE `tag_history` ADD COLUMN `is_dispenser_hallway` TINYINT NULL DEFAULT 0 AFTER `is_compliant`;
-
-ALTER TABLE `user` ADD COLUMN `description` VARCHAR(256) NULL AFTER `last_name`;
-update user set description=external_id where id>0;
+ALTER TABLE `prod_mirador_insights_new`.`organization` DROP COLUMN `code`,
+DROP INDEX `UK_organization-code`;

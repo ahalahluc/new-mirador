@@ -811,11 +811,12 @@ $(document).click(function(e) {
 });
 
 $("#pdfPrint").on('click', function () {
+    let fileName = 'Mirador Health '+$(this).attr('fileName')+'.pdf';
     html2canvas($(".content-wrapper")[0]).then((canvas) => {
         let imgData = canvas.toDataURL('image/png');
         let doc = new jsPDF('l', 'mm', 'a4');
         doc.addImage(imgData, 'PNG', 0, 0, 297, 190);
-        doc.save('Mirador Health Dashboard.pdf');
+        doc.save(fileName);
     });
 });
 

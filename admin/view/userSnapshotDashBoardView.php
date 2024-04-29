@@ -23,6 +23,10 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row report-header m-0 mb-3 rounded-edges p-3">
+                    <div class="float-left col-12 col-md-4 p-0">
+                        <a class="btn" id="pdfPrint">PDF</a>
+                        <a class="btn" id="printbutton">Print</a>
+                    </div>
                     <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto">
                         <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
                             <div class="col-11 col-md-auto px-0">

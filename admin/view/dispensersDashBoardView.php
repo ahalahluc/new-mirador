@@ -60,7 +60,7 @@
             <div class="container-fluid p-0">
                 <div class="row mb-3 mx-0 report-header rounded-edges" style="padding: .75rem 1.25rem;">
                     <div class="float-left col-12 col-sm-4 p-0">
-                        <a class="btn" id="pdfPrint">PDF</a>
+                        <a class="btn" id="pdfPrint" fileName="Dispensers">PDF</a>
                         <a class="btn" id="printbutton">Print</a>
                     </div>
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">

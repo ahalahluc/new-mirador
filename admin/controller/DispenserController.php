@@ -194,6 +194,7 @@ class DispenserController extends BulkActionController {
             $object = new $className();
             $entity = $object->get($id);
             $groupOldValue = $entity->dispenserGroupId;
+            $modelOldValue = $entity->dispenserModelId;
             $oldValue = $entity->toJSON($entity);
             foreach ($params as $attribute=>$value) {
                 if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -206,6 +207,13 @@ class DispenserController extends BulkActionController {
             $entity = $this->updateEntityDates($entity);
             if ($id >= 1) {
                 $method = 'PUT';
+            }
+            $newDispenserModel = DispenserModel::get($entity->dispenserModelId);
+            if ($method == 'PUT' && $modelOldValue != $entity->dispenserModelId) {
+                $oldDispenserModel = DispenserModel::get($modelOldValue);
+                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount - ($oldDispenserModel->maxDipenseCount - $entity->sanitizationCounter);
+            } else if ($method == 'POST') {
+                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount;
             }
             $res = $entity->save();
             $response = new Response;

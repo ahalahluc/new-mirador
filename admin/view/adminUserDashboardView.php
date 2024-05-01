@@ -118,7 +118,7 @@
                 <div class="row m-0 report-header rounded-edges">
                     <div class="dashboardFilterSection w-100" style="padding: 9px 7.5px;">
                         <div class="float-left col-12 col-lg-4">
-                            <a class="btn" id="pdfPrint" fileName="Dashboard">PDF</a>
+                            <a class="btn" id="pdfPrint" fileName="Dashboard" pageheight="190">PDF</a>
                             <a class="btn" id="printbutton">Print</a>
                         </div>
 

@@ -47,7 +47,7 @@
 
         <div class="row report-header m-0 mb-3 rounded-edges p-3">
             <div class="float-left col-12 col-md-4 p-0">
-                <a class="btn" id="pdfPrint" fileName="Compliance">PDF</a>
+                <a class="btn" id="pdfPrint" fileName="Compliance" pageheight="190">PDF</a>
                 <a class="btn" id="printbutton">Print</a>
             </div>
             <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto">

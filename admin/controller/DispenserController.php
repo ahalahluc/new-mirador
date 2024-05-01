@@ -289,7 +289,17 @@ class DispenserController extends BulkActionController {
     }
 
     protected function updateDispenserModel($listValues, $conditionalField, $updateFields) {
-        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+        $dispenserModel = $updateFields['update_dispenser_model'];
+        $newDispenserModel = DispenserModel::get($dispenserModel);
+        $idsList = explode(',', $listValues);
+        foreach ($idsList as $dispenerId) {
+            $dispenser = Dispenser::get($dispenerId);
+            $oldDispenserModel = DispenserModel::get($dispenser->dispenserModelId);
+            $dispenser->sanitizationCounter = $newDispenserModel->maxDipenseCount - ($oldDispenserModel->maxDipenseCount - $dispenser->sanitizationCounter);
+            $dispenser->dispenserModelId = $dispenserModel;
+            $dispenser->save();
+        }
+        return true;
     }
 
     private function handleBulkUpload($params, $files) {

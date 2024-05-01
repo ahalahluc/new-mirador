@@ -880,7 +880,12 @@ $("#pdfPrint").on('click', function () {
     html2canvas($(".content-wrapper")[0]).then((canvas) => {
         let imgData = canvas.toDataURL('image/png');
         let doc = new jsPDF('l', 'mm', 'a4');
-        doc.addImage(imgData, 'PNG', 0, 0, 297, 190);
+        let width = doc.internal.pageSize.width;
+        let height = doc.internal.pageSize.height;
+        if ($(this).attr('pageheight')) {
+            height = $(this).attr('pageheight');
+        }
+        doc.addImage(imgData, 'PNG', 0, 0, width, height);
         doc.save(fileName);
     });
 });

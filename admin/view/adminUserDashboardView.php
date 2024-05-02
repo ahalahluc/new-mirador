@@ -176,7 +176,6 @@
         </section>
 
         <div class="row content m-0">
-            <?php $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList']); ?>
             <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
@@ -193,7 +192,6 @@
                 </div>
             </div>
 
-            <?php $dispenseEventsByEntryExitChart = $dashboardController->getComplianceByEntryExitData('getMonthlyComplianceByEntryExit', 'Monthly', $_SESSION['organizationIdList']); ?>
             <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
@@ -210,7 +208,6 @@
                 </div>
             </div>
 
-            <?php $missedOpportunitiesByUser = $dashboardController->getMissedOpportunitiesByUser('Monthly', $_SESSION['organizationIdList']); ?>
             <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
@@ -245,7 +242,6 @@
                 </div>
             </div>
 
-            <?php $dispenseEventsByType = $dashboardController->getDispenseEventsByType('getMonthlyDispenseEventsByType', 'Monthly', $_SESSION['organizationIdList']); ?>
             <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">

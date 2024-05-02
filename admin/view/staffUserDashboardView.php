@@ -50,13 +50,34 @@
                             <a class="btn" id="pdfPrint">PDF</a>
                             <a class="btn" id="printbutton">Print</a>
                         </div>
-                        <div class="float-right h-100 d-flex float-right h-100 d-flex p-0" style="max-width: 250px;">
-                            <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>')" placeholdername="Duration">
-                                <option value="Monthly" <?=(empty($_COOKIE['staffDashboardDateRange']) || (!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Monthly'))?'selected=""':''?>>Monthly</option>
-                                <option value="BiWeekly" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'BiWeekly')?'selected=""':''?>>Two Weeks</option>
-                                <option value="Weekly" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Weekly')?'selected=""':''?>>Weekly</option>
-                                <option value="Daily" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Daily')?'selected=""':''?>>Daily</option>
-                            </select>
+                        <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto justify-content-md-end">
+                            <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
+                                <div class="col-11 col-md-auto px-0">
+                                    <select id="staffDashboardOrganization" name="staffDashboardOrganization" class="searchableSelectClass col-12 col-sm-5" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>', '<?=$user->userTypeId;?>')" placeholdername="Organization">
+                                        <option></option>
+                                        <?php
+                                        $organizationList = RenderUtil::getOptionData(BaseController::$ORGANIZATIONSQL." and id in (".implode(",", $_SESSION['organizationIdList']).")");
+                                        foreach ($organizationList as $key=>$value) {
+                                            $selected = "";
+                                            if (!empty($_COOKIE['staffDashboardOrganization']) && $key == $_COOKIE['staffDashboardOrganization']) {
+                                                $selected = "selected";
+                                            }
+                                            echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="d-flex row align-items-baseline m-0 col-12 col-sm-6 col-md-auto px-0">
+                                <div class="col-11 col-md-auto px-0">
+                                    <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>', '<?=$user->userTypeId;?>')" placeholdername="Duration">
+                                        <option value="Monthly" <?=(empty($_COOKIE['staffDashboardDateRange']) || (!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Monthly'))?'selected=""':''?>>Monthly</option>
+                                        <option value="BiWeekly" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'BiWeekly')?'selected=""':''?>>Two Weeks</option>
+                                        <option value="Weekly" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Weekly')?'selected=""':''?>>Weekly</option>
+                                        <option value="Daily" <?=(!empty($_COOKIE['staffDashboardDateRange']) && $_COOKIE['staffDashboardDateRange'] == 'Daily')?'selected=""':''?>>Daily</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -85,7 +106,6 @@
         </section>
 
         <div class="row content m-0">
-            <?php $complianceTrendData = $baseHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', 'Monthly', $_SESSION['organizationIdList'], array($user->id)); ?>
             <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
@@ -102,7 +122,6 @@
                 </div>
             </div>
 
-            <?php $missedOpportunitiesVSSanitizationChart = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData('Monthly', array($user->id)); ?>
             <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
@@ -119,11 +138,6 @@
                 </div>
             </div>
 
-            <?php
-            $userSnapshotHelper = new UserSnapshotHelper();
-            $dateRange = $userSnapshotHelper->getStartEndDate('Monthly');
-            $dispenseEventsByDepartment = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, array($user->id));
-            ?>
             <div id="dispenseEventsByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
@@ -140,7 +154,6 @@
                 </div>
             </div>
 
-            <?php $missedOpportunitiesByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, array($user->id)); ?>
             <div id="missedOpportunitiesByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">

@@ -2,6 +2,7 @@
 require_once (DB_MODEL.'DispenserTagActivity.php');
 require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'User.php');
+require_once (DB_MODEL.'UserType.php');
 require_once (HELPER.'UserSnapshotHelper.php');
 require_once (ADMIN_UTIL.'RenderUtil.php');
 
@@ -36,8 +37,9 @@ class UserSnapshotController extends BaseController {
         $response['lastDispenseEvent'] = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), $userIdsList);
 
         if ($ajax) {
+            $userData = User::get($userId);
             $functionName = 'get'.$duration.'Agreegates';
-            $response['complianceTrendData'] = $userSnapshotHelper->getComplianceTrendData($functionName, $duration, array(), $userIdsList);
+            $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], $userIdsList, $userData->userTypeId);
             $response['dispenseEventsByDepartment'] = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
             $response['missedOpportunitiesByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
 

@@ -613,14 +613,16 @@ function dashboardRefreshCharts() {
     });
 }
 
-function staffUserDashboardRefreshCharts(userId) {
+function staffUserDashboardRefreshCharts(userId, userTypeId) {
     let userIdsList = [userId];
+    let organizationId = $('#staffDashboardOrganization').val();
+    setCookie('staffDashboardOrganization', organizationId, 30);
     let dateRange = $('#staffDashboardDuration').val();
     setCookie('staffDashboardDateRange', dateRange, 30);
 
     $.ajax({
         url: BASE_ADMIN+'Dashboard',
-        data: {"type":"staffUser", "userIdsList":userIdsList, "duration":dateRange},
+        data: {"type":"staffUser", "organizationId":organizationId, "typeId":userTypeId, "userIdsList":userIdsList, "duration":dateRange},
         type: 'post',
         success: function(response) {
             var jsonResponse = JSON.parse(response);
@@ -866,7 +868,7 @@ $(document).ready(function() {
         setDispenserGroup('organization_id', 'dispenser_group_id');
     }
 
-    var selectWidth = {'entriesPerPage':'25%', 'organizationUser':'26rem', 'staffDashboardDuration':'26rem'};
+    var selectWidth = {'entriesPerPage':'25%', 'organizationUser':'26rem', 'staffDashboardDuration':'12rem'};
     var allDropdowns = $(".searchableSelectClass");
     var searchableSelectDropDowns = [];
     allDropdowns.each(function(){

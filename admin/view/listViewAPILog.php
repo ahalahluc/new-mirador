@@ -188,7 +188,12 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "serverSide": true,
             "scrollX": true,
             "order": [[ sortIndex, sortOrder ]],
-            "ajax": ajaxUrl,
+            "ajax": {
+                "url": ajaxUrl,
+                error: function() {
+                    redirectPage(BASE_ADMIN);
+                }
+            },
             "columns": <?=$columnStr?>,
             "pageLength": pageLength,
             "language": {
@@ -325,7 +330,12 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "serverSide": true,
             "scrollX": true,
             "order": [[ sortIndex, sortOrder ]],
-            "ajax": baseUrl,
+            "ajax": {
+                "url": baseUrl,
+                error: function() {
+                    redirectPage(BASE_ADMIN);
+                }
+            },
             "columns": <?=$columnStr?>,
             "pageLength": pageLength,
             "language": {

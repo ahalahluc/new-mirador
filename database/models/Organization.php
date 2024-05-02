@@ -6,7 +6,7 @@ include_once DB_MODEL.'Department.php';
 class Organization extends BaseModel {
 
     public static $tableName = 'organization';
-    public static $fieldMap = array('id'=>'id', 'code'=>'code', 'name'=>'name', 'description'=>'description', 'url'=>'url',
+    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'url'=>'url',
         'organizationAdministratorId'=>'organization_administrator_id', 'phone'=>'phone',
         'address'=>'address', 'city'=>'city', 'state'=>'state', 'zipcode'=>'zipcode', 'logoImage'=>'logo_image', 'parentId'=>'parent_id',
         'organizationTypeId'=>'organization_type_id', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'configuration'=>'configuration',
@@ -18,10 +18,6 @@ class Organization extends BaseModel {
     *@var $id
     **/
     var $id;
-    /**
-    *@var $code
-    **/
-    var $code;
     /**
     *@var $name
     **/
@@ -135,7 +131,6 @@ class Organization extends BaseModel {
     public static function get($id, $values=null, $full=false) {
         if ($values && is_array($values)) {
             if (isset($values['id'])
-                && isset($values['code'])
                 && isset($values['name'])
                 && isset($values['createdAt'])
             ) {
@@ -149,7 +144,7 @@ class Organization extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url,";
+            $sql = "SELECT organization.id, organization.name, organization.description, organization.url,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
             $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
@@ -181,7 +176,7 @@ class Organization extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url,";
+            $sql = "SELECT organization.id, organization.name, organization.description, organization.url,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
             $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
@@ -212,13 +207,13 @@ class Organization extends BaseModel {
 
     public static function getOrganizationIdLists($organizationId, $orgIdArr=array(), $includeDetails=false) {
         $conn = DbUtil::connect();
-        $orgIdListQry = "select id, code, parent_id from `organization` where parent_id=".$organizationId." and is_active=1 and is_deleted=0";
+        $orgIdListQry = "select id, name, parent_id from `organization` where parent_id=".$organizationId." and is_active=1 and is_deleted=0";
 
         if ($orgIdListRes = $conn->query($orgIdListQry)) {
             if ($orgIdListRes->num_rows > 0) {
                 while ($orgIdListRec = $orgIdListRes->fetch_assoc()) {
                     if ($includeDetails) {
-                        $orgIdArr[] = (object) array('id'=>$orgIdListRec['id'], 'code'=>$orgIdListRec['code'], 'parent_id'=>$orgIdListRec['parent_id']);
+                        $orgIdArr[] = (object) array('id'=>$orgIdListRec['id'], 'name'=>$orgIdListRec['name'], 'parent_id'=>$orgIdListRec['parent_id']);
                     } else {
                         $orgIdArr[] = $orgIdListRec['id'];
                     }

@@ -5,7 +5,7 @@ require_once (DB_MODEL.'User.php');
 
 class OrganizationController extends BaseController {
 
-    public $searchFields = "`organization`.`name`, `organization`.`code`, `organization`.`city`, `organization`.`state`";
+    public $searchFields = "`organization`.`name`, `organization`.`city`, `organization`.`state`";
     protected static $USERSQL = 'SELECT u.`id` AS value, CONCAT(u.`first_name`, " ", u.`last_name`, " (", u.email, ")") AS name FROM user u LEFT JOIN user_organization_department uod ON u.id=uod.user_id LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id WHERE u.is_active=1 AND u.is_deleted=0 AND u.email IS NOT NULL AND ur.role_id=4 AND uod.organization_id=##VALUES##';
 
     public function getModel() {
@@ -13,11 +13,11 @@ class OrganizationController extends BaseController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT organization.id, organization.code, organization.name, organization.description, organization.url,";
+        $sql = "SELECT organization.id, organization.name, organization.description, organization.url,";
         $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
         $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
         $sql .= " po.name AS parent_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
-        $sql .= " (CASE WHEN (organization.parent_id IS NOT NULL) THEN (SELECT o3.code FROM organization o2 JOIN organization o3 ON o3.id=o2.parent_id WHERE o2.id=organization.parent_id) ELSE NULL END) AS grand_parent_id,";
+        $sql .= " (CASE WHEN (organization.parent_id IS NOT NULL) THEN (SELECT o3.name FROM organization o2 JOIN organization o3 ON o3.id=o2.parent_id WHERE o2.id=organization.parent_id) ELSE NULL END) AS grand_parent_id,";
         $sql .= " ot.name AS organization_type_id, CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
         $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) AS created_by,  organization.created_at,";
@@ -36,21 +36,20 @@ class OrganizationController extends BaseController {
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'name' => array('Label'=>'Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'id')),
-            'code' => array('Label'=>'Code', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'code', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'url' => array('Label'=>'Url', 'Style'=>TEXTFIELD, 'dbFieldName'=>'url', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationAdministratorId' => array('Label'=>'Primary Organization Administrator', 'sql'=>OrganizationController::$USERSQL, 'Style'=>OPTIONS, 'dbFieldName'=>'organization_administrator_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'phone' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'phone', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'phone' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'phone', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'maxlength'=>10),
             'organizationTypeId' => array('Label'=>'Organization Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$ORGANIZATIONTYPESQL, 'Required'=>REQUIRED, 'dbFieldName'=>'organization_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'parentId' => array('Label'=>'Parent Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'parent_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'grandParentId' => array('Label'=>'Grandparent Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'grand_parent_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'address' => array('Label'=>'Address', 'Style'=>TEXTFIELD, 'dbFieldName'=>'address', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'city' => array('Label'=>'City', 'Style'=>TEXTFIELD, 'dbFieldName'=>'city', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'state' => array('Label'=>'State', 'Style'=>TEXTFIELD, 'dbFieldName'=>'state', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'zipcode' => array('Label'=>'Zipcode', 'Style'=>TEXTFIELD, 'dbFieldName'=>'zipcode', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'state' => array('Label'=>'State', 'Style'=>TEXTFIELD, 'dbFieldName'=>'state', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'maxlength'=>2),
+            'zipcode' => array('Label'=>'Zipcode', 'Style'=>NUMBER, 'dbFieldName'=>'zipcode', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'logoImage' => array('Label'=>'Logo Image', 'Style'=>IMAGE, 'dbFieldName'=>'logo_image', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'entryCompliantDuration' => array('Label'=>'Entry Compliant Duration (sec)', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'entry_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration (sec)', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'entryCompliantDuration' => array('Label'=>'Entry Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'entry_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'configuration' => array('Label'=>'Configuration', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'configuration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -83,10 +82,6 @@ class OrganizationController extends BaseController {
 
     public function updateColumns($columns) {
         if ($_SESSION['roleId'] > 3) {
-            $columns['code']['visibleInList'] = false;
-            $columns['code']['visibleInDetail'] = false;
-            $columns['code']['visibleInCreate'] = false;
-            $columns['code']['visibleInEdit'] = false;
             $columns['parentId']['visibleInList'] = false;
             $columns['parentId']['visibleInDetail'] = false;
             $columns['parentId']['visibleInCreate'] = false;
@@ -136,7 +131,6 @@ class OrganizationController extends BaseController {
             $entity = $object->get($id, null, true);
             $topOptions = $this->getTopOptions();
             if ($ajax) {
-                $columns['code']['visibleInDetail'] = false;
                 include VIEW.'listEntityDetail.php';
             } else {
                 include VIEW.'listEntity.php';
@@ -210,6 +204,7 @@ class OrganizationController extends BaseController {
                         }
                     }
                 }
+                $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
                 $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
                 $response->code = 0;
                 $response->message = "SUCCESS";

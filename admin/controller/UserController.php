@@ -110,7 +110,8 @@ class UserController extends BulkActionController {
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'uod.organization_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
+            'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'uod.organization_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');'),
+            'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'uod.department_id', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
             'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'ur.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole())),
             'user_type_id'=>array('Label'=>'User Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERTYPESQL),
             'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS),
@@ -122,7 +123,9 @@ class UserController extends BulkActionController {
             'welcome_email'=>array('Label'=>'Resend Welcome Email', 'function'=>'getBulkActionSubmitButtonHtml', 'checkRole'=>false),
             'reset_password'=>array('Label'=>'Reset Password Email', 'function'=>'getBulkActionSubmitButtonHtml', 'checkRole'=>false),
             'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
-            'update_unassign_tag'=>array('Label'=>'Unassign Tag', 'function'=>'getUnassignTagHtml', 'checkRole'=>false)
+            'update_unassign_tag'=>array('Label'=>'Unassign Tag', 'function'=>'getUnassignTagHtml', 'checkRole'=>false),
+            'update_user_role'=>array('Label'=>'Update Role', 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'function'=>'getUserRoleOptionHtml', 'checkRole'=>false),
+            'update_user_type'=>array('Label'=>'Update User Type', 'sql'=>BaseController::$USERTYPESQL, 'function'=>'getUserTypeOptionHtml', 'checkRole'=>false)
         );
     }
 
@@ -553,5 +556,13 @@ class UserController extends BulkActionController {
             $this->saveUserTag($userId, 0);
         }
         return true;
+    }
+
+    protected function updateUserRole($listValues, $conditionalField, $updateFields) {
+        return User::updateUserRole($listValues, $updateFields['update_user_role']);
+    }
+
+    protected function updateUserType($listValues, $conditionalField, $updateFields) {
+        return User::updateUserType($listValues, $updateFields['update_user_type']);
     }
 }

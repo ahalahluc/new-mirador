@@ -19,7 +19,11 @@ class FirmwaresController extends BaseController {
             if ($this->checkAccess == true) {
                 $response = $this->checkTokenValidity();
                 if ($response['message'] != 'Success') {
-                    $this->logApiCall(0, $response);
+                    if (!empty($this->dispenserId)) {
+                        $this->logApiCall($this->dispenserId, $response);
+                    } else {
+                        $this->logApiCall(0, $response);
+                    }
                     return $this->_response($response);
                 }
             }

@@ -331,6 +331,7 @@ function showMessage(inc) {
         let notificationRead = $('#notificationRead'+inc).text();
         if ($('#readMoreBtn'+inc).is(":visible") && notificationRead == 0) {
             updateEmailReadMessage(inc);
+            updateUnReadNotificationNumber();
         }
     }
     $('#dots'+inc).toggle();
@@ -356,6 +357,34 @@ function updateEmailReadMessage(notificationId) {
                 $('#notificationRead'+notificationId).text('1');
             }
         },
+    });
+}
+
+function readAllMails() {
+    $.ajax({
+        url: BASE_ADMIN+'Email?ajax=true',
+        data: {'readAll':true},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                updateUnReadNotificationNumber();
+            }
+        }
+    });
+}
+
+function updateUnReadNotificationNumber() {
+    $.ajax({
+        url: BASE_ADMIN+'Email?ajax=true',
+        data: {'unreadNotification':true},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                $('.iconClass .badge-notification').text(jsonResponse.data);
+            }
+        }
     });
 }
 
@@ -798,6 +827,47 @@ function changeDateRange(value) {
         $('.cancelButton').removeClass('d-block');
         $('.cancelButton').addClass('d-none');
     }
+}
+
+function refreshNotification() {
+    let notificationType = $('#notificationType').val();
+    let notificationShort = $('#notificationShort').val();
+    let url = BASE_ADMIN+"Email?ajax=true";
+    $.ajax({
+        url: url,
+        type: 'post',
+        data: {'notificationType':notificationType, 'notificationShort':notificationShort},
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            var jsonData = jsonResponse.data;
+            $.each(jsonData,function(index, value) {
+                if (index == 'notifications') {
+                    if (jQuery.isEmptyObject(value)) {
+                        $('#emailNotifications').css('display', 'none');
+                        $('#noEmailNotifications').css('display', 'block');
+                    } else {
+                        $('#noEmailNotifications').css('display', 'none');
+                        $('#emailNotifications .timeline').empty();
+                        $('#emailNotifications .timeline').html(value);
+                        $('#emailNotifications').css('display', 'block');
+                    }
+                }
+            });
+        },
+    });
+}
+
+function changeNotificationShort() {
+    if ($('#notificationShortIcon').hasClass('fa-arrow-up-short-wide')) {
+        $('#notificationShortIcon').removeClass('fa-arrow-up-short-wide');
+        $('#notificationShortIcon').addClass('fa-arrow-down-short-wide');
+        $('#notificationShort').val('DESC');
+    } else {
+        $('#notificationShortIcon').removeClass('fa-arrow-down-short-wide');
+        $('#notificationShortIcon').addClass('fa-arrow-up-short-wide');
+        $('#notificationShort').val('ASC');
+    }
+    refreshNotification();
 }
 
 $(document).click(function(e) {

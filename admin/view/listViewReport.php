@@ -83,7 +83,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 <div class="col-12 col-md-7 col-xl-8">
                     <div style="float:right; display: table;" class="dt-buttons">
                         <?php if (!empty($getAdditionalFilter)) { ?>
-                            <a id="additionalFilter" class="btn ahref" onclick='applyAdditionalFilter(<?=json_encode($getAdditionalFilter)?>)'><?=$getAdditionalFilter['title']?></a>
+                            <a id="additionalFilter" class="btn ahref" onclick="filterData('filter')"><?=$getAdditionalFilter?><input type="checkbox" name="applyAdditionalFilter" id="applyAdditionalFilter" value="true" /></a>
                         <?php } ?>
                         <?php if (!empty($topFilters)) { ?>
                             <button class="btn filter-btn" onclick="showFilters()" style="min-width:50px;margin-right:0px;">

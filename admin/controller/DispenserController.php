@@ -108,7 +108,7 @@ class DispenserController extends BulkActionController {
     }
 
     public function getAdditionalFilter() {
-        return array('title'=>'Include Inactive', 'changeTitle'=>'Exclude Inactive');
+        return 'Include Inactive? ';
     }
 
     public function getTopFilters() {

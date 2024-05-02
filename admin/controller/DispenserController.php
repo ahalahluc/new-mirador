@@ -194,6 +194,7 @@ class DispenserController extends BulkActionController {
             $object = new $className();
             $entity = $object->get($id);
             $groupOldValue = $entity->dispenserGroupId;
+            $modelOldValue = $entity->dispenserModelId;
             $oldValue = $entity->toJSON($entity);
             foreach ($params as $attribute=>$value) {
                 if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -206,6 +207,13 @@ class DispenserController extends BulkActionController {
             $entity = $this->updateEntityDates($entity);
             if ($id >= 1) {
                 $method = 'PUT';
+            }
+            $newDispenserModel = DispenserModel::get($entity->dispenserModelId);
+            if ($method == 'PUT' && $modelOldValue != $entity->dispenserModelId) {
+                $oldDispenserModel = DispenserModel::get($modelOldValue);
+                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount - ($oldDispenserModel->maxDipenseCount - $entity->sanitizationCounter);
+            } else if ($method == 'POST') {
+                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount;
             }
             $res = $entity->save();
             $response = new Response;
@@ -281,7 +289,17 @@ class DispenserController extends BulkActionController {
     }
 
     protected function updateDispenserModel($listValues, $conditionalField, $updateFields) {
-        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+        $dispenserModel = $updateFields['update_dispenser_model'];
+        $newDispenserModel = DispenserModel::get($dispenserModel);
+        $idsList = explode(',', $listValues);
+        foreach ($idsList as $dispenerId) {
+            $dispenser = Dispenser::get($dispenerId);
+            $oldDispenserModel = DispenserModel::get($dispenser->dispenserModelId);
+            $dispenser->sanitizationCounter = $newDispenserModel->maxDipenseCount - ($oldDispenserModel->maxDipenseCount - $dispenser->sanitizationCounter);
+            $dispenser->dispenserModelId = $dispenserModel;
+            $dispenser->save();
+        }
+        return true;
     }
 
     private function handleBulkUpload($params, $files) {

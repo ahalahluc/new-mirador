@@ -340,6 +340,9 @@ class DispenserController extends BulkActionController {
                         if (!$error) {
                             $oldEntity = null;
                             $dispenserModelId = array_search($data[3], $dispenserModels);
+                            if (strlen($data[1]) > 17) {
+                                $data[1] = substr($data[1], -17);
+                            }
                             $entity = $this->getDispenserObject($data[1]);
                             if ($entity->id > 0) {
                                 $oldEntity = unserialize(serialize($entity));

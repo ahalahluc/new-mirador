@@ -199,6 +199,9 @@ class TagController extends BulkActionController {
                         }
                         if (!$error) {
                             $oldEntity = null;
+                            if (strlen($data[1]) > 17) {
+                                $data[1] = substr($data[1], -17);
+                            }
                             $entity = $this->getTagObject($data[1]);
                             if ($entity->id > 0) {
                                 $oldEntity = unserialize(serialize($entity));

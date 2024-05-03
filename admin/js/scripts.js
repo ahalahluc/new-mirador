@@ -876,7 +876,7 @@ $(document).click(function(e) {
 });
 
 $("#pdfPrint").on('click', function () {
-    let fileName = 'Mirador Health '+$(this).attr('fileName')+'.pdf';
+    /*let fileName = 'Mirador Health '+$(this).attr('fileName')+'.pdf';
     html2canvas($(".content-wrapper")[0]).then((canvas) => {
         let imgData = canvas.toDataURL('image/png');
         let doc = new jsPDF('l', 'mm', 'a4');
@@ -886,6 +886,28 @@ $("#pdfPrint").on('click', function () {
             height = $(this).attr('pageheight');
         }
         doc.addImage(imgData, 'PNG', 0, 0, width, height);
+        doc.save(fileName);
+    });*/
+
+    let fileName = 'Mirador Health '+$(this).attr('fileName')+'.pdf';
+    html2canvas($(".content-wrapper")[0]).then((canvas) => {
+        var imgData = canvas.toDataURL('image/png');
+        var doc = new jsPDF('l', 'mm', 'a4');
+        var imgWidth = doc.internal.pageSize.width;
+        var pageHeight = doc.internal.pageSize.height;
+        var imgHeight = canvas.height * imgWidth / canvas.width;
+        var heightLeft = imgHeight;
+        var position = 0;
+
+        doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft >= 0) {
+            position = heightLeft - imgHeight;
+            doc.addPage();
+            doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+        }
         doc.save(fileName);
     });
 });

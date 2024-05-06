@@ -760,7 +760,7 @@ class RenderUtil {
                         $columnValue = '';
                         if (isset($row[$dbcolumn])) {
                             $columnValue = $row[$dbcolumn];
-                            if (!empty($spec['hyperlink']) && !empty($spec['hyperlink']['className']) && !empty($spec['hyperlink']['field']) && isset($row[$spec['hyperlink']['field']])) {
+                            if (((isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] != 6) || (!isset($_SESSION['userRoleId']))) && !empty($spec['hyperlink']) && !empty($spec['hyperlink']['className']) && !empty($spec['hyperlink']['field']) && isset($row[$spec['hyperlink']['field']])) {
                                 $columnValue = '';
                                 $colValues = explode(",", $row[$dbcolumn]);
                                 $fieldValues = explode(",", $row[$spec['hyperlink']['field']]);

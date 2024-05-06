@@ -29,7 +29,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 <div class="col-12 col-md-7 col-xl-8">
                     <div style="float:right; display: table;" class="dt-buttons">
                         <?php if (!empty($getAdditionalFilter)) { ?>
-                            <a id="additionalFilter" class="btn ahref" onclick='applyAdditionalFilter(<?=json_encode($getAdditionalFilter)?>)'><?=$getAdditionalFilter['title']?></a>
+                            <a id="additionalFilter" class="btn ahref" onclick="filterData('filter')"><?=$getAdditionalFilter?><input type="checkbox" name="applyAdditionalFilter" id="applyAdditionalFilter" value="true" /></a>
                         <?php } ?>
                         <?php if ($authenticationController->userHasPermission($user, $type, 'POST')) { ?>
                             <a class="btn ahref" href="<?=BASE_ADMIN.$type?>/-1/POST" style="min-width:50px;">Create New</a>

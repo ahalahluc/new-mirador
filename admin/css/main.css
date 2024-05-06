@@ -9,54 +9,55 @@ body {
     min-height:100vh;
 }
 
-.bg-color-white{
+.bg-color-white {
     background-color: #FFFFFF !important;
 }
 
-.content-wrapper{
+.content-wrapper {
     background-color: unset;
 }
-.wrapper{
+.wrapper {
     min-height:100vh;
 }
-.text-background-box-green
-{
-  color: #3CC265;
-  background-color: #DCF6E9;
-  padding: 0.3rem;
+.text-background-box-green {
+    color: #3CC265;
+    background-color: #DCF6E9;
+    padding: 0.3rem;
 }
 
-.text-background-box-red
-{
-  color: #E72150;
-  background-color: #FCE7E7;
-  padding: 0.3rem;
+.text-background-box-red {
+    color: #E72150;
+    background-color: #FCE7E7;
+    padding: 0.3rem;
 }
 
-.text-background-box-yellow
-{
-  color: #EEC654;
-  background-color: #FCF5F5;
-  padding: 0.3rem;
+.text-background-box-yellow {
+    color: #EEC654;
+    background-color: #FCF5F5;
+    padding: 0.3rem;
 }
 
-.progress-bar{
+.text-background-box-green.d-block, .text-background-box-red.d-block, .text-background-box-yellow.d-block {
+    width: 70px;
+}
+
+.progress-bar {
     background-color: #25B9C0;
 }
 
-div.dataTables_wrapper div.dataTables_filter{
-  float: left;
-}
-
-div.dataTables_wrapper div.dataTables_length{
-    text-align: right;
-}
-
-div.dataTables_wrapper div.dataTables_info{
+div.dataTables_wrapper div.dataTables_filter {
     float: left;
 }
 
-div.dataTables_wrapper div.dataTables_paginate{
+div.dataTables_wrapper div.dataTables_length {
+    text-align: right;
+}
+
+div.dataTables_wrapper div.dataTables_info {
+    float: left;
+}
+
+div.dataTables_wrapper div.dataTables_paginate {
     text-align: right;
     margin: 10px 0;
 }
@@ -447,6 +448,20 @@ body:not(.layout-fixed) .main-sidebar {
     display: block;
 }
 
+.fa-arrow-up-short-wide {
+    background: url('../images/arrow-up-short-wide-solid.svg') no-repeat center;
+}
+
+.fa-arrow-down-short-wide {
+    background: url('../images/arrow-down-short-wide-solid.svg') no-repeat center;
+}
+
+.fa-arrow-up-short-wide, .fa-arrow-down-short-wide {
+    display: block;
+    width: 30px;
+    height: 100%;
+}
+
 @media screen and (min-width: 577px) {
     .sidebarMenu {
         display: none;
@@ -569,6 +584,10 @@ body:not(.layout-fixed) .main-sidebar {
 
     .dashboardFilterSection .select2-container--default {
         width: 100% !important;
+    }
+
+    .fa-arrow-up-short-wide, .fa-arrow-down-short-wide {
+        width: 3vw;
     }
 }
 

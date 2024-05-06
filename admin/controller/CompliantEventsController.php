@@ -61,7 +61,7 @@ class CompliantEventsController extends ReportController {
     }
 
     public function getAdditionalFilter() {
-        return array('title'=>'Exclude Unregistered Users', 'changeTitle'=>'Include Unregistered Users');
+        return 'Include Unregistered Users? ';
     }
 
     public function getTopFilters() {

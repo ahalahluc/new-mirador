@@ -79,9 +79,10 @@ class DispenserController extends BulkActionController {
             'wifiSettingUpdateId' => array('Label'=>'Wi-Fi Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'wifi_setting_update_id', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
             'wifiActivationDate' => array('Label'=>'Wi-Fi Update Schedule', 'Style'=>DATE, 'dbFieldName'=>'wifi_activation_date', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'wifiSettingSsid' => array('Label'=>'Wi-Fi SSID', 'Style'=>DATE, 'dbFieldName'=>'wifi_setting_ssid', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'sanitizationCounter' => array('Label'=>'Liquid Level', 'Style'=>TEXTFIELD, 'dbFieldName'=>'sanitization_counter', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES),
-            'batteryVoltage' => array('Label'=>'Battery Status (V)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'battery_voltage', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES),
-            'batteryStatus' => array('Label'=>'Battery Level', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'dbFieldName'=>'battery_status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'sanitizationCounter' => array('Label'=>'Dispenses Remaining', 'Style'=>TEXTFIELD, 'dbFieldName'=>'sanitization_counter', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES),
+            'liquidStatus' => array('Label'=>'Liquid Status', 'Style'=>TEXTFIELD, 'dbFieldName'=>'liquid_status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES, 'valueClass'=>BaseController::$BATTERYSTATUS),
+            'batteryVoltage' => array('Label'=>'Battery Voltage (V)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'battery_voltage', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES),
+            'batteryStatus' => array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'dbFieldName'=>'battery_status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES, 'valueClass'=>BaseController::$BATTERYSTATUS),
             'lastApiCallReceived' => array('Label'=>'Last Msg Time', 'Style'=>DATE, 'dbFieldName'=>'last_api_call_received', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'isHallway' => array('Label'=>'Is Hallway', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_hallway', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -107,7 +108,7 @@ class DispenserController extends BulkActionController {
     }
 
     public function getAdditionalFilter() {
-        return array('title'=>'Include Inactive', 'changeTitle'=>'Exclude Inactive');
+        return 'Include Inactive? ';
     }
 
     public function getTopFilters() {
@@ -118,7 +119,7 @@ class DispenserController extends BulkActionController {
             'dispenser_model_id'=>array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL),
             'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS),
             'battery_status'=>array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS),
-            'sanitization_counter'=>array('Label'=>'Liquid Level', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS)
+            'sanitization_counter'=>array('Label'=>'Liquid Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS)
         );
     }
 
@@ -193,6 +194,7 @@ class DispenserController extends BulkActionController {
             $object = new $className();
             $entity = $object->get($id);
             $groupOldValue = $entity->dispenserGroupId;
+            $modelOldValue = $entity->dispenserModelId;
             $oldValue = $entity->toJSON($entity);
             foreach ($params as $attribute=>$value) {
                 if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -206,6 +208,13 @@ class DispenserController extends BulkActionController {
             if ($id >= 1) {
                 $method = 'PUT';
             }
+            $newDispenserModel = DispenserModel::get($entity->dispenserModelId);
+            if ($method == 'PUT' && $modelOldValue != $entity->dispenserModelId) {
+                $oldDispenserModel = DispenserModel::get($modelOldValue);
+                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount - ($oldDispenserModel->maxDipenseCount - $entity->sanitizationCounter);
+            } else if ($method == 'POST') {
+                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount;
+            }
             $res = $entity->save();
             $response = new Response;
             if ($res === true) {
@@ -214,16 +223,16 @@ class DispenserController extends BulkActionController {
                     Dispenser::updateIsHallway(null, $entity->id, $dispenserGroup->isHallway);
                 }
                 $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
-                if ($method == 'POST') {
-                    $oldDetailEntity = '';
-                    $detailEntity = $this->getDispenserDetail($entity->id);
-                    if ($detailEntity->id > 0) {
-                        $oldDetailEntity = unserialize(serialize($detailEntity));
-                        $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
-                    }
-                    $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
-                    $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
+
+                $oldDetailEntity = '';
+                $detailEntity = $this->getDispenserDetail($entity->id);
+                if ($detailEntity->id > 0) {
+                    $oldDetailEntity = unserialize(serialize($detailEntity));
+                    $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
                 }
+                $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
+                $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
+
                 $response->code = 0;
                 $response->message = "SUCCESS";
             } else {
@@ -280,7 +289,17 @@ class DispenserController extends BulkActionController {
     }
 
     protected function updateDispenserModel($listValues, $conditionalField, $updateFields) {
-        return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
+        $dispenserModel = $updateFields['update_dispenser_model'];
+        $newDispenserModel = DispenserModel::get($dispenserModel);
+        $idsList = explode(',', $listValues);
+        foreach ($idsList as $dispenerId) {
+            $dispenser = Dispenser::get($dispenerId);
+            $oldDispenserModel = DispenserModel::get($dispenser->dispenserModelId);
+            $dispenser->sanitizationCounter = $newDispenserModel->maxDipenseCount - ($oldDispenserModel->maxDipenseCount - $dispenser->sanitizationCounter);
+            $dispenser->dispenserModelId = $dispenserModel;
+            $dispenser->save();
+        }
+        return true;
     }
 
     private function handleBulkUpload($params, $files) {
@@ -321,6 +340,9 @@ class DispenserController extends BulkActionController {
                         if (!$error) {
                             $oldEntity = null;
                             $dispenserModelId = array_search($data[3], $dispenserModels);
+                            if (strlen($data[1]) > 17) {
+                                $data[1] = substr($data[1], -17);
+                            }
                             $entity = $this->getDispenserObject($data[1]);
                             if ($entity->id > 0) {
                                 $oldEntity = unserialize(serialize($entity));

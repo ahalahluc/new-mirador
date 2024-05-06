@@ -163,7 +163,12 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "serverSide": true,
             "scrollX": true,
             "order": [[ sortIndex, sortOrder ]],
-            "ajax": baseUrl,
+            "ajax": {
+                "url": baseUrl,
+                error: function() {
+                    redirectPage(BASE_ADMIN);
+                }
+            },
             "columns": columnStr,
             "searching": false,
             "pageLength": pageLength,

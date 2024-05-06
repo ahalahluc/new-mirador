@@ -172,7 +172,7 @@ class Email extends BaseModel {
         $conn = DbUtil::connect();
 
         $startDate = gmdate('Y-m-d', strtotime('-7 days'));
-        $sql = "SELECT COUNT(*) AS notificationCounter FROM email WHERE organization_id IN (".implode(',', $_SESSION['organizationIdList']).")";
+        $sql = "SELECT COUNT(*) AS notificationCounter FROM email WHERE organization_id IN (".implode(',', $organizationIdsList).")";
         $sql .= " AND DATE(sent_date)>'".$startDate."' AND is_read=0";
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $rec = $res->fetch_assoc()) {
@@ -182,6 +182,17 @@ class Email extends BaseModel {
             return $rec['notificationCounter'];
         }
         return 0;
+    }
+
+    public static function updateReadAllNotification($organizationIdsList) {
+        $conn = DbUtil::connect();
+
+        $startDate = gmdate('Y-m-d', strtotime('-7 days'));
+        $sql = "UPDATE email SET is_read=1 WHERE organization_id IN (".implode(',', $organizationIdsList).")";
+        $sql .= " AND DATE(sent_date)>'".$startDate."' AND is_read=0";
+        $res = DbUtil::insertRecord($conn, $sql);
+        mysqli_close($conn);
+        return true;
     }
 }
 ?>

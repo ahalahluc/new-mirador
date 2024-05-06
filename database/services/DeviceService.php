@@ -5,6 +5,7 @@ include_once DB_SERVICE.'EmailService.php';
 include_once DB_MODEL.'Dispenser.php';
 include_once DB_MODEL.'DispenserDetail.php';
 include_once DB_MODEL.'DispenserConfiguration.php';
+include_once DB_MODEL.'DispenserGroup.php';
 include_once DB_MODEL.'DispenserModel.php';
 include_once DB_MODEL.'DispenserHistory.php';
 include_once DB_MODEL.'DispenserTagActivity.php';
@@ -41,6 +42,13 @@ class DeviceService extends BaseService {
             return false;
         }
         return DispenserConfiguration::get($id);
+    }
+
+    protected function getDispenserGroup($id) {
+        if (empty($id)) {
+            return false;
+        }
+        return DispenserGroup::get($id);
     }
 
     protected function getDispenserModel($id) {

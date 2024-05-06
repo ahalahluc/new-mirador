@@ -71,6 +71,11 @@ class RenderUtil {
                 $disabled='disabled';
             }
 
+            $maxlength = '';
+            if (!empty($column['maxlength'])) {
+                $maxlength = ' maxlength="'.$column['maxlength'].'" ';
+            }
+
             $tag = '<label>'.self::getColumnName($column).$prefix.'</label>';
             switch($column['Style']) {
                 case NONE:
@@ -88,7 +93,7 @@ class RenderUtil {
                     break;
 
                 case TEXTFIELD:
-                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(isset($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.'/>';
+                    $tag .= '<input class="form-control '.$requiredClass.'" type="text" id="'.$key.'" name="'.$key.'" value="'.(isset($entity->$key)?htmlspecialchars($entity->$key):"").'" '.$disabled.' '.$maxlength.'/>';
                     break;
 
                 case PASSWORD:
@@ -614,6 +619,42 @@ class RenderUtil {
         return $htmlCode;
     }
 
+    public static function getUserRoleOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionUserRoleForm" name="bulkActionUserRoleForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_user_role" id="update_user_role" class="mr-2 form-control searchableSelectClass" placeholdername="Role">';
+        $htmlCode .= '<option></option>';
+        $userRoles = self::getOptionData($option['sql']);
+        foreach ($userRoles as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionUserRoleForm\', \'updateUserRole\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getUserTypeOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionUserTypeForm" name="bulkActionUserTypeForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_user_type" id="update_user_type" class="mr-2 form-control searchableSelectClass" placeholdername="User Type">';
+        $htmlCode .= '<option></option>';
+        $userTypes = self::getOptionData($option['sql']);
+        foreach ($userTypes as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionUserTypeForm\', \'updateUserType\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {
@@ -709,12 +750,12 @@ class RenderUtil {
                 if (!empty($spec['visibleInList']) && $spec['visibleInList']) {
                     if ($editPermission && $dbcolumn == "id" && isset($topOptions['bulkAction']) && $topOptions['bulkAction']) {
                         $nestedData[$dbcolumn] = '<input type="checkbox" name="listIds[]" id="listIds'.$cnt.'" value="'.$recordId.'" onclick="showBulkAction()" />';
-                    } else if ($dbcolumn == 'battery_voltage' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0 && !empty($spec['colorClass'])) {
-                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].'">'.$row[$dbcolumn].'</span>';
-                    } else if ($dbcolumn == 'sanitization_counter' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0) {
-                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].'">'.$row[$dbcolumn].'</span>';
                     } else if ($dbcolumn == 'last_api_call_received' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0) {
                         $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['last_api_call_status']].'" style="white-space: nowrap;">'.$row[$dbcolumn].'</span>';
+                    } else if ($dbcolumn == 'battery_status' && isset($row[$dbcolumn])) {
+                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                    } else if ($dbcolumn == 'liquid_status' && isset($row[$dbcolumn])) {
+                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
                     } else {
                         $columnValue = '';
                         if (isset($row[$dbcolumn])) {

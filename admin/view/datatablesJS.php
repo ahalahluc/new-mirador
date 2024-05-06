@@ -42,7 +42,7 @@
     let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
     let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
     let setDateRangeFilters = {};
-    let additionalFilterOption = {'Sanitizations':'true', 'StaffPerformance':'false', 'Dispenser':'false', 'Tag':'false', 'User':'false', 'CompliantEvents':'true', 'MissedOpportunities':'true'};
+    let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'false', 'Dispenser':'false', 'Tag':'false', 'User':'false', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
 
     if (useCookie) {
         var cookieUrl = getCookie(cookieName);
@@ -72,13 +72,15 @@
                                 $('#filterForm #'+param[0]).val(param[1]);
                             }
                         } else if (param[0] == 'additionalFilter' && param[1] == additionalFilterOption[type]) {
-                            $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
+                            $('#applyAdditionalFilter').prop('checked', true);
                         } else {
                             $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
                         }
                     }
                 }
             }
+        } else if (reverseConditionAdditionFilter.includes(type)) {
+            $('#applyAdditionalFilter').prop('checked', true);
         }
     }
 
@@ -125,7 +127,7 @@
                 baseUrl += "&sanitization_counter="+filterLiquidLevel;
             }
             if ($('#additionalFilter').length) {
-                if ((!reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() == additionalFilterText) || (reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() != additionalFilterText)) {
+                if ($('#applyAdditionalFilter').is(":checked")) {
                     baseUrl += '&additionalFilter=true';
                 } else {
                     baseUrl += '&additionalFilter=false';
@@ -275,11 +277,15 @@
                 }
             });
             if ($('#additionalFilter').length) {
-                $('#additionalFilter').text(additionalFilterText);
+                if (reverseConditionAdditionFilter.includes(type)) {
+                    $('#applyAdditionalFilter').prop('checked', true);
+                } else {
+                    $('#applyAdditionalFilter').prop('checked', false);
+                }
             }
         }
         if ($('#additionalFilter').length) {
-            if ((!reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() == additionalFilterText) || (reverseConditionAdditionFilter.includes(type) && $('#additionalFilter').text() != additionalFilterText)) {
+            if (!$('#applyAdditionalFilter').is(":checked")) {
                 baseUrl += '&additionalFilter=true';
             } else {
                 baseUrl += '&additionalFilter=false';

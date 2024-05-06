@@ -57,7 +57,7 @@ body {
     color: #FFFFFF;
 }
 
-.dashboardFilterSection .btn {
+.dashboardFilterSection .btn, #pdfPrint.btn, #printbutton.btn {
     color: #FFFFFF;
 }
 

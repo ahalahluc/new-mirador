@@ -90,7 +90,7 @@
                     <div id="criticalRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color">
-                                <h3 class="btn card-title pl-0">Critical Refill Alerts By Department</h3>
+                                <h3 class="card-title pl-0">Critical Refill Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">
@@ -106,7 +106,7 @@
                     <div id="criticalBatteryAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 pr-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color">
-                                <h3 class="btn card-title pl-0">Critical Battery Alerts By Department</h3>
+                                <h3 class="card-title pl-0">Critical Battery Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">

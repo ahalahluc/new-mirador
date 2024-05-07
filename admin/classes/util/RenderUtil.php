@@ -311,7 +311,6 @@ class RenderUtil {
                     $onChange = '';
                     if (isset($column['Multiple']) && !empty($column['Multiple'])) {
                         $multiple = 'multiple';
-                        $componentName .='[]';
                     }
                     if (isset($column['data']) && !empty($column['data'])) {
                         $options = $column['data'];
@@ -331,7 +330,9 @@ class RenderUtil {
                     }
                     $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
-                        $tag .= '<option></option>';
+                        if (empty($multiple)) {
+                            $tag .= '<option></option>';
+                        }
                         foreach ($options as $value=>$name){
                             $tag .= '<option value="'.$value.'" >'.$name.'</option>';
                         }
@@ -682,6 +683,16 @@ class RenderUtil {
                                 $sql .= " AND (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
                             } else {
                                 $sql .= " AND ".$fieldName.">dispenser_model.low_liquid_threshold ";
+                            }
+                            continue;
+                        } else if ($key == 'battery_status') {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in (".$requestData[$key].")";
+                            }
+                            continue;
+                        } else if ($key == 'url') {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in ('".str_replace(',', '\',\'', $requestData[$key])."')";
                             }
                             continue;
                         }

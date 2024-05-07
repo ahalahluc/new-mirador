@@ -462,6 +462,31 @@ body:not(.layout-fixed) .main-sidebar {
     height: 100%;
 }
 
+.select2-container--default .select2-search--inline .select2-search__field {
+    border: none !important;
+    cursor: pointer;
+    margin: 0;
+    padding: .46875rem .75rem;
+}
+.select2-container--default .select2-selection--multiple .select2-selection__rendered,
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    padding: 0;
+}
+.select2-container--default.select2-container--focus .select2-selection--multiple, .select2-container--default .select2-selection--multiple {
+    border-color: #CBEEF1;
+    padding: 0;
+}
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: #fff;
+    color: #404040;
+    border-color: #e5e5e5;
+    padding: 0.1rem;
+}
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    border-right: none;
+    color: #000;
+}
+
 @media screen and (min-width: 577px) {
     .sidebarMenu {
         display: none;

@@ -73,6 +73,11 @@
                             }
                         } else if (param[0] == 'additionalFilter' && param[1] == additionalFilterOption[type]) {
                             $('#applyAdditionalFilter').prop('checked', true);
+                        } else if (param[0] == 'battery_status') {
+                            let tempBatteryStatus = param[1].split(',');
+                            $.each(tempBatteryStatus, function(key, value) {
+                                $('#filterForm #'+param[0]+' option[value="'+value+'"]').attr("selected", true);
+                            });
                         } else {
                             $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
                         }
@@ -257,7 +262,10 @@
         var searchTerm = "";
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
-            baseUrl += $('#filterForm').serialize();
+            baseUrl += $($("#filterForm")[0].elements).not("#battery_status").serialize();
+            if ($('#battery_status').length && $('#battery_status').val()) {
+                baseUrl += '&battery_status='+$('#battery_status').val();
+            }
             searchTerm = datatable.search();
             datatable.state.clear();
         } else if (option == "reset") {

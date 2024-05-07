@@ -57,7 +57,7 @@ class ApiLogController extends ReportController {
         return array(
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL),
             'requested_at'=>array('Label'=>'Date', 'Style'=>DATEFILTER),
-            'url'=>array('Label'=>'Log Type', 'Style'=>OPTIONS, 'data'=>ApiLogController::$APITYPE)
+            'url'=>array('Label'=>'Log Type', 'Style'=>OPTIONS, 'data'=>ApiLogController::$APITYPE, 'Multiple'=>true)
         );
     }
 

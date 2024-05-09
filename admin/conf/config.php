@@ -70,5 +70,4 @@ define('EMAIL_MESSAGE_TYPE', 'text/html');
 define('EMAIL_FROM_NAME', 'Mirador Health');
 
 date_default_timezone_set('UTC');
-require_once (BASE_ADMIN.'conf/version.php');
 ?>

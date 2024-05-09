@@ -17,4 +17,4 @@
 ?>
 
     <script src="<?=JS?>chartjs/chart.js"></script>
-    <script src="<?=JS?>chart-4.js"></script>
+    <script src="<?=JS?>chart-4.js?v=<?=VERSION?>"></script>

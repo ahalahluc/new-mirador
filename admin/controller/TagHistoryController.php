@@ -45,7 +45,7 @@ class TagHistoryController extends ReportController {
 
     public function getTopOptions() {
         return array(
-            'name'=>'Event History',
+            'name'=>'Tag History',
             'showInNav'=>true,
             'bulkAction'=>false,
             'uploadOption'=>false,

@@ -58,7 +58,7 @@ class SanitizationsController extends ReportController {
 
     public function getTopOptions() {
         return array(
-            'name'=>'Dispense Count',
+            'name'=>'Dispenser Activity History',
             'showInNav'=>true,
             'bulkAction'=>false,
             'uploadOption'=>false,

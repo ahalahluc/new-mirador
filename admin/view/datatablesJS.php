@@ -24,13 +24,8 @@
     var bInfo = "<?=(isset($bInfo)?$bInfo:true)?>";
     var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
     var columnsList = [];
-    var columnsListPdf = [];
-    var columnsToIgnoreInPdf = <?=(!empty($columnsToIgnoreInPdf)?json_encode($columnsToIgnoreInPdf):json_encode(array()));?>;
     for (let i=columnListCounter; i<columnStr.length; i++) {
         columnsList.push(i);
-        if (!columnsToIgnoreInPdf.includes(i)) {
-            columnsListPdf.push(i);
-        }
     }
     var editPermission = <?=((isset($editPermission) && $editPermission)?'true':'false')?>;
     var datatable = null;
@@ -186,16 +181,6 @@
                     }
                 },
                 {
-                    extend: 'pdf',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    action: newExportAction,
-                    exportOptions: {
-                        columns: columnsListPdf
-                    },
-                    orientation: 'landscape',
-                    pageSize: 'LEGAL'
-                },
-                {
                     extend: 'print',
                     exportOptions: {
                         columns: columnsList
@@ -349,16 +334,6 @@
                             }
                         }
                     }
-                },
-                {
-                    extend: 'pdf',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    action: newExportAction,
-                    exportOptions: {
-                        columns: columnsListPdf
-                    },
-                    orientation: 'landscape',
-                    pageSize: 'LEGAL'
                 },
                 {
                     extend: 'print',

@@ -9,7 +9,7 @@
     $baseHelper = new BaseHelper();
 ?>
 
-    <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
+    <div id="staffDashboardView" class="content-wrapper bg-color pb-4 px-2 " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid p-0">
                 <div class="row mb-2">

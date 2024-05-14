@@ -307,7 +307,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 baseUrl += '&url='+$('#url').val();
             }
             searchTerm = datatable.search();
-            datatable.state.clear();
+            //datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();

@@ -1,2 +1,5 @@
 ALTER TABLE `organization` DROP COLUMN `code`,
 DROP INDEX `UK_organization-code`;
+
+ALTER TABLE `api_log` ADD COLUMN `event_time` DATETIME NOT NULL AFTER `requested_at`;
+UPDATE api_log set event_time=requested_at where id>0;

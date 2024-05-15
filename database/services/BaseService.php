@@ -157,9 +157,10 @@ abstract class BaseService {
             $apiLog = new ApiLog;
             $apiLog->dispenserId = $id;
             $apiLog->requestedAt = date('Y-m-d H:i:s');
-            $apiLog->eventTime = date('Y-m-d H:i:s');
             if (isset($requestObj['status']) && isset($requestObj['status']['time'])) {
                 $apiLog->eventTime = $requestObj['status']['time'];
+            } else {
+                $apiLog->eventTime = $apiLog->requestedAt;
             }
             $apiLog->url = $url;
             $apiLog->header = json_encode($requestHeader);

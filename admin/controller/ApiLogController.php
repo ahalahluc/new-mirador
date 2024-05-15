@@ -30,8 +30,8 @@ class ApiLogController extends ReportController {
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'requestedAt' => array('Label'=>'Request Date', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'requested_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'eventTime' => array('Label'=>'Date', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'event_time', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'requestedAt' => array('Label'=>'Date', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'requested_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'eventTime' => array('Label'=>'Event Time', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'event_time', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'url' => array('Label'=>'URL', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'url', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'header' => array('Label'=>'Header', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'header', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'requestBody' => array('Label'=>'Request Body', 'Style'=>TEXTFIELD, 'dbFieldName'=>'request_body', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -48,7 +48,7 @@ class ApiLogController extends ReportController {
             'bulkAction'=>false,
             'uploadOption'=>false,
             'showDeleted'=>false,
-            'orderByIndex'=>1,
+            'orderByIndex'=>2,
             'orderByColumn'=>'event_time',
             'order'=>'desc'
         );
@@ -57,7 +57,8 @@ class ApiLogController extends ReportController {
     public function getTopFilters() {
         return array(
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL),
-            'event_time'=>array('Label'=>'Date', 'Style'=>DATEFILTER),
+            'requested_at'=>array('Label'=>'Date', 'Style'=>DATEFILTER),
+            'event_time'=>array('Label'=>'Event Time', 'Style'=>DATEFILTER),
             'url'=>array('Label'=>'Log Type', 'Style'=>OPTIONS, 'data'=>ApiLogController::$APITYPE)
         );
     }

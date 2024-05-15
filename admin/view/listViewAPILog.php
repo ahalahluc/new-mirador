@@ -201,7 +201,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
             },
             "columnDefs": [
-                { "visible": false, "targets": [3, 4, 6] }
+                { "visible": false, "targets": [4, 5, 7] }
             ],
             dom: 'flrtip',
             buttons: [
@@ -343,7 +343,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
             },
             "columnDefs": [
-                { "visible": false, "targets": [3, 4, 6] }
+                { "visible": false, "targets": [4, 5, 7] }
             ],
             "search": {
                 "search": searchTerm

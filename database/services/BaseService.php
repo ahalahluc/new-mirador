@@ -150,9 +150,18 @@ abstract class BaseService {
 
     public function logApiCall($id, $url, $requestHeader, $request, $response) {
         try {
+            $requestObj = $request;
+            if (!is_array($request)) {
+                $requestObj = json_decode($request, true);
+            }
             $apiLog = new ApiLog;
             $apiLog->dispenserId = $id;
             $apiLog->requestedAt = date('Y-m-d H:i:s');
+            if (isset($requestObj['status']) && isset($requestObj['status']['time'])) {
+                $apiLog->eventTime = $requestObj['status']['time'];
+            } else {
+                $apiLog->eventTime = $apiLog->requestedAt;
+            }
             $apiLog->url = $url;
             $apiLog->header = json_encode($requestHeader);
             $apiLog->requestBody = json_encode($request);

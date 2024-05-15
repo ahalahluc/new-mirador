@@ -5,7 +5,8 @@ include_once DB_UTIL.'dbUtil.php';
 class ApiLog extends BaseModel {
 
     public static $tableName = '`api_log`';
-    public static $fieldMap = array('id'=>'id', 'dispenserId'=>'dispenser_id', 'url'=>'url', 'header'=>'header', 'requestBody'=>'request_body', 'responseCode'=>'response_code', 'response'=>'response', 'batteryLevel'=>'battery_level', 'requestedAt'=>'requested_at');
+    public static $fieldMap = array('id'=>'id', 'dispenserId'=>'dispenser_id', 'url'=>'url', 'header'=>'header', 'requestBody'=>'request_body',
+        'responseCode'=>'response_code', 'response'=>'response', 'batteryLevel'=>'battery_level', 'requestedAt'=>'requested_at', 'eventTime'=>'event_time');
 
     /**
     *@var $id
@@ -43,6 +44,10 @@ class ApiLog extends BaseModel {
     *@var $requestedAt
     **/
     var $requestedAt;
+    /**
+    *@var $eventTime
+    **/
+    var $eventTime;
 
     public function __construct($values = array()) {
         foreach ($values as $k=>$v) {
@@ -85,7 +90,7 @@ class ApiLog extends BaseModel {
         if ($full) {
             $sql = "SELECT `api_log`.id, d.name AS dispenser_id,";
             $sql .= " `api_log`.url, api_log.header, `api_log`.request_body, `api_log`.response_code, `api_log`.response,";
-            $sql .= " `api_log`.battery_level, `api_log`.requested_at";
+            $sql .= " `api_log`.battery_level, `api_log`.requested_at, `api_log`.eventTime";
             $sql .= " FROM ".self::$tableName;
             $sql .= " LEFT JOIN dispenser d ON d.id = `api_log`.dispenser_id";
             $sql .= " WHERE `api_log`.id=".$id;
@@ -134,13 +139,13 @@ class ApiLog extends BaseModel {
             $sql = "insert into `api_log` (`dispenser_id`, `url`, `header`, `request_body`, `response_code`, `response`,";
             if ($this->batteryLevel)
                 $sql .= " `battery_level`,";
-            $sql .= " `requested_at`)\n";
+            $sql .= " `requested_at`, `event_time`)\n";
             $sql .= "values ('".$this->dispenserId."', '".$this->url."',";
             $sql .= " '". $this->header."', '".$this->requestBody."',";
             $sql .= " '".$this->responseCode."', '".$this->response."',";
             if ($this->batteryLevel)
                 $sql .= " ".$this->batteryLevel.",";
-            $sql .= " '".$this->requestedAt."')\n";
+            $sql .= " '".$this->requestedAt."', '".$this->eventTime."')\n";
         } else {
             return 'Api Log can not be updated.';
         }

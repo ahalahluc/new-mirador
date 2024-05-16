@@ -65,7 +65,7 @@ class UserTotalEventsController extends ReportController {
         if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6) {
             return array(
                 'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
-                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY),
+                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
                 'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
                 'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
             );
@@ -74,7 +74,7 @@ class UserTotalEventsController extends ReportController {
                 'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
                 'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
                 'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
-                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY),
+                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
                 'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
                 'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
             );

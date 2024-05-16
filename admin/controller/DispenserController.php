@@ -119,7 +119,7 @@ class DispenserController extends BulkActionController {
             'dispenser_model_id'=>array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL),
             'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS),
             'battery_status'=>array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'Multiple'=>true),
-            'sanitization_counter'=>array('Label'=>'Liquid Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS)
+            'sanitization_counter'=>array('Label'=>'Liquid Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'Multiple'=>true)
         );
     }
 

@@ -328,7 +328,7 @@ class RenderUtil {
                     if (!empty($column['onChange'])) {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
-                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
+                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         if (empty($multiple)) {
                             $tag .= '<option></option>';
@@ -657,6 +657,8 @@ class RenderUtil {
     }
 
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
+        $multiSelectTextFields = ['event', 'url'];
+        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id'];
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {
             foreach ($columnSpec as $key=>$column) {
@@ -676,13 +678,33 @@ class RenderUtil {
                     } else {
                         if ($key == 'is_compliant') {
                             $sql .= " AND ".$tableName.".event!='Sanitized' ";
-                        } else if ($key == 'sanitization_counter') {
-                            if ($requestData[$key] == 0) {
-                                $sql .= " AND ".$fieldName."<dispenser_model.critical_liquid_threshold ";
-                            } else if ($requestData[$key] == 1) {
-                                $sql .= " AND (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
-                            } else {
-                                $sql .= " AND ".$fieldName.">dispenser_model.low_liquid_threshold ";
+                        } else if ($key == 'sanitization_counter' && isset($requestData[$key])) {
+                            $cnt = 0;
+                            $sql .= " AND (";
+                            $sanitizationCounterArr = explode(",", $requestData[$key]);
+                            foreach ($sanitizationCounterArr as $sanitizationCounter) {
+                                if ($cnt > 0) {
+                                    $sql .= " OR ";
+                                }
+                                if ($sanitizationCounter == 0) {
+                                    $sql .= $fieldName."<dispenser_model.critical_liquid_threshold ";
+                                } else if ($sanitizationCounter == 1) {
+                                    $sql .= " (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
+                                } else {
+                                    $sql .= $fieldName.">dispenser_model.low_liquid_threshold ";
+                                }
+                                $cnt++;
+                            }
+                            $sql .= ")";
+                            continue;
+                        } else if (in_array($key, $multiSelectNumbericFields)) {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in (".$requestData[$key].")";
+                            }
+                            continue;
+                        } else if (in_array($key, $multiSelectTextFields)) {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in ('".str_replace(',', '\',\'', $requestData[$key])."')";
                             }
                             continue;
                         } else if ($key == 'battery_status') {

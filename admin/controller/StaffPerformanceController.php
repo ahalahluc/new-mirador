@@ -76,7 +76,7 @@ class StaffPerformanceController extends ReportController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'organization.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\')'),
             'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department.id', 'sql'=>BaseController::$DEPARMENTSQL),
-            'role_id'=>array('Label'=>'Role', 'Style'=>OPTIONS, 'dbFieldName'=>'user.user_type_id', 'sql'=>BaseController::$USERTYPESQL),
+            'role_id'=>array('Label'=>'Role', 'Style'=>OPTIONS, 'dbFieldName'=>'user.user_type_id', 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'organization_id')),
             'activity_date'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER, 'dbFieldName'=>'dispenser_tag_activity.created_at')
         );

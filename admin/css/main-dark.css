@@ -168,11 +168,11 @@ body {
     border: 1px solid #374557;
 }
 
-.select2-container--default .select2-selection--single .select2-selection__placeholder {
+.select2-container--default .select2-selection--single .select2-selection__placeholder, .select2-container--default .select2-search--inline .select2-search__field {
     color: #FFFFFF;
 }
 
-.select2-container--default .select2-selection--single {
+.select2-container--default .select2-selection--single, .select2-container--default .select2-selection--multiple {
     border:1px solid #374557;
     border-radius: 4px;
     background: #222A35 !important;

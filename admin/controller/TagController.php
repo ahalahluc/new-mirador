@@ -114,6 +114,9 @@ class TagController extends BulkActionController {
         } else if (!empty($params['bulkUpload'])) {
             $this->handleBulkUpload($params, $files);
         } else {
+            if (isset($params['isActive']) && $params['isActive'] == 0) {
+                $params['userId'] = null;
+            }
             parent::saveEntity($id, $type, $params, $files);
         }
     }

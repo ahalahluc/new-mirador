@@ -211,6 +211,9 @@ class Tag extends BaseModel {
         $sql = "UPDATE ".self::$tableName." set ";
         foreach ($updateFields as $key=>$value) {
             if (array_key_exists($key, $updateFieldMapping)) {
+                if ($key == 'update_status' && $value == 0) {
+                    $sql .= "user_id=null, ";
+                }
                 $sql .= $updateFieldMapping[$key]."='".$value."', ";
             } else {
                 $sql .= $key."='".$value."', ";

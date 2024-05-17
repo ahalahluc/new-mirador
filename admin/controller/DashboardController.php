@@ -90,21 +90,31 @@ class DashboardController extends BaseController {
     private function fillBiWeeklyMissingData($responseData, $startEndDate) {
         $inc = 0;
         $keys = array_keys($responseData);
-        $startDate = date("Y-m-d", strtotime($startEndDate['endDate']."-1 weeks"));
+        $startDate = $startEndDate['endDate'];
+        if (date('w', strtotime($startDate)) != 0) {
+            $startDate = date('Y-m-d', strtotime('next sunday', strtotime($startDate)));
+        }
         for ($date=$startDate; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-2 weeks"))) {
-            $biWeekEndDate = date('Y-m-d', strtotime('next sunday', strtotime($date)));
-            if (!empty($responseData[$keys[0]]) && !in_array($biWeekEndDate, $responseData[$keys[0]])) {
-                $response[$keys[0]][$inc] = $biWeekEndDate;
+            if (!empty($responseData[$keys[0]]) && !in_array($date, $responseData[$keys[0]])) {
+                $response[$keys[0]][$inc] = $date;
                 $response[$keys[1]][$inc] = 0;
                 if (!empty($keys[2])) {
                     $response[$keys[2]][$inc] = 0;
                 }
             } else if (!empty($responseData[$keys[0]])) {
-                $key = array_search ($biWeekEndDate, $responseData[$keys[0]]);
+                $key = array_search ($date, $responseData[$keys[0]]);
                 $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
                 $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
                 if (!empty($keys[2])) {
                     $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+            }
+            $dateBeforeWeek = date("Y-m-d", strtotime($date."-1 weeks"));
+            if (in_array($dateBeforeWeek, $responseData[$keys[0]])) {
+                $key = array_search ($dateBeforeWeek, $responseData[$keys[0]]);
+                $response[$keys[1]][$inc] += $responseData[$keys[1]][$key];
+                if (!empty($keys[2])) {
+                    $response[$keys[2]][$inc] += $responseData[$keys[2]][$key];
                 }
             }
             $inc++;

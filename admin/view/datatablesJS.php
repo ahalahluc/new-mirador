@@ -126,7 +126,7 @@
                 $('#sanitization_counter').val(filterLiquidLevel).trigger('change');
                 baseUrl += "&sanitization_counter="+filterLiquidLevel;
             }
-            if ($('#additionalFilter').length) {
+            if ($('#additionalFilter').length && type != 'DispenserStatus') {
                 if ($('#applyAdditionalFilter').is(":checked")) {
                     baseUrl += '&additionalFilter=true';
                 } else {

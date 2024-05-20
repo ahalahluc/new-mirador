@@ -319,7 +319,7 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT COUNT(*) AS low_battery_count FROM dispenser";
-        $sql .= " WHERE status='Approved' AND battery_status=0 AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
+        $sql .= " WHERE status!='Inactive' AND battery_status=0 AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $lowBatteryCount = $res->fetch_assoc()) {
@@ -383,12 +383,11 @@ class Dispenser extends BaseModel {
         return $departmentList;
     }
 
-    public static function getDeviceCountByStatus($organizationIdsList, $status) {
+    public static function getActiveDeviceCount($organizationIdsList) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT COUNT(*) AS active_device_count FROM dispenser ";
-        $sql .= " WHERE `status`='".$status."' ";
-        $sql .= " AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
+        $sql .= " WHERE status!='Inactive' AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $activeDeviceCount = $res->fetch_assoc()) {

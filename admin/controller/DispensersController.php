@@ -28,7 +28,7 @@ class DispensersController extends BaseController {
     }
 
     public function getActiveDeviceCount() {
-        return Dispenser::getDeviceCountByStatus(implode(',', $_SESSION['organizationIdList']), 'Approved');
+        return Dispenser::getActiveDeviceCount(implode(',', $_SESSION['organizationIdList']));
     }
 
     public function getCriticalRefileAlertsGraphData($organizationId) {

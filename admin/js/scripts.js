@@ -730,6 +730,16 @@ function dispensersDashboardRefreshCharts(orgField) {
                 var jsonResponse = JSON.parse(response);
                 var jsonData = jsonResponse.data;
                 $.each(jsonData,function(index, value) {
+                    if (index == "maintenanceDepartmentAlerts") {
+                        if (!jQuery.isEmptyObject(value)) {
+                            $('#maintenanceDepartmentChart').css('display', 'block');
+                            $('#maintenanceDepartmentChartNoData').css('display', 'none');
+                            horizontalBarChart(value['name'], value['data'], 'maintenanceDepartmentChart', false);
+                        } else {
+                            $('#maintenanceDepartmentChart').css('display', 'none');
+                            $('#maintenanceDepartmentChartNoData').css('display', 'block');
+                        }
+                    }
                     if (index == "criticalRefileAlerts") {
                         if (!jQuery.isEmptyObject(value)) {
                             $('#criticalRefileAlertsChart').css('display', 'block');

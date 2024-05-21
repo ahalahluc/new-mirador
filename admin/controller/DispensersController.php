@@ -19,6 +19,7 @@ class DispensersController extends BaseController {
         if ($ajax) {
             $response['criticalRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
             $response['criticalBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+            $response['maintenanceDepartmentAlerts'] = $this->getDispenserMaintenanceByDepartmentData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             $organizationId = $this->getOrganizationId();
@@ -37,5 +38,9 @@ class DispensersController extends BaseController {
 
     public function getCriticalBatteryAlertsGraphData($organizationId) {
         return Dispenser::getCriticalBatteryCountByDepartment($organizationId, 'critical_battery_threshold');
+    }
+
+    public function getDispenserMaintenanceByDepartmentData($organizationId) {
+        return Dispenser::getDispenserMaintenanceByDepartmentData($organizationId);
     }
 }

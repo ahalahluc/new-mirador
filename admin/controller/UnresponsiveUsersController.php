@@ -12,7 +12,8 @@ class UnresponsiveUsersController extends ReportController {
         $utcCurrentDate = gmdate('Y-m-d');
         $sql = "SELECT user.id AS usr_id, `user`.first_name, `user`.last_name, role.role AS role_id, department.id AS dept_id, department.name AS department_name,";
         $sql .= " (SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN dispenser_tag_activity.modified_at IS NOT NULL AND dispenser_tag_activity.sanitized_at IS NULL THEN 1 ELSE 0 END)) AS `events`,";
-        $sql .= " SUM(TIMESTAMPDIFF(MINUTE, dispenser_tag_activity.created_at, dispenser_tag_activity.modified_at)) AS `usage`, MAX(dispenser_tag_activity.created_at) AS last_activity";
+        $sql .= " SUM(TIMESTAMPDIFF(MINUTE, dispenser_tag_activity.created_at, dispenser_tag_activity.modified_at)) AS `usage`,";
+        $sql .= " MAX(dispenser_tag_activity.created_at) AS last_activity, user_type.name AS user_type_id";
         $sql .= " FROM `user`";
         $sql .= " LEFT JOIN dispenser_tag_activity ON dispenser_tag_activity.user_id=`user`.id";
         $sql .= " LEFT JOIN user_organization_department ON user_organization_department.user_id=`user`.id";
@@ -20,6 +21,7 @@ class UnresponsiveUsersController extends ReportController {
         $sql .= " LEFT JOIN department ON department.id=user_organization_department.department_id";
         $sql .= " LEFT JOIN user_role ON user_role.user_organization_department_id=user_organization_department.id";
         $sql .= " LEFT JOIN `role` ON `role`.id=user_role.role_id";
+        $sql .= " LEFT JOIN user_type ON user_type.id=user.user_type_id";
         $sql .= " WHERE `user`.id NOT IN(SELECT DISTINCT dispenser_tag_activity.user_id FROM dispenser_tag_activity";
         $sql .= " WHERE (dispenser_tag_activity.created_at BETWEEN '".$utcCurrentDate."' - INTERVAL 1 WEEK AND '".$utcCurrentDate."')";
         $sql .= " AND user_id IS NOT NULL)";
@@ -38,6 +40,7 @@ class UnresponsiveUsersController extends ReportController {
             'lastName' => array('Label'=>'Last Name', 'dbFieldName'=>'last_name', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
             'firstName' => array('Label'=>'First Name', 'dbFieldName'=>'first_name', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'roleId' => array('Label'=>'Role', 'dbFieldName'=>'role_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'userTypeId' => array('Label'=>'Type', 'dbFieldName'=>'user_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'departmentName' => array('Label'=>'Department', 'dbFieldName'=>'department_name', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
             'events' => array('Label'=>'Events', 'dbFieldName'=>'events', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'usage' => array('Label'=>'Usage (In Minutes)', 'dbFieldName'=>'usage', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -64,6 +67,7 @@ class UnresponsiveUsersController extends ReportController {
             'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'organization.id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');'),
             'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'department.id', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
             'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'user_role.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'Multiple'=>true),
+            'user_type_id'=>array('Label'=>'Type', 'Style'=>OPTIONS, 'dbFieldName'=>'user.user_type_id', 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'organization_id')),
         );
     }

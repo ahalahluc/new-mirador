@@ -657,8 +657,8 @@ class RenderUtil {
     }
 
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
-        $multiSelectTextFields = ['event', 'url'];
-        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id'];
+        $multiSelectTextFields = ['event', 'url', 'status'];
+        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id', 'is_active'];
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {
             foreach ($columnSpec as $key=>$column) {
@@ -697,12 +697,12 @@ class RenderUtil {
                             }
                             $sql .= ")";
                             continue;
-                        } else if (in_array($key, $multiSelectNumbericFields)) {
+                        } else if (isset($column['Multiple']) && in_array($key, $multiSelectNumbericFields)) {
                             if ($requestData[$key] != 'null') {
                                 $sql .= " AND ".$fieldName." in (".$requestData[$key].")";
                             }
                             continue;
-                        } else if (in_array($key, $multiSelectTextFields)) {
+                        } else if (isset($column['Multiple']) && in_array($key, $multiSelectTextFields)) {
                             if ($requestData[$key] != 'null') {
                                 $sql .= " AND ".$fieldName." in ('".str_replace(',', '\',\'', $requestData[$key])."')";
                             }

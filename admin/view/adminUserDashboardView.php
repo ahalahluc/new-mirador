@@ -143,7 +143,7 @@
 
                             <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-md-auto px-0">
                                 <div class="col-12 col-md-auto px-0">
-                                    <select id="dashboardUserRoleFilter" name="dashboardUserRoleFilter" class="searchableSelectClass col-12 col-sm-4" onchange="dashboardRefreshCharts()" placeholdername="User Role">
+                                    <select id="dashboardUserRoleFilter" name="dashboardUserRoleFilter" class="searchableSelectClass col-12 col-sm-4" onchange="dashboardRefreshCharts()" placeholdername="Type">
                                         <option></option>
                                         <?php
                                         $userTypeList = $dashboardController->getAllUserType();

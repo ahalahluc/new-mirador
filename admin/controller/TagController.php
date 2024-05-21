@@ -103,7 +103,7 @@ class TagController extends BulkActionController {
     public function getTopFilters() {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
-            'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$TAGSTATUS)
+            'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$TAGSTATUS, 'Multiple'=>true)
         );
     }
 

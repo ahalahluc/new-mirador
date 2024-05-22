@@ -364,16 +364,16 @@ class Dispenser extends BaseModel {
         return $departmentList;
     }
 
-    public static function getCriticalBatteryCountByDepartment($organizationId, $batteryLevel) {
+    public static function getCriticalBatteryCountByDepartment($organizationId) {
         $conn = DbUtil::connect();
         $departmentList = array();
 
-        $sql = "SELECT SUM(CASE WHEN dispenser.battery_voltage<=dispenser_model.".$batteryLevel." AND dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
-        $sql .= " SUM(CASE WHEN dispenser.battery_voltage<=dispenser_model.".$batteryLevel." AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $sql = "SELECT SUM(CASE WHEN dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
-        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive'";
+        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.battery_status=0";
         $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
@@ -389,7 +389,7 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
         $departmentList = array();
 
-        $sql = "SELECT SUM(CASE WHEN dispenser.battery_voltage<=dispenser_model.critical_battery_threshold THEN 1 ELSE 0 END) AS criticalBatteryCount,";
+        $sql = "SELECT SUM(CASE WHEN dispenser.battery_status=0 THEN 1 ELSE 0 END) AS criticalBatteryCount,";
         $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.critical_liquid_threshold THEN 1 ELSE 0 END) AS criticalLiquidCount,";
         $sql .= " SUM(CASE WHEN dispenser.last_api_call_received<='".date('Y-m-d H:i:s')."' - INTERVAL 2 HOUR OR last_api_call_received IS NULL THEN 1 ELSE 0 END) AS offlineDispenseCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";

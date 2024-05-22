@@ -37,7 +37,7 @@ class DispensersController extends BaseController {
     }
 
     public function getCriticalBatteryAlertsGraphData($organizationId) {
-        return Dispenser::getCriticalBatteryCountByDepartment($organizationId, 'critical_battery_threshold');
+        return Dispenser::getCriticalBatteryCountByDepartment($organizationId);
     }
 
     public function getDispenserMaintenanceByDepartmentData($organizationId) {

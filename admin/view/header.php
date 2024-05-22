@@ -85,20 +85,20 @@ if ($userRole != 6) {
                         </span>
                     <?php } ?>
                     <span class="nav-item dropdown my-auto">
-                        <a href="https://medguardtechnologies.atlassian.net/servicedesk/customer/portal/1/article/44400843" class="dropdown-item" style="padding: 0 .25rem;" target="_blank">
+                        <a href="https://medguardtechnologies.atlassian.net/servicedesk/customer/portal/1/article/44400843" class="dropdown-item nav-icons" style="padding: 0 .25rem;" target="_blank">
                             <i class="fa fa-question nav-icon" aria-hidden="true" style="font-size: 1.7rem;"></i>
                         </a>
                     </span>
                     <?php if (!empty($userRole) && $userRole < 3) { ?>
                         <span class="nav-item dropdown my-auto">
-                            <a href="<?=BASE_ADMIN?>Firmware" class="dropdown-item" style="padding: 0 .25rem;">
+                            <a href="<?=BASE_ADMIN?>Firmware" class="dropdown-item nav-icons" style="padding: 0 .25rem;">
                                 <i class="fa fa-cog nav-icon" aria-hidden="true" style="font-size: 1.5rem;"></i>
                             </a>
                         </span>
                     <?php } ?>
                     <?php if (!empty($userRole) && $userRole < 6) { ?>
                         <span class="nav-item dropdown my-auto">
-                            <a href="<?=BASE_ADMIN?>Email" class="iconClass dropdown-item" style="padding: 0 .25rem;">
+                            <a href="<?=BASE_ADMIN?>Email" class="iconClass dropdown-item nav-icons" style="padding: 0 .25rem;">
                                 <i class="fa fa-bell nav-icon" aria-hidden="true" style="font-size: 1.35rem;"></i>
                                 <?php if (isset($_SESSION['emailNotificationUnRead']) && $_SESSION['emailNotificationUnRead']>0) {
                                     echo '<span class="badge rounded-pill badge-notification bg-danger">'.$_SESSION['emailNotificationUnRead'].'</span>';
@@ -107,7 +107,7 @@ if ($userRole != 6) {
                         </span>
                     <?php } ?>
                     <span class="nav-item dropdown my-auto">
-                        <a class="dropdown-item" data-toggle="dropdown" href="#" style="padding: 0 .25rem;">
+                        <a class="dropdown-item nav-icons" data-toggle="dropdown" href="#" style="padding: 0 .25rem;">
                             <?php if (!empty($_SESSION['user']->profileImage) && file_exists(PROFILE_IMAGES.$_SESSION['user']->profileImage)) {
                                 echo '<img src="'.PROFILE_IMAGES_URL.$_SESSION['user']->profileImage.'?'.rand(1000, 9999).'" width="30" height="30">';
                             } else {

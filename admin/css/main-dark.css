@@ -114,6 +114,10 @@ body {
     background-color: #000000 !important;
 }
 
+.main-header .dropdown-item.nav-icons:hover {
+    background-color: #52143d !important;
+}
+
 .dropdown-item .btn {
     color:#FFFFFF;
 }

@@ -318,6 +318,7 @@ function horizontalBarChart(labels, chartData, chartId) {
                     }
                 },
                 responsive: true,
+                maintainAspectRatio: false,
                 scales: {
                     x: {
                         grid: {

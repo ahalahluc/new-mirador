@@ -195,7 +195,7 @@ class DashboardController extends BaseController {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
         if (!empty($data)) {
             $response['date'] = $data['activityDate'];
             $response['roomEntry'] = $data['roomEntry'];
@@ -263,7 +263,7 @@ class DashboardController extends BaseController {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
         if (!empty($data)) {
             $responseData = $this->fillMissingData($data, $startEndDate, $duration);
             if (!empty($responseData)) {

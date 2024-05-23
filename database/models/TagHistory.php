@@ -182,7 +182,7 @@ class TagHistory extends BaseModel {
         return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
     }
 
-    public static function getWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
+    public static function getWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $limit=10) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
@@ -199,14 +199,14 @@ class TagHistory extends BaseModel {
         if (!empty($userIdsList))
             $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
         $sql .= " GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS complianceData";
-        $sql .= " LIMIT 10 ";
+        $sql .= " LIMIT ".$limit." ";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
     }
 
     public static function getBiWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        return self::getWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null);
+        return self::getWeeklyAgreegates($startDate, $endDate, $organizationIdsList, $dispenserIdsList, $userIdsList, 20);
     }
 
     public static function getMonthlyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
@@ -337,7 +337,7 @@ class TagHistory extends BaseModel {
         return $response;
     }
 
-    public static function getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
+    public static function getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null, $limit=10) {
         $conn = DbUtil::connect();
         $response = array();
 
@@ -360,7 +360,7 @@ class TagHistory extends BaseModel {
         }
 
         $sql .= "GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS dispenseEvents ";
-        $sql .= "LIMIT 10 ";
+        $sql .= "LIMIT ".$limit." ";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
@@ -373,7 +373,7 @@ class TagHistory extends BaseModel {
     }
 
     public static function getBiWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
-        return self::getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null);
+        return self::getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList, 20);
     }
 
     public static function getMonthlyComplianceByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList) {

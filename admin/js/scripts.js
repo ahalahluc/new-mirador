@@ -507,7 +507,7 @@ function bulkUpdate(formId, updateAction) {
         'updateStatus':type+' status has been updated.',
         'updateWifiSetting':'Records Updated Successfully.',
         'updateDispenserGroup':'Records Updated Successfully.',
-        'sendBulkEmail':'Email Send Successfully.',
+        'sendBulkEmail':'Email Sent Successfully.',
         'unassignTag':'Tag(s) Unassigned Successfully.',
         'updateDispenserModel':'Records Updated Successfully.',
         'updateHallway':'Records Updated Successfully.',

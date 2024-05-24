@@ -150,6 +150,10 @@ class OrganizationController extends BaseController {
             $className = $this->getModel();
             $object = new $className();
             $entity = $object->get($id, null, true);
+            if ($id < 0) {
+                $entity->entryCompliantDuration = 60;
+                $entity->exitCompliantDuration = 60;
+            }
             $topOptions = $this->getTopOptions();
             include VIEW.'editEntityFileUpload.php';
         } else {

@@ -47,7 +47,6 @@
                 <div class="row m-0 report-header rounded-edges">
                     <div class="w-100" style="padding: 9px 7.5px;">
                         <div class="float-left">
-                            <a class="btn" id="pdfPrint">PDF</a>
                             <a class="btn" id="printbutton">Print</a>
                         </div>
                         <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto justify-content-md-end">

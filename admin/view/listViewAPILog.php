@@ -229,16 +229,6 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                     }
                 },
                 {
-                    extend: 'pdf',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    action: newExportAction,
-                    exportOptions: {
-                        columns: columnsList
-                    },
-                    orientation: 'landscape',
-                    pageSize: 'LEGAL'
-                },
-                {
                     extend: 'print',
                     exportOptions: {
                         columns: columnsList
@@ -372,16 +362,6 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                             }
                         }
                     }
-                },
-                {
-                    extend: 'pdf',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    action: newExportAction,
-                    exportOptions: {
-                        columns: columnsList
-                    },
-                    orientation: 'landscape',
-                    pageSize: 'LEGAL'
                 },
                 {
                     extend: 'print',

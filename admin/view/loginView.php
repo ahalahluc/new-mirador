@@ -49,7 +49,7 @@
         </div>
 
         <div class="color-grey privacyLine">
-            <a href="https://miradorhealth.com/privacy-statement-cookie-policy/" class="color-grey" target="_blank">Privacy Statement &amp; Cookie Policy.</a>&nbsp;
+            <a href="https://miradorhealth.com/privacy-statement-cookie-policy" class="color-grey" target="_blank">Privacy Statement &amp; Cookie Policy.</a>&nbsp;
             Please contact your company's Mirador Administrator for Terms and Conditions of Use.
         </div>
 

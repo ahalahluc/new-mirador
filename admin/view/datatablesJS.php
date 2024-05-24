@@ -38,6 +38,7 @@
     let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
     let setDateRangeFilters = {};
     let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'false', 'Dispenser':'false', 'Tag':'false', 'User':'false', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
+    let tempFilterOptions = {};
 
     if (useCookie) {
         var cookieUrl = getCookie(cookieName);
@@ -68,6 +69,11 @@
                             }
                         } else if (param[0] == 'additionalFilter' && param[1] == additionalFilterOption[type]) {
                             $('#applyAdditionalFilter').prop('checked', true);
+                        } else if ($('#filterForm #'+param[0]).prop('type') == 'select-multiple') {
+                            tempFilterOptions = param[1].split(',');
+                            $.each(tempFilterOptions, function(key, value) {
+                                $('#filterForm #'+param[0]+' option[value="'+value+'"]').attr("selected", true);
+                            });
                         } else {
                             $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
                         }
@@ -242,7 +248,14 @@
         var searchTerm = "";
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
-            baseUrl += $('#filterForm').serialize();
+            baseUrl += $($("#filterForm")[0].elements).not(".multiple").serialize();
+            $(".multiple").each(function(){
+                if ($(this).val()) {
+                    baseUrl += '&'+this.id+'='+$(this).val();
+                }
+            });
+
+
             searchTerm = datatable.search();
             //datatable.state.clear();
         } else if (option == "reset") {

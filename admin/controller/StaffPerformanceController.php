@@ -10,7 +10,7 @@ class StaffPerformanceController extends ReportController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT user.id AS usr_id, organization.id AS org_id, department.id AS dept_id, ";
-        $sql .= "user.first_name, user.last_name, organization.name AS organization_id, department.name AS department_id, user_type.name AS role_id, ";
+        $sql .= "user.first_name, user.last_name, organization.name AS organization_id, department.name AS department_id, user_type.name AS user_type_id, ";
         $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=1 AND dispenser_tag_activity.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=1 AND dispenser_tag_activity.is_dispenser_hallway=0 AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS events, ";
         $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=0 AND dispenser_tag_activity.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
@@ -38,7 +38,7 @@ class StaffPerformanceController extends ReportController {
     }
 
     public function getFinalSql($sql) {
-        return "select usr_id, org_id, dept_id, first_name, last_name, organization_id, department_id, role_id, events, opportunities, COALESCE(ROUND((events/(events+opportunities))*100,2), 0) AS compliance from (".$sql.") as staffPerformance";
+        return "select usr_id, org_id, dept_id, first_name, last_name, organization_id, department_id, user_type_id, events, opportunities, COALESCE(ROUND((events/(events+opportunities))*100,2), 0) AS compliance from (".$sql.") as staffPerformance";
     }
 
     public function getColumnSpecs() {
@@ -47,7 +47,7 @@ class StaffPerformanceController extends ReportController {
             'firstName' => array('Label'=>'First Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'first_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>TEXTFIELD, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'departmentId' => array('Label'=>'Department', 'Style'=>TEXTFIELD, 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
-            'roleId' => array('Label'=>'Role', 'Style'=>TEXTFIELD, 'dbFieldName'=>'role_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'userTypeId' => array('Label'=>'Type', 'Style'=>TEXTFIELD, 'dbFieldName'=>'user_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'events' => array('Label'=>'Compliant Events', 'Style'=>TEXTFIELD, 'dbFieldName'=>'events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'opportunities' => array('Label'=>'Missed Opportunities', 'Style'=>TEXTFIELD, 'dbFieldName'=>'opportunities', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'compliance' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'compliance', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -76,7 +76,7 @@ class StaffPerformanceController extends ReportController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'organization.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\')'),
             'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department.id', 'sql'=>BaseController::$DEPARMENTSQL),
-            'role_id'=>array('Label'=>'Role', 'Style'=>OPTIONS, 'dbFieldName'=>'user.user_type_id', 'sql'=>BaseController::$USERTYPESQL),
+            'user_type_id'=>array('Label'=>'Type', 'Style'=>OPTIONS, 'dbFieldName'=>'user.user_type_id', 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'organization_id')),
             'activity_date'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER, 'dbFieldName'=>'dispenser_tag_activity.created_at')
         );

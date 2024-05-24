@@ -112,8 +112,8 @@ class UserController extends BulkActionController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'uod.organization_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');'),
             'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'uod.department_id', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
-            'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'ur.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole())),
-            'user_type_id'=>array('Label'=>'User Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERTYPESQL),
+            'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'ur.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'Multiple'=>true),
+            'user_type_id'=>array('Label'=>'User Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),
             'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS),
         );
     }

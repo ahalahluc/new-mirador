@@ -104,7 +104,7 @@ class TagController extends BulkActionController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setUserDropdown(\'organization_id\', \'user_id\');'),
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
-            'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$TAGSTATUS)
+            'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$TAGSTATUS, 'Multiple'=>true)
         );
     }
 

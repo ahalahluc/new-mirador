@@ -83,6 +83,22 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
+                    <div id="maintenanceDepartmentDiv" class="col-12 col-sm-12 p-0">
+                        <div class="card card-gray">
+                            <div class="card-header bg-color">
+                                <h3 class="btn card-title pl-0">Maintenance Needs by Department</h3>
+                            </div>
+                            <div class="card-body chart-body">
+                                <div class="chart" style="height: <?=$chartHeight?>px;">
+                                    <canvas id="maintenanceDepartmentChart" style="max-height: 100%; max-width: 100%; width: 100% !important;" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="maintenanceDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                        <b>No Data Available for Selected Organization</b>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="criticalRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color">

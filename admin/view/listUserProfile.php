@@ -43,21 +43,23 @@ include 'header.php';
                             </div>
                             <hr>
                         <?php } ?>
-                        <div class="form-group">
-                            <label>Notification Emails:&nbsp;&nbsp;</label>
-                            <?php
-                            $notificationEmails = array();
-                            if (property_exists($entity, 'offlineDispenserNotification') && $entity->offlineDispenserNotification) { $notificationEmails[] = 'Offline Dispensers'; }
-                            if (property_exists($entity, 'liquidBatteryNotification') && $entity->liquidBatteryNotification) { $notificationEmails[] = 'Liquid & Battery Alerts'; }
-                            if (property_exists($entity, 'tagExpiryNotification') && $entity->tagExpiryNotification) { $notificationEmails[] = 'Tag Expiry'; }
-                            if (!empty($notificationEmails)) {
-                                echo implode(", ", $notificationEmails);
-                            } else {
-                                echo 'None';
-                            }
-                            ?>
-                        </div>
-                        <hr>
+                        <?php if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] != 6) { ?>
+                            <div class="form-group">
+                                <label>Notification Emails:&nbsp;&nbsp;</label>
+                                <?php
+                                $notificationEmails = array();
+                                if (property_exists($entity, 'offlineDispenserNotification') && $entity->offlineDispenserNotification) { $notificationEmails[] = 'Offline Dispensers'; }
+                                if (property_exists($entity, 'liquidBatteryNotification') && $entity->liquidBatteryNotification) { $notificationEmails[] = 'Liquid & Battery Alerts'; }
+                                if (property_exists($entity, 'tagExpiryNotification') && $entity->tagExpiryNotification) { $notificationEmails[] = 'Tag Expiry'; }
+                                if (!empty($notificationEmails)) {
+                                    echo implode(", ", $notificationEmails);
+                                } else {
+                                    echo 'None';
+                                }
+                                ?>
+                            </div>
+                            <hr>
+                        <?php } ?>
                         <div class="row m-0"><button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" onclick="editProfileModal()">Edit</button></div>
                     </div>
                 </div>

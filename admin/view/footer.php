@@ -19,7 +19,7 @@
         <script src="<?=JS?>validation.js"></script>
         <script src="<?=JS?>admin.js"></script>
         <script src="<?=JS?>app.js"></script>
-        <script src="<?=JS?>scripts.js"></script>
+        <script src="<?=JS?>scripts.js?v=<?=VERSION?>"></script>
         <script src="<?=JS?>moment.min.js"></script>
         <script src="<?=JS?>daterangepicker.min.js"></script>
         <script src="<?=JS?>select2.min.js"></script>

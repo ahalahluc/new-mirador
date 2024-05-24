@@ -259,7 +259,7 @@
             baseUrl += "/?ajax=true&filter=true&draw=1&";
             baseUrl += $('#filterForm').serialize();
             searchTerm = datatable.search();
-            datatable.state.clear();
+            //datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();

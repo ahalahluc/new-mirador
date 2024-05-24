@@ -365,7 +365,7 @@ class DispenserTagActivity extends BaseModel {
         return $response;
     }
 
-    public static function getWeeklyDispenseEventsByType($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
+    public static function getWeeklyDispenseEventsByType($startDate, $endDate, $organizationIdsList=null, $userIdsList=null, $limit=10) {
         $conn = DbUtil::connect();
         $response = array();
 
@@ -385,7 +385,7 @@ class DispenserTagActivity extends BaseModel {
         }
 
         $sql .= "GROUP BY YEAR(dispenser_tag_activity.sanitized_at), MONTH(dispenser_tag_activity.sanitized_at) ORDER BY YEAR(dispenser_tag_activity.sanitized_at), MONTH(dispenser_tag_activity.sanitized_at)) AS dispenseEvents ";
-        $sql .= "LIMIT 10 ";
+        $sql .= "LIMIT ".$limit." ";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
@@ -398,36 +398,7 @@ class DispenserTagActivity extends BaseModel {
     }
 
     public static function getBiWeeklyDispenseEventsByType($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') AS activityDate, sanitizations, soaps ";
-        $sql .= "FROM (SELECT WEEK(dispenser_tag_activity.sanitized_at, 1) DIV 2 AS week_number, YEAR(dispenser_tag_activity.sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizations, ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soaps ";
-        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
-        $sql .= "LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id ";
-        $sql .= "WHERE dispenser_tag_activity.sanitized_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND dispenser_tag_activity.user_id IN (".implode(",", $userIdsList).") ";
-        }
-
-        $sql .= "GROUP BY YEAR(dispenser_tag_activity.sanitized_at), MONTH(dispenser_tag_activity.sanitized_at) ORDER BY YEAR(dispenser_tag_activity.sanitized_at), MONTH(dispenser_tag_activity.sanitized_at)) AS dispenseEvents ";
-        $sql .= " WHERE STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') IS NOT NULL ";
-        $sql .= " LIMIT 10 ";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
-                $response['sanitizations'][] = $rec['sanitizations'];
-                $response['soaps'][] = $rec['soaps'];
-            }
-        }
-        return $response;
+        return self::getWeeklyDispenseEventsByType($startDate, $endDate, $organizationIdsList, $userIdsList, 20);
     }
 
     public static function getMonthlyDispenseEventsByType($startDate, $endDate, $organizationIdsList, $userIdsList) {
@@ -491,7 +462,7 @@ class DispenserTagActivity extends BaseModel {
         return $response;
     }
 
-    public static function getWeeklyDispenseEventsByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
+    public static function getWeeklyDispenseEventsByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null, $limit=10) {
         $conn = DbUtil::connect();
         $response = array();
 
@@ -510,7 +481,7 @@ class DispenserTagActivity extends BaseModel {
         }
 
         $sql .= "GROUP BY YEAR(sanitized_at), WEEK(sanitized_at, 1) ORDER BY YEAR(sanitized_at), WEEK(sanitized_at, 1)) AS dispenseEvents ";
-        $sql .= "LIMIT 10 ";
+        $sql .= "LIMIT ".$limit." ";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
@@ -523,35 +494,7 @@ class DispenserTagActivity extends BaseModel {
     }
 
     public static function getBiWeeklyDispenseEventsByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-        $response = array();
-
-        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') AS activityDate, roomEntry, roomExit ";
-        $sql .= "FROM (SELECT WEEK(sanitized_at, 1) DIV 2 AS week_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntry, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
-        $sql .= "FROM dispenser_tag_activity ";
-        $sql .= "WHERE sanitized_at BETWEEN '".$startDate."' AND '".$endDate."' ";
-
-        if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
-        }
-        if (!empty($userIdsList)) {
-            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
-        }
-
-        $sql .= "GROUP BY YEAR(sanitized_at), WEEK(sanitized_at, 1) DIV 2 ORDER BY YEAR(sanitized_at), WEEK(sanitized_at, 1) DIV 2) AS dispenseEvents ";
-        $sql .= " WHERE STR_TO_DATE(CONCAT(CONCAT(year_number, (week_number*2) + 1),' Sunday'), '%x%v %W') IS NOT NULL ";
-        $sql .= " LIMIT 10 ";
-
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
-                $response['roomEntry'][] = $rec['roomEntry'];
-                $response['roomExit'][] = $rec['roomExit'];
-            }
-        }
-        return $response;
+        return self::getWeeklyDispenseEventsByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList, 20);
     }
 
     public static function getMonthlyDispenseEventsByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList) {

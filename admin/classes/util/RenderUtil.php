@@ -311,7 +311,6 @@ class RenderUtil {
                     $onChange = '';
                     if (isset($column['Multiple']) && !empty($column['Multiple'])) {
                         $multiple = 'multiple';
-                        $componentName .='[]';
                     }
                     if (isset($column['data']) && !empty($column['data'])) {
                         $options = $column['data'];
@@ -329,9 +328,11 @@ class RenderUtil {
                     if (!empty($column['onChange'])) {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
-                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
+                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
-                        $tag .= '<option></option>';
+                        if (empty($multiple)) {
+                            $tag .= '<option></option>';
+                        }
                         foreach ($options as $value=>$name){
                             $tag .= '<option value="'.$value.'" >'.$name.'</option>';
                         }
@@ -656,6 +657,8 @@ class RenderUtil {
     }
 
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
+        $multiSelectTextFields = ['event', 'url', 'status'];
+        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id', 'is_active'];
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {
             foreach ($columnSpec as $key=>$column) {
@@ -675,13 +678,43 @@ class RenderUtil {
                     } else {
                         if ($key == 'is_compliant') {
                             $sql .= " AND ".$tableName.".event!='Sanitized' ";
-                        } else if ($key == 'sanitization_counter') {
-                            if ($requestData[$key] == 0) {
-                                $sql .= " AND ".$fieldName."<dispenser_model.critical_liquid_threshold ";
-                            } else if ($requestData[$key] == 1) {
-                                $sql .= " AND (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
-                            } else {
-                                $sql .= " AND ".$fieldName.">dispenser_model.low_liquid_threshold ";
+                        } else if ($key == 'sanitization_counter' && isset($requestData[$key])) {
+                            $cnt = 0;
+                            $sql .= " AND (";
+                            $sanitizationCounterArr = explode(",", $requestData[$key]);
+                            foreach ($sanitizationCounterArr as $sanitizationCounter) {
+                                if ($cnt > 0) {
+                                    $sql .= " OR ";
+                                }
+                                if ($sanitizationCounter == 0) {
+                                    $sql .= $fieldName."<dispenser_model.critical_liquid_threshold ";
+                                } else if ($sanitizationCounter == 1) {
+                                    $sql .= " (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
+                                } else {
+                                    $sql .= $fieldName.">dispenser_model.low_liquid_threshold ";
+                                }
+                                $cnt++;
+                            }
+                            $sql .= ")";
+                            continue;
+                        } else if (isset($column['Multiple']) && in_array($key, $multiSelectNumbericFields)) {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in (".$requestData[$key].")";
+                            }
+                            continue;
+                        } else if (isset($column['Multiple']) && in_array($key, $multiSelectTextFields)) {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in ('".str_replace(',', '\',\'', $requestData[$key])."')";
+                            }
+                            continue;
+                        } else if ($key == 'battery_status') {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in (".$requestData[$key].")";
+                            }
+                            continue;
+                        } else if ($key == 'url') {
+                            if ($requestData[$key] != 'null') {
+                                $sql .= " AND ".$fieldName." in ('".str_replace(',', '\',\'', $requestData[$key])."')";
                             }
                             continue;
                         }
@@ -760,7 +793,7 @@ class RenderUtil {
                         $columnValue = '';
                         if (isset($row[$dbcolumn])) {
                             $columnValue = $row[$dbcolumn];
-                            if (!empty($spec['hyperlink']) && !empty($spec['hyperlink']['className']) && !empty($spec['hyperlink']['field']) && isset($row[$spec['hyperlink']['field']])) {
+                            if (((isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] != 6) || (!isset($_SESSION['userRoleId']))) && !empty($spec['hyperlink']) && !empty($spec['hyperlink']['className']) && !empty($spec['hyperlink']['field']) && isset($row[$spec['hyperlink']['field']])) {
                                 $columnValue = '';
                                 $colValues = explode(",", $row[$dbcolumn]);
                                 $fieldValues = explode(",", $row[$spec['hyperlink']['field']]);

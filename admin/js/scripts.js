@@ -507,7 +507,7 @@ function bulkUpdate(formId, updateAction) {
         'updateStatus':type+' status has been updated.',
         'updateWifiSetting':'Records Updated Successfully.',
         'updateDispenserGroup':'Records Updated Successfully.',
-        'sendBulkEmail':'Email Send Successfully.',
+        'sendBulkEmail':'Email Sent Successfully.',
         'unassignTag':'Tag(s) Unassigned Successfully.',
         'updateDispenserModel':'Records Updated Successfully.',
         'updateHallway':'Records Updated Successfully.',
@@ -730,6 +730,16 @@ function dispensersDashboardRefreshCharts(orgField) {
                 var jsonResponse = JSON.parse(response);
                 var jsonData = jsonResponse.data;
                 $.each(jsonData,function(index, value) {
+                    if (index == "maintenanceDepartmentAlerts") {
+                        if (!jQuery.isEmptyObject(value)) {
+                            $('#maintenanceDepartmentChart').css('display', 'block');
+                            $('#maintenanceDepartmentChartNoData').css('display', 'none');
+                            horizontalBarChart(value['name'], value['data'], 'maintenanceDepartmentChart', false);
+                        } else {
+                            $('#maintenanceDepartmentChart').css('display', 'none');
+                            $('#maintenanceDepartmentChartNoData').css('display', 'block');
+                        }
+                    }
                     if (index == "criticalRefileAlerts") {
                         if (!jQuery.isEmptyObject(value)) {
                             $('#criticalRefileAlertsChart').css('display', 'block');
@@ -873,15 +883,6 @@ function changeNotificationShort() {
 $(document).click(function(e) {
     if($(e.target).closest('#related-search-result').length != 0) return false;
     $('#related-search-result').hide();
-});
-
-$("#pdfPrint").on('click', function () {
-    html2canvas($(".content-wrapper")[0]).then((canvas) => {
-        let imgData = canvas.toDataURL('image/png');
-        let doc = new jsPDF('l', 'mm', 'a4');
-        doc.addImage(imgData, 'PNG', 0, 0, 297, 190);
-        doc.save('Mirador Health Dashboard.pdf');
-    });
 });
 
 $("#printbutton").on('click', function () {

@@ -277,6 +277,90 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
     }
 }
 
+function horizontalBarChart(labels, chartData, chartId) {
+    var barColor = ['#25B9C0', '#F6691C', '#701851'];
+    var gridColor = '#F2F2F2';
+    var fontColor = '#404040';
+    if(activeTheme == "dark"){
+        gridColor = '#374557';
+        fontColor = '#FFFFFF';
+        barColor = ['#25B9C0', '#F6691C', '#0063e1'];
+    }
+
+    var chartElement = document.getElementById(chartId);
+    if (typeof(chartElement) !== 'undefined' && chartElement != null) {
+        var datasets = [];
+        let i=0;
+        $.each(chartData, function(key, value) {
+            datasets.push({
+                label: key,
+                data: value,
+                borderColor: barColor[i],
+                backgroundColor: barColor[i],
+                barPercentage: 0.95,
+                borderRadius: 5
+            });
+            i++;
+        });
+        const data = {
+            labels: labels,
+            datasets: datasets
+        };
+
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                indexAxis: 'y',
+                elements: {
+                    bar: {
+                        borderWidth: 2,
+                    }
+                },
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: {
+                            display: true,
+                            color: gridColor,
+                        },
+                        ticks: {
+                            color: fontColor,
+                        },
+                    },
+                    y: {
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                        ticks: {
+                            color: fontColor,
+                        },
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: fontColor,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxHeight: 10,
+                        },
+                    }
+                }
+            },
+        };
+        if(typeof charts[chartId] == "undefined") {
+            charts[chartId] = new (function() {
+                this.chart = new Chart(chartElement, config, data);
+            })();
+        } else {
+            charts[chartId].chart.destroy();
+            charts[chartId].chart = new Chart(chartElement, config, data);
+        }
+    }
+}
 
 function doughnutChart(labels, chartData, chartId) {
     let screenWidth = $(document).width();

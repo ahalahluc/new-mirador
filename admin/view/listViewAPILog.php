@@ -156,6 +156,11 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                         }
                     } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
                         $('#additionalFilter').text('<?=(!empty($getAdditionalFilter)?$getAdditionalFilter['changeTitle']:"")?>');
+                    } else if (param[0] == 'url') {
+                        let tempUrl = param[1].split(',');
+                        $.each(tempUrl, function(key, value) {
+                            $('#filterForm #'+param[0]+' option[value="'+value+'"]').attr("selected", true);
+                        });
                     } else {
                         $('#filterForm #'+param[0]+' option[value="'+param[1]+'"]').attr("selected", true);
                     }
@@ -229,16 +234,6 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                     }
                 },
                 {
-                    extend: 'pdf',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    action: newExportAction,
-                    exportOptions: {
-                        columns: columnsList
-                    },
-                    orientation: 'landscape',
-                    pageSize: 'LEGAL'
-                },
-                {
                     extend: 'print',
                     exportOptions: {
                         columns: columnsList
@@ -307,9 +302,12 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
         var searchTerm = "";
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
-            baseUrl += $('#filterForm').serialize();
+            baseUrl += $($("#filterForm")[0].elements).not("#url").serialize();
+            if ($('#url').length && $('#url').val()) {
+                baseUrl += '&url='+$('#url').val();
+            }
             searchTerm = datatable.search();
-            datatable.state.clear();
+            //datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();
@@ -372,16 +370,6 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                             }
                         }
                     }
-                },
-                {
-                    extend: 'pdf',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    action: newExportAction,
-                    exportOptions: {
-                        columns: columnsList
-                    },
-                    orientation: 'landscape',
-                    pageSize: 'LEGAL'
                 },
                 {
                     extend: 'print',

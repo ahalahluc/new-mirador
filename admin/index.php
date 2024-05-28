@@ -1,8 +1,9 @@
 <?php
-error_reporting(E_ALL);
+error_reporting(E_ALL ^ E_DEPRECATED);
 ini_set('display_errors', 1);
 
 include_once 'conf/config.php';
+include_once 'conf/version.php';
 include_once MODEL.'User.php';
 include_once CONTROLLER.'BaseController.php';
 include_once CONTROLLER.'AuthenticationController.php';

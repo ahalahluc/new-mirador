@@ -118,7 +118,6 @@
                 <div class="row m-0 report-header rounded-edges">
                     <div class="dashboardFilterSection w-100" style="padding: 9px 7.5px;">
                         <div class="float-left col-12 col-lg-4">
-                            <a class="btn" id="pdfPrint">PDF</a>
                             <a class="btn" id="printbutton">Print</a>
                         </div>
 
@@ -143,7 +142,7 @@
 
                             <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-md-auto px-0">
                                 <div class="col-12 col-md-auto px-0">
-                                    <select id="dashboardUserRoleFilter" name="dashboardUserRoleFilter" class="searchableSelectClass col-12 col-sm-4" onchange="dashboardRefreshCharts()" placeholdername="User Role">
+                                    <select id="dashboardUserRoleFilter" name="dashboardUserRoleFilter" class="searchableSelectClass col-12 col-sm-4" onchange="dashboardRefreshCharts()" placeholdername="Type">
                                         <option></option>
                                         <?php
                                         $userTypeList = $dashboardController->getAllUserType();

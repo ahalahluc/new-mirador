@@ -57,8 +57,11 @@
         </section>
 
         <section class="content">
-            <div class="container-fluid">
+            <div class="container-fluid p-0">
                 <div class="row mb-3 mx-0 report-header rounded-edges" style="padding: .75rem 1.25rem;">
+                    <div class="float-left col-12 col-sm-4 p-0">
+                        <a class="btn" id="printbutton">Print</a>
+                    </div>
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <div style="width: 250px;">
                             <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="dispensersDashboardRefreshCharts('organizationId');" placeholdername="Organization">
@@ -83,10 +86,26 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
+                    <div id="maintenanceDepartmentDiv" class="col-12 col-sm-12 p-0">
+                        <div class="card card-gray">
+                            <div class="card-header bg-color">
+                                <h3 class="btn card-title pl-0">Maintenance Needs by Department</h3>
+                            </div>
+                            <div class="card-body chart-body">
+                                <div class="chart" style="height: <?=$chartHeight?>px;">
+                                    <canvas id="maintenanceDepartmentChart" style="max-height: 100%; max-width: 100%; width: 100% !important;" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="maintenanceDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                        <b>No Data Available for Selected Organization</b>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="criticalRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color">
-                                <h3 class="btn card-title pl-0">Critical Refill Alerts By Department</h3>
+                                <h3 class="card-title pl-0">Critical Refill Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">
@@ -102,7 +121,7 @@
                     <div id="criticalBatteryAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 pr-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color">
-                                <h3 class="btn card-title pl-0">Critical Battery Alerts By Department</h3>
+                                <h3 class="card-title pl-0">Critical Battery Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">

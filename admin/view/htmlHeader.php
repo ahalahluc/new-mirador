@@ -14,7 +14,7 @@
         <link rel="stylesheet" href="<?=CSS?>bootstrap-datepicker.min.css">
         <link rel="stylesheet" href="<?=CSS?>font-awesome.min.css">
         <link rel="stylesheet" href="<?=CSS?>bootstrap-datepicker.min.css">
-        <link rel="stylesheet" href="<?=CSS?>main.css">
+        <link rel="stylesheet" href="<?=CSS?>main.css?v=<?=VERSION?>">
 
         <?php
             $theme = "light";
@@ -25,7 +25,7 @@
                 if(isset($_COOKIE[$cookie_name]))
                     $theme = $_COOKIE[$cookie_name];
             }
-            $themeCSS = CSS."main-".$theme.".css";
+            $themeCSS = CSS."main-".$theme.".css?v=".VERSION;
             if($theme == "dark")
                 $logoUrl = IMAGEURL."logo_white.png";
 

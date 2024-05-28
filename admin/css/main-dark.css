@@ -57,7 +57,7 @@ body {
     color: #FFFFFF;
 }
 
-.dashboardFilterSection .btn {
+.dashboardFilterSection .btn, #printbutton.btn {
     color: #FFFFFF;
 }
 
@@ -114,6 +114,10 @@ body {
     background-color: #000000 !important;
 }
 
+.main-header .dropdown-item.nav-icons:hover {
+    background-color: #52143d !important;
+}
+
 .dropdown-item .btn {
     color:#FFFFFF;
 }
@@ -168,11 +172,11 @@ body {
     border: 1px solid #374557;
 }
 
-.select2-container--default .select2-selection--single .select2-selection__placeholder {
+.select2-container--default .select2-selection--single .select2-selection__placeholder, .select2-container--default .select2-search--inline .select2-search__field {
     color: #FFFFFF;
 }
 
-.select2-container--default .select2-selection--single {
+.select2-container--default .select2-selection--single, .select2-container--default .select2-selection--multiple {
     border:1px solid #374557;
     border-radius: 4px;
     background: #222A35 !important;

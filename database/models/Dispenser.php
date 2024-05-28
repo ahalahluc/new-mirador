@@ -319,7 +319,7 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT COUNT(*) AS low_battery_count FROM dispenser";
-        $sql .= " WHERE status='Approved' AND battery_status=0 AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
+        $sql .= " WHERE status!='Inactive' AND battery_status=0 AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $lowBatteryCount = $res->fetch_assoc()) {
@@ -347,12 +347,13 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
         $departmentList = array();
 
-        $sql = "SELECT SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.".$liquidLevel." AND dispenser.is_deleted=0 AND dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
-        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.".$liquidLevel." AND dispenser.is_deleted=0 AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $sql = "SELECT SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.".$liquidLevel." AND dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.".$liquidLevel." AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
-        $sql .= " WHERE dispenser.organization_id=".$organizationId." GROUP BY dispenser.department_id";
+        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive'";
+        $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
                 $departmentList['name'][] = $rec['name'];
@@ -363,16 +364,17 @@ class Dispenser extends BaseModel {
         return $departmentList;
     }
 
-    public static function getCriticalBatteryCountByDepartment($organizationId, $batteryLevel) {
+    public static function getCriticalBatteryCountByDepartment($organizationId) {
         $conn = DbUtil::connect();
         $departmentList = array();
 
-        $sql = "SELECT SUM(CASE WHEN dispenser.battery_voltage<=dispenser_model.".$batteryLevel." AND dispenser.is_deleted=0 AND dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
-        $sql .= " SUM(CASE WHEN dispenser.battery_voltage<=dispenser_model.".$batteryLevel." AND dispenser.is_deleted=0 AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $sql = "SELECT SUM(CASE WHEN dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
-        $sql .= " WHERE dispenser.organization_id=".$organizationId." GROUP BY dispenser.department_id";
+        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.battery_status=0";
+        $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
                 $departmentList['name'][] = $rec['name'];
@@ -383,12 +385,35 @@ class Dispenser extends BaseModel {
         return $departmentList;
     }
 
-    public static function getDeviceCountByStatus($organizationIdsList, $status) {
+    public static function getDispenserMaintenanceByDepartmentData($organizationId) {
+        $conn = DbUtil::connect();
+        $departmentList = array();
+
+        $sql = "SELECT SUM(CASE WHEN dispenser.battery_status=0 THEN 1 ELSE 0 END) AS criticalBatteryCount,";
+        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.critical_liquid_threshold THEN 1 ELSE 0 END) AS criticalLiquidCount,";
+        $sql .= " SUM(CASE WHEN dispenser.last_api_call_received<='".date('Y-m-d H:i:s')."' - INTERVAL 2 HOUR OR last_api_call_received IS NULL THEN 1 ELSE 0 END) AS offlineDispenseCount,";
+        $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
+        $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
+        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
+        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive'";
+        $sql .= " GROUP BY dispenser.department_id";
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $departmentList['name'][] = $rec['name'];
+                $departmentList['data']['Critical Battery'][] = $rec['criticalBatteryCount'];
+                $departmentList['data']['Critical Liquid'][] = $rec['criticalLiquidCount'];
+                $departmentList['data']['Offline Dispenser'][] = $rec['offlineDispenseCount'];
+            }
+        }
+        return $departmentList;
+    }
+
+    public static function getActiveDeviceCount($organizationIdsList) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT COUNT(*) AS active_device_count FROM dispenser ";
-        $sql .= " WHERE `status`='".$status."' ";
-        $sql .= " AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
+        $sql .= " WHERE status!='Inactive' AND is_deleted=0 AND organization_id IN (".$organizationIdsList.")";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $activeDeviceCount = $res->fetch_assoc()) {

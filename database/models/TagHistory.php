@@ -168,7 +168,7 @@ class TagHistory extends BaseModel {
         $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
         $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList))
             $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
         if (!empty($dispenserIdsList))
@@ -191,7 +191,7 @@ class TagHistory extends BaseModel {
         $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
         $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList))
             $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
         if (!empty($dispenserIdsList))
@@ -218,7 +218,7 @@ class TagHistory extends BaseModel {
         $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
         $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
 
         if (!empty($organizationIdsList))
             $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
@@ -262,7 +262,7 @@ class TagHistory extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS missedOpportunity";
-        $sql .= " FROM tag_history WHERE event!='Sanitized' AND (created_at BETWEEN '".$startDate."' AND '".$endDate."') ";
+        $sql .= " FROM tag_history WHERE event!='Sanitized' AND DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".$organizationIdsList.")";
         }
@@ -283,7 +283,7 @@ class TagHistory extends BaseModel {
     public static function getCompliantEventsCount($organizationIdsList, $startDate, $endDate, $userIdsList=null) {
         $conn = DbUtil::connect();
 
-        $sql = "SELECT SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND (created_at BETWEEN '".$startDate."' AND '".$endDate."') THEN 1 ELSE 0 END) AS compliantCount";
+        $sql = "SELECT SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' THEN 1 ELSE 0 END) AS compliantCount";
         $sql .= " FROM `tag_history` WHERE event!='Sanitized'";
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".$organizationIdsList.")";
@@ -315,7 +315,7 @@ class TagHistory extends BaseModel {
         $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitCompliant, ";
         $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
         $sql .= "FROM tag_history ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' AND tag_id IS NOT NULL ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' AND tag_id IS NOT NULL ";
 
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
@@ -350,7 +350,7 @@ class TagHistory extends BaseModel {
         $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitCompliant, ";
         $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
         $sql .= "FROM tag_history ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' AND tag_id IS NOT NULL ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' AND tag_id IS NOT NULL ";
 
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
@@ -389,7 +389,7 @@ class TagHistory extends BaseModel {
         $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitCompliant, ";
         $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
         $sql .= "FROM tag_history ";
-        $sql .= "WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' AND tag_id IS NOT NULL ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' AND tag_id IS NOT NULL ";
 
         if (!empty($organizationIdsList)) {
             $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";
@@ -410,6 +410,64 @@ class TagHistory extends BaseModel {
         return $response;
     }
 
+    public static function getDailySanitizationMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $dispenserGroupIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT activityDate, sanitizations, missedOpportunities ";
+        $sql .= "FROM (SELECT DATE(created_at) AS activityDate, ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
+        $sql .= "FROM tag_history WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($dispenserIdsList)) {
+            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
+        }
+        $sql .= "GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS complianceData ";
+        $sql .= "LIMIT 10";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return SanitizationMissedOpportunityAggregates::renderResultSet($res, SanitizationMissedOpportunityAggregates::$fieldMap, new SanitizationMissedOpportunityAggregates);
+    }
+
+    public static function getWeeklySanitizationMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $dispenserGroupIdsList=null, $limit=10) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, sanitizations, missedOpportunities ";
+        $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
+        $sql .= "FROM tag_history WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($dispenserIdsList)) {
+            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
+        }
+        $sql .= "GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS complianceData ";
+        $sql .= "LIMIT ".$limit;
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return SanitizationMissedOpportunityAggregates::renderResultSet($res, SanitizationMissedOpportunityAggregates::$fieldMap, new SanitizationMissedOpportunityAggregates);
+    }
+
+    public static function getBiWeeklySanitizationMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $dispenserGroupIdsList=null) {
+        return self::getWeeklySanitizationMissedOpportunities($startDate, $endDate, $organizationIdsList, $dispenserIdsList, $userIdsList, $dispenserGroupIdsList, 20);
+    }
+
     public static function getMonthlySanitizationMissedOpportunities($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $dispenserGroupIdsList=null) {
         $conn = DbUtil::connect();
 
@@ -417,7 +475,7 @@ class TagHistory extends BaseModel {
         $sql .= "missedOpportunities FROM (SELECT MONTH(created_at) AS month_number, YEAR(created_at) AS year_number, ";
         $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
         $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
-        $sql .= "FROM tag_history WHERE created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
+        $sql .= "FROM tag_history WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
         }
@@ -445,7 +503,7 @@ class TagHistory extends BaseModel {
         $sql .= "FROM (SELECT MONTH(tag_history.created_at) AS month_number, YEAR(tag_history.created_at) AS year_number, ";
         $sql .= "SUM(CASE WHEN tag_history.is_compliant=0 AND tag_history.is_dispenser_hallway=0 AND tag_history.event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
-        $sql .= "WHERE tag_history.created_at BETWEEN '".$startDate."' AND '".$endDate."' ";
+        $sql .= "WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= " AND tag_history.organization_id IN (".implode(",", $organizationIdsList).") ";
         }
@@ -473,7 +531,7 @@ class TagHistory extends BaseModel {
             $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.organization_id IN (".$organizationIdsList.") ";
         }
         if (!empty($startDate) && !empty($endDate)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." (tag_history.created_at BETWEEN '".$startDate."' AND '".$endDate."') ";
+            $sql .= DbUtil::getSqlConditionOperator($sql)." DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
         }
         if (!empty($userIdsList)) {
             $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
@@ -505,7 +563,7 @@ class TagHistory extends BaseModel {
             $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.organization_id IN (".$organizationIdsList.") ";
         }
         if (!empty($startDate) && !empty($endDate)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." (tag_history.created_at BETWEEN '".$startDate."' AND '".$endDate."') ";
+            $sql .= DbUtil::getSqlConditionOperator($sql)." DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
         }
         if (!empty($userIdsList)) {
             $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
@@ -530,7 +588,7 @@ class TagHistory extends BaseModel {
         $sql .= " FROM `tag_history` LEFT JOIN dispenser ON dispenser.id=tag_history.dispenser_id";
         $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
         $sql .= " WHERE dispenser_model.dispenser_type=0";
-        $sql .= " AND (tag_history.created_at BETWEEN '".$startDate."' AND '".$endDate."')";
+        $sql .= " AND DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."'";
 
         if (!empty($organizationIdsList)) {
             $sql .= " AND tag_history.organization_id IN (".$organizationIdsList.")";

@@ -182,6 +182,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             buttons: [
                 {
                     extend: 'csv',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
                     action: newExportAction,
                     exportOptions: {
                         columns: columnsList
@@ -189,6 +190,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 },
                 {
                     extend: 'excel',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
                     action: newExportAction,
                     exportOptions: {
                         columns: columnsList
@@ -203,8 +205,17 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 },
                 {
                     extend: 'print',
+                    title: 'Mirador Insights <?=$topOptions['name']?>',
                     exportOptions: {
                         columns: columnsList
+                    },
+                    customize: function (doc) {
+                        $(doc.document.body).css('left', '0');
+                        $(doc.document.body).css('position', 'absolute');
+                        $(doc.document.body).find('h1').css('font-size', '20px');
+                        if (activeTheme == 'dark') {
+                            $(doc.document.body).find('table').css('color', '#000000');
+                        }
                     }
                 }
             ],

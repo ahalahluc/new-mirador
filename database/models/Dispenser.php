@@ -396,7 +396,7 @@ class Dispenser extends BaseModel {
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
         $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive'";
-        $sql .= " GROUP BY dispenser.department_id";
+        $sql .= " GROUP BY dispenser.department_id ORDER BY name ASC";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {

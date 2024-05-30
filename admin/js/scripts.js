@@ -886,15 +886,24 @@ $(document).click(function(e) {
 });
 
 $("#printbutton").on('click', function () {
+    if (activeTheme == 'light') {
+        $(".content-wrapper").css('background-color', '#f2fbfc');
+    } else if (activeTheme == 'bright') {
+        $(".content-wrapper").css('background-color', '#c8f2f5');
+    } else if (activeTheme == 'dark') {
+        $(".content-wrapper").css('background-color', '#3d1b3a');
+    }
     html2canvas($(".content-wrapper")[0]).then((canvas) => {
         var myImage = canvas.toDataURL("image/png");
         var tWindow = window.open("");
         $(tWindow.document.body).html("<img id='Image' src=" + myImage + " style='width:100%;'></img>");
         setTimeout(function() {
-                tWindow.focus();
-                tWindow.print();
-            }, 1500);
+            tWindow.focus();
+            tWindow.print();
+            tWindow.close();
+        }, 1500);
     });
+    $(".content-wrapper").css('background-color', '');
 });
 
 $(document).ready(function() {

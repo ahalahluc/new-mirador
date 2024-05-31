@@ -70,30 +70,35 @@ function setDepartment(organizationField, departmentField) {
     }
     $('#'+departmentField).empty();
 
-    $.ajax({
-        url: BASE_ADMIN+'Department/?ajax=true&organizationId='+organizationId+'&departmentId='+departmentId,
-        data: {},
-        type: 'post',
-        success: function(response) {
-            var jsonResponse = JSON.parse(response);
-            if (jsonResponse.success == 1) {
-                var jsonData = jsonResponse.data;
-                jsonData = Object.entries(jsonData);
-                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
-                jsonData = Object.fromEntries(jsonData);
-                for (var key in jsonData) {
-                    selected = '';
-                    if (jsonData[key] == departmentId) {
-                        selected = 'selected';
+    if (organizationId) {
+        $.ajax({
+            url: BASE_ADMIN+'Department/?ajax=true&organizationId='+organizationId+'&departmentId='+departmentId,
+            data: {},
+            type: 'post',
+            success: function(response) {
+                var jsonResponse = JSON.parse(response);
+                if (jsonResponse.success == 1) {
+                    var jsonData = jsonResponse.data;
+                    jsonData = Object.entries(jsonData);
+                    jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                    jsonData = Object.fromEntries(jsonData);
+                    for (var key in jsonData) {
+                        selected = '';
+                        if (jsonData[key] == departmentId) {
+                            selected = 'selected';
+                        }
+                        options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                     }
-                    options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
+                    $('#'+departmentField).append(options);
+                } else if (jsonResponse.success == -1) {
+                    redirectPage(BASE_ADMIN);
                 }
-                $('#'+departmentField).append(options);
-            } else if (jsonResponse.success == -1) {
-                redirectPage(BASE_ADMIN);
             }
-        }
-    });
+        });
+        $('#'+departmentField).prop("disabled", false);
+    } else {
+        $('#'+departmentField).prop("disabled", true);
+    }
 }
 
 function setDispenserGroup(organizationField, dispenserGroupField) {

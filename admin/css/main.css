@@ -39,6 +39,7 @@ body {
 
 .text-background-box-green.d-block, .text-background-box-red.d-block, .text-background-box-yellow.d-block {
     width: 70px;
+    text-align: center;
 }
 
 .progress-bar {

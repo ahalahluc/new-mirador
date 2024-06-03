@@ -96,8 +96,18 @@ function setDepartment(organizationField, departmentField) {
             }
         });
         $('#'+departmentField).prop("disabled", false);
+        if (departmentField == 'departmentId' && $('.dashboard-filter-suggestion').length) {
+            $('.dashboard-filter-suggestion').css('display', 'none');
+        } else if ($('.dropdown-suggestion').length) {
+            $('.dropdown-suggestion').css('display', 'none');
+        }
     } else {
         $('#'+departmentField).prop("disabled", true);
+        if (departmentField == 'departmentId' && $('.dashboard-filter-suggestion').length) {
+            $('.dashboard-filter-suggestion').css('display', 'block');
+        } else if ($('.dropdown-suggestion').length) {
+            $('.dropdown-suggestion').css('display', 'block');
+        }
     }
 }
 

@@ -99,6 +99,9 @@
                             </div>
                         </div>
                     </div>
+                    <div class="dashboard-filter-suggestion">
+                        <p class="dropdown-suggestion m-0">Organization Not Selected</p>
+                    </div>
                 </div>
             </div>
         </section>

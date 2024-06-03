@@ -328,16 +328,24 @@ class RenderUtil {
                     if (!empty($column['onChange'])) {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
-                    $tag .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
+
+                    $selectDropdown = '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         if (empty($multiple)) {
-                            $tag .= '<option></option>';
+                            $selectDropdown .= '<option></option>';
                         }
                         foreach ($options as $value=>$name){
-                            $tag .= '<option value="'.$value.'" >'.$name.'</option>';
+                            $selectDropdown .= '<option value="'.$value.'" >'.$name.'</option>';
                         }
                     }
-                    $tag .= '</select>';
+                    $selectDropdown .= '</select>';
+                    if ($key == 'department_id') {
+                        $tag .= '<div class="col-sm-8 p-0 pr-3">'.$selectDropdown;
+                        $tag .= '<p class="dropdown-suggestion m-0">Organization Not Selected</p>';
+                        $tag .= '</div>';
+                    } else {
+                        $tag .= $selectDropdown;
+                    }
                     $tag .= '</div></div>';
                     break;
             }

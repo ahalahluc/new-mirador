@@ -180,4 +180,18 @@ class TotalEventsByTags extends Aggregates {
     **/
     var $totalEvents;
 }
+
+class BatteryHistoryVoltage extends Aggregates {
+
+    public static $fieldMap = array('activityDate'=>'activityDate', 'batteryVoltage'=>'batteryVoltage');
+
+    /**
+    *@var $activityDate
+    **/
+    var $activityDate;
+    /**
+    *@var $batteryVoltage
+    **/
+    var $batteryVoltage;
+}
 ?>

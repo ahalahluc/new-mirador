@@ -5,6 +5,8 @@ require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'Dispenser.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'UserType.php');
+require_once (DB_MODEL.'DispenserHistory.php');
+require_once (DB_MODEL.'DispenserModel.php');
 require_once (ADMIN_UTIL.'RenderUtil.php');
 require_once (HELPER.'UserSnapshotHelper.php');
 
@@ -54,6 +56,9 @@ class DashboardController extends BaseController {
         }
         if ($duration == 'Daily') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == '30days') {
+            return array('startDate'=>date("Y-m-d", strtotime("-29 days")), 'endDate'=>date("Y-m-d"));
         }
         return array();
     }
@@ -456,5 +461,39 @@ class DashboardController extends BaseController {
     public function getUntaggedEventsCount($duration, $organizationIdsList) {
         $startEndDate = $this->getStartEndDate('Month');
         return DispenserTagActivity::getUntaggedEventsCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
+    }
+
+    public function getBatteryHistoryData($dispenserId) {
+        $response = $responseData = $goodBatteryVoltage = $lowBatteryVoltage = $criticalBatteryVoltage = array();
+        $startEndDate = $this->getStartEndDate('30days');
+        $data = DispenserHistory::getBatteryHistoryData($dispenserId, $startEndDate);
+
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['batteryVoltage'][] = $row->batteryVoltage;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, 'Daily');
+        }
+        if (!empty($responseData['date'])) {
+            $response['date'] = $responseData['date'];
+        }
+        if (!empty($responseData['batteryVoltage'])) {
+            $responseData['batteryVoltage'] = array('5.800', '5.750', '5.700', '5.650', 'NaN', '5.550', '5.500', '5.450', 'NaN', '5.350', '5.300', '5.250', '5.200', '5.150', '5.100', '5.050', '5.000', '4.950', '4.900', '4.850', '4.800', '4.750', '4.700', '4.650', '4.600', '6.000', '5.950', '5.900', '5.850');
+            $dispenserModel = DispenserModel::getDispenserModelByDispenserId($dispenserId);
+            foreach ($responseData['batteryVoltage'] as $key=>$batteryVoltage) {
+                if ($batteryVoltage > $dispenserModel->lowBatteryThreshold) {
+                    $goodBatteryVoltage[] = array('x'=>$responseData['date'][$key], 'y'=>$batteryVoltage);
+                } else if ($batteryVoltage > $dispenserModel->criticalBatteryThreshold) {
+                    $lowBatteryVoltage[] = array('x'=>$responseData['date'][$key], 'y'=>$batteryVoltage);
+                } else if (!empty($batteryVoltage)) {
+                    $criticalBatteryVoltage[] = array('x'=>$responseData['date'][$key], 'y'=>$batteryVoltage);
+                }
+            }
+            $response['batteryVoltage']['Good'] = $goodBatteryVoltage;
+            $response['batteryVoltage']['Low'] = $lowBatteryVoltage;
+            $response['batteryVoltage']['Critical'] = $criticalBatteryVoltage;
+        }
+        return $response;
     }
 }

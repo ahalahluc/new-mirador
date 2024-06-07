@@ -1,6 +1,7 @@
 <?php
 include_once dirname(dirname(__FILE__)).'/conf/config.php';
 include_once DB_UTIL.'dbUtil.php';
+include_once DB_MODEL.'ActivityAggregates.php';
 
 class DispenserHistory extends BaseModel {
 
@@ -115,6 +116,20 @@ class DispenserHistory extends BaseModel {
             $dispenserHistory = $list[0];
         }
         return $dispenserHistory;
+    }
+
+    public static function getBatteryHistoryData($dispenserId, $startEndDate) {
+        $conn = DbUtil::connect();
+        $response = array();
+
+        $sql = "SELECT activityDate, ROUND((bv/bv_cnt), 3) AS batteryVoltage FROM ";
+        $sql .= "(SELECT date(created_at) AS activityDate, SUM(battery_voltage) AS bv, COUNT(battery_voltage) AS bv_cnt ";
+        $sql .= "FROM dispenser_history WHERE date(created_at)>='".$startEndDate['startDate']."' AND date(created_at)<='".$startEndDate['endDate']."' ";
+        $sql .= "AND dispenser_id=".$dispenserId." ";
+        $sql .= "GROUP BY date(created_at) ORDER BY created_at ASC) AS dispenserBattery";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return BatteryHistoryVoltage::renderResultSet($res, BatteryHistoryVoltage::$fieldMap, new BatteryHistoryVoltage);
     }
 }
 ?>

@@ -479,7 +479,6 @@ class DashboardController extends BaseController {
             $response['date'] = $responseData['date'];
         }
         if (!empty($responseData['batteryVoltage'])) {
-            $responseData['batteryVoltage'] = array('5.800', '5.750', '5.700', '5.650', 'NaN', '5.550', '5.500', '5.450', 'NaN', '5.350', '5.300', '5.250', '5.200', '5.150', '5.100', '5.050', '5.000', '4.950', '4.900', '4.850', '4.800', '4.750', '4.700', '4.650', '4.600', '6.000', '5.950', '5.900', '5.850');
             $dispenserModel = DispenserModel::getDispenserModelByDispenserId($dispenserId);
             foreach ($responseData['batteryVoltage'] as $key=>$batteryVoltage) {
                 if ($batteryVoltage > $dispenserModel->lowBatteryThreshold) {

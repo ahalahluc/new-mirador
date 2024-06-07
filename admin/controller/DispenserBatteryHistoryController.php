@@ -58,5 +58,15 @@ class DispenserBatteryHistoryController extends ReportController {
             include VIEW.'listViewHideBinfo.php';
         }
     }
+
+    public function renderReport($type, $ajax=false, $params=null) {
+        $this->ajax = $ajax;
+        $columns = $this->getColumnSpecs();
+        $topFilters = $this->getTopFilters();
+        $topOptions = $this->getTopOptions();
+        $dashboardFilterField = $this->getDashboardFilterField($params);
+        $searchEnable = false;
+        include VIEW.'listViewInlineReport.php';
+    }
 }
 ?>

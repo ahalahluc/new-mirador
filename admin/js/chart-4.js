@@ -609,6 +609,135 @@ function lineChart(labels, chartData, chartId, displayLegend, showPercentageSign
     }
 }
 
+function scatterChart(chartData, chartId) {
+    var chartElement = document.getElementById(chartId);
+    const ctx = chartElement.getContext("2d");
+    var color = ['#3CC265', '#EEC654', '#E72150'];
+    var gridColor = '#F2F2F2';
+    var fontColor = '#404040';
+    if (activeTheme == "dark") {
+        color = ['#72E8E2', '#FFFAE7', '#D29DCD'];
+        gridColor = '#374557';
+        fontColor = '#FFFFFF';
+    }
+
+    var fontSize = 12;
+    let screenWidth = $(document).width();
+    if (screenWidth > 1200) {
+        fontSize = 14;
+    } else if (screenWidth > 991) {
+        fontSize = 12;
+    } else if (screenWidth > 767) {
+        fontSize = 10;
+    } else if (screenWidth > 576) {
+        fontSize = 8;
+    }
+
+    var datasets = [];
+    let i=0;
+    $.each(chartData, function(key, value) {
+        gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        datasets.push({
+            label: key,
+            data: value,
+            borderColor: color[i],
+            backgroundColor: color[i],
+            radius: 4,
+            hoverRadius: 4,
+        });
+        i++;
+    });
+
+    const data = {
+        datasets: datasets,
+    };
+
+    const config = {
+        type: 'scatter',
+        data: data,
+        options: {
+            clip: false,
+            render: false,
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    onClick: null,
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        boxHeight: 10,
+                        color: fontColor,
+                        font: {
+                            size: fontSize,
+                        },
+                    },
+                },
+                tooltip: {
+                    backgroundColor: '#FFFFFF',
+                    bodyColor: '#000000',
+                    bodySpacing: 15,
+                    titleColor: '#000000',
+                    titleMarginBottom: 15,
+                    padding: 15,
+                    usePointStyle: true,
+                    borderColor: '#ebedee',
+                    borderWidth: 2,
+                    callbacks: {
+                        labelPointStyle: function(context) {
+                            return {
+                                pointStyle: 'circle',
+                                rotation: 0,
+                            };
+                        },
+                        label: function(context) {
+                            var label = '  Battery Voltage:';
+                            if (context.parsed.y !== null) {
+                                label += ' '+context.parsed.y;
+                            }
+                            return label;
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: {
+                    type: 'time',
+                    time: {
+                        parser: 'YYYY-M-D',
+                        unit: 'day',
+                        displayFormats: {
+                            day: 'D MMM YYYY'
+                        },
+                        tooltipFormat: 'D MMM YYYY'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                    ticks: {
+                        color: fontColor,
+                        font: {
+                            size: fontSize,
+                        },
+                        minRotation: 20,
+                        padding: 10
+                    },
+                }
+            }
+        },
+    };
+
+    if(typeof charts[chartId] == "undefined") {
+        charts[chartId] = new (function() {
+            this.chart = new Chart(chartElement, config, data);
+        })();
+    } else {
+        charts[chartId].chart.destroy();
+        charts[chartId].chart = new Chart(chartElement, config, data);
+    }
+}
+
 function random_rgb() {
     var o = Math.round, r = Math.random, s = 255;
     return 'rgb(' + o(r()*s) + ',' + o(r()*s) + ',' + o(r()*s) + ')';

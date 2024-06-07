@@ -11,7 +11,7 @@ $sideBarMenuArray = array(
     'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History', 'AdminLog'=>'Audit Trail')
 );
 
-$hightlightMenu = array('Dispensers'=>'Dispensers', 'DispenserStatus'=>'Dispensers', 'DispenserBatteryHistory'=>'Dispensers', 'Sanitizations'=>'Dispensers',
+$hightlightMenu = array('Dispensers'=>'Dispensers', 'DispenserStatus'=>'Dispensers', 'BatteryHistory'=>'Dispensers', 'Sanitizations'=>'Dispensers',
     'DispenserRollup'=>'Dispensers', 'Events'=>'Events', 'TagHistory'=>'Events', 'CompliantEvents'=>'Events', 'MissedOpportunities'=>'Events',
     'Staff'=>'Events', 'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents');
 

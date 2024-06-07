@@ -16,7 +16,7 @@
                             <div class="dropdown-menu dropdown-menu-lg" aria-labelledby="navbarDropdown" style="margin-top: -2px;">
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserStatus">Dispenser Status</a>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserBatteryHistory">Dispenser Battery History</a>
+                                <a class="dropdown-item" href="<?=BASE_ADMIN?>BatteryHistory">Dispenser Battery History</a>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Activity Rollup</a>
                                 <div class="dropdown-divider"></div>

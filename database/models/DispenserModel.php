@@ -141,5 +141,18 @@ class DispenserModel extends BaseModel {
         $res = DbUtil::getSelectResult($conn, $sql);
         return parent::renderResultSet($res, self::$fieldMap, new DispenserModel);
     }
+
+    public static function getDispenserModelByDispenserId($dispenserId) {
+        $dispenserModel = null;
+        $conn = DbUtil::connect();
+        $sql = "SELECT * FROM dispenser_model";
+        $sql .= " where id in (SELECT dispenser_model_id from dispenser WHERE `id`='".$dispenserId."')";
+        $res = DbUtil::getSelectResult($conn, $sql);
+        $list = parent::renderResultSet($res, self::$fieldMap, new DispenserModel);
+        if ($list !== false && !empty($list)) {
+            $dispenserModel = $list[0];
+        }
+        return $dispenserModel;
+    }
 }
 ?>

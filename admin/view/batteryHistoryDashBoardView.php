@@ -48,7 +48,7 @@
                     <div id="batteryHistoryDiv" class="col-12 col-sm-12 p-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color">
-                                <h3 class="btn card-title pl-0">Battery History</h3>
+                                <h3 class="card-title pl-0">Battery History - Last 30 Days</h3>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart" style="height: <?=$chartHeight?>px;">

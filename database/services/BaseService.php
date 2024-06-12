@@ -158,7 +158,11 @@ abstract class BaseService {
             $apiLog->dispenserId = $id;
             $apiLog->requestedAt = date('Y-m-d H:i:s');
             if (isset($requestObj['status']) && isset($requestObj['status']['time'])) {
-                $apiLog->eventTime = $requestObj['status']['time'];
+                if (!empty($response['eventTime'])) {
+                    $apiLog->eventTime = $response['eventTime'];
+                } else {
+                    $apiLog->eventTime = $requestObj['status']['time'];
+                }
             } else {
                 $apiLog->eventTime = $apiLog->requestedAt;
             }

@@ -692,9 +692,9 @@ function scatterChart(chartData, chartId) {
                             };
                         },
                         label: function(context) {
-                            var label = '  Battery Voltage:';
+                            var label = ['  Battery Voltage'];
                             if (context.parsed.y !== null) {
-                                label += ' '+context.parsed.y;
+                                label.push(context.raw.x+' - '+context.parsed.y);
                             }
                             return label;
                         },
@@ -705,12 +705,10 @@ function scatterChart(chartData, chartId) {
                 x: {
                     type: 'time',
                     time: {
-                        parser: 'YYYY-M-D',
                         unit: 'day',
                         displayFormats: {
-                            day: 'D MMM YYYY'
-                        },
-                        tooltipFormat: 'D MMM YYYY'
+                            day: 'YYYY-MM-DD'
+                        }
                     },
                     grid: {
                         drawOnChartArea: false,
@@ -723,7 +721,10 @@ function scatterChart(chartData, chartId) {
                         minRotation: 20,
                         padding: 10
                     },
-                }
+                },
+                y: {
+                    beginAtZero: true
+                },
             }
         },
     };

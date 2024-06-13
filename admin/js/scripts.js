@@ -743,7 +743,7 @@ function dispensersDashboardRefreshCharts(orgField) {
     let organizationId = $('#'+orgField).val();
     setCookie('dispenserDashboardOrgId', organizationId, 30);
 
-    if (organizationId) {
+    //if (organizationId) {
         $.ajax({
             url: BASE_ADMIN+'Dispensers?ajax=true',
             data: {"organizationId":organizationId},
@@ -789,7 +789,7 @@ function dispensersDashboardRefreshCharts(orgField) {
                 });
             }
         });
-    }
+    //}
 }
 
 function changeUserRole(organizationUserField) {

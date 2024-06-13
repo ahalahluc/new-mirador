@@ -17,13 +17,11 @@ class BatteryHistoryController extends BaseController {
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         $dashboardController = new DashboardController();
         if ($ajax) {
-            $response['batteryHistoryData'] = $dashboardController->getBatteryHistoryData($params['dispenserId']);
-            $response['batteryHistoryData']['batteryConfiguration'] = array();
+            $response = array('batteryHistoryData'=>'', 'dispenserBatteryHistory'=>'');
             if (!empty($params['dispenserId'])) {
-                $dispenserModel = DispenserModel::getDispenserModelByDispenserId($params['dispenserId']);
-                $response['batteryHistoryData']['batteryConfiguration'] = array($dispenserModel->lowBatteryThreshold, $dispenserModel->criticalBatteryThreshold);
+                $response['batteryHistoryData'] = $dashboardController->getBatteryHistoryData($params['dispenserId']);
+                $response['dispenserBatteryHistory'] = array($params['dispenserId']);
             }
-            $response['dispenserBatteryHistory'] = array($params['dispenserId']);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             include VIEW.'batteryHistoryDashBoardView.php';

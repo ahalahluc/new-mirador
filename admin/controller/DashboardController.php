@@ -189,51 +189,6 @@ class DashboardController extends BaseController {
         return $response;
     }
 
-    private function fillDailyMissingDataWithDateTime($responseData, $startEndDate) {
-        $inc = 0;
-        $keys = array_keys($responseData);
-        if (!empty($responseData[$keys[0]])) {
-            for ($date=$startEndDate['endDate']; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 days"))) {
-                $dateAdded = false;
-                foreach ($responseData[$keys[0]] as $key=>$dataDate) {
-                    if (strpos($dataDate, $date) !== false) {
-                        $dateAdded = true;
-                        $response[$keys[0]][$inc] = $dataDate;
-                        $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
-                        if (!empty($keys[2])) {
-                            $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
-                        }
-                        $inc++;
-                    }
-                }
-                if (!$dateAdded) {
-                    $response[$keys[0]][$inc] = $date." 00:00:00";
-                    $response[$keys[1]][$inc] = "";
-                    if (!empty($keys[2])) {
-                        $response[$keys[2]][$inc] = "";
-                    }
-                    $inc++;
-                }
-            }
-        } else {
-            for ($date=$startEndDate['endDate']; $date>=$startEndDate['startDate']; $date=date("Y-m-d H:i:s", strtotime($date."-1 days"))) {
-                $response[$keys[0]][$inc] = $date;
-                $response[$keys[1]][$inc] = 0;
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = 0;
-                }
-                $inc++;
-            }
-        }
-
-        $response[$keys[0]] = array_reverse($response[$keys[0]]);
-        $response[$keys[1]] = array_reverse($response[$keys[1]]);
-        if (!empty($keys[2])) {
-            $response[$keys[2]] = array_reverse($response[$keys[2]]);
-        }
-        return $response;
-    }
-
     private function fillMissingData($responseData, $startEndDate, $duration) {
         $response = array();
         $fillFunction = "fill".$duration."MissingData";
@@ -512,16 +467,23 @@ class DashboardController extends BaseController {
         $response = $responseData = $goodBatteryVoltage = $lowBatteryVoltage = $criticalBatteryVoltage = array();
         $startEndDate = $this->getStartEndDate('30days');
         $data = DispenserHistory::getBatteryHistoryData($dispenserId, $startEndDate);
+        $startDateIncluded = $endDateIncluded = true;
 
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['date'][] = $row->activityDate;
                 $responseData['batteryVoltage'][] = $row->batteryVoltage;
             }
-            $responseData = $this->fillDailyMissingDataWithDateTime($responseData, $startEndDate);
         }
         if (!empty($responseData['date'])) {
             $response['date'] = $responseData['date'];
+            $dateString = implode(",", $responseData['date']);
+            if (strpos($dateString, $startEndDate['startDate']) === false) {
+                $startDateIncluded = false;
+            }
+            if (strpos($dateString, $startEndDate['endDate']) === false) {
+                $endDateIncluded = false;
+            }
         }
         if (!empty($responseData['batteryVoltage'])) {
             $dispenserModel = DispenserModel::getDispenserModelByDispenserId($dispenserId);
@@ -535,6 +497,12 @@ class DashboardController extends BaseController {
                 } else if (empty($batteryVoltage)) {
                     $criticalBatteryVoltage[] = array('x'=>$responseData['date'][$key]);
                 }
+            }
+            if (!$startDateIncluded) {
+                $criticalBatteryVoltage[] = array('x'=>$startEndDate['startDate']);
+            }
+            if (!$endDateIncluded) {
+                $criticalBatteryVoltage[] = array('x'=>$startEndDate['endDate']);
             }
             $response['batteryVoltage']['Good'] = $goodBatteryVoltage;
             $response['batteryVoltage']['Low'] = $lowBatteryVoltage;

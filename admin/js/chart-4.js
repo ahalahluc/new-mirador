@@ -616,7 +616,7 @@ function scatterChart(chartData, chartId) {
     var gridColor = '#F2F2F2';
     var fontColor = '#404040';
     if (activeTheme == "dark") {
-        color = ['#72E8E2', '#FFFAE7', '#D29DCD'];
+        color = ['#2E7E7E', '#CFAF6F', '#914F77'];
         gridColor = '#374557';
         fontColor = '#FFFFFF';
     }
@@ -721,10 +721,7 @@ function scatterChart(chartData, chartId) {
                         minRotation: 20,
                         padding: 10
                     },
-                },
-                y: {
-                    beginAtZero: true
-                },
+                }
             }
         },
     };

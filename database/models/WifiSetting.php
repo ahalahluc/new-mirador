@@ -5,7 +5,9 @@ include_once DB_UTIL.'dbUtil.php';
 class WifiSetting extends BaseModel {
 
     public static $tableName = '`wifi_setting`';
-    public static $fieldMap = array('id'=>'id', 'organizationId'=>'organization_id', 'ssid'=>'ssid', 'password'=>'password', 'countryCode'=>'country_code', 'authMode'=>'auth_mode', 'encryption'=>'encryption', 'protectedManagementFrame'=>'protected_management_frame', 'hidden'=>'hidden', 'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
+    public static $fieldMap = array('id'=>'id', 'organizationId'=>'organization_id', 'ssid'=>'ssid', 'password'=>'password', 'description'=>'description',
+        'countryCode'=>'country_code', 'authMode'=>'auth_mode', 'encryption'=>'encryption', 'protectedManagementFrame'=>'protected_management_frame',
+        'hidden'=>'hidden', 'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
 
     /**
     *@var $id
@@ -23,6 +25,10 @@ class WifiSetting extends BaseModel {
     *@var $password
     **/
     var $password;
+    /**
+    *@var $description
+    **/
+    var $description;
     /**
     *@var $countryCode
     **/
@@ -109,7 +115,7 @@ class WifiSetting extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "select wifi_setting.id, o.name as organization_id, wifi_setting.ssid, '' as password, wifi_setting.country_code,";
+            $sql = "select wifi_setting.id, o.name as organization_id, wifi_setting.ssid, '' as password, wifi_setting.description, wifi_setting.country_code,";
             $sql .= " wifi_setting.auth_mode, wifi_setting.encryption, wifi_setting.protected_management_frame,";
             $sql .= " CASE WHEN wifi_setting.hidden=0 THEN 'NO' WHEN wifi_setting.hidden=1 THEN 'YES' END AS hidden,";
             $sql .= " CASE WHEN wifi_setting.is_deleted=0 THEN 'NO' WHEN wifi_setting.is_deleted=1 THEN 'YES' END AS is_deleted,";
@@ -138,7 +144,7 @@ class WifiSetting extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "select wifi_setting.id, o.name as organization_id, wifi_setting.ssid, '' as password, wifi_setting.country_code,";
+            $sql = "select wifi_setting.id, o.name as organization_id, wifi_setting.ssid, '' as password, wifi_setting.description, wifi_setting.country_code,";
             $sql .= " wifi_setting.auth_mode, wifi_setting.encryption, wifi_setting.protected_management_frame, wifi_setting.hidden,";
             $sql .= " CASE WHEN wifi_setting.is_deleted=0 THEN 'NO' WHEN wifi_setting.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, wifi_setting.created_at,";

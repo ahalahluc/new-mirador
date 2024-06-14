@@ -15,7 +15,7 @@ class WifiSettingController extends BaseController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT wifi_setting.id, organization.name as organization_id, wifi_setting.ssid, '' as `password`, wifi_setting.country_code,";
-        $sql .= " wifi_setting.auth_mode, wifi_setting.encryption, wifi_setting.protected_management_frame,";
+        $sql .= " wifi_setting.description, wifi_setting.auth_mode, wifi_setting.encryption, wifi_setting.protected_management_frame,";
         $sql .= " CASE WHEN wifi_setting.hidden=0 THEN 'NO' WHEN wifi_setting.hidden=1 THEN 'YES' END AS hidden,";
         $sql .= " CASE WHEN wifi_setting.is_deleted=0 THEN 'NO' WHEN wifi_setting.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, wifi_setting.created_at,";
@@ -39,6 +39,7 @@ class WifiSettingController extends BaseController {
             'encryption' => array('Label'=>'Encryption', 'Style'=>OPTIONS, 'data'=>WifiSettingController::$ENCRYPTION, 'dbFieldName'=>'encryption', 'onChange'=>'', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'Hidden'=>false),
             'protectedManagementFrame' => array('Label'=>'Protected Management Frame', 'Style'=>OPTIONS, 'data'=>WifiSettingController::$PROTECTED_MANAGEMENT_FRAME, 'dbFieldName'=>'protected_management_frame', 'onChange'=>'', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'Hidden'=>false),
             'hidden' => array('Label'=>'Hidden', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'hidden', 'onChange'=>'', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'Hidden'=>false),
+            'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isDeleted' => array('Label'=>'Is Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),

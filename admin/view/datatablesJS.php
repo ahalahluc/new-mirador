@@ -24,9 +24,33 @@
     var bInfo = "<?=(isset($bInfo)?$bInfo:true)?>";
     var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
     var columnsList = [];
+    var printColumnsList = [];
+    var columnDefs = "";
     for (let i=columnListCounter; i<columnStr.length; i++) {
         columnsList.push(i);
+        printColumnsList.push(i);
     }
+
+    if (type == 'Dispenser') {
+        columnDefs = [{ "visible": false, "targets": [5] }];
+        printColumnsList.splice(4, 1);
+    } else if (type == 'Tag') {
+        columnDefs = [{ "visible": false, "targets": [3] }];
+        printColumnsList.splice(2, 1);
+    } else if (type == 'User') {
+        columnDefs = [{ "visible": false, "targets": [7] }];
+        printColumnsList.splice(6, 1);
+    } else if (type == 'Organization') {
+        columnDefs = [{ "visible": false, "targets": [1] }];
+        printColumnsList.splice(1, 1);
+    } else if (type == 'DispenserConfiguration') {
+        columnDefs = [{ "visible": false, "targets": [1] }];
+        printColumnsList.splice(1, 1);
+    } else if (type == 'WifiSetting') {
+        columnDefs = [{ "visible": false, "targets": [7] }];
+        printColumnsList.splice(7, 1);
+    }
+
     var editPermission = <?=((isset($editPermission) && $editPermission)?'true':'false')?>;
     var datatable = null;
 
@@ -156,6 +180,7 @@
                 "sZeroRecords": "No records found",
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
             },
+            "columnDefs": columnDefs,
             dom: 'flrtip',
             buttons: [
                 {
@@ -184,7 +209,7 @@
                 {
                     extend: 'print',
                     exportOptions: {
-                        columns: columnsList
+                        columns: printColumnsList
                     }
                 }
             ],					
@@ -315,6 +340,7 @@
             "search": {
                 "search": searchTerm
             },
+            "columnDefs": columnDefs,
             dom: 'flrtip',
             buttons: [
                 {
@@ -343,7 +369,7 @@
                 {
                     extend: 'print',
                     exportOptions: {
-                        columns: columnsList
+                        columns: printColumnsList
                     }
                 }
             ],

@@ -8,3 +8,15 @@ ALTER TABLE `organization` CHANGE COLUMN `entry_compliant_duration` `entry_compl
 CHANGE COLUMN `exit_compliant_duration` `exit_compliant_duration` TINYINT NOT NULL DEFAULT '60';
 
 ALTER TABLE `email` CHANGE COLUMN `is_read` `is_read` VARCHAR(1024) NULL DEFAULT '0,';
+
+ALTER TABLE `dispenser_configuration` ADD COLUMN `description` VARCHAR(1024) NULL AFTER `name`;
+ALTER TABLE `wifi_setting` ADD COLUMN `description` VARCHAR(1024) NULL AFTER `password`;
+ALTER TABLE `dispenser` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `dispenser_group` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `tag` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `user` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `department` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `dispenser_model` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `organization_type` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `user_type` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;
+ALTER TABLE `product` CHANGE COLUMN `description` `description` VARCHAR(1024) NULL DEFAULT NULL;

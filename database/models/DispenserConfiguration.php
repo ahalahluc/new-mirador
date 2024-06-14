@@ -5,7 +5,7 @@ include_once DB_UTIL.'dbUtil.php';
 class DispenserConfiguration extends BaseModel {
 
     public static $tableName = 'dispenser_configuration';
-    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'type'=>'type', 'wakeUpTrigger'=>'wake_up_trigger', 'sleepTrigger'=>'sleep_trigger',
+    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'type'=>'type', 'wakeUpTrigger'=>'wake_up_trigger', 'sleepTrigger'=>'sleep_trigger',
         'ledAlert'=>'led_alert', 'interscanPeriod'=>'interscan_period', 'inactivityTimeout'=>'inactivity_timeout', 'checkinThreshold'=>'checkin_threshold',
         'checkoutThreshold'=>'checkout_threshold', 'hygieneThreshold'=>'hygiene_threshold', 'isDeleted'=>'is_deleted');
 
@@ -17,6 +17,10 @@ class DispenserConfiguration extends BaseModel {
     *@var $name
     **/
     var $name;
+    /**
+    *@var $description
+    **/
+    var $description;
     /**
     *@var $type
     **/
@@ -100,13 +104,10 @@ class DispenserConfiguration extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT dispenser_configuration.id, dispenser_configuration.name, dispenser_configuration.type,";
-            $sql .= " dispenser_configuration.wake_up_trigger, dispenser_configuration.sleep_trigger,";
-            $sql .= " CASE WHEN dispenser_configuration.led_alert=0 THEN 'FALSE' WHEN dispenser_configuration.led_alert=1 THEN 'TRUE' END AS led_alert,";
-            $sql .= " dispenser_configuration.interscan_period, dispenser_configuration.inactivity_timeout,";
-            $sql .= " dispenser_configuration.checkin_threshold, dispenser_configuration.checkout_threshold,";
-            $sql .= " dispenser_configuration.hygiene_threshold, dispenser_configuration.is_deleted FROM dispenser_configuration";
-            $sql .= " WHERE dispenser_configuration.id=".$id;
+            $sql = "SELECT `id`, `name`, `description`, `type`, `wake_up_trigger`, `sleep_trigger`,";
+            $sql .= " CASE WHEN led_alert=0 THEN 'FALSE' WHEN led_alert=1 THEN 'TRUE' END AS led_alert,";
+            $sql .= " `interscan_period`, `inactivity_timeout`, `checkin_threshold`, `checkout_threshold`, `hygiene_threshold`, `is_deleted`";
+            $sql .= " FROM dispenser_configuration WHERE id=".$id;
         } else {
             $sql = "SELECT * from ".self::$tableName." WHERE id=".$id;
         }
@@ -125,13 +126,10 @@ class DispenserConfiguration extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT dispenser_configuration.id, dispenser_configuration.name, dispenser_configuration.type,";
-            $sql .= " dispenser_configuration.wake_up_trigger, dispenser_configuration.sleep_trigger,";
-            $sql .= " CASE WHEN dispenser_configuration.led_alert=0 THEN 'FALSE' WHEN dispenser_configuration.led_alert=1 THEN 'TRUE' END AS led_alert,";
-            $sql .= " dispenser_configuration.interscan_period, dispenser_configuration.inactivity_timeout,";
-            $sql .= " dispenser_configuration.checkin_threshold, dispenser_configuration.checkout_threshold,";
-            $sql .= " dispenser_configuration.hygiene_threshold, dispenser_configuration.is_deleted FROM dispenser_configuration";
-            $sql .= " ORDER BY dispenser_configuration.id DESC";
+            $sql = "SELECT `id`, `name`, `description`, `type`, `wake_up_trigger`, `sleep_trigger`,";
+            $sql .= " CASE WHEN led_alert=0 THEN 'FALSE' WHEN led_alert=1 THEN 'TRUE' END AS led_alert,";
+            $sql .= " `interscan_period`, `inactivity_timeout`, `checkin_threshold`, `checkout_threshold`, `hygiene_threshold`, `is_deleted`";
+            $sql .= " FROM dispenser_configuration ORDER BY id DESC";
         } else {
             $sql = "select * from ".self::$tableName." ORDER BY id DESC";
         }

@@ -14,12 +14,10 @@ class DispenserConfigurationController extends BaseController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT dispenser_configuration.id, dispenser_configuration.name, dispenser_configuration.type,";
-        $sql .= " dispenser_configuration.wake_up_trigger, dispenser_configuration.sleep_trigger,";
-        $sql .= " CASE WHEN dispenser_configuration.led_alert=0 THEN 'FALSE' WHEN dispenser_configuration.led_alert=1 THEN 'TRUE' END AS led_alert,";
-        $sql .= " dispenser_configuration.interscan_period, dispenser_configuration.inactivity_timeout,";
-        $sql .= " dispenser_configuration.checkin_threshold, dispenser_configuration.checkout_threshold, dispenser_configuration.hygiene_threshold,";
-        $sql .= " dispenser_configuration.is_deleted FROM dispenser_configuration WHERE dispenser_configuration.is_deleted=0";
+        $sql = "SELECT `id`, `name`, `description`, `type`, `wake_up_trigger`, `sleep_trigger`,";
+        $sql .= " CASE WHEN led_alert=0 THEN 'FALSE' WHEN led_alert=1 THEN 'TRUE' END AS led_alert,";
+        $sql .= " `interscan_period`, `inactivity_timeout`, `checkin_threshold`, `checkout_threshold`, `hygiene_threshold`, `is_deleted`";
+        $sql .= " FROM dispenser_configuration WHERE is_deleted=0";
         return $sql;
     }
 
@@ -27,6 +25,7 @@ class DispenserConfigurationController extends BaseController {
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'name' => array('Label'=>'Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserConfiguration', 'field'=>'id')),
+            'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'type' => array('Label'=>'Mode', 'Style'=>OPTIONS, 'data'=>DispenserConfigurationController::$CONFIGURATIONTYPE, 'Required'=>REQUIRED, 'dbFieldName'=>'type', 'onChange'=>'setOptions(this.value)', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'wakeUpTrigger' => array('Label'=>'Wake Up Trigger', 'Style'=>OPTIONS, 'data'=>DispenserConfigurationController::$WAKEUPTRIGGER, 'Required'=>REQUIRED, 'dbFieldName'=>'wake_up_trigger', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'sleepTrigger' => array('Label'=>'Sleep Trigger', 'Style'=>OPTIONS, 'data'=>DispenserConfigurationController::$SLEEPTRIGGER, 'Required'=>REQUIRED, 'dbFieldName'=>'sleep_trigger', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),

@@ -194,6 +194,7 @@
                         $(doc.document.body).find('table').removeClass('table-hover');
                         if (activeTheme == 'dark') {
                             $(doc.document.body).find('table').css('color', '#000000');
+                            $(doc.document.body).find('table').css('background-color', '#FFFFFF');
                         }
                     }
                 }
@@ -363,6 +364,7 @@
                         $(doc.document.body).find('table').removeClass('table-hover');
                         if (activeTheme == 'dark') {
                             $(doc.document.body).find('table').css('color', '#000000');
+                            $(doc.document.body).find('table').css('background-color', '#FFFFFF');
                         }
                     }
                 }

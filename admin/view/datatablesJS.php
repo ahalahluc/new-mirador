@@ -43,12 +43,6 @@
     } else if (type == 'Organization') {
         columnDefs = [{ "visible": false, "targets": [1] }];
         printColumnsList.splice(1, 1);
-    } else if (type == 'DispenserConfiguration') {
-        columnDefs = [{ "visible": false, "targets": [1] }];
-        printColumnsList.splice(1, 1);
-    } else if (type == 'WifiSetting') {
-        columnDefs = [{ "visible": false, "targets": [7] }];
-        printColumnsList.splice(7, 1);
     }
 
     var editPermission = <?=((isset($editPermission) && $editPermission)?'true':'false')?>;

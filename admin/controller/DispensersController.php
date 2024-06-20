@@ -17,9 +17,12 @@ class DispensersController extends BaseController {
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         if ($ajax) {
-            $response['criticalRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
-            $response['criticalBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
-            $response['maintenanceDepartmentAlerts'] = $this->getDispenserMaintenanceByDepartmentData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+            $response = array('criticalRefileAlerts'=>'', 'criticalBatteryAlerts'=>'', 'maintenanceDepartmentAlerts'=>'');
+            if (!empty($params['organizationId'])) {
+                $response['criticalRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+                $response['criticalBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+                $response['maintenanceDepartmentAlerts'] = $this->getDispenserMaintenanceByDepartmentData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+            }
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             $organizationId = $this->getOrganizationId();

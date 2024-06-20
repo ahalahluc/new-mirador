@@ -5,6 +5,8 @@ require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'Dispenser.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'UserType.php');
+require_once (DB_MODEL.'DispenserHistory.php');
+require_once (DB_MODEL.'DispenserModel.php');
 require_once (ADMIN_UTIL.'RenderUtil.php');
 require_once (HELPER.'UserSnapshotHelper.php');
 
@@ -54,6 +56,9 @@ class DashboardController extends BaseController {
         }
         if ($duration == 'Daily') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
+        }
+        if ($duration == '30days') {
+            return array('startDate'=>date("Y-m-d", strtotime("-29 days")), 'endDate'=>date("Y-m-d"));
         }
         return array();
     }
@@ -457,5 +462,53 @@ class DashboardController extends BaseController {
     public function getUntaggedEventsCount($duration, $organizationIdsList) {
         $startEndDate = $this->getStartEndDate('Month');
         return DispenserTagActivity::getUntaggedEventsCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
+    }
+
+    public function getBatteryHistoryData($dispenserId) {
+        $response = $responseData = $goodBatteryVoltage = $lowBatteryVoltage = $criticalBatteryVoltage = array();
+        $startEndDate = $this->getStartEndDate('30days');
+        $data = DispenserHistory::getBatteryHistoryData($dispenserId, $startEndDate);
+        $startDateIncluded = $endDateIncluded = true;
+
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['batteryVoltage'][] = $row->batteryVoltage;
+            }
+        }
+        if (!empty($responseData['date'])) {
+            $response['date'] = $responseData['date'];
+            $dateString = implode(",", $responseData['date']);
+            if (strpos($dateString, $startEndDate['startDate']) === false) {
+                $startDateIncluded = false;
+            }
+            if (strpos($dateString, $startEndDate['endDate']) === false) {
+                $endDateIncluded = false;
+            }
+        }
+        if (!empty($responseData['batteryVoltage'])) {
+            $dispenserModel = DispenserModel::getDispenserModelByDispenserId($dispenserId);
+            foreach ($responseData['batteryVoltage'] as $key=>$batteryVoltage) {
+                if ($batteryVoltage > $dispenserModel->lowBatteryThreshold) {
+                    $goodBatteryVoltage[] = array('x'=>$responseData['date'][$key], 'y'=>$batteryVoltage);
+                } else if ($batteryVoltage > $dispenserModel->criticalBatteryThreshold) {
+                    $lowBatteryVoltage[] = array('x'=>$responseData['date'][$key], 'y'=>$batteryVoltage);
+                } else if (!empty($batteryVoltage) && $batteryVoltage <= $dispenserModel->criticalBatteryThreshold) {
+                    $criticalBatteryVoltage[] = array('x'=>$responseData['date'][$key], 'y'=>$batteryVoltage);
+                } else if (empty($batteryVoltage)) {
+                    $criticalBatteryVoltage[] = array('x'=>$responseData['date'][$key]);
+                }
+            }
+            if (!$startDateIncluded) {
+                $criticalBatteryVoltage[] = array('x'=>$startEndDate['startDate']);
+            }
+            if (!$endDateIncluded) {
+                $criticalBatteryVoltage[] = array('x'=>$startEndDate['endDate']);
+            }
+            $response['batteryVoltage']['Good'] = $goodBatteryVoltage;
+            $response['batteryVoltage']['Low'] = $lowBatteryVoltage;
+            $response['batteryVoltage']['Critical'] = $criticalBatteryVoltage;
+        }
+        return $response;
     }
 }

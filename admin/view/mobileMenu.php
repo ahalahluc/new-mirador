@@ -20,7 +20,7 @@
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Dispensers" style="<?=($menuHighlight == 'Dispensers')?$activeLink:"";?>">Dispensers</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserStatus">Dispenser Status</a></li>
-                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserBatteryHistory">Dispenser Battery History</a></li>
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>BatteryHistory">Dispenser Battery History</a></li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserRollup">Dispenser Activity Rollup</a><li>
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>Sanitizations">Dispenser Activity History</a></li>
                                             </ul>

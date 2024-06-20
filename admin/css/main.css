@@ -683,3 +683,6 @@ body:not(.layout-fixed) .main-sidebar {
         height: 59px;
     }
 }
+@page {
+    size: auto;
+}

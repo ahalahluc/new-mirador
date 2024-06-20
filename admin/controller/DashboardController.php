@@ -222,7 +222,8 @@ class DashboardController extends BaseController {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = TagHistory::getMonthlySanitizationMissedOpportunities($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList);
+        $functionName = 'get'.$duration.'SanitizationMissedOpportunities';
+        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['date'][] = $row->activityDate;

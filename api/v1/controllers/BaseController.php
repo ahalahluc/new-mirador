@@ -102,6 +102,9 @@ abstract class BaseController {
         if (!empty($data['message']) && !empty($this->messages[$data['message']])) {
             $data['message'] = $this->messages[$data['message']];
         }
+        if (!empty($data['eventTime'])) {
+            unset($data['eventTime']);
+        }
         $jsonData = json_encode($data);
         header("HTTP/1.1 " . $statusCode . " " . $this->_requestStatus($statusCode));
         header("Content-Length: ".strlen($jsonData));

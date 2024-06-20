@@ -1,6 +1,9 @@
 ALTER TABLE `organization` DROP COLUMN `code`,
 DROP INDEX `UK_organization-code`;
 
+ALTER TABLE `api_log` ADD COLUMN `event_time` DATETIME NOT NULL AFTER `requested_at`;
+UPDATE api_log set event_time=requested_at where id>0;
+
 ALTER TABLE `organization` CHANGE COLUMN `entry_compliant_duration` `entry_compliant_duration` TINYINT NOT NULL DEFAULT '60',
 CHANGE COLUMN `exit_compliant_duration` `exit_compliant_duration` TINYINT NOT NULL DEFAULT '60';
 

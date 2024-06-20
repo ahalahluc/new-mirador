@@ -152,6 +152,25 @@ class EventService extends DeviceService {
         return $dispenser;
     }
 
+    private function getDateTime($statusData) {
+        $dateTimeArr = array();
+        $dispenserTime = $eventTime = date('Y-m-d H:i:s');
+        if (!empty($statusData->status) && !empty($statusData->status->time)) {
+            $dateTime = trim(str_replace('UTC', '', $statusData->status->time));
+            $lastFourthCharacter = substr($dateTime, -4, 1);
+            $milliseconds = "";
+            if ($lastFourthCharacter == '.') {
+                $milliseconds = substr($dateTime, -4);
+                $dateTime = implode('.', explode('.', $dateTime, -1));
+            }
+            $dispenserTime = trim(str_replace('.', '-', $dateTime));
+            $eventTime = $dispenserTime.$milliseconds;
+        }
+        $dateTimeArr['dispenserTime'] = $dispenserTime;
+        $dateTimeArr['eventTime'] = $eventTime;
+        return $dateTimeArr;
+    }
+
     private function processSanitizationEvent($checkInTags, $dispenser, $dispenserTime) {
         $utcDateTimeMinusMin = date("Y-m-d H:i:s", strtotime(' -1 minutes', strtotime($dispenserTime)));
         if (!empty($checkInTags)) {
@@ -201,10 +220,9 @@ class EventService extends DeviceService {
 
     public function signOfLife($id, $statusData) {
         $response = array('code'=>200, 'message'=>'Success');
-        $dispenserTime = date('Y-m-d H:i:s');
-        if (!empty($statusData->status) && !empty($statusData->status->time)) {
-            $dispenserTime = trim(str_replace('.', '-', str_replace('UTC', '', $statusData->status->time)));
-        }
+        $dateTimeArr = $this->getDateTime($statusData);
+        $dispenserTime = $dateTimeArr['dispenserTime'];
+        $response['eventTime'] = $dateTimeArr['eventTime'];
         $dispenser = $this->getDispenser($id);
         if ($dispenser->status != 'Approved') {
             $response['code'] = 401;
@@ -240,10 +258,9 @@ class EventService extends DeviceService {
 
     public function scan($id, $statusData) {
         $response = array('code'=>200, 'message'=>'Success');
-        $dispenserTime = date('Y-m-d H:i:s');
-        if (!empty($statusData->status) && !empty($statusData->status->time)) {
-            $dispenserTime = trim(str_replace('.', '-', str_replace('UTC', '', $statusData->status->time)));
-        }
+        $dateTimeArr = $this->getDateTime($statusData);
+        $dispenserTime = $dateTimeArr['dispenserTime'];
+        $response['eventTime'] = $dateTimeArr['eventTime'];
         $dispenser = $this->getDispenser($id);
         if ($dispenser->status != 'Approved') {
             $response['code'] = 401;
@@ -282,10 +299,9 @@ class EventService extends DeviceService {
 
     public function sanitization($id, $statusData) {
         $response = array('code'=>200, 'message'=>'Success');
-        $dispenserTime = date('Y-m-d H:i:s');
-        if (!empty($statusData->status) && !empty($statusData->status->time)) {
-            $dispenserTime = trim(str_replace('.', '-', str_replace('UTC', '', $statusData->status->time)));
-        }
+        $dateTimeArr = $this->getDateTime($statusData);
+        $dispenserTime = $dateTimeArr['dispenserTime'];
+        $response['eventTime'] = $dateTimeArr['eventTime'];
         $dispenser = $this->getDispenser($id);
 
         if ($dispenser && $dispenser->status != 'Approved') {

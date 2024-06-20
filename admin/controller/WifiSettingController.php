@@ -15,7 +15,7 @@ class WifiSettingController extends BaseController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT wifi_setting.id, organization.name as organization_id, wifi_setting.ssid, '' as `password`, wifi_setting.country_code,";
-        $sql .= " wifi_setting.auth_mode, wifi_setting.encryption, wifi_setting.protected_management_frame,";
+        $sql .= " wifi_setting.description, wifi_setting.auth_mode, wifi_setting.encryption, wifi_setting.protected_management_frame,";
         $sql .= " CASE WHEN wifi_setting.hidden=0 THEN 'NO' WHEN wifi_setting.hidden=1 THEN 'YES' END AS hidden,";
         $sql .= " CASE WHEN wifi_setting.is_deleted=0 THEN 'NO' WHEN wifi_setting.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, wifi_setting.created_at,";
@@ -34,6 +34,7 @@ class WifiSettingController extends BaseController {
             'ssid' => array('Label'=>'SSID', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'ssid', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'WifiSetting', 'field'=>'id'), 'maxlength'=>32),
             'password' => array('Label'=>'Password', 'Style'=>PASSWORD, 'Required'=>REQUIRED, 'dbFieldName'=>'password', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>true, 'visibleInEdit'=>false),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'countryCode' => array('Label'=>'Country Code', 'Style'=>OPTIONS, 'data'=>BaseController::$COUNTRY_CODES, 'dbFieldName'=>'country_code', 'onChange'=>'', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'Hidden'=>false),
             'authMode' => array('Label'=>'Authentication Mode', 'Style'=>OPTIONS, 'data'=>WifiSettingController::$AUTHENTICATION_MODE, 'dbFieldName'=>'auth_mode', 'onChange'=>'', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'Hidden'=>false),
             'encryption' => array('Label'=>'Encryption', 'Style'=>OPTIONS, 'data'=>WifiSettingController::$ENCRYPTION, 'dbFieldName'=>'encryption', 'onChange'=>'', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'Hidden'=>false),

@@ -70,30 +70,45 @@ function setDepartment(organizationField, departmentField) {
     }
     $('#'+departmentField).empty();
 
-    $.ajax({
-        url: BASE_ADMIN+'Department/?ajax=true&organizationId='+organizationId+'&departmentId='+departmentId,
-        data: {},
-        type: 'post',
-        success: function(response) {
-            var jsonResponse = JSON.parse(response);
-            if (jsonResponse.success == 1) {
-                var jsonData = jsonResponse.data;
-                jsonData = Object.entries(jsonData);
-                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
-                jsonData = Object.fromEntries(jsonData);
-                for (var key in jsonData) {
-                    selected = '';
-                    if (jsonData[key] == departmentId) {
-                        selected = 'selected';
+    if (organizationId) {
+        $.ajax({
+            url: BASE_ADMIN+'Department/?ajax=true&organizationId='+organizationId+'&departmentId='+departmentId,
+            data: {},
+            type: 'post',
+            success: function(response) {
+                var jsonResponse = JSON.parse(response);
+                if (jsonResponse.success == 1) {
+                    var jsonData = jsonResponse.data;
+                    jsonData = Object.entries(jsonData);
+                    jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                    jsonData = Object.fromEntries(jsonData);
+                    for (var key in jsonData) {
+                        selected = '';
+                        if (jsonData[key] == departmentId) {
+                            selected = 'selected';
+                        }
+                        options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                     }
-                    options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
+                    $('#'+departmentField).append(options);
+                } else if (jsonResponse.success == -1) {
+                    redirectPage(BASE_ADMIN);
                 }
-                $('#'+departmentField).append(options);
-            } else if (jsonResponse.success == -1) {
-                redirectPage(BASE_ADMIN);
             }
+        });
+        $('#'+departmentField).prop("disabled", false);
+        if (departmentField == 'departmentId' && $('.dashboard-filter-suggestion').length) {
+            $('.dashboard-filter-suggestion').css('display', 'none');
+        } else if ($('.dropdown-suggestion').length) {
+            $('.dropdown-suggestion').css('display', 'none');
         }
-    });
+    } else {
+        $('#'+departmentField).prop("disabled", true);
+        if (departmentField == 'departmentId' && $('.dashboard-filter-suggestion').length) {
+            $('.dashboard-filter-suggestion').css('display', 'block');
+        } else if ($('.dropdown-suggestion').length) {
+            $('.dropdown-suggestion').css('display', 'block');
+        }
+    }
 }
 
 function setDispenserGroup(organizationField, dispenserGroupField) {

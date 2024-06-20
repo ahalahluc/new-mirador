@@ -97,10 +97,15 @@ class EmailController extends BaseController {
                 }
 
                 $response['notifications'] = $notificationHtml;
-            } else if (isset($params['readAll'])) {
-                $response = Email::updateReadAllNotification($_SESSION['organizationIdList']);
+            } else if (isset($params['readNotification'])) {
+                $notificationId = "";
+                if (!empty($params['notificationId'])) {
+                    $notificationId = $params['notificationId'];
+                }
+                $response = Email::updateReadNotification($_SESSION['organizationIdList'], $_SESSION['userId'], $notificationId);
             } else if (isset($params['unreadNotification'])) {
                 $response = $this->getUnreadNotificationNumber();
+                $_SESSION['emailNotificationUnRead'] = $response;
             }
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
@@ -112,7 +117,7 @@ class EmailController extends BaseController {
 
     public static function getUnreadNotificationNumber() {
         if ($_SESSION['roleId'] > 3) {
-            return Email::getUnreadNotificationNumber($_SESSION['organizationIdList']);
+            return Email::getUnreadNotificationNumber($_SESSION['organizationIdList'], $_SESSION['userId']);
         }
         return 0;
     }

@@ -329,8 +329,8 @@ function setOptions(configType) {
 function showMessage(inc) {
     if ($('#notificationRead'+inc).length) {
         let notificationRead = $('#notificationRead'+inc).text();
-        if ($('#readMoreBtn'+inc).is(":visible") && notificationRead == 0) {
-            updateEmailReadMessage(inc);
+        if ($('#readMoreBtn'+inc).is(":visible") && notificationRead.indexOf(','+inc+',') == -1) {
+            readNotications(inc);
             updateUnReadNotificationNumber();
         }
     }
@@ -360,10 +360,13 @@ function updateEmailReadMessage(notificationId) {
     });
 }
 
-function readAllMails() {
+function readNotications(notificationId) {
+    if (typeof notificationId === 'undefined') {
+        notificationId = "";
+    }
     $.ajax({
         url: BASE_ADMIN+'Email?ajax=true',
-        data: {'readAll':true},
+        data: {'readNotification':true, 'notificationId':notificationId},
         type: 'post',
         success: function(response) {
             var jsonResponse = JSON.parse(response);
@@ -383,6 +386,10 @@ function updateUnReadNotificationNumber() {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 $('.iconClass .badge-notification').text(jsonResponse.data);
+                if (jsonResponse.data == 0) {
+                    $('.iconClass .badge-notification').css('display', 'none');
+                    $('#readAllNotification').css('display', 'none');
+                }
             }
         }
     });

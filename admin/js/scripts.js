@@ -637,6 +637,9 @@ function dashboardRefreshCharts() {
                 if (index == 'missedOpportunitiesByUser') {
                     if (jQuery.isEmptyObject(value)) {
                         value='<td class="text-center col-12"><b>No Data Available</b></td>';
+                        $('#missedOpportunitiesByUser thead').css('display', 'none');
+                    } else {
+                        $('#missedOpportunitiesByUser thead').css('display', 'block');
                     }
                     $('#missedOpportunitiesByUser').css('display', 'block');
                     $('#missedOpportunitiesByUser tbody').empty();

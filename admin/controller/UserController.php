@@ -77,7 +77,7 @@ class UserController extends BulkActionController {
             'entriesPerPage' => array('Label'=>'Entries Per Page', 'Style'=>OPTIONS, 'dbFieldName'=>'entries_per_page', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'timezone' => array('Label'=>'Timezone', 'Style'=>OPTIONS, 'dbFieldName'=>'timezone', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'externalId' => array('Label'=>'User ID', 'Style'=>TEXTFIELD, 'dbFieldName'=>'external_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'description' => array('Label'=>'Description', 'Style'=>TEXTAREA, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id'), 'dbFieldName'=>'tag_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
             'tagStatus' => array('Label'=>'Tag Status', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_status', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -111,7 +111,7 @@ class UserController extends BulkActionController {
     public function getTopFilters() {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'uod.organization_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');'),
-            'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'uod.department_id', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL),
+            'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'uod.department_id', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL, 'Enabled'=>false),
             'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'ur.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'Multiple'=>true),
             'user_type_id'=>array('Label'=>'User Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),
             'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS),

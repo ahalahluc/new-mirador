@@ -70,30 +70,45 @@ function setDepartment(organizationField, departmentField) {
     }
     $('#'+departmentField).empty();
 
-    $.ajax({
-        url: BASE_ADMIN+'Department/?ajax=true&organizationId='+organizationId+'&departmentId='+departmentId,
-        data: {},
-        type: 'post',
-        success: function(response) {
-            var jsonResponse = JSON.parse(response);
-            if (jsonResponse.success == 1) {
-                var jsonData = jsonResponse.data;
-                jsonData = Object.entries(jsonData);
-                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
-                jsonData = Object.fromEntries(jsonData);
-                for (var key in jsonData) {
-                    selected = '';
-                    if (jsonData[key] == departmentId) {
-                        selected = 'selected';
+    if (organizationId) {
+        $.ajax({
+            url: BASE_ADMIN+'Department/?ajax=true&organizationId='+organizationId+'&departmentId='+departmentId,
+            data: {},
+            type: 'post',
+            success: function(response) {
+                var jsonResponse = JSON.parse(response);
+                if (jsonResponse.success == 1) {
+                    var jsonData = jsonResponse.data;
+                    jsonData = Object.entries(jsonData);
+                    jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                    jsonData = Object.fromEntries(jsonData);
+                    for (var key in jsonData) {
+                        selected = '';
+                        if (jsonData[key] == departmentId) {
+                            selected = 'selected';
+                        }
+                        options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                     }
-                    options += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
+                    $('#'+departmentField).append(options);
+                } else if (jsonResponse.success == -1) {
+                    redirectPage(BASE_ADMIN);
                 }
-                $('#'+departmentField).append(options);
-            } else if (jsonResponse.success == -1) {
-                redirectPage(BASE_ADMIN);
             }
+        });
+        $('#'+departmentField).prop("disabled", false);
+        if (departmentField == 'departmentId' && $('.dashboard-filter-suggestion').length) {
+            $('.dashboard-filter-suggestion').css('display', 'none');
+        } else if ($('.dropdown-suggestion').length) {
+            $('.dropdown-suggestion').css('display', 'none');
         }
-    });
+    } else {
+        $('#'+departmentField).prop("disabled", true);
+        if (departmentField == 'departmentId' && $('.dashboard-filter-suggestion').length) {
+            $('.dashboard-filter-suggestion').css('display', 'block');
+        } else if ($('.dropdown-suggestion').length) {
+            $('.dropdown-suggestion').css('display', 'block');
+        }
+    }
 }
 
 function setDispenserGroup(organizationField, dispenserGroupField) {
@@ -329,8 +344,8 @@ function setOptions(configType) {
 function showMessage(inc) {
     if ($('#notificationRead'+inc).length) {
         let notificationRead = $('#notificationRead'+inc).text();
-        if ($('#readMoreBtn'+inc).is(":visible") && notificationRead == 0) {
-            updateEmailReadMessage(inc);
+        if ($('#readMoreBtn'+inc).is(":visible") && notificationRead.indexOf(','+inc+',') == -1) {
+            readNotications(inc);
             updateUnReadNotificationNumber();
         }
     }
@@ -360,10 +375,13 @@ function updateEmailReadMessage(notificationId) {
     });
 }
 
-function readAllMails() {
+function readNotications(notificationId) {
+    if (typeof notificationId === 'undefined') {
+        notificationId = "";
+    }
     $.ajax({
         url: BASE_ADMIN+'Email?ajax=true',
-        data: {'readAll':true},
+        data: {'readNotification':true, 'notificationId':notificationId},
         type: 'post',
         success: function(response) {
             var jsonResponse = JSON.parse(response);
@@ -383,6 +401,10 @@ function updateUnReadNotificationNumber() {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 $('.iconClass .badge-notification').text(jsonResponse.data);
+                if (jsonResponse.data == 0) {
+                    $('.iconClass .badge-notification').css('display', 'none');
+                    $('#readAllNotification').css('display', 'none');
+                }
             }
         }
     });
@@ -721,7 +743,7 @@ function dispensersDashboardRefreshCharts(orgField) {
     let organizationId = $('#'+orgField).val();
     setCookie('dispenserDashboardOrgId', organizationId, 30);
 
-    if (organizationId) {
+    //if (organizationId) {
         $.ajax({
             url: BASE_ADMIN+'Dispensers?ajax=true',
             data: {"organizationId":organizationId},
@@ -767,7 +789,7 @@ function dispensersDashboardRefreshCharts(orgField) {
                 });
             }
         });
-    }
+    //}
 }
 
 function changeUserRole(organizationUserField) {
@@ -886,15 +908,24 @@ $(document).click(function(e) {
 });
 
 $("#printbutton").on('click', function () {
+    if (activeTheme == 'light') {
+        $(".content-wrapper").css('background-color', '#f2fbfc');
+    } else if (activeTheme == 'bright') {
+        $(".content-wrapper").css('background-color', '#c8f2f5');
+    } else if (activeTheme == 'dark') {
+        $(".content-wrapper").css('background-color', '#3d1b3a');
+    }
     html2canvas($(".content-wrapper")[0]).then((canvas) => {
         var myImage = canvas.toDataURL("image/png");
         var tWindow = window.open("");
         $(tWindow.document.body).html("<img id='Image' src=" + myImage + " style='width:100%;'></img>");
         setTimeout(function() {
-                tWindow.focus();
-                tWindow.print();
-            }, 1500);
+            tWindow.focus();
+            tWindow.print();
+            tWindow.close();
+        }, 1500);
     });
+    $(".content-wrapper").css('background-color', '');
 });
 
 $(document).ready(function() {

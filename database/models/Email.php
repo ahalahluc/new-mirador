@@ -168,12 +168,12 @@ class Email extends BaseModel {
         return $res;
     }
 
-    public static function getUnreadNotificationNumber($organizationIdsList) {
+    public static function getUnreadNotificationNumber($organizationIdsList, $userId) {
         $conn = DbUtil::connect();
 
         $startDate = gmdate('Y-m-d', strtotime('-7 days'));
         $sql = "SELECT COUNT(*) AS notificationCounter FROM email WHERE organization_id IN (".implode(',', $organizationIdsList).")";
-        $sql .= " AND DATE(sent_date)>'".$startDate."' AND is_read=0";
+        $sql .= " AND DATE(sent_date)>'".$startDate."' AND is_read NOT LIKE '%,".$userId.",%'";
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $rec = $res->fetch_assoc()) {
             if (empty($rec['notificationCounter'])) {
@@ -184,12 +184,15 @@ class Email extends BaseModel {
         return 0;
     }
 
-    public static function updateReadAllNotification($organizationIdsList) {
+    public static function updateReadNotification($organizationIdsList, $userId, $notificationId=null) {
         $conn = DbUtil::connect();
 
         $startDate = gmdate('Y-m-d', strtotime('-7 days'));
-        $sql = "UPDATE email SET is_read=1 WHERE organization_id IN (".implode(',', $organizationIdsList).")";
-        $sql .= " AND DATE(sent_date)>'".$startDate."' AND is_read=0";
+        $sql = "UPDATE email SET is_read=concat(is_read, '".$userId.",') WHERE organization_id IN (".implode(',', $organizationIdsList).")";
+        $sql .= " AND DATE(sent_date)>'".$startDate."' AND is_read NOT LIKE '%,".$userId.",%'";
+        if (!empty($notificationId)) {
+            $sql .= " AND id=".$notificationId;
+        }
         $res = DbUtil::insertRecord($conn, $sql);
         mysqli_close($conn);
         return true;

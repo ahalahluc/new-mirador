@@ -593,6 +593,13 @@ select2-container .select2-selection--single .select2-selection__rendered {
         width: 11.11%;
     }
 }
+@media (min-width: 1400px) {
+    .col-xxl-6 {
+        -ms-flex: 0 0 50%;
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
 
 @media screen and (max-width: 576px) {
     .sidebarMenu {
@@ -699,13 +706,6 @@ select2-container .select2-selection--single .select2-selection__rendered {
 @media screen and (max-width: 349px) {
     .dashboard-cards, .staff-dashboard-cards {
         height: 59px;
-    }
-}
-@media (min-width: 1400px) {
-    .col-xxl-6 {
-        -ms-flex: 0 0 50%;
-        flex: 0 0 50%;
-        max-width: 50%;
     }
 }
 @page {

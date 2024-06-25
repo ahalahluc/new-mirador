@@ -920,7 +920,7 @@ $("#printbutton").on('click', function () {
     }
     html2canvas($(".content-wrapper")[0]).then((canvas) => {
         var myImage = canvas.toDataURL("image/png");
-        let tWindow = window.open('', '', 'status=0');
+        var tWindow = window.open("");
         $(tWindow.document.body).html("<img id='Image' src=" + myImage + " style='width:100%;'></img>");
         setTimeout(function() {
             tWindow.focus();

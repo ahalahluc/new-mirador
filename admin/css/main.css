@@ -491,7 +491,7 @@ body:not(.layout-fixed) .main-sidebar {
     border-right: none;
     color: #000;
 }
-select2-container .select2-selection--single .select2-selection__rendered {
+.select2-container .select2-selection--single .select2-selection__rendered {
     padding-right: unset;
 }
 

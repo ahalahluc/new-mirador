@@ -491,6 +491,9 @@ body:not(.layout-fixed) .main-sidebar {
     border-right: none;
     color: #000;
 }
+select2-container .select2-selection--single .select2-selection__rendered {
+    padding-right: unset;
+}
 
 .dropdown-suggestion {
     font-style: italic;
@@ -588,6 +591,13 @@ body:not(.layout-fixed) .main-sidebar {
     }
     .dashboardBox {
         width: 11.11%;
+    }
+}
+@media (min-width: 1400px) {
+    .col-xxl-6 {
+        -ms-flex: 0 0 50%;
+        flex: 0 0 50%;
+        max-width: 50%;
     }
 }
 

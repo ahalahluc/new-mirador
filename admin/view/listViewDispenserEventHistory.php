@@ -139,9 +139,10 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             baseUrl += "/?ajax=true&filter=true&draw=1&";
             baseUrl += $('#filterForm').serialize();
             searchTerm = datatable.search();
-            /*if (datatable) {
+            if (datatable) {
+                pageLength = datatable.page.len();
                 datatable.state.clear();
-            }*/
+            }
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();

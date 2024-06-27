@@ -600,6 +600,13 @@ body:not(.layout-fixed) .main-sidebar {
         max-width: 50%;
     }
 }
+@media (min-width: 1700px) {
+    .col-xxxl-6 {
+        -ms-flex: 0 0 50%;
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
 
 @media screen and (max-width: 576px) {
     .sidebarMenu {

@@ -39,7 +39,11 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 </div>
             </div>
             <?php if (!empty($topFilters)) {
-                echo RenderUtil::getTopFilterBarHtml($topFilters);
+                $isSideBarMenu = false;
+                if (!empty($sidebarMenu)) {
+                    $isSideBarMenu = true;
+                }
+                echo RenderUtil::getTopFilterBarHtml($topFilters, $isSideBarMenu);
             } ?>
             <div id="fieldconfig" class="row" style="display:none;margin:20px 0;border-bottom:1px solid #343a40;">
                 <div class="form-group form-inline w-100">

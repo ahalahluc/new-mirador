@@ -182,7 +182,7 @@ class TagHistory extends BaseModel {
         return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
     }
 
-    public static function getWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $limit=10) {
+    public static function getWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
@@ -199,14 +199,41 @@ class TagHistory extends BaseModel {
         if (!empty($userIdsList))
             $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
         $sql .= " GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS complianceData";
-        $sql .= " LIMIT ".$limit." ";
+        $sql .= " LIMIT 10 ";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         return ComplianceAggregates::renderResultSet($res, ComplianceAggregates::$fieldMap, new ComplianceAggregates);
     }
 
     public static function getBiWeeklyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        return self::getWeeklyAgreegates($startDate, $endDate, $organizationIdsList, $dispenserIdsList, $userIdsList, 20);
+        //return self::getWeeklyAgreegates($startDate, $endDate, $organizationIdsList, $dispenserIdsList, $userIdsList, 20);
+        $response = array();
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
+        $sql .= "sanitizations, missedOpportunities ";
+        $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS sanitizations, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event!='Sanitized' THEN 1 ELSE 0 END) AS missedOpportunities ";
+        $sql .= "FROM tag_history ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList))
+            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        if (!empty($dispenserIdsList))
+            $sql .= " AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
+        if (!empty($userIdsList))
+            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
+        $sql .= " GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS complianceData";
+        $sql .= " LIMIT 20 ";
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $response['activityDate'][] = $rec['activityDate'];
+                $response['sanitizations'][] = $rec['sanitizations'];
+                $response['missedOpportunities'][] = $rec['missedOpportunities'];
+            }
+        }
+        return $response;
     }
 
     public static function getMonthlyAgreegates($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
@@ -337,7 +364,7 @@ class TagHistory extends BaseModel {
         return $response;
     }
 
-    public static function getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null, $limit=10) {
+    public static function getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
         $conn = DbUtil::connect();
         $response = array();
 
@@ -360,7 +387,7 @@ class TagHistory extends BaseModel {
         }
 
         $sql .= "GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS dispenseEvents ";
-        $sql .= "LIMIT ".$limit." ";
+        $sql .= "LIMIT 10 ";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
@@ -373,7 +400,40 @@ class TagHistory extends BaseModel {
     }
 
     public static function getBiWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList=null, $userIdsList=null) {
-        return self::getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList, 20);
+        //return self::getWeeklyComplianceByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList, 20);
+        $conn = DbUtil::connect();
+        $response = array();
+
+        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, ";
+        $sql .= "roomEntryCompliant, roomEntryMissedOpportunity, roomExitCompliant, roomExitMissedOpportunity ";
+        $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event='Check In' THEN 1 ELSE 0 END) AS roomEntryCompliant, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event='Check In' THEN 1 ELSE 0 END) AS roomEntryMissedOpportunity, ";
+        $sql .= "SUM(CASE WHEN is_compliant=1 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitCompliant, ";
+        $sql .= "SUM(CASE WHEN is_compliant=0 AND is_dispenser_hallway=0 AND event='Check Out' THEN 1 ELSE 0 END) AS roomExitMissedOpportunity ";
+        $sql .= "FROM tag_history ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' AND tag_id IS NOT NULL ";
+
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
+        }
+
+        $sql .= "GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS dispenseEvents ";
+        $sql .= "LIMIT 20 ";
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $response['activityDate'][] = $rec['activityDate'];
+                $response['roomEntryCompliant'][] = $rec['roomEntryCompliant'];
+                $response['roomEntryMissedOpportunity'][] = $rec['roomEntryMissedOpportunity'];
+                $response['roomExitCompliant'][] = $rec['roomExitCompliant'];
+                $response['roomExitMissedOpportunity'][] = $rec['roomExitMissedOpportunity'];
+            }
+        }
+        return $response;
     }
 
     public static function getMonthlyComplianceByEntryExit($startDate, $endDate, $organizationIdsList, $userIdsList) {

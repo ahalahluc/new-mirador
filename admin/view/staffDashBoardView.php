@@ -9,7 +9,7 @@
     $baseHelper = new BaseHelper();
 ?>
 
-    <div id="staffDashboardView" class="content-wrapper bg-color pb-4 px-2 " style="min-height: 588px;">
+    <div id="staffDashboardView" class="content-wrapper bg-color px-2 " style="min-height: 588px;">
         <section class="content-header">
             <div class="container-fluid p-0">
                 <div class="row mb-2">
@@ -155,15 +155,14 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="col-12">
-            <hr class="border-dark" style="border-width: medium;">
-        </div>
-
-        <div class="row content mx-0">
-            <div class="col-12 col-sm-12 col-xl-12 px-0 mt-3">
-                <?php  $staffPerformanceController->renderReport('StaffPerformance', false, $params);?>
-            </div>
+    <div class="col-12">
+        <hr class="border-dark mx-2" style="border-width: medium;">
+    </div>
+    <div class="row content mx-0 px-2">
+        <div class="col-12 col-sm-12 col-xl-12 mt-3">
+            <?php  $staffPerformanceController->renderReport('StaffPerformance', false, $params);?>
         </div>
     </div>
 </div>

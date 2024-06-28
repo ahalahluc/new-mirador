@@ -501,6 +501,9 @@ body:not(.layout-fixed) .main-sidebar {
     text-align: end;
     margin-right: 2rem;
 }
+#batteryHistoryDashboardView.content-wrapper {
+    min-height: unset !important;
+}
 
 @media screen and (min-width: 577px) {
     .sidebarMenu {

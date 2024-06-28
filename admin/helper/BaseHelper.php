@@ -162,11 +162,23 @@ class BaseHelper {
         $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
 
         if (!empty($data)) {
-            foreach ($data as $row) {
-                $responseData['date'][] = $row->activityDate;
-                $responseData['compliance'][] = $row->compliance;
+            if ($duration == 'BiWeekly') {
+                $compliceData = $this->fillMissingData($data, $startEndDate, $duration);
+                foreach ($compliceData['activityDate'] as $key=>$activityDate) {
+                    $responseData['date'][$key] = $activityDate;
+                    $responseData['compliance'][$key] = 0;
+                    $totalNumber = $compliceData['sanitizations'][$key] + $compliceData['missedOpportunities'][$key];
+                    if(!empty($totalNumber)) {
+                        $responseData['compliance'][$key] = round(($compliceData['sanitizations'][$key] / ($totalNumber))*100, 2);
+                    }
+                }
+            } else {
+                foreach ($data as $row) {
+                    $responseData['date'][] = $row->activityDate;
+                    $responseData['compliance'][] = $row->compliance;
+                }
+                $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
             }
-            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
         }
         if (!empty($responseData['date'])) {
             $response['date'] = $responseData['date'];
@@ -184,11 +196,23 @@ class BaseHelper {
 
         $userData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], array(), null, $userIdsList);
         if (!empty($userData)) {
-            foreach ($userData as $row) {
-                $responseData['date'][] = $row->activityDate;
-                $responseData['compliance'][] = $row->compliance;
+            if ($duration == 'BiWeekly') {
+                $compliceData = $this->fillMissingData($userData, $startEndDate, $duration);
+                foreach ($compliceData['activityDate'] as $key=>$activityDate) {
+                    $responseData['date'][$key] = $activityDate;
+                    $responseData['compliance'][$key] = 0;
+                    $totalNumber = $compliceData['sanitizations'][$key] + $compliceData['missedOpportunities'][$key];
+                    if(!empty($totalNumber)) {
+                        $responseData['compliance'][$key] = round(($compliceData['sanitizations'][$key] / ($totalNumber))*100, 2);
+                    }
+                }
+            } else {
+                foreach ($userData as $row) {
+                    $responseData['date'][] = $row->activityDate;
+                    $responseData['compliance'][] = $row->compliance;
+                }
+                $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
             }
-            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
             if (!empty($responseData['date'])) {
                 $response['date'] = $responseData['date'];
             }
@@ -200,11 +224,23 @@ class BaseHelper {
         $organizationData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, null);
         if (!empty($organizationData)) {
             $responseData = array();
-            foreach ($organizationData as $row) {
-                $responseData['date'][] = $row->activityDate;
-                $responseData['compliance'][] = $row->compliance;
+            if ($duration == 'BiWeekly') {
+                $compliceData = $this->fillMissingData($organizationData, $startEndDate, $duration);
+                foreach ($compliceData['activityDate'] as $key=>$activityDate) {
+                    $responseData['date'][$key] = $activityDate;
+                    $responseData['compliance'][$key] = 0;
+                    $totalNumber = $compliceData['sanitizations'][$key] + $compliceData['missedOpportunities'][$key];
+                    if(!empty($totalNumber)) {
+                        $responseData['compliance'][$key] = round(($compliceData['sanitizations'][$key] / $totalNumber)*100, 2);
+                    }
+                }
+            } else {
+                foreach ($organizationData as $row) {
+                    $responseData['date'][] = $row->activityDate;
+                    $responseData['compliance'][] = $row->compliance;
+                }
+                $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
             }
-            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
             if (!empty($responseData['compliance'])) {
                 $response['compliance']['Organization'] = $responseData['compliance'];
             }
@@ -221,11 +257,23 @@ class BaseHelper {
             $userType = UserType::get($userTypeId);
             if (!empty($typeData)) {
                 $responseData = array();
-                foreach ($typeData as $row) {
-                    $responseData['date'][] = $row->activityDate;
-                    $responseData['compliance'][] = $row->compliance;
+                if ($duration == 'BiWeekly') {
+                    $compliceData = $this->fillMissingData($typeData, $startEndDate, $duration);
+                    foreach ($compliceData['activityDate'] as $key=>$activityDate) {
+                        $responseData['date'][$key] = $activityDate;
+                        $responseData['compliance'][$key] = 0;
+                        $totalNumber = $compliceData['sanitizations'][$key] + $compliceData['missedOpportunities'][$key];
+                        if(!empty($totalNumber)) {
+                            $responseData['compliance'][$key] = round(($compliceData['sanitizations'][$key] / ($totalNumber))*100, 2);
+                        }
+                    }
+                } else {
+                    foreach ($typeData as $row) {
+                        $responseData['date'][] = $row->activityDate;
+                        $responseData['compliance'][] = $row->compliance;
+                    }
+                    $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
                 }
-                $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
                 if (!empty($responseData['compliance'])) {
                     $response['compliance'][$userType->name] = $responseData['compliance'];
                 }

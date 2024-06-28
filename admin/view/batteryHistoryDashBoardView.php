@@ -5,7 +5,7 @@
     $dispenserBatteryHistoryController = new DispenserBatteryHistoryController(false);
 ?>
 
-    <div id="batteryHistoryDashboardView" class="content-wrapper bg-color " style="min-height: 588px;">
+    <div id="batteryHistoryDashboardView" class="content-wrapper bg-color " >
         <section class="content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
@@ -16,7 +16,7 @@
             </div>
         </section>
         <section class="content">
-            <div class="container-fluid">
+            <div class="container-fluid p-0">
                 <div class="row mb-3 mx-0 report-header rounded-edges" style="padding: .75rem 1.25rem;">
                     <div class="float-left col-12 col-sm-4 p-0">
                         <a class="btn" id="printbutton">Print</a>
@@ -63,17 +63,17 @@
                 </div>
             </div>
         </section>
-
-        <div class="col-12">
-            <hr class="mx-2 border-dark" style="border-width: medium;">
-        </div>
-
-        <div class="row mx-0">
-            <div class="col-12 col-sm-12 col-xl-12 mt-3">
-                <div style="padding: 0 7.5px 15px;">
-                    <?php $dispenserBatteryHistoryController->renderReport('DispenserBatteryHistory', false); ?>
-                </div>
     </div>
+
+    <div class="col-12">
+        <hr class="border-dark" style="border-width: medium;">
+    </div>
+
+    <div class="row mx-0">
+        <div class="col-12 col-sm-12 col-xl-12 mt-3">
+            <div style="padding: 0 0 15px;">
+                <?php $dispenserBatteryHistoryController->renderReport('DispenserBatteryHistory', false); ?>
+            </div>
 </div>
 
 <?php include_once 'footer.php'; ?>

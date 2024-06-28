@@ -24,25 +24,9 @@
     var bInfo = "<?=(isset($bInfo)?$bInfo:true)?>";
     var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
     var columnsList = [];
-    var printColumnsList = [];
     var columnDefs = "";
     for (let i=columnListCounter; i<columnStr.length; i++) {
         columnsList.push(i);
-        printColumnsList.push(i);
-    }
-
-    if (type == 'Dispenser') {
-        columnDefs = [{ "visible": false, "targets": [5] }];
-        printColumnsList.splice(4, 1);
-    } else if (type == 'Tag') {
-        columnDefs = [{ "visible": false, "targets": [3] }];
-        printColumnsList.splice(2, 1);
-    } else if (type == 'User') {
-        columnDefs = [{ "visible": false, "targets": [7] }];
-        printColumnsList.splice(6, 1);
-    } else if (type == 'Organization') {
-        columnDefs = [{ "visible": false, "targets": [1] }];
-        printColumnsList.splice(1, 1);
     }
 
     var editPermission = <?=((isset($editPermission) && $editPermission)?'true':'false')?>;
@@ -199,23 +183,6 @@
                             }
                         }
                     }
-                },
-                {
-                    extend: 'print',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    exportOptions: {
-                        columns: printColumnsList
-                    },
-                    customize: function (doc) {
-                        $(doc.document.body).css('left', '0');
-                        $(doc.document.body).css('position', 'absolute');
-                        $(doc.document.body).find('h1').css('font-size', '20px');
-                        $(doc.document.body).find('table').removeClass('table-hover');
-                        if (activeTheme == 'dark') {
-                            $(doc.document.body).find('table').css('color', '#000000');
-                            $(doc.document.body).find('table').css('background-color', '#FFFFFF');
-                        }
-                    }
                 }
             ],					
             initComplete: function () {
@@ -369,23 +336,6 @@
                             for (var j=0; j<data.body[i].length; j++) {
                                 data.body[i][j] = '\u200C' + data.body[i][j];
                             }
-                        }
-                    }
-                },
-                {
-                    extend: 'print',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    exportOptions: {
-                        columns: printColumnsList
-                    },
-                    customize: function (doc) {
-                        $(doc.document.body).css('left', '0');
-                        $(doc.document.body).css('position', 'absolute');
-                        $(doc.document.body).find('h1').css('font-size', '20px');
-                        $(doc.document.body).find('table').removeClass('table-hover');
-                        if (activeTheme == 'dark') {
-                            $(doc.document.body).find('table').css('color', '#000000');
-                            $(doc.document.body).find('table').css('background-color', '#FFFFFF');
                         }
                     }
                 }

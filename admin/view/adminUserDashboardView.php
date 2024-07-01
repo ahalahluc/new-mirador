@@ -210,7 +210,7 @@
             <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
-                        <h3 class="card-title">Compliance Rank - Highest Missed Opportunities</h3>
+                        <h3 class="card-title">Highest Missed Opportunities</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">

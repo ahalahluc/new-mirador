@@ -596,7 +596,7 @@ class DispenserTagActivity extends BaseModel {
         if (!empty($userIdsList))
             $sql .= " AND dta.user_id IN (".implode(",", $userIdsList).") ";
         $sql .= " GROUP BY dta.user_id ORDER BY missedOpportunities) AS complianceData ";
-        $sql .= " ORDER BY missedOpportunities DESC LIMIT 5 ";
+        $sql .= " ORDER BY missedOpportunities DESC, compliance ASC, lastDispenseEvent DESC, name ASC LIMIT 5 ";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         return UserAggregates::renderResultSet($res, UserAggregates::$fieldMap, new UserAggregates);

@@ -118,6 +118,10 @@ function setDispenserGroup(organizationField, dispenserGroupField) {
     let selected = '';
     var options = '';
 
+    if (type != 'UserEntryReport') {
+        options = '<option value="">Select Group</option>';
+    }
+
     if ($('#'+organizationField).length) {
         organizationId = $('#'+organizationField).val();
     }

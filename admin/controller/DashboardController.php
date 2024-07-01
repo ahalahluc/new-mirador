@@ -472,8 +472,10 @@ class DashboardController extends BaseController {
         $startEndDate = $this->getStartEndDate($duration);
         $data = DispenserTagActivity::getTotalEventsByTags($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $dispenserGroupIdsList, $assignedTags);
         if (!empty($data)) {
-            foreach ($data as $row) {
-                $html .= $this->getTotalEventsByTagsHtml($row);
+            $lastRecordKey = array_key_last($data);
+            foreach ($data as $key=>$row) {
+                $paddingBottom = ($key == $lastRecordKey)?'pb-3':'pb-1';
+                $html .= $this->getTotalEventsByTagsHtml($row, $paddingBottom);
             }
         }
         return $html;
@@ -494,8 +496,8 @@ class DashboardController extends BaseController {
         return $html;
     }
 
-    public function getTotalEventsByTagsHtml($row) {
-        $html = '<tr class="row py-3 card-body-table-row"><td class="col-5">'.$row->name.'</td>';
+    public function getTotalEventsByTagsHtml($row, $paddingBottom) {
+        $html = '<tr class="row pt-3 '.$paddingBottom.' card-body-table-row"><td class="col-5">'.$row->name.'</td>';
         $html .= '<td class="col-4">'.$row->organizationName.'</td>';
         $html .= '<td class="col-3 text-center">'.$row->totalEvents.'</td></tr>';
         return $html;

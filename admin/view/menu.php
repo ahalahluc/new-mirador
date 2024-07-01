@@ -41,6 +41,8 @@
                             <a href="<?=BASE_ADMIN?>OrganizationHierarchy" style="padding: 1rem; <?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organization</a>
                             <div class="dropdown-menu dropdown-menu-lg" aria-labelledby="navbarDropdown" style="margin-top: -2px;">
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="<?=BASE_ADMIN?>UserEntryReport">User Entry Report</a>
                             </div>
                         </li>
                         <li class="nav-item d-flex">

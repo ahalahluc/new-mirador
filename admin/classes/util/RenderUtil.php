@@ -666,7 +666,7 @@ class RenderUtil {
 
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
         $multiSelectTextFields = ['event', 'url', 'status'];
-        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id', 'is_active'];
+        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id', 'is_active', 'user_id', 'dispenser_group_id'];
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {
             foreach ($columnSpec as $key=>$column) {

@@ -116,7 +116,7 @@ function setDispenserGroup(organizationField, dispenserGroupField) {
     let organizationId = 0;
     let dispenserGroupId = '';
     let selected = '';
-    var options = '<option value="">Select Group</option>';
+    var options = '';
 
     if ($('#'+organizationField).length) {
         organizationId = $('#'+organizationField).val();

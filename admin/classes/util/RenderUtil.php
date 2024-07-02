@@ -276,7 +276,7 @@ class RenderUtil {
         return $tag;
     }
 
-    public static function getTopFilterComponent($key, $column, $isSideBarMenu) {
+    public static function getTopFilterComponent($key, $column) {
         $tag = '';
         $label = '';
         $prefix = '';
@@ -299,7 +299,7 @@ class RenderUtil {
                     $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
-                    $tag .= '<div class="col-6 col-sm-8 col-lg-6 col-xl-7 '.(!($isSideBarMenu)?'col-xxl-6':'col-xxxl-6').' p-0" style="float:left;">';
+                    $tag .= '<div class="col-7 col-sm-8 p-0" style="float:left;">';
                     $tag .= '<input class="form-control dateRangeInput d-inline-block " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" onchange="changeDateRange(this.value)" />';
                     $tag .= '<button type="button" class="cancelButton d-none"><span aria-hidden="true">×</span></button>';
                     $tag .= '</div></div></div>';
@@ -353,14 +353,14 @@ class RenderUtil {
         return $tag;
     }
 
-    public static function getTopFilterBarHtml($columnSpec=array(), $isSideBarMenu=false) {
+    public static function getTopFilterBarHtml($columnSpec=array()) {
         $htmlCode = '';
         if (!empty($columnSpec)) {
             $htmlCode .= '<div id="filters" class="row mb-3" style="display: none;">';
             $htmlCode .= '<div class="col-sm-12">';
             $htmlCode .= '<form id="filterForm" onsubmit="return false;">';
             foreach ($columnSpec as $key=>$column) {
-                $htmlCode .= self::getTopFilterComponent($key, $column, $isSideBarMenu);
+                $htmlCode .= self::getTopFilterComponent($key, $column);
             }
             $htmlCode .= '<div class="form-group form-inline justify-content-center justify-content-md-start">';
             $htmlCode .= '<button class="btn btn-dark float-sm-right mr-2" onclick="filterData(\'filter\')">Submit</button>';

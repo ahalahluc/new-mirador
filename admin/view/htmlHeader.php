@@ -2,6 +2,7 @@
         <title>Mirador Insights<?=(!empty($topOptions['name'])?" | ".$topOptions['name']:"");?></title>
         <meta charset="utf-8">
         <meta name="description" content="Mirador Health">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <link rel="icon" type="image/ico" href="<?=IMAGEURL?>favicon.ico"/>
 
         <link rel="stylesheet" href="<?=CSS?>select2.min.css">

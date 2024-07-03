@@ -145,7 +145,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();
-            datatable.search('');
+            searchTerm = datatable.search();
             datatable.colReorder.reset();
             datatable.state.clear();
             $('#filterForm *').filter(':input').each(function() {

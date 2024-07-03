@@ -285,13 +285,12 @@
                 }
             });
 
-
             searchTerm = datatable.search();
             //datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();
-            datatable.search('');
+            searchTerm = datatable.search();
             datatable.colReorder.reset();
             datatable.state.clear();
             if ($('#dispenser_group_id').length) {

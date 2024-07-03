@@ -575,33 +575,6 @@ class DispenserTagActivity extends BaseModel {
         return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
     }
 
-    public static function getMissedOpportunitiesByUser($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT CONCAT(complianceData.first_name, ' ', complianceData.last_name) AS name, missedOpportunities, ";
-        $sql .= "COALESCE(ROUND(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance, userType, ";
-        $sql .= "(SELECT created_at FROM tag_history WHERE user_id=userId AND event='Sanitized' ORDER BY created_at DESC LIMIT 1) AS lastDispenseEvent ";
-        $sql .= "FROM (SELECT user.first_name, user.last_name, user.id AS userId, user_type.name as userType, ";
-        $sql .= "(SUM(CASE WHEN dta.entry_compliant=1 AND dta.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dta.exit_compliant=1 AND dta.is_dispenser_hallway=0 AND dta.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
-        $sql .= "(SUM(CASE WHEN dta.entry_compliant=0 AND dta.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dta.exit_compliant=0 AND dta.is_dispenser_hallway=0 AND dta.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity as dta LEFT JOIN user on user.id=dta.user_id ";
-        $sql .= "LEFT JOIN user_type ON user_type.id=user.user_type_id ";
-        $sql .= "WHERE DATE(dta.created_at)>='".$startDate."' AND DATE(dta.created_at)<='".$endDate."' AND user_id is not null ";
-        if (!empty($organizationIdsList))
-            $sql .= " AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
-        if (!empty($dispenserIdsList))
-            $sql .= " AND dta.dispenser_id IN (".implode(",", $dispenserIdsList).") ";
-        if (!empty($userIdsList))
-            $sql .= " AND dta.user_id IN (".implode(",", $userIdsList).") ";
-        $sql .= " GROUP BY dta.user_id ORDER BY missedOpportunities) AS complianceData ";
-        $sql .= " ORDER BY missedOpportunities DESC, compliance ASC, lastDispenseEvent DESC, name ASC LIMIT 5 ";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return UserAggregates::renderResultSet($res, UserAggregates::$fieldMap, new UserAggregates);
-    }
-
     public static function getMonthlySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null) {
         $conn = DbUtil::connect();
 

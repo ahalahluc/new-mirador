@@ -290,7 +290,7 @@ class DashboardController extends BaseController {
     public function getMissedOpportunitiesByUser($duration, $organizationIdsList=array(), $userIdsList=array()) {
         $responseData = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getMissedOpportunitiesByUser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        $data = TagHistory::getMissedOpportunitiesByUser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
         return $data;
     }
 

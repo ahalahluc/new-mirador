@@ -7,8 +7,12 @@ body {
     width: 100%;
     margin: 0 auto;
     min-height:100vh;
+    min-width: 375px;
 }
-
+.login-page {
+    min-width: 375px;
+    min-height: 445.2px;
+}
 .bg-color-white {
     background-color: #FFFFFF !important;
 }

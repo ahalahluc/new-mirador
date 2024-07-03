@@ -299,7 +299,7 @@ class RenderUtil {
                     $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
-                    $tag .= '<div class="col-7 col-sm-8 p-0" style="float:left;">';
+                    $tag .= '<div class="col-8 p-0" style="float:left;">';
                     $tag .= '<input class="form-control dateRangeInput d-inline-block " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" onchange="changeDateRange(this.value)" />';
                     $tag .= '<button type="button" class="cancelButton d-none"><span aria-hidden="true">×</span></button>';
                     $tag .= '</div></div></div>';

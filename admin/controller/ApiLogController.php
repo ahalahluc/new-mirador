@@ -56,7 +56,7 @@ class ApiLogController extends ReportController {
 
     public function getTopFilters() {
         return array(
-            'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL),
+            'dispenser_id'=>array('Label'=>'Dispenser', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL),
             'requested_at'=>array('Label'=>'Date', 'Style'=>DATEFILTER),
             'event_time'=>array('Label'=>'Event Time', 'Style'=>DATEFILTER),
             'url'=>array('Label'=>'Log Type', 'Style'=>OPTIONS, 'data'=>ApiLogController::$APITYPE, 'Multiple'=>true)
@@ -69,7 +69,8 @@ class ApiLogController extends ReportController {
         $topOptions = $this->getTopOptions();
         if ($this->ajax) {
             $dbcolumns = $this->getDbFields();
-            include VIEW.'jsonDataList.php';
+            //include VIEW.'jsonDataList.php';
+            include VIEW.'jsonDataListBatteryHistoryReport.php';
         } else {
             $apiLogPath = FILES."api_logs/";
             chdir($apiLogPath);

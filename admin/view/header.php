@@ -146,11 +146,11 @@ if ($userRole != 6) {
                             <div class="dropdown-menu dropdown-menu-right" style="">
                                 <a class="dropdown-item cursorPointer">Time is displayed in UTC</a>
                                 <?php if (!empty($_SESSION['userRoleId']) && $_SESSION['userRoleId'] < 3) { ?>
-                                    <a class="dropdown-item cursorPointer" data-toggle="modal" data-target="#modal-user-role">User Role</a>
+                                    <a class="dropdown-item cursorPointer" data-toggle="modal" data-target="#modal-user-role">Super-Admin Mirroring</a>
                                 <?php } ?>
                                 <a class="dropdown-item" href="https://learn.miradorhealth.com/" target="_blank">Help</a>
                                 <?php if (!empty($userRole) && $userRole < 3) { ?>
-                                    <a class="dropdown-item" href="<?=BASE_ADMIN?>Firmware">Management</a>
+                                    <a class="dropdown-item" href="<?=BASE_ADMIN?>Firmware">Super-Admin Settings</a>
                                 <?php } ?>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>Email">Notifications</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>">Profile</a>
@@ -176,7 +176,7 @@ if ($userRole != 6) {
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h4 class="modal-title">User Role</h4>
+                            <h4 class="modal-title">Super-Admin Mirroring</h4>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">×</span>
                             </button>

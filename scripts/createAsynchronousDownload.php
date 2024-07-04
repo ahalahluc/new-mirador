@@ -91,24 +91,42 @@ if ($res = $con->query($qry)) {
                     fclose($fileObj);
                 } else if ($rec['file_format'] == 'xlsx') {
                     require_once(ROOT."scripts/plugins/SimpleXLSXGen.php");
+                    $xlsx = new Shuchkin\SimpleXLSXGen();
                     $fileData = array();
                     $fields = array();
+                    $header = array();
+                    $fileDataSaved = false;
 
                     foreach ($columns as $key=>$column) {
                         if (isset($column['visibleInList']) && $column['visibleInList'] == false) {
                             continue;
                         }
                         $fields[$column['dbFieldName']] = $column['Label'];
-                        $fileData[0][] = $column['Label'];
+                        $header[] = $column['Label'];
                     }
+                    $cnt = 1;
+                    $fileData[0] = $header;
                     while ($listRec = $listRes->fetch_assoc()) {
                         $tempArr = array();
                         foreach ($fields as $key=>$value) {
-                            $tempArr[] = $listRec[$key];
+                            if (!empty($listRec[$key])) {
+                                $tempArr[] = $listRec[$key];
+                            } else {
+                                $tempArr[] = "";
+                            }
                         }
                         $fileData[] = $tempArr;
+                        if ($cnt%1000000 == 0) {
+                            $fileDataSaved = true;
+                            $xlsx->addSheet($fileData);
+                            $fileData = array(0=>$header);
+                        }
+                        $cnt++;
                     }
-                    $xlsx = Shuchkin\SimpleXLSXGen::fromArray($fileData);
+                    if (!$fileDataSaved) {
+                        $xlsx->addSheet($fileData);
+                    }
+                    //$xlsx = Shuchkin\SimpleXLSXGen::fromArray($fileData);
                     $xlsx->saveAs($filePath);
                 } else if ($rec['file_format'] == 'pdf') {
                     $pdf = new PDF('l');

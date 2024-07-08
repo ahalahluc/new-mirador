@@ -39,7 +39,7 @@
     let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
     let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
     let setDateRangeFilters = {};
-    let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'false', 'Dispenser':'false', 'Tag':'false', 'User':'false', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
+    let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
     let tempFilterOptions = {};
 
     if (useCookie) {
@@ -69,7 +69,7 @@
                             } else {
                                 $('#filterForm #'+param[0]).val(param[1]);
                             }
-                        } else if (param[0] == 'additionalFilter' && param[1] == additionalFilterOption[type]) {
+                        } else if (param[0] == 'additionalFilter' && param[1] == 'false') {
                             $('#applyAdditionalFilter').prop('checked', true);
                         } else if ($('#filterForm #'+param[0]).prop('type') == 'select-multiple') {
                             tempFilterOptions = param[1].split(',');
@@ -85,6 +85,8 @@
         } else if (reverseConditionAdditionFilter.includes(type)) {
             $('#applyAdditionalFilter').prop('checked', true);
         }
+    } else if (!useCookie && reverseConditionAdditionFilter.includes(type)) {
+        $('#applyAdditionalFilter').prop('checked', true);
     }
 
     $(document).ready(function() {
@@ -131,14 +133,17 @@
             }
             if ($('#additionalFilter').length && type != 'DispenserStatus') {
                 if ($('#applyAdditionalFilter').is(":checked")) {
-                    baseUrl += '&additionalFilter=true';
-                } else {
                     baseUrl += '&additionalFilter=false';
+                } else {
+                    baseUrl += '&additionalFilter=true';
                 }
             }
             ajaxUrl = baseUrl;
         }
 
+        if ($('#additionalFilter').length && $('#applyAdditionalFilter').is(":checked") && ajaxUrl.indexOf('additionalFilter') === -1) {
+            ajaxUrl += '&additionalFilter='+additionalFilterOption[type];
+        }
         datatable = $('#records').DataTable({
             "processing": true,
             "serverSide": true,

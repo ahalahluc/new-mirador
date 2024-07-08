@@ -149,10 +149,10 @@ if ($userRole != 6) {
                                 <?php if (!empty($_SESSION['userRoleId']) && $_SESSION['userRoleId'] < 3) { ?>
                                     <a class="dropdown-item cursorPointer" data-toggle="modal" data-target="#modal-user-role">Super-Admin Mirroring</a>
                                 <?php } ?>
-                                <a class="dropdown-item" href="https://learn.miradorhealth.com/" target="_blank">Help</a>
                                 <?php if (!empty($userRole) && $userRole < 3) { ?>
                                     <a class="dropdown-item" href="<?=BASE_ADMIN?>Firmware">Super-Admin Settings</a>
                                 <?php } ?>
+                                <a class="dropdown-item" href="https://learn.miradorhealth.com/" target="_blank">Help</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>Email">Notifications</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>">Profile</a>
                                 <a href="javascript:changeTheme('light')" class="dropdown-item">

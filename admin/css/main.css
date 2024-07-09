@@ -502,6 +502,10 @@ body:not(.layout-fixed) .main-sidebar {
     margin-right: 2rem;
 }
 
+.pagination .page-item .page-link.paginate_of:hover, .pagination .page-item .page-link.showRecords:hover {
+    background-color: unset !important;
+}
+
 @media screen and (min-width: 577px) {
     .sidebarMenu {
         display: none;

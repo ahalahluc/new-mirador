@@ -170,6 +170,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 }
             },
             "columns": columnStr,
+            "bInfo": false,
             "searching": false,
             "pageLength": pageLength,
             "language": {
@@ -179,6 +180,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "search": {
                 "search": searchTerm
             },
+            "pagingType": "input",
             buttons: [
                 {
                     extend: 'csv',

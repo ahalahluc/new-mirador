@@ -156,7 +156,7 @@
                 }
             },
             "columns": columnStr,
-            "bInfo": bInfo,
+            "bInfo": false,
             "searching": searching,
             "pageLength": pageLength,
             "language": {
@@ -164,6 +164,7 @@
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
             },
             "columnDefs": columnDefs,
+            "pagingType": "input",
             dom: 'flrtip',
             buttons: [
                 {
@@ -307,7 +308,7 @@
                 }
             },
             "columns": columnStr,
-            "bInfo": bInfo,
+            "bInfo": false,
             "searching": searching,
             "pageLength": pageLength,
             "language": {
@@ -318,6 +319,7 @@
                 "search": searchTerm
             },
             "columnDefs": columnDefs,
+            "pagingType": "input",
             dom: 'flrtip',
             buttons: [
                 {

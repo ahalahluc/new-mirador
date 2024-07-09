@@ -200,6 +200,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 }
             },
             "columns": <?=$columnStr?>,
+            "bInfo": false,
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
@@ -208,6 +209,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "columnDefs": [
                 { "visible": false, "targets": [4, 5, 7] }
             ],
+            "pagingType": "input",
             dom: 'flrtip',
             buttons: [
                 {
@@ -333,6 +335,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 }
             },
             "columns": <?=$columnStr?>,
+            "bInfo": false,
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
@@ -344,6 +347,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "search": {
                 "search": searchTerm
             },
+            "pagingType": "input",
             dom: 'flrtip',
             buttons: [
                 {

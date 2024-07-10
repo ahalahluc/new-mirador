@@ -175,12 +175,14 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
-                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",
+                "lengthMenu": "Items per page: _MENU_ "
             },
             "search": {
                 "search": searchTerm
             },
             "pagingType": "input",
+            dom: '<"top"filp>rt<"bottom"ilp><"clear">',
             buttons: [
                 {
                     extend: 'csv',

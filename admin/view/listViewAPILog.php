@@ -204,13 +204,15 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
-                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",
+                "lengthMenu": "Items per page: _MENU_ "
             },
             "columnDefs": [
                 { "visible": false, "targets": [4, 5, 7] }
             ],
             "pagingType": "input",
-            dom: 'flrtip',
+            //dom: 'flrtip',
+            dom: '<"top"filp>rt<"bottom"ilp><"clear">',
             buttons: [
                 {
                     extend: 'csv',
@@ -339,7 +341,8 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
-                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",
+                "lengthMenu": "Items per page: _MENU_ "
             },
             "columnDefs": [
                 { "visible": false, "targets": [4, 5, 7] }
@@ -348,7 +351,8 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 "search": searchTerm
             },
             "pagingType": "input",
-            dom: 'flrtip',
+            //dom: 'flrtip',
+            dom: '<"top"filp>rt<"bottom"ilp><"clear">',
             buttons: [
                 {
                     extend: 'csv',

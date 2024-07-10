@@ -78,24 +78,24 @@
             var language = oSettings.oLanguage.oPaginate;
             var classes = oSettings.oClasses;
 
-            nFirst.innerHTML = language.sFirst;
-            nPrevious.innerHTML = language.sPrevious;
-            nNext.innerHTML = language.sNext;
-            nLast.innerHTML = language.sLast;
+            //nFirst.innerHTML = language.sFirst;
+            nPrevious.innerHTML = '<';
+            nNext.innerHTML = '>';
+            //nLast.innerHTML = language.sLast;
 
-            nPagination.className = "pagination w-100 row";
-            nPageSelect.className = "page-item col-12 col-lg-5 mb-3";
-            nPageItem.className = "page-item col-12 col-lg-4 p-0 mb-3";
-            nPageTotal.className = "page-item col-12 col-lg-3 mb-3 text-left text-lg-right p-lg-0";
+            nPagination.className = "pagination w-100 row m-0";
+            nPageSelect.className = "page-item col-9 pr-0";
+            nPageItem.className = "page-item col-3 p-0";
+            //nPageTotal.className = "page-item col-12 col-lg-3 mb-3 text-left text-lg-right p-lg-0";
 
-            nFirst.className = firstClassName + ' page-link float-left';
-            nPrevious.className = previousClassName + ' page-link float-left';
-            nNext.className = nextClassName + ' page-link float-left';
-            nLast.className = lastClassName + ' page-link float-left';
+            //nFirst.className = firstClassName + ' page-link float-left';
+            nPrevious.className = previousClassName + ' page-link float-left px-2 py-1';
+            nNext.className = nextClassName + ' page-link float-left px-2 py-1';
+            //nLast.className = lastClassName + ' page-link float-left';
 
             nOf.className = "page-link " + paginateOfClassName;
-            nPage.className = "page-link col-4 col-sm-3 col-md-2 col-lg-4 col-xl-3 px-0 d-flex float-left showRecords";
-            nInputSpan.className = "col-6 col-sm-5 col-md-4 col-lg-8 col-xl-5 px-0 d-flex text-left";
+            //nPage.className = "page-link col-4 col-sm-3 col-md-2 col-lg-4 col-xl-3 px-0 d-flex float-left showRecords";
+            nInputSpan.className = "px-0 d-flex text-left";
             nInput.className = paginateInputClassName + ' searchableSelectClass w-100 ';
 
             if (oSettings.sTableId !== '') {
@@ -106,29 +106,29 @@
                 nLast.setAttribute('id', oSettings.sTableId + '_' + lastClassName);
             }
 
-            nPaging.appendChild(nPagination);
-            nPagination.appendChild(nPageItem);
-            nPageItem.appendChild(nFirst);
-            nPageItem.appendChild(nPrevious);
-            nPageItem.appendChild(nNext);
-            nPageItem.appendChild(nLast);
-
             nPagination.appendChild(nPageSelect);
-            nPage.innerHTML = 'Show Records ';
-            nPageSelect.appendChild(nPage);
+            //nPage.innerHTML = 'Show Records ';
+            //nPageSelect.appendChild(nPage);
             nPageSelect.appendChild(nInputSpan);
             nInputSpan.appendChild(nInput);
 
-            nPagination.appendChild(nPageTotal);
-            nPageTotal.appendChild(nOf)
+            nPaging.appendChild(nPagination);
+            nPagination.appendChild(nPageItem);
+            //nPageItem.appendChild(nFirst);
+            nPageItem.appendChild(nPrevious);
+            nPageItem.appendChild(nNext);
+            //nPageItem.appendChild(nLast);
 
-            $(nFirst).click(function() {
+            /*nPagination.appendChild(nPageTotal);
+            nPageTotal.appendChild(nOf)*/
+
+            /*$(nFirst).click(function() {
                 var iCurrentPage = calcCurrentPage(oSettings);
                 if (iCurrentPage !== 1) {
                     oSettings.oApi._fnPageChange(oSettings, 'first');
                     fnCallbackDraw(oSettings);
                 }
-            });
+            });*/
 
             $(nPrevious).click(function() {
                 var iCurrentPage = calcCurrentPage(oSettings);
@@ -146,13 +146,13 @@
                 }
             });
 
-            $(nLast).click(function() {
+            /*$(nLast).click(function() {
                 var iCurrentPage = calcCurrentPage(oSettings);
                 if (iCurrentPage !== calcPages(oSettings)) {
                     oSettings.oApi._fnPageChange(oSettings, 'last');
                     fnCallbackDraw(oSettings);
                 }
-            });
+            });*/
 
             $(nInput).change(function (e) {
                 // 38 = up arrow, 39 = right arrow
@@ -254,7 +254,7 @@
                 from = i * oSettings._iDisplayLength + 1;
                 i++;
             }
-            $(".paginate_of").html('Total Records: ' + oSettings._iRecordsTotal);
+            //$(".paginate_of").html('Total Records: ' + oSettings._iRecordsTotal);
             $("."+paginateInputClassName).val(iCurrentPage);
             $(".paginate_input.searchableSelectClass").select2({});
         }

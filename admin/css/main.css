@@ -613,6 +613,15 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboardBox {
         width: 50%;
     }
+    #filters #filterForm .form-inline label {
+        display: -ms-flexbox;
+        display: flex;
+        -ms-flex-align: center;
+        align-items: center;
+        -ms-flex-pack: center;
+        justify-content: center;
+        margin-bottom: 0;
+    }
 }
 
 @media screen and (max-width: 767px) {

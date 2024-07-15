@@ -4,7 +4,7 @@
     require_once("validation.php");
     $validation = new Validation();
     ?>
-    <body class="login-page" style="min-height: 445.2px;">
+    <body class="login-page">
         <div class="login-box">
             <div class="card">
                 <div class="card-body">

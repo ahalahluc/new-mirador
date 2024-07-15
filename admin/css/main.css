@@ -7,8 +7,12 @@ body {
     width: 100%;
     margin: 0 auto;
     min-height:100vh;
+    min-width: 375px;
 }
-
+.login-page {
+    min-width: 375px;
+    min-height: 445.2px;
+}
 .bg-color-white {
     background-color: #FFFFFF !important;
 }
@@ -490,6 +494,9 @@ body:not(.layout-fixed) .main-sidebar {
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
     border-right: none;
     color: #000;
+}
+.select2-container .select2-selection--single .select2-selection__rendered {
+    padding-right: unset;
 }
 
 .dropdown-suggestion {

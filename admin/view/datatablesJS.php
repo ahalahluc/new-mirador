@@ -254,7 +254,8 @@
 
 
             searchTerm = datatable.search();
-            //datatable.state.clear();
+            pageLength = datatable.page.len();
+            datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();

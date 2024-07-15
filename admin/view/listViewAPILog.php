@@ -290,6 +290,9 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
                 }
             }
         });
+        if ($("#filters").is(":visible") == false) {
+            showFilters();
+        }
     });
 
     function filterData(option) {

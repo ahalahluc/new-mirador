@@ -151,15 +151,18 @@
                 }
             },
             "columns": columnStr,
-            "bInfo": bInfo,
+            "bInfo": false,
             "searching": searching,
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
-                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",
+                "lengthMenu": "Items per page: _MENU_ "
             },
             "columnDefs": columnDefs,
-            dom: 'flrtip',
+            "pagingType": "input",
+            //dom: 'flrtip',
+            dom: '<"top"filp>rt<"bottom"ilp><"clear">',
             buttons: [
                 {
                     extend: 'csv',
@@ -303,18 +306,21 @@
                 }
             },
             "columns": columnStr,
-            "bInfo": bInfo,
+            "bInfo": false,
             "searching": searching,
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
-                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",
+                "lengthMenu": "Items per page: _MENU_ "
             },
             "search": {
                 "search": searchTerm
             },
             "columnDefs": columnDefs,
-            dom: 'flrtip',
+            "pagingType": "input",
+            //dom: 'flrtip',
+            dom: '<"top"filp>rt<"bottom"ilp><"clear">',
             buttons: [
                 {
                     extend: 'csv',

@@ -215,25 +215,18 @@
                     <div class="card-body chart-body">
                         <div class="chart">
                             <table class='w-100'>
-                                <?php if (!empty($missedOpportunitiesByUser)) { ?>
                                 <thead>
                                     <tr class="row py-3 card-body-table-header">
                                         <td class="col-3">Name</td>
                                         <td class="col-3">Last Dispense Event</td>
-                                        <td class="text-center col-3">Compliance</td>
-                                        <td class="text-center col-3">Missed Opportunities</td>
+                                        <td class="text-center col-3 col-md-4 col-xl-3">Compliance</td>
+                                        <td class="text-center col-3 col-md-2 col-xl-3">Missed Opportunities</td>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($missedOpportunitiesByUser as $row) {
-                                        echo $dashboardController->getMissedOpportunitiesByUserHtml($row);
-                                    }
-                                } else {
-                                ?>
                                     <tr class="row py-1">
                                         <td class="text-center col-12"><b>No Data Available</b></td>
                                     </tr>
-                                <?php } ?>
                                 </tbody>
                             </table>
                         </div>

@@ -708,6 +708,13 @@ body:not(.layout-fixed) .main-sidebar {
         height: 59px;
     }
 }
+@media (min-width: 1600px) {
+    .card-body-table-row .col-xxl-4 {
+        -ms-flex: 0 0 33.333333%;
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+}
 @page {
     size: auto;
 }

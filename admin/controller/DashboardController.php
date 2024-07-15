@@ -441,13 +441,13 @@ class DashboardController extends BaseController {
         $html = '<tr class="row py-1 card-body-table-row">';
         $html .= '<td class="col-3">'.$row->name.'<br><span class="color-grey" style="font-size: 0.8rem;">'.$row->userType.'</span></td>';
         $html .= '<td class="col-3 m-auto">'.$row->lastDispenseEvent.'</td>';
-        $html .= '<td class="text-center col-3 m-auto">';
-        $html .= '<div class="float-left mr-3">'.$row->compliance.'%</div>';
+        $html .= '<td class="text-center col-3 col-md-4 col-xl-3 m-auto">';
+        $html .= '<div class="float-left mr-2 col-12 col-sm-6 col-md-5 col-lg-4 col-xl-6 col-xxl-4 p-0" style="text-align: end;">'.$row->compliance.'%</div>';
         $html .= '<div class="progress progress-xs rounded-edges" style="margin-top: 8px;">';
         $html .= '<div class="progress-bar" role="progressbar" aria-valuenow="'.$row->compliance.'" aria-valuemin="0" aria-valuemax="100" style="width: '.$row->compliance.'%">';
         $html .= '</div></div>';
         $html .= '</td>';
-        $html .= '<td class="text-center col-3 m-auto">'.$row->missedOpportunities.'</td>';
+        $html .= '<td class="text-center col-3 col-md-2 col-xl-3 m-auto">'.$row->missedOpportunities.'</td>';
         $html .= '</tr>';
         return $html;
     }

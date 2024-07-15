@@ -197,7 +197,7 @@ class TagController extends BulkActionController {
                     if ($inc == 0) {
                         $header = $data;
                     } else {
-                        if (empty($data[6]) || (date('m/d/Y', strtotime($data[6])) != $data[6])) {
+                        if (empty($data[6]) || !(strtotime($data[6]))) {
                             $error = true;
                             $errorMsg .= 'Invalid Activation Date ';
                         }

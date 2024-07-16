@@ -430,7 +430,7 @@ class TagHistory extends BaseModel {
         if (!empty($userIdsList)) {
             $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
         }
-        $sql .= "GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS complianceData ";
+        $sql .= "GROUP BY DATE(created_at) ORDER BY DATE(created_at)) AS complianceData ";
         $sql .= "LIMIT 10";
 
         $res = DbUtil::getSelectResult($conn, $sql);

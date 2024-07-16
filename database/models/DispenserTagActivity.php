@@ -384,7 +384,7 @@ class DispenserTagActivity extends BaseModel {
             $sql .= " AND dispenser_tag_activity.user_id IN (".implode(",", $userIdsList).") ";
         }
 
-        $sql .= "GROUP BY YEAR(dispenser_tag_activity.sanitized_at), MONTH(dispenser_tag_activity.sanitized_at) ORDER BY YEAR(dispenser_tag_activity.sanitized_at), MONTH(dispenser_tag_activity.sanitized_at)) AS dispenseEvents ";
+        $sql .= "GROUP BY YEAR(dispenser_tag_activity.sanitized_at), WEEK(dispenser_tag_activity.sanitized_at, 1) ORDER BY YEAR(dispenser_tag_activity.sanitized_at), WEEK(dispenser_tag_activity.sanitized_at, 1)) AS dispenseEvents ";
         $sql .= "LIMIT ".$limit." ";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {

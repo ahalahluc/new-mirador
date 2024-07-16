@@ -116,7 +116,11 @@ function setDispenserGroup(organizationField, dispenserGroupField) {
     let organizationId = 0;
     let dispenserGroupId = '';
     let selected = '';
-    var options = '<option value="">Select Group</option>';
+    var options = '';
+
+    if (type != 'UserEntryReport') {
+        options = '<option value="">Select Group</option>';
+    }
 
     if ($('#'+organizationField).length) {
         organizationId = $('#'+organizationField).val();
@@ -637,6 +641,9 @@ function dashboardRefreshCharts() {
                 if (index == 'missedOpportunitiesByUser') {
                     if (jQuery.isEmptyObject(value)) {
                         value='<td class="text-center col-12"><b>No Data Available</b></td>';
+                        $('#missedOpportunitiesByUser thead').css('display', 'none');
+                    } else {
+                        $('#missedOpportunitiesByUser thead').css('display', 'block');
                     }
                     $('#missedOpportunitiesByUser').css('display', 'block');
                     $('#missedOpportunitiesByUser tbody').empty();

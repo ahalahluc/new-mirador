@@ -134,21 +134,19 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="col-12 p-0">
-                    <hr class="border-dark" style="border-width: medium;">
-                </div>
-
-                <div class="row m-0">
-                    <div class="col-12 col-sm-12 col-xl-12 p-0 mt-3">
-                        <div>
-                            <?php
-                            $userTotalEventsController->renderReport('UserTotalEvents', false);
-                            ?>
-                    </div>
-                </div>
             </div>
         </section>
+    </div>
+
+    <div class="col-12">
+        <hr class="border-dark mx-2" style="border-width: medium;">
+    </div>
+
+    <div class="row m-0 px-2">
+        <div class="col-12 col-sm-12 col-xl-12 mt-3">
+            <div>
+                <?php $userTotalEventsController->renderReport('UserTotalEvents', false); ?>
+        </div>
     </div>
 </div>
 

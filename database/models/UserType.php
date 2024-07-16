@@ -75,7 +75,7 @@ class UserType extends BaseModel {
         if ($full) {
             $sql = "select * from ".self::$tableName." ORDER BY id DESC";
         } else {
-            $sql = "select * from ".self::$tableName." ORDER BY id DESC";
+            $sql = "select * from ".self::$tableName." ORDER BY name ASC";
         }
         $res = DbUtil::getSelectResult($conn, $sql);
         return parent::renderResultSet($res, self::$fieldMap, new UserType);

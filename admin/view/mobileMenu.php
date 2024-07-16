@@ -39,6 +39,7 @@
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>OrganizationHierarchy" style="<?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organization</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a></li>
+                                                <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UserEntryReport">User Entry Report</a></li>
                                             </ul>
                                         </li>
                                         <li>

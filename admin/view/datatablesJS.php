@@ -24,25 +24,9 @@
     var bInfo = "<?=(isset($bInfo)?$bInfo:true)?>";
     var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
     var columnsList = [];
-    var printColumnsList = [];
     var columnDefs = "";
     for (let i=columnListCounter; i<columnStr.length; i++) {
         columnsList.push(i);
-        printColumnsList.push(i);
-    }
-
-    if (type == 'Dispenser') {
-        columnDefs = [{ "visible": false, "targets": [5] }];
-        printColumnsList.splice(4, 1);
-    } else if (type == 'Tag') {
-        columnDefs = [{ "visible": false, "targets": [3] }];
-        printColumnsList.splice(2, 1);
-    } else if (type == 'User') {
-        columnDefs = [{ "visible": false, "targets": [7] }];
-        printColumnsList.splice(6, 1);
-    } else if (type == 'Organization') {
-        columnDefs = [{ "visible": false, "targets": [1] }];
-        printColumnsList.splice(1, 1);
     }
 
     var editPermission = <?=((isset($editPermission) && $editPermission)?'true':'false')?>;
@@ -167,15 +151,18 @@
                 }
             },
             "columns": columnStr,
-            "bInfo": bInfo,
+            "bInfo": false,
             "searching": searching,
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
-                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",
+                "lengthMenu": "Items per page: _MENU_ "
             },
             "columnDefs": columnDefs,
-            dom: 'flrtip',
+            "pagingType": "input",
+            //dom: 'flrtip',
+            dom: '<"top"filp>rt<"bottom"ilp><"clear">',
             buttons: [
                 {
                     extend: 'csv',
@@ -197,23 +184,6 @@
                             for (var j=0; j<data.body[i].length; j++) {
                                 data.body[i][j] = '\u200C' + data.body[i][j];
                             }
-                        }
-                    }
-                },
-                {
-                    extend: 'print',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    exportOptions: {
-                        columns: printColumnsList
-                    },
-                    customize: function (doc) {
-                        $(doc.document.body).css('left', '0');
-                        $(doc.document.body).css('position', 'absolute');
-                        $(doc.document.body).find('h1').css('font-size', '20px');
-                        $(doc.document.body).find('table').removeClass('table-hover');
-                        if (activeTheme == 'dark') {
-                            $(doc.document.body).find('table').css('color', '#000000');
-                            $(doc.document.body).find('table').css('background-color', '#FFFFFF');
                         }
                     }
                 }
@@ -285,13 +255,13 @@
                 }
             });
 
-
             searchTerm = datatable.search();
-            //datatable.state.clear();
+            pageLength = datatable.page.len();
+            datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
             document.getElementById("filterForm").reset();
-            datatable.search('');
+            searchTerm = datatable.search();
             datatable.colReorder.reset();
             datatable.state.clear();
             if ($('#dispenser_group_id').length) {
@@ -335,18 +305,21 @@
                 }
             },
             "columns": columnStr,
-            "bInfo": bInfo,
+            "bInfo": false,
             "searching": searching,
             "pageLength": pageLength,
             "language": {
                 "sZeroRecords": "No records found",
-                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>"
+                "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",
+                "lengthMenu": "Items per page: _MENU_ "
             },
             "search": {
                 "search": searchTerm
             },
             "columnDefs": columnDefs,
-            dom: 'flrtip',
+            "pagingType": "input",
+            //dom: 'flrtip',
+            dom: '<"top"filp>rt<"bottom"ilp><"clear">',
             buttons: [
                 {
                     extend: 'csv',
@@ -368,23 +341,6 @@
                             for (var j=0; j<data.body[i].length; j++) {
                                 data.body[i][j] = '\u200C' + data.body[i][j];
                             }
-                        }
-                    }
-                },
-                {
-                    extend: 'print',
-                    title: 'Mirador Insights <?=$topOptions['name']?>',
-                    exportOptions: {
-                        columns: printColumnsList
-                    },
-                    customize: function (doc) {
-                        $(doc.document.body).css('left', '0');
-                        $(doc.document.body).css('position', 'absolute');
-                        $(doc.document.body).find('h1').css('font-size', '20px');
-                        $(doc.document.body).find('table').removeClass('table-hover');
-                        if (activeTheme == 'dark') {
-                            $(doc.document.body).find('table').css('color', '#000000');
-                            $(doc.document.body).find('table').css('background-color', '#FFFFFF');
                         }
                     }
                 }

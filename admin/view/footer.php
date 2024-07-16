@@ -15,6 +15,7 @@
         <script src="<?=JS?>datatables/vfs_fonts.js"></script>
         <script src="<?=JS?>datatables/buttons.print.min.js"></script>
         <script src="<?=JS?>datatables/buttons.html5.min.js"></script>
+        <script src="<?=JS?>datatables/datatablesInput.js"></script>
 
         <script src="<?=JS?>validation.js"></script>
         <script src="<?=JS?>admin.js"></script>

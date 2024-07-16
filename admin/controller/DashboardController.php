@@ -106,12 +106,24 @@ class DashboardController extends BaseController {
                 if (!empty($keys[2])) {
                     $response[$keys[2]][$inc] = 0;
                 }
+                if (!empty($keys[3])) {
+                    $response[$keys[3]][$inc] = 0;
+                }
+                if (!empty($keys[4])) {
+                    $response[$keys[4]][$inc] = 0;
+                }
             } else if (!empty($responseData[$keys[0]])) {
                 $key = array_search ($date, $responseData[$keys[0]]);
                 $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
                 $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
                 if (!empty($keys[2])) {
                     $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                }
+                if (!empty($keys[3])) {
+                    $response[$keys[3]][$inc] = $responseData[$keys[3]][$key];
+                }
+                if (!empty($keys[4])) {
+                    $response[$keys[4]][$inc] = $responseData[$keys[4]][$key];
                 }
             }
             $dateBeforeWeek = date("Y-m-d", strtotime($date."-1 weeks"));
@@ -121,6 +133,12 @@ class DashboardController extends BaseController {
                 if (!empty($keys[2])) {
                     $response[$keys[2]][$inc] += $responseData[$keys[2]][$key];
                 }
+                if (!empty($keys[3])) {
+                    $response[$keys[3]][$inc] += $responseData[$keys[3]][$key];
+                }
+                if (!empty($keys[4])) {
+                    $response[$keys[4]][$inc] += $responseData[$keys[4]][$key];
+                }
             }
             $inc++;
         }
@@ -128,6 +146,12 @@ class DashboardController extends BaseController {
         $response[$keys[1]] = array_reverse($response[$keys[1]]);
         if (!empty($keys[2])) {
             $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        }
+        if (!empty($keys[3])) {
+            $response[$keys[3]] = array_reverse($response[$keys[3]]);
+        }
+        if (!empty($keys[4])) {
+            $response[$keys[4]] = array_reverse($response[$keys[4]]);
         }
         return $response;
     }
@@ -202,14 +226,32 @@ class DashboardController extends BaseController {
         $startEndDate = $this->getStartEndDate($duration);
         $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
         if (!empty($data)) {
-            $response['date'] = $data['activityDate'];
-            $response['roomEntry'] = $data['roomEntry'];
-            $responseData = $this->fillMissingData($response, $startEndDate, $duration);
+            if ($duration == 'BiWeekly') {
+                $response['date'] = $data['activityDate'];
+                $responseData1 = $this->fillBiWeeklyMissingData($data, $startEndDate);
+                foreach ($responseData1['activityDate'] as $key=>$activityDate) {
+                    $responseData['date'][$key] = $activityDate;
+                    $responseData['roomEntry'][$key] = 0;
+                    $responseData['roomExit'][$key] = 0;
+                    $entryTotalNumber = $responseData1['roomEntryCompliant'][$key]+$responseData1['roomEntryMissedOpportunity'][$key];
+                    $exitTotalNumber = $responseData1['roomExitCompliant'][$key]+$responseData1['roomExitMissedOpportunity'][$key];
+                    if (!empty($entryTotalNumber)) {
+                        $responseData['roomEntry'][$key] = round(($responseData1['roomEntryCompliant'][$key] / ($entryTotalNumber))*100, 2);
+                    }
+                    if (!empty($exitTotalNumber)) {
+                        $responseData['roomExit'][$key] = round(($responseData1['roomExitCompliant'][$key] / ($exitTotalNumber))*100, 2);
+                    }
+                }
+            } else {
+                $response['date'] = $data['activityDate'];
+                $response['roomEntry'] = $data['roomEntry'];
+                $responseData = $this->fillMissingData($response, $startEndDate, $duration);
 
-            unset($response['roomEntry']);
-            $response['roomExit'] = $data['roomExit'];
-            $response = $this->fillMissingData($response, $startEndDate, $duration);
-            $responseData['roomExit'] = $response['roomExit'];
+                unset($response['roomEntry']);
+                $response['roomExit'] = $data['roomExit'];
+                $response = $this->fillMissingData($response, $startEndDate, $duration);
+                $responseData['roomExit'] = $response['roomExit'];
+            }
         }
         $response = array();
         if (!empty($responseData)) {
@@ -430,8 +472,10 @@ class DashboardController extends BaseController {
         $startEndDate = $this->getStartEndDate($duration);
         $data = DispenserTagActivity::getTotalEventsByTags($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $dispenserGroupIdsList, $assignedTags);
         if (!empty($data)) {
-            foreach ($data as $row) {
-                $html .= $this->getTotalEventsByTagsHtml($row);
+            $lastRecordKey = array_key_last($data);
+            foreach ($data as $key=>$row) {
+                $paddingBottom = ($key == $lastRecordKey)?'pb-3':'pb-1';
+                $html .= $this->getTotalEventsByTagsHtml($row, $paddingBottom);
             }
         }
         return $html;
@@ -441,19 +485,19 @@ class DashboardController extends BaseController {
         $html = '<tr class="row py-1 card-body-table-row">';
         $html .= '<td class="col-3">'.$row->name.'<br><span class="color-grey" style="font-size: 0.8rem;">'.$row->userType.'</span></td>';
         $html .= '<td class="col-3 m-auto">'.$row->lastDispenseEvent.'</td>';
-        $html .= '<td class="text-center col-3 m-auto">';
-        $html .= '<div class="float-left mr-3">'.$row->compliance.'%</div>';
+        $html .= '<td class="text-center col-3 col-md-4 col-xl-3 m-auto">';
+        $html .= '<div class="float-left mr-2 col-12 col-sm-6 col-md-5 col-lg-4 col-xl-6 col-xxl-4 p-0" style="text-align: end;">'.$row->compliance.'%</div>';
         $html .= '<div class="progress progress-xs rounded-edges" style="margin-top: 8px;">';
         $html .= '<div class="progress-bar" role="progressbar" aria-valuenow="'.$row->compliance.'" aria-valuemin="0" aria-valuemax="100" style="width: '.$row->compliance.'%">';
         $html .= '</div></div>';
         $html .= '</td>';
-        $html .= '<td class="text-center col-3 m-auto">'.$row->missedOpportunities.'</td>';
+        $html .= '<td class="text-center col-3 col-md-2 col-xl-3 m-auto">'.$row->missedOpportunities.'</td>';
         $html .= '</tr>';
         return $html;
     }
 
-    public function getTotalEventsByTagsHtml($row) {
-        $html = '<tr class="row py-3 card-body-table-row"><td class="col-5">'.$row->name.'</td>';
+    public function getTotalEventsByTagsHtml($row, $paddingBottom) {
+        $html = '<tr class="row pt-3 '.$paddingBottom.' card-body-table-row"><td class="col-5">'.$row->name.'</td>';
         $html .= '<td class="col-4">'.$row->organizationName.'</td>';
         $html .= '<td class="col-3 text-center">'.$row->totalEvents.'</td></tr>';
         return $html;

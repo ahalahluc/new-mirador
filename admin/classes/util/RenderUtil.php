@@ -299,7 +299,7 @@ class RenderUtil {
                     $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
-                    $tag .= '<div class="col-6 col-sm-8 col-lg-6 p-0" style="float:left;">';
+                    $tag .= '<div class="col-8 p-0" style="float:left;">';
                     $tag .= '<input class="form-control dateRangeInput d-inline-block " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" onchange="changeDateRange(this.value)" />';
                     $tag .= '<button type="button" class="cancelButton d-none"><span aria-hidden="true">×</span></button>';
                     $tag .= '</div></div></div>';
@@ -320,7 +320,7 @@ class RenderUtil {
                     $elementId = self::getElementId($label);
                     $tag = '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
                     $tag .= '<div id="'.$elementId.'_filter_container" class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
-                    $tag .= '<label class="col-sm-4 justify-content-start">'.$label.$prefix.' </label>';
+                    $tag .= '<label class="col-4 justify-content-start">'.$label.$prefix.' </label>';
                     $searchableSelectClass = "";
                     if (in_array($key, RenderUtil::$showSearchableSelect)) {
                         $searchableSelectClass = " searchableSelectClass ";
@@ -329,7 +329,8 @@ class RenderUtil {
                         $onChange = 'onchange="'.$column['onChange'].'"';
                     }
 
-                    $selectDropdown = '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
+                    $selectDropdown = '<div class="col-8 p-0">';
+                    $selectDropdown .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         if (empty($multiple)) {
                             $selectDropdown .= '<option></option>';
@@ -339,14 +340,11 @@ class RenderUtil {
                         }
                     }
                     $selectDropdown .= '</select>';
+                    $tag .= $selectDropdown;
                     if ($key == 'department_id') {
-                        $tag .= '<div class="col-sm-8 p-0 pr-3">'.$selectDropdown;
                         $tag .= '<p class="dropdown-suggestion m-0">Organization Not Selected</p>';
-                        $tag .= '</div>';
-                    } else {
-                        $tag .= $selectDropdown;
                     }
-                    $tag .= '</div></div>';
+                    $tag .= '</div></div></div>';
                     break;
             }
         }
@@ -666,7 +664,7 @@ class RenderUtil {
 
     public static function getFilteredSql($columnSpec, $requestData, $tableName='') {
         $multiSelectTextFields = ['event', 'url', 'status'];
-        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id', 'is_active'];
+        $multiSelectNumbericFields = ['battery_status', 'sanitization_counter', 'role_id', 'user_type_id', 'is_active', 'user_id', 'dispenser_group_id'];
         $sql = " 1=1 ";
         if (!empty($columnSpec)) {
             foreach ($columnSpec as $key=>$column) {

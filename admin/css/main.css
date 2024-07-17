@@ -86,16 +86,22 @@ div.dataTables_wrapper div.dataTables_paginate {
     margin-left: auto;
 }
 .dataTables_wrapper .dataTables_paginate {
-    min-width: 12vw;
-    max-width: 20vw;
+    min-width: 250px;
+    max-width: 400px;
 }
 .dataTables_wrapper .dataTables_paginate .select2.select2-container--default {
     width: 100% !important;
 }
-.dataTables_wrapper .dataTables_paginate .select2-container--default .select2-selection--single {
+.dataTables_wrapper .select2-container--default .select2-selection--single {
     height: unset;
 }
-.dataTables_wrapper .dataTables_paginate .select2-container--default .select2-selection--single .select2-selection__rendered {
+.dataTables_wrapper .dataTables_length .select2-container--default {
+    margin-right: unset;
+}
+.dataTables_wrapper .dataTables_length .select2-container--default .select2-selection--single .select2-selection__rendered {
+    margin-top: -3px;
+}
+.dataTables_wrapper .select2-container--default .select2-selection--single .select2-selection__rendered {
     line-height: 16px;
 }
 .dataTables_wrapper .dataTables_paginate .select2-container--default .select2-selection--single .select2-selection__arrow {

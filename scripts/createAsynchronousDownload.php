@@ -100,7 +100,6 @@ if ($res = $con->query($qry)) {
                     $fileData = array();
                     $fields = array();
                     $header = array();
-                    $fileDataSaved = false;
 
                     foreach ($columns as $key=>$column) {
                         if (isset($column['visibleInList']) && $column['visibleInList'] == false) {
@@ -112,6 +111,7 @@ if ($res = $con->query($qry)) {
                     $cnt = 1;
                     $fileData[0] = $header;
                     while ($listRec = $listRes->fetch_assoc()) {
+                        $fileDataSaved = false;
                         $tempArr = array();
                         foreach ($fields as $key=>$value) {
                             if (!empty($listRec[$key])) {
@@ -121,7 +121,7 @@ if ($res = $con->query($qry)) {
                             }
                         }
                         $fileData[] = $tempArr;
-                        if ($cnt%100000 == 0) {
+                        if ($cnt%50000 == 0) {
                             $fileDataSaved = true;
                             $xlsx->addSheet($fileData);
                             $xlsx->saveAs($filePath);

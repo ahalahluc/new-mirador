@@ -1019,4 +1019,28 @@ $(document).ready(function() {
             }
         }
     });
+
+    $("#mobile-menu .mobile-menu-li").on("touchstart",function(e) {
+        if ($(this).children(".submenu").is(":visible")) {
+            window.location = $(this).attr('href');
+        } else {
+            $("#mobile-menu .mobile-menu-li .submenu").each(function() {
+                $(this).css("display", "none");
+            });
+            $(this).children(".submenu").css("display", "block");
+            e.preventDefault();
+        }
+    });
+
+    $(".menu .dropdown").on("touchstart",function(e) {
+        if ($(this).children(".dropdown-menu").is(":visible")) {
+            window.location = $(this).attr('href');
+        } else {
+            $(".menu .dropdown .dropdown-menu").each(function() {
+                $(this).css("display", "none");
+            });
+            $(this).children(".dropdown-menu").css("display", "block");
+            e.preventDefault();
+        }
+    });
 });

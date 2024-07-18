@@ -272,3 +272,9 @@ body {
 .nav-pills .nav-link:not(.active), .nav-pills .nav-link:not(.active):hover {
   color: #262626;
 }
+
+@media screen and (max-width: 991px) {
+	.control-sidebar-content>.card {
+		background: rgba(255,255,255) !important;
+	}
+}

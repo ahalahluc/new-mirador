@@ -36,10 +36,22 @@ class DispenserRollupController extends BaseController {
             $taggedUntaggedSanitizationsByDispenserGroup = $dispenserRollupHelper->getTaggedUntaggedSanitizationsByDispenserGroup('Month', $organizationIdsList);
             $taggedUntaggedSanitizationsByDepartment = $dispenserRollupHelper->getTaggedUntaggedSanitizationsByDepartment('Month', $organizationIdsList);
 
-            $taggedVSuntaggedSanitizationChart = array('date'=>$totalSanitizationCount['date'],
-                                                'sanitizations'=>array('Dispense Events'=>$totalSanitizationCount['sanitizations']['Dispense Events'],
-                                                                    'Tagged Dispense Events'=>$taggedSanitizationChart['sanitizations']['Tagged Dispense Events'],
-                                                                    'Untagged Dispense Events'=>$unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']));
+            $dateRangeArr = array();
+            if (!empty($totalSanitizationCount['date'])) {
+                $dateRangeArr = $totalSanitizationCount['date'];
+            } else if (!empty($taggedSanitizationChart['date'])) {
+                $dateRangeArr = $taggedSanitizationChart['date'];
+            } else if (!empty($unTaggedSanitizationChart['date'])) {
+                $dateRangeArr = $unTaggedSanitizationChart['date'];
+            }
+            $totalDispenseEvents = (!empty($totalSanitizationCount['sanitizations']['Dispense Events']))?$totalSanitizationCount['sanitizations']['Dispense Events']:array();
+            $taggedDispenseEvents = (!empty($taggedSanitizationChart['sanitizations']['Tagged Dispense Events']))?$taggedSanitizationChart['sanitizations']['Tagged Dispense Events']:array();
+            $untaggedDispenseEvents = (!empty($unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']))?$unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']:array();
+            $taggedVSuntaggedSanitizationChart = array();
+            if (!empty($dateRangeArr)) {
+                $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
+                                                'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Tagged Dispense Events'=>$taggedDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+            }
 
             $response['sanitizationCountChart'] = $taggedVSuntaggedSanitizationChart;
             $response['sanitizationsByDispenser'] = $sanitizationsByDispenser;

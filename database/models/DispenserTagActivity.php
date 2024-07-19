@@ -633,6 +633,27 @@ class DispenserTagActivity extends BaseModel {
         return SanitizationAggregates::renderResultSet($res, SanitizationAggregates::$fieldMap, new SanitizationAggregates);
     }
 
+    public static function getDispenseCount($startDate, $endDate, $organizationIdsList=null) {
+        $response = array();
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT SUM(CASE WHEN AND user_id is not null THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN AND user_id is null THEN 1 ELSE 0 END) AS untaggedSanitizations ";
+        $sql .= "FROM dispenser_tag_activity WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
+        $sql .= "AND sanitized_at IS NOT NULL ";
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $response['taggedSanitizations'] = $rec['taggedSanitizations'];
+                $response['untaggedSanitizations'] = $rec['untaggedSanitizations'];
+            }
+        }
+        return $response;
+    }
+
     public static function getSanitizationsByDispenser($startDate, $endDate, $organizationIdsList=null) {
         $conn = DbUtil::connect();
 
@@ -646,6 +667,45 @@ class DispenserTagActivity extends BaseModel {
             $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
         }
         $sql .= "GROUP BY dispenser_tag_activity.dispenser_id ORDER BY sanitizations DESC ";
+        $sql .= "LIMIT 10";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
+    }
+
+    public static function getTaggedUntaggedSanitizationsByDispenserGroup($startDate, $endDate, $organizationIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT dispenser_group.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser_group on dispenser_group.id=dispenser_tag_activity.dispenser_group_id ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.created_at)>='".$startDate."' AND DATE(dispenser_tag_activity.created_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        $sql .= "GROUP BY dispenser_tag_activity.dispenser_group_id ORDER BY sanitizations DESC ";
+        $sql .= "LIMIT 10";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
+    }
+
+    public static function getTaggedUntaggedSanitizationsByDepartment($startDate, $endDate, $organizationIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT department.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
+        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.created_at)>='".$startDate."' AND DATE(dispenser_tag_activity.created_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        $sql .= "GROUP BY dispenser.department_id ORDER BY sanitizations DESC ";
         $sql .= "LIMIT 10";
 
         $res = DbUtil::getSelectResult($conn, $sql);

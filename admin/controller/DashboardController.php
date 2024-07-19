@@ -416,20 +416,6 @@ class DashboardController extends BaseController {
         return $response;
     }
 
-    public function getSanitizationsByDispenser($duration, $organizationIdsList=array()) {
-        $responseData = array();
-        $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getSanitizationsByDispenser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
-        if (!empty($data)) {
-            foreach ($data as $row) {
-                $responseData['dispensers'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
-            }
-        }
-        return $responseData;
-    }
-
     public function getMonthlyMissedOpportunities($duration, $organizationIdList=null, $departmentIdList=null) {
         $responseData = array();
         $response = array();

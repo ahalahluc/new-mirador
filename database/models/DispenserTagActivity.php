@@ -637,8 +637,8 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
         $conn = DbUtil::connect();
 
-        $sql = "SELECT SUM(CASE WHEN AND user_id is not null THEN 1 ELSE 0 END) AS taggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN AND user_id is null THEN 1 ELSE 0 END) AS untaggedSanitizations ";
+        $sql = "SELECT SUM(CASE WHEN user_id is not null THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN user_id is null THEN 1 ELSE 0 END) AS untaggedSanitizations ";
         $sql .= "FROM dispenser_tag_activity WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
         $sql .= "AND sanitized_at IS NOT NULL ";
         if (!empty($organizationIdsList)) {

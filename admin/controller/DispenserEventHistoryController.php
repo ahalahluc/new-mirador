@@ -19,12 +19,14 @@ class DispenserEventHistoryController extends ReportController {
         $sql = "SELECT organization.id AS org_id, IFNULL(NULL, organization.name) AS organization_id,";
         $sql .= " department.id AS department_id, IFNULL(NULL, department.name) AS department_name,";
         $sql .= " dispenser.id AS disp_id, IFNULL(NULL, dispenser.name) AS dispenser_id,";
+        $sql .= " dispenser_group.id AS disp_group_id, dispenser_group.name AS dispenser_group_id,";
         $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS total_events,";
         $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_tag_activity.user_id!=0 THEN 1 ELSE 0 END) AS registered_user,";
         $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND (dispenser_tag_activity.user_id=0 or dispenser_tag_activity.user_id is null) THEN 1 ELSE 0 END) AS unregistered_user,";
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_event FROM `dispenser_tag_activity`";
         $sql .= " LEFT JOIN `organization` ON organization.id=dispenser_tag_activity.organization_id";
         $sql .= " LEFT JOIN dispenser ON dispenser.id=dispenser_tag_activity.dispenser_id";
+        $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0";
         $sql .= " AND dispenser_tag_activity.organization_id IN (".implode(",", $_SESSION['organizationIdList']).")";
@@ -39,6 +41,7 @@ class DispenserEventHistoryController extends ReportController {
     public function getColumnSpecs() {
         return array(
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
+            'dispenserGroupId' => array('Label'=>'Group', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'disp_group_id')),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'department_id')),
             'totalEvents' => array('Label'=>'Total Count', 'Style'=>OPTIONS, 'dbFieldName'=>'total_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),

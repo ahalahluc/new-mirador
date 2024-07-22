@@ -3,7 +3,7 @@
                     ?>
                     <div id="mobile-menu" class="nav nav-pills ml-auto mt-auto mb-auto pl-3 d-md-none d-lg-none">
                         <ul class="nav-item dropdown pl-0" style="list-style-type: none; display: contents;">
-                            <li class="cursorPointer" data-toggle="dropdown" href="#" style="color: rgba(0,0,0,.5);">
+                            <li class="cursorPointer" data-toggle="dropdown" href="#" style="color: rgba(0,0,0,.5);" onclick="mobileMenu()">
                                 <i class="fas fa-bars"></i>
                             </li>
                             <li style="z-index: 100;">

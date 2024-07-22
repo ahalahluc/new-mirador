@@ -935,6 +935,13 @@ $("#printbutton").on('click', function () {
     $(".content-wrapper").css('background-color', '');
 });
 
+function mobileMenu() {
+    $("#mobile-menu .mobile-menu-li .submenu").each(function() {
+        $(this).css("display", "none");
+    });
+    return;
+}
+
 $(document).ready(function() {
     $('.dateRangeInput').daterangepicker({
         opens: 'left',

@@ -768,7 +768,7 @@ class SimpleXLSXGen {
                                 $N = self::N_DATETIME; // [22] m/d/yy h:mm
                             } elseif (preg_match('/^[0-9+-.]+$/', $v)) { // Long ?
                                 $A += ($A & (self::A_LEFT | self::A_CENTER)) ? 0 : self::A_RIGHT;
-                            } elseif (preg_match('/^https?:\/\/\S+$/i', $v)) {
+                            } /*elseif (preg_match('/^https?:\/\/\S+$/i', $v)) {
                                 $h = explode('#', $v);
                                 $this->extLinkId++;
                                 $this->sheets[$idx]['hyperlinks'][] = ['ID' => 'rId' . $this->extLinkId, 'R' => $cname, 'H' => $h[0], 'L' => isset($h[1]) ? $h[1] : ''];
@@ -777,7 +777,7 @@ class SimpleXLSXGen {
                                 $this->extLinkId++;
                                 $this->sheets[$idx]['hyperlinks'][] = ['ID' => 'rId' . $this->extLinkId, 'R' => $cname, 'H' => 'mailto:' . $v, 'L' => ''];
                                 $F += self::F_HYPERLINK; // Hyperlink
-                            }
+                            }*/
                             if (($N === self::N_DATE || $N === self::N_DATETIME) && $cv < 0) {
                                 $cv = null;
                                 $N = 0;

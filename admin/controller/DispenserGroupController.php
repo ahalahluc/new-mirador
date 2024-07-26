@@ -14,7 +14,8 @@ class DispenserGroupController extends BulkActionController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT dispenser_group.id, dispenser_group.name, dispenser_group.description, organization.id AS org_id, organization.name as organization_id,";
-        $sql .= " CASE WHEN dispenser_group.is_hallway=0 THEN 'NO' WHEN dispenser_group.is_hallway=1 THEN 'YES' END AS is_hallway,";
+        $sql .= " CASE WHEN dispenser_group.compliant_events=0 THEN 'None' WHEN dispenser_group.compliant_events=1 THEN 'Entry Compliant'";
+        $sql .= " WHEN dispenser_group.compliant_events=2 THEN 'Exit Compliant' WHEN dispenser_group.compliant_events=3 THEN 'Both' END AS compliant_events,";
         $sql .= " CASE WHEN dispenser_group.is_deleted=0 THEN 'NO' WHEN dispenser_group.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, dispenser_group.created_at,";
         $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, dispenser_group.modified_at";
@@ -32,7 +33,7 @@ class DispenserGroupController extends BulkActionController {
             'name' => array('Label'=>'Group', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'id')),
             'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'Required'=>REQUIRED, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
-            'isHallway' => array('Label'=>'Hallway', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_hallway', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'compliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>BaseController::$COMPLIANTEVENTS, 'Required'=>REQUIRED, 'dbFieldName'=>'compliant_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -57,13 +58,13 @@ class DispenserGroupController extends BulkActionController {
     public function getTopFilters() {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
-            'is_hallway' => array('Label'=>'Hallway', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY)
+            'compliant_events' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>BaseController::$COMPLIANTEVENTS)
         );
     }
 
     public function getBulkActionOptions() {
         return array(
-            'update_hallway'=>array('Label'=>'Update Hallway', 'data'=>BaseController::$YESNOARRAY, 'function'=>'getHallwayOptionHtml', 'checkRole'=>false),
+            'update_compliant_events'=>array('Label'=>'Update Compliant Events', 'data'=>BaseController::$COMPLIANTEVENTS, 'function'=>'getCompliantEventsOptionHtml', 'checkRole'=>false),
         );
     }
 
@@ -119,7 +120,7 @@ class DispenserGroupController extends BulkActionController {
                 $className = $this->getModel();
                 $object = new $className();
                 $entity = $object->get($id);
-                $oldEntityHallwayValue = $entity->isHallway;
+                $oldEntityCompliantEventValue = $entity->compliantEvents;
                 $oldValue = $entity->toJSON($entity);
                 foreach ($params as $attribute=>$value) {
                     if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -133,8 +134,8 @@ class DispenserGroupController extends BulkActionController {
                 $res = $entity->save();
                 $response = new Response;
                 if ($res === true) {
-                    if ($id >= 1 && $oldEntityHallwayValue != $entity->isHallway) {
-                        Dispenser::updateIsHallway($id, null, $entity->isHallway);
+                    if ($id >= 1 && $oldEntityCompliantEventValue != $entity->compliantEvents) {
+                        Dispenser::updateCompliantEvent($id, null, $entity->compliantEvents);
                     }
                     $this->createAdminEntry($entity->id, $method, $className, $oldValue, $entity);
                     $response->code = 0;
@@ -196,6 +197,7 @@ class DispenserGroupController extends BulkActionController {
                             $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $entity::class, $oldEntity, $entity);
                             if ($updateIsHallway) {
                                 Dispenser::updateIsHallway($entity->id, null, $entity->isHallway);
+                                Dispenser::updateCompliantEvent($entity->id, null, $entity->compliantEvents);
                             }
                         } else {
                             $errorMsg .= 'not found - line '.$lineNo.'<br>';
@@ -228,8 +230,10 @@ class DispenserGroupController extends BulkActionController {
         return $entity;
     }
 
-    protected function updateHallway($listValues, $conditionalField, $updateFields) {
-        return DispenserGroup::updateByField($listValues, $conditionalField, $updateFields);
+    protected function updateCompliantEvents($listValues, $conditionalField, $updateFields) {
+        $response = DispenserGroup::updateByField($listValues, $conditionalField, $updateFields);
+        Dispenser::updateCompliantEvent($listValues, null, $updateFields['update_compliant_events']);
+        return $response;
     }
 }
 ?>

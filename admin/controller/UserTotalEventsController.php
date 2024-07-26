@@ -23,7 +23,8 @@ class UserTotalEventsController extends ReportController {
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
         $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
-        $sql .= " WHERE (tag_history.is_dispenser_hallway=0 or (tag_history.is_dispenser_hallway=1 and tag_history.event='Sanitized'))";
+        $sql .= " WHERE ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events in (1, 3)) OR";
+        $sql .= " (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events in (2, 3)) OR (tag_history.event='Sanitized'))";
         if (isset($_SESSION['userRoleId']) && isset($_SESSION['userId']) && $_SESSION['userRoleId'] == 6) {
             $sql .= " AND tag_history.user_id=".$_SESSION['userId'];
         } else {
@@ -55,7 +56,7 @@ class UserTotalEventsController extends ReportController {
             'uploadOption'=>false,
             'showDeleted'=>false,
             'showFilterIcon'=>true,
-            'orderByIndex'=>7,
+            'orderByIndex'=>8,
             'orderByColumn'=>'created_at',
             'order'=>'desc'
         );

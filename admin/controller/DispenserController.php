@@ -258,7 +258,6 @@ class DispenserController extends BulkActionController {
     }
 
     protected function updateOrganizationDepartment($listValues, $conditionalField, $updateFields) {
-        //return Dispenser::updateByField($listValues, $conditionalField, $updateFields);
         $response = Dispenser::updateByField($listValues, $conditionalField, $updateFields);
         if (array_key_exists('update_dispenser_group', $updateFields)) {
             $dispenserGroup = DispenserGroup::get($updateFields['update_dispenser_group']);

@@ -12,7 +12,7 @@ class Dispenser extends BaseModel {
         'configurationUpdateId'=>'configuration_update_id', 'firmwareVersion'=>'firmware_version', 'firmwareUpdateId'=>'firmware_update_id',
         'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
         'bleFirmwareActivationDate'=>'ble_firmware_activation_date', 'sanitizationCounter'=>'sanitization_counter', 'batteryVoltage'=>'battery_voltage',
-        'batteryStatus'=>'battery_status', 'lastApiCallReceived'=>'last_api_call_received', 'isDeleted'=>'is_deleted', 'isHallway'=>'is_hallway',
+        'batteryStatus'=>'battery_status', 'lastApiCallReceived'=>'last_api_call_received', 'isDeleted'=>'is_deleted', 'compliantEvents'=>'compliant_events',
         'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
     public static $searchFields = "`name`, `description`";
 
@@ -109,9 +109,9 @@ class Dispenser extends BaseModel {
     **/
     var $isDeleted;
     /**
-    *@var $isHallway
+    *@var $compliantEvents
     **/
-    var $isHallway;
+    var $compliantEvents;
     /**
     *@var $createdBy
     **/
@@ -177,8 +177,7 @@ class Dispenser extends BaseModel {
             $sql .= " CASE WHEN d.sanitization_counter<0 THEN 0 ELSE d.sanitization_counter END AS sanitization_counter,";
             $sql .= " d.firmware_activation_date, d.ble_firmware_activation_date, d.battery_voltage, d.last_api_call_received,";
             $sql .= " CASE WHEN d.battery_status=0 THEN 'CRITICAL' WHEN d.battery_status=1 THEN 'LOW' WHEN d.battery_status=2 THEN 'GOOD' END AS battery_status,";
-            $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted,";
-            $sql .= " CASE WHEN d.is_hallway=0 THEN 'NO' WHEN d.is_hallway=1 THEN 'YES' END AS is_hallway,";
+            $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted, d.compliant_events,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, d.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, d.modified_at from ".Dispenser::$tableName. " d";
             $sql .= " LEFT JOIN organization o ON o.id = d.organization_id";
@@ -216,8 +215,7 @@ class Dispenser extends BaseModel {
             $sql .= " CASE WHEN d.sanitization_counter<0 THEN 0 ELSE d.sanitization_counter END AS sanitization_counter,";
             $sql .= " d.firmware_activation_date, d.ble_firmware_activation_date, d.battery_voltage, d.last_api_call_received,";
             $sql .= " CASE WHEN d.battery_status=0 THEN 'CRITICAL' WHEN d.battery_status=1 THEN 'LOW' WHEN d.battery_status=2 THEN 'GOOD' END AS battery_status,";
-            $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted,";
-            $sql .= " CASE WHEN d.is_hallway=0 THEN 'NO' WHEN d.is_hallway=1 THEN 'YES' END AS is_hallway,";
+            $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted, d.compliant_events,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, d.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, d.modified_at from ".Dispenser::$tableName. " d";
             $sql .= " LEFT JOIN organization o ON o.id = d.organization_id";
@@ -235,11 +233,11 @@ class Dispenser extends BaseModel {
         return parent::renderResultSet($res, self::$fieldMap, new Dispenser);
     }
 
-    public static function updateIsHallway($groupId=null, $dispenserId=array(), $hallway=0) {
+    public static function updateCompliantEvent($groupId=array(), $dispenserId=array(), $compliantEvent=3) {
         $conn = DbUtil::connect();
-        $sql = "UPDATE dispenser SET is_hallway=".$hallway." WHERE id>0";
+        $sql = "UPDATE dispenser SET compliant_events=".$compliantEvent." WHERE id>0";
         if (!empty($groupId)) {
-            $sql .= " AND dispenser_group_id=".$groupId;
+            $sql .= " AND dispenser_group_id in (".$groupId.")";
         }
         if (!empty($dispenserId)) {
             $sql .= " AND id in (".$dispenserId.")";
@@ -496,7 +494,7 @@ class ExtendedDispenser extends Dispenser {
         'configurationUpdateId'=>'configuration_update_id', 'firmwareVersion'=>'firmware_version', 'firmwareUpdateId'=>'firmware_update_id',
         'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
         'bleFirmwareActivationDate'=>'ble_firmware_activation_date', 'sanitizationCounter'=>'sanitization_counter', 'batteryVoltage'=>'battery_voltage',
-        'batteryStatus'=>'battery_status', 'lastApiCallReceived'=>'last_api_call_received', 'isDeleted'=>'is_deleted', 'isHallway'=>'is_hallway',
+        'batteryStatus'=>'battery_status', 'lastApiCallReceived'=>'last_api_call_received', 'isDeleted'=>'is_deleted', 'compliantEvents'=>'compliant_events',
         'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at', 'wifiSettingUpdateId'=>'wifi_setting_update_id',
         'wifiActivationDate'=>'wifi_activation_date', 'wifiSettingSsid'=>'wifi_setting_ssid', 'lastLiquidRefillDate'=>'last_liquid_refill_date');
 
@@ -545,8 +543,7 @@ class ExtendedDispenser extends Dispenser {
             $sql .= " d.firmware_activation_date, d.ble_firmware_activation_date, dd.wifi_activation_date, dd.wifi_setting_ssid, dd.last_liquid_refill_date,";
             $sql .= " CASE WHEN d.sanitization_counter<0 THEN 0 ELSE d.sanitization_counter END AS sanitization_counter, d.battery_voltage, d.last_api_call_received,";
             $sql .= " CASE WHEN d.battery_status=0 THEN 'CRITICAL' WHEN d.battery_status=1 THEN 'LOW' WHEN d.battery_status=2 THEN 'GOOD' END AS battery_status,";
-            $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted,";
-            $sql .= " CASE WHEN d.is_hallway=0 THEN 'NO' WHEN d.is_hallway=1 THEN 'YES' END AS is_hallway,";
+            $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted, d.compliant_events,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, d.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, d.modified_at from ".Dispenser::$tableName. " d";
             $sql .= " LEFT JOIN dispenser_detail dd ON dd.dispenser_id=d.id";

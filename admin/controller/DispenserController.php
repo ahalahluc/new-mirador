@@ -33,7 +33,6 @@ class DispenserController extends BulkActionController {
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_api_call_received,";
         $sql .= " CASE WHEN dispenser.sanitization_counter>dispenser_model.low_liquid_threshold THEN '2' WHEN dispenser.sanitization_counter>dispenser_model.critical_liquid_threshold THEN '1' ELSE '0' END AS liquid_status,";
         $sql .= " CASE WHEN dispenser.is_deleted=0 THEN 'NO' WHEN dispenser.is_deleted=1 THEN 'YES' END AS is_deleted,";
-        $sql .= " CASE WHEN dispenser.is_hallway=0 THEN 'NO' WHEN dispenser.is_hallway=1 THEN 'YES' END AS is_hallway,";
         $sql .= " CASE WHEN TIMESTAMPDIFF(MINUTE, dispenser.last_api_call_received, NOW()) > 120 THEN 0 ELSE 2 END AS last_api_call_status,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, dispenser.created_at,";
         $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, dispenser.modified_at FROM dispenser";
@@ -85,7 +84,6 @@ class DispenserController extends BulkActionController {
             'batteryStatus' => array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'dbFieldName'=>'battery_status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES, 'valueClass'=>BaseController::$BATTERYSTATUS),
             'lastApiCallReceived' => array('Label'=>'Last Msg Time', 'Style'=>DATE, 'dbFieldName'=>'last_api_call_received', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'isHallway' => array('Label'=>'Is Hallway', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_hallway', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'modifiedBy' => array('Label'=>'Modified By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'modified_by', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -220,7 +218,7 @@ class DispenserController extends BulkActionController {
             if ($res === true) {
                 if ($groupOldValue != $entity->dispenserGroupId) {
                     $dispenserGroup = DispenserGroup::get($entity->dispenserGroupId);
-                    Dispenser::updateIsHallway(null, $entity->id, $dispenserGroup->isHallway);
+                    Dispenser::updateCompliantEvent(null, $entity->id, $dispenserGroup->compliantEvents);
                 }
                 $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
 
@@ -263,7 +261,7 @@ class DispenserController extends BulkActionController {
         $response = Dispenser::updateByField($listValues, $conditionalField, $updateFields);
         if (array_key_exists('update_dispenser_group', $updateFields)) {
             $dispenserGroup = DispenserGroup::get($updateFields['update_dispenser_group']);
-            Dispenser::updateIsHallway(null, $listValues, $dispenserGroup->isHallway);
+            Dispenser::updateCompliantEvent(null, $listValues, $dispenserGroup->compliantEvents);
         }
         return $response;
     }
@@ -288,7 +286,7 @@ class DispenserController extends BulkActionController {
         $response = Dispenser::updateByField($listValues, $conditionalField, $updateFields);
         if (array_key_exists('update_dispenser_group', $updateFields)) {
             $dispenserGroup = DispenserGroup::get($updateFields['update_dispenser_group']);
-            Dispenser::updateIsHallway(null, $listValues, $dispenserGroup->isHallway);
+            Dispenser::updateCompliantEvent(null, $listValues, $dispenserGroup->compliantEvents);
         }
         return $response;
     }

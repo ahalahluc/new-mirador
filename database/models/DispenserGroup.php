@@ -5,8 +5,9 @@ include_once DB_UTIL.'dbUtil.php';
 class DispenserGroup extends BaseModel {
 
     public static $tableName = '`dispenser_group`';
-    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id', 'isHallway'=>'is_hallway',
-        'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
+    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
+        'compliantEvents'=>'compliant_events', 'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by',
+        'modifiedAt'=>'modified_at');
 
     /**
     *@var $id
@@ -25,9 +26,9 @@ class DispenserGroup extends BaseModel {
     **/
     var $organizationId;
     /**
-    *@var $isHallway
+    *@var $compliantEvents
     **/
-    var $isHallway;
+    var $compliantEvents;
     /**
     *@var $isDeleted
     **/
@@ -87,7 +88,8 @@ class DispenserGroup extends BaseModel {
         $conn = DbUtil::connect();
         if ($full) {
             $sql = "select `dispenser_group`.id, `dispenser_group`.name, `dispenser_group`.description, organization.name as organization_id,";
-            $sql .= " CASE WHEN `dispenser_group`.is_hallway=0 THEN 'NO' WHEN `dispenser_group`.is_hallway=1 THEN 'YES' END AS is_hallway,";
+            $sql .= " CASE WHEN `dispenser_group`.compliant_events=0 THEN 'None' WHEN `dispenser_group`.compliant_events=1 THEN 'Entry Compliant'";
+            $sql .= " WHEN `dispenser_group`.compliant_events=2 THEN 'Exit Compliant' WHEN `dispenser_group`.compliant_events=3 THEN 'Both' END AS compliant_events,";
             $sql .= " CASE WHEN `dispenser_group`.is_deleted=0 THEN 'NO' WHEN `dispenser_group`.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, `dispenser_group`.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, `dispenser_group`.modified_at";
@@ -115,7 +117,8 @@ class DispenserGroup extends BaseModel {
         $conn = DbUtil::connect();
         if ($full) {
             $sql = "select `dispenser_group`.id, `dispenser_group`.name, `dispenser_group`.description, organization.name as organization_id,";
-            $sql .= " CASE WHEN `dispenser_group`.is_hallway=0 THEN 'NO' WHEN `dispenser_group`.is_hallway=1 THEN 'YES' END AS is_hallway,";
+            $sql .= " CASE WHEN `dispenser_group`.compliant_events=0 THEN 'None' WHEN `dispenser_group`.compliant_events=1 THEN 'Entry Compliant'";
+            $sql .= " WHEN `dispenser_group`.compliant_events=2 THEN 'Exit Compliant' WHEN `dispenser_group`.compliant_events=3 THEN 'Both' END AS compliant_events,";
             $sql .= " CASE WHEN `dispenser_group`.is_deleted=0 THEN 'NO' WHEN `dispenser_group`.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, `dispenser_group`.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, `dispenser_group`.modified_at";
@@ -139,14 +142,14 @@ class DispenserGroup extends BaseModel {
         $conn = DbUtil::connect();
 
         if ($insert) {
-            $sql = "insert into `dispenser_group` (`name`, `description`, `organization_id`, `is_hallway`, `created_by`, `created_at`)\n";
+            $sql = "insert into `dispenser_group` (`name`, `description`, `organization_id`, `compliant_events`, `created_by`, `created_at`)\n";
             $sql .= "values ('".mysqli_real_escape_string($conn, $this->name)."', '".mysqli_real_escape_string($conn, $this->description)."',";
-            $sql .= " ".$this->organizationId.", ".$this->isHallway.", ".$this->createdBy.", '".$this->createdAt."')\n";
+            $sql .= " ".$this->organizationId.", ".$this->compliantEvents.", ".$this->createdBy.", '".$this->createdAt."')\n";
         } else {
             if ($this->id && $this->id > 0) {
                 $sql = "update dispenser_group set ";
                 $sql .= "`organization_id`=".$this->organizationId.", `name`='".mysqli_real_escape_string($conn, $this->name)."', ";
-                $sql .= "`description`='".mysqli_real_escape_string($conn, $this->description)."', `is_hallway`=".$this->isHallway.", ";
+                $sql .= "`description`='".mysqli_real_escape_string($conn, $this->description)."', `compliant_events`=".$this->compliantEvents.", ";
                 $sql .= "`modified_by`=".$this->modifiedBy.", `modified_at`='".$this->modifiedAt."'\n";
                 $sql .= "where id=".$this->id."\n";
             } else {
@@ -179,7 +182,7 @@ class DispenserGroup extends BaseModel {
 
     public static function updateByField($listValues, $conditionalField, $updateFields) {
         $conn = DbUtil::connect();
-        $updateFieldMapping = array("update_hallway"=>"is_hallway");
+        $updateFieldMapping = array("update_compliant_events"=>"compliant_events");
 
         $sql = "UPDATE ".self::$tableName." set ";
         foreach ($updateFields as $key=>$value) {

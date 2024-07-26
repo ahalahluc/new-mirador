@@ -117,7 +117,7 @@ class DeviceService extends BaseService {
         $tagHistory->dispenserGroupId = $dispenser->dispenserGroupId;
         $tagHistory->tagRssi = $tagRssi;
         $tagHistory->isCompliant = $isCompliant;
-        $tagHistory->isDispenserHallway = $dispenser->isHallway;
+        $tagHistory->dispenserCompliantEvents = $dispenser->compliantEvents;
         $tagHistory->createdAt = $dispenserTime;
         $tagHistory->save();
         return $tagHistory;
@@ -132,7 +132,7 @@ class DeviceService extends BaseService {
         }
         $dispenserTagActivity->organizationId = $dispenser->organizationId;
         $dispenserTagActivity->dispenserGroupId = $dispenser->dispenserGroupId;
-        $dispenserTagActivity->isDispenserHallway = $dispenser->isHallway;
+        $dispenserTagActivity->dispenserCompliantEvents = $dispenser->compliantEvents;
         $dispenserTagActivity->entryCompliant = $entryCompliant;
         if ($sanitizedAt) {
             $dispenserTagActivity->sanitizedAt = $dispenserTime;

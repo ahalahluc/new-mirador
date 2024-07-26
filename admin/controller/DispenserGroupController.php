@@ -165,7 +165,8 @@ class DispenserGroupController extends BulkActionController {
                 while (($data = fgetcsv($handle)) !== FALSE) {
                     $lineNo = $inc+1;
                     $error = false;
-                    $updateIsHallway = false;
+                    $updateCompliantEvent = false;
+                    $compliantEvent = 3;
                     $data = array_map('trim', $data);
                     if ($inc == 0) {
                         $header = $data;
@@ -177,26 +178,35 @@ class DispenserGroupController extends BulkActionController {
                         } else if ($organization) {
                             $organizationId = $organization[0]->id;
                         }
+                        if (!empty($data[3])) {
+                            if (!in_array($data[3], BaseController::$COMPLIANTEVENTS)) {
+                                if ($error) {
+                                    $errorMsg .= '& ';
+                                }
+                                $error = true;
+                                $errorMsg .= 'Compliant Event ';
+                            } else {
+                                $compliantEvent = array_search($data[3], BaseController::$COMPLIANTEVENTS);
+                            }
+                        }
                         if (!$error) {
                             $oldEntity = null;
-                            $isHallway = (strtolower($data[3]) == 'yes')?1:0;
                             $entity = $this->getDispenserGroupObject($data[0]);
                             if ($entity->id > 0) {
                                 $oldEntity = unserialize(serialize($entity));
-                                if ($oldEntity->isHallway != $isHallway) {
-                                    $updateIsHallway = true;
+                                if ($oldEntity->compliantEvents != $compliantEvent) {
+                                    $updateCompliantEvent = true;
                                 }
                                 $oldEntity = $oldEntity->toJSON($oldEntity);
                             }
                             $entity->name = $data[0];
                             $entity->organizationId = $organizationId;
                             $entity->description = $data[2];
-                            $entity->isHallway = $isHallway;
+                            $entity->compliantEvents = $compliantEvent;
                             $entity = $this->updateEntityDates($entity);
                             $res = $entity->save();
                             $this->createAdminEntry($entity->id, 'BULK_UPLOAD', $entity::class, $oldEntity, $entity);
-                            if ($updateIsHallway) {
-                                Dispenser::updateIsHallway($entity->id, null, $entity->isHallway);
+                            if ($updateCompliantEvent) {
                                 Dispenser::updateCompliantEvent($entity->id, null, $entity->compliantEvents);
                             }
                         } else {

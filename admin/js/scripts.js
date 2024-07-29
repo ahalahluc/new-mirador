@@ -858,13 +858,13 @@ function organizationHierarchyRedirect(url) {
     window.location = url;
 }
 
-function changeDateRange(value) {
+function changeDateRange(value, cancelButtonId) {
     if (value) {
-        $('.cancelButton').removeClass('d-none');
-        $('.cancelButton').addClass('d-block');
+        $('#'+cancelButtonId).removeClass('d-none');
+        $('#'+cancelButtonId).addClass('d-block');
     } else {
-        $('.cancelButton').removeClass('d-block');
-        $('.cancelButton').addClass('d-none');
+        $('#'+cancelButtonId).removeClass('d-block');
+        $('#'+cancelButtonId).addClass('d-none');
     }
 }
 

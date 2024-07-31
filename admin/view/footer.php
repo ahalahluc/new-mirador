@@ -16,6 +16,8 @@
         <script src="<?=JS?>datatables/buttons.print.min.js"></script>
         <script src="<?=JS?>datatables/buttons.html5.min.js"></script>
         <script src="<?=JS?>datatables/datatablesInput.js"></script>
+        <script src="<?=JS?>datatables/dataTables.fixedColumns.js"></script>
+        <script src="<?=JS?>datatables/dataTables.colReorder.min.js"></script>
 
         <script src="<?=JS?>validation.js"></script>
         <script src="<?=JS?>admin.js"></script>
@@ -27,7 +29,6 @@
 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.4/jspdf.min.js"></script>
-        <script src="https://cdn.datatables.net/colreorder/1.5.6/js/dataTables.colReorder.min.js"></script>
 
         <script>
             var BASE_ADMIN = '<?=BASE_ADMIN?>';

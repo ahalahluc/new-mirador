@@ -50,6 +50,15 @@ body {
     background-color: #25B9C0;
 }
 
+.dataTables_wrapper tr.even td.dtfc-fixed-left, .dataTables_wrapper tr.odd td.dtfc-fixed-left {
+    background-color: #ffffff;
+}
+
+.dataTables_wrapper thead th.dtfc-fixed-left {
+    background-color: #ffffff;
+    z-index: 1;
+}
+
 div.dataTables_wrapper div.dataTables_filter {
     text-align: left;
 }

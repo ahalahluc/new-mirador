@@ -41,6 +41,10 @@
     let setDateRangeFilters = {};
     let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
     let tempFilterOptions = {};
+    let fixedColumnNos = 0;
+    if (type == 'Dispenser') {
+        fixedColumnNos = 2;
+    }
 
     if (useCookie) {
         var cookieUrl = getCookie(cookieName);
@@ -168,6 +172,9 @@
             "pagingType": "input",
             //dom: 'flrtip',
             dom: '<"top"filp>rt<"bottom"ilp><"clear">',
+            fixedColumns: {
+                left: fixedColumnNos
+            },
             buttons: [
                 {
                     extend: 'csv',

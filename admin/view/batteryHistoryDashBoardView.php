@@ -29,7 +29,7 @@
                                 $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id'));
                                 foreach ($organizationList as $key=>$value) {
                                     $selected = "";
-                                    if (!empty($_COOKIE['batteryHistoryDispenserId']) && $key == $_COOKIE['batteryHistoryDispenserId']) {
+                                    if ((!empty($dispenserId) && $key == $dispenserId) || (!empty($_COOKIE['batteryHistoryDispenserId']) && empty($dispenserId) && $key == $_COOKIE['batteryHistoryDispenserId'])) {
                                         $selected = "selected";
                                     }
                                     echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';

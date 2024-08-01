@@ -30,11 +30,6 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard') {
     }
 }
 
-if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport' && !empty($params['dispenserId'])) {
-    $applyFilter = 1;
-    $filterDispenserId = $params['dispenserId'];
-}
-
 if (isset($errorMessage) && !empty($errorMessage)) {
     echo $errorMessage;
 } else {

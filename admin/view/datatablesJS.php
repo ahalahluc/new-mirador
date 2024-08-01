@@ -42,8 +42,12 @@
     let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
     let tempFilterOptions = {};
     let fixedColumnNos = 0;
+    let colReorderFixedCols = 0;
     if (type == 'Dispenser') {
         fixedColumnNos = 2;
+        colReorderFixedCols = 2;
+    } else if (type == 'DispenserGroup' || type == 'Tag' || type == 'User') {
+        colReorderFixedCols = 1;
     }
 
     if (useCookie) {
@@ -217,7 +221,9 @@
                     delete data.length;
                 }
             },
-            colReorder: true,
+            colReorder: {
+                fixedColumnsLeft: colReorderFixedCols,
+            },
             stateSave: true
         });
 
@@ -333,6 +339,9 @@
             "pagingType": "input",
             //dom: 'flrtip',
             dom: '<"top"filp>rt<"bottom"ilp><"clear">',
+            fixedColumns: {
+                left: fixedColumnNos
+            },
             buttons: [
                 {
                     extend: 'csv',
@@ -362,7 +371,9 @@
                 datatable.buttons().container().appendTo($('#export'));
                 $(".dataTables_length select").select2({dropdownCssClass: 'no-search'});
             },
-            colReorder: true,
+            colReorder: {
+                fixedColumnsLeft: colReorderFixedCols,
+            },
             stateSave: true
         });
         if (type == 'Dispenser') {

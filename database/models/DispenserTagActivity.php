@@ -218,7 +218,7 @@ class DispenserTagActivity extends BaseModel {
             if ($this->entryCompliant) {
                 $sql .= ", `entry_compliant`";
             }
-            if ($this->dispenserCompliantEvents) {
+            if (isset($this->dispenserCompliantEvents)) {
                 $sql .= ", `dispenser_compliant_events`";
             }
             if ($this->lastUpdatedAt) {
@@ -244,7 +244,7 @@ class DispenserTagActivity extends BaseModel {
             if ($this->entryCompliant) {
                 $sql .= ",".$this->entryCompliant;
             }
-            if ($this->dispenserCompliantEvents) {
+            if (isset($this->dispenserCompliantEvents)) {
                 $sql .= ",".$this->dispenserCompliantEvents;
             }
             if ($this->lastUpdatedAt) {

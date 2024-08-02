@@ -240,7 +240,6 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             ],					
             initComplete: function () {
                 datatable.buttons().container().appendTo( $('#export') );
-                $(".dataTables_length select").select2({dropdownCssClass: 'no-search'});
             },
             stateLoadParams: function (settings, data) {
                 let refreshPageLength = sessionStorage.getItem('refreshPageLength');
@@ -381,7 +380,6 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             ],
             initComplete: function() {
                 datatable.buttons().container().appendTo($('#export'));
-                $(".dataTables_length select").select2({dropdownCssClass: 'no-search'});
             },
             rowCallback: function (row, data) {
                 $(row).addClass('cursorPointer');

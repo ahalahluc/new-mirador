@@ -206,7 +206,6 @@
             ],					
             initComplete: function () {
                 datatable.buttons().container().appendTo( $('#export') );
-                $(".dataTables_length select").select2({dropdownCssClass: 'no-search'});
             },
             stateLoadParams: function (settings, data) {
                 let refreshPageLength = sessionStorage.getItem('refreshPageLength');
@@ -369,7 +368,6 @@
             ],
             initComplete: function() {
                 datatable.buttons().container().appendTo($('#export'));
-                $(".dataTables_length select").select2({dropdownCssClass: 'no-search'});
             },
             colReorder: {
                 fixedColumnsLeft: colReorderFixedCols,

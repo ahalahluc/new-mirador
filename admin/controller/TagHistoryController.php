@@ -23,7 +23,8 @@ class TagHistoryController extends ReportController {
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
         $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
-        $sql .= " WHERE ((tag_history.event!='Sanitized' AND tag_history.dispenser_compliant_events!=0) OR (tag_history.event='Sanitized'))";
+        $sql .= " WHERE ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3))";
+        $sql .= " OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events IN (2,3)) OR (tag_history.event='Sanitized'))";
         $sql .= " AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }

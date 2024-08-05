@@ -112,8 +112,8 @@ class DispenserController extends BulkActionController {
     public function getTopFilters() {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\'); setDispenserGroup(\'organization_id\', \'dispenser_group_id\');'),
-            'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL, 'Enabled'=>false),
-            'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL),
+            'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id'), 'Enabled'=>false),
+            'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
             'dispenser_model_id'=>array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL),
             'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS, 'Multiple'=>true),
             'battery_status'=>array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'Multiple'=>true),

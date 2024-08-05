@@ -33,7 +33,7 @@ class UserOrganizationDepartmentController extends BaseController {
 
     public function getTopFilters() {
         return array(
-            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'))
         );
     }

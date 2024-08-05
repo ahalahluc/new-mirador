@@ -23,6 +23,7 @@ class ApiLogController extends ReportController {
         $sql .= " api_log.response_code, api_log.response, api_log.battery_level, api_log.requested_at, api_log.event_time";
         $sql .= " FROM api_log";
         $sql .= " LEFT JOIN dispenser ON dispenser.id=api_log.dispenser_id";
+        $sql .= " WHERE dispenser.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 
@@ -56,7 +57,7 @@ class ApiLogController extends ReportController {
 
     public function getTopFilters() {
         return array(
-            'dispenser_id'=>array('Label'=>'Dispenser', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL),
+            'dispenser_id'=>array('Label'=>'Dispenser', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
             'requested_at'=>array('Label'=>'Date', 'Style'=>DATEFILTER),
             'event_time'=>array('Label'=>'Event Time', 'Style'=>DATEFILTER),
             'url'=>array('Label'=>'Log Type', 'Style'=>OPTIONS, 'data'=>ApiLogController::$APITYPE, 'Multiple'=>true)

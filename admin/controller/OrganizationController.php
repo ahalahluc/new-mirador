@@ -81,7 +81,7 @@ class OrganizationController extends BaseController {
     }
 
     public function updateColumns($columns) {
-        if ($_SESSION['roleId'] > 3) {
+        if (!in_array($_SESSION['role'], BaseController::$ADMIN_ROLES)) {
             $columns['parentId']['visibleInList'] = false;
             $columns['parentId']['visibleInDetail'] = false;
             $columns['parentId']['visibleInCreate'] = false;

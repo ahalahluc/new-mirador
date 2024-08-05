@@ -47,7 +47,7 @@ class DispenserHistoryController extends BaseController {
 
     public function getTopFilters() {
         return array(
-            'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL),
+            'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
             'status'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERHISTORYSTATUS),
             'created_at'=>array('Label'=>'Creation Date', 'Style'=>DATEFILTER)
         );

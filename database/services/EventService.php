@@ -63,11 +63,7 @@ class EventService extends DeviceService {
             if ($tagNotProcessed) {
                 $tag = $this->getTagByMacAddress($macAddress);
                 if ($tag) {
-                    $lastDispenseEvent = $this->getLastDispenseEvent($tag->id);
-                    $entryCompliant = 0;
-                    if (isset($lastDispenseEvent['sanitized_at']) && (strtotime($dispenserTime)-strtotime($lastDispenseEvent['sanitized_at'])) < $this->getEntryCompliantDuration($dispenser->organizationId)) {
-                        $entryCompliant = 1;
-                    }
+                    $entryCompliant = $this->getIsCompliantEvent($tag->id, $dispenserTime, $this->getEntryCompliantDuration($dispenser->organizationId));
                     $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $dispenserTime, null, $entryCompliant);
                     $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, $entryCompliant);
                 }

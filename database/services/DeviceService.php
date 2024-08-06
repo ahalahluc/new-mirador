@@ -86,6 +86,10 @@ class DeviceService extends BaseService {
         return DispenserTagActivity::getLastDispenseEvent(array(), null, null, $tagId);
     }
 
+    protected function getIsCompliantEvent($tagId, $eventTime, $exitCompliantDuration) {
+        return DispenserTagActivity::getIsCompliantEvent($tagId, $eventTime, $exitCompliantDuration);
+    }
+
     protected function getEntryCompliantDuration($organizationId) {
         $organizationDetail = Organization::get($organizationId);
         $entryCompliantDuration = 10;
@@ -248,10 +252,8 @@ class DeviceService extends BaseService {
 
     protected function checkoutTag($dispenserTagActivity, $tagRssi, $organizationId, $logHistory=true) {
         $eventTime = $dispenserTagActivity->lastUpdatedAt;
-        $exitCompliant = 0;
-        if (!empty($dispenserTagActivity->sanitizedAt) && (strtotime($eventTime)-strtotime($dispenserTagActivity->sanitizedAt)) < $this->getExitCompliantDuration($organizationId)) {
-            $exitCompliant = 1;
-        }
+        $exitCompliantDuration = $this->getExitCompliantDuration($organizationId);
+        $exitCompliant = $this->getIsCompliantEvent($dispenserTagActivity->tagId, $eventTime, $exitCompliantDuration);
         $dispenserTagActivity->exitCompliant = $exitCompliant;
         $dispenserTagActivity->modifiedAt = $eventTime;
         if ($logHistory)

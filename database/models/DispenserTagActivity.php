@@ -746,5 +746,19 @@ class DispenserTagActivity extends BaseModel {
         }
         return 0;
     }
+
+    public static function getIsCompliantEvent($tagId, $activityDate, $compliantDuration) {
+        $conn = DbUtil::connect();
+        $compliantEvent = 0;
+        $sql = "SELECT count(*) as cnt FROM dispenser_tag_activity WHERE sanitized_at is not null AND tag_id=".$tagId;
+        $sql .= " AND TIME_TO_SEC(TIMEDIFF('".$activityDate."', sanitized_at)) < ".$compliantDuration;
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            $rec = $res->fetch_assoc();
+            if ($rec['cnt'] > 0) {
+                $compliantEvent = 1;
+            }
+        }
+        return $compliantEvent;
+    }
 }
 ?>

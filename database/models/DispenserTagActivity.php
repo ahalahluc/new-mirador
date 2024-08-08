@@ -10,7 +10,7 @@ class DispenserTagActivity extends BaseModel {
     public static $fieldMap = array('id'=>'id', 'dispenserId'=>'dispenser_id', 'tagId'=>'tag_id', 'userId'=>'user_id',
         'dispenserGroupId'=>'dispenser_group_id', 'organizationId'=>'organization_id', 'sanitizedAt'=>'sanitized_at', 'sanitizedBy'=>'sanitized_by',
         'entryCompliant'=>'entry_compliant', 'exitCompliant'=>'exit_compliant', 'dispenserCompliantEvents'=>'dispenser_compliant_events',
-        'lastUpdatedAt'=>'last_updated_at', 'createdAt'=>'created_at', 'modifiedAt'=>'modified_at');
+        'lastSeenRssi'=>'last_seen_rssi', 'lastUpdatedAt'=>'last_updated_at', 'createdAt'=>'created_at', 'modifiedAt'=>'modified_at');
 
     /**
     *@var $id
@@ -56,6 +56,10 @@ class DispenserTagActivity extends BaseModel {
     *@var $dispenserCompliantEvents
     **/
     var $dispenserCompliantEvents;
+    /**
+    *@var $lastSeenRssi
+    **/
+    var $lastSeenRssi;
     /**
     *@var $lastUpdatedAt
     **/
@@ -109,7 +113,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -138,7 +142,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -221,6 +225,9 @@ class DispenserTagActivity extends BaseModel {
             if (isset($this->dispenserCompliantEvents)) {
                 $sql .= ", `dispenser_compliant_events`";
             }
+            if ($this->lastSeenRssi) {
+                $sql .= ", `last_seen_rssi`";
+            }
             if ($this->lastUpdatedAt) {
                 $sql .= ", `last_updated_at`";
             }
@@ -246,6 +253,9 @@ class DispenserTagActivity extends BaseModel {
             }
             if (isset($this->dispenserCompliantEvents)) {
                 $sql .= ",".$this->dispenserCompliantEvents;
+            }
+            if ($this->lastSeenRssi) {
+                $sql .= ",'".$this->lastSeenRssi."'";
             }
             if ($this->lastUpdatedAt) {
                 $sql .= ",'".$this->lastUpdatedAt."'";
@@ -277,6 +287,9 @@ class DispenserTagActivity extends BaseModel {
                 }
                 if ($this->exitCompliant) {
                     $sql .= ", `exit_compliant`=".$this->exitCompliant;
+                }
+                if ($this->lastSeenRssi) {
+                    $sql .= ", `last_seen_rssi`='".$this->lastSeenRssi."'";
                 }
                 if ($this->lastUpdatedAt) {
                     $sql .= ", `last_updated_at`='".$this->lastUpdatedAt."'";

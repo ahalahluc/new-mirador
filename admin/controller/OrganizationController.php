@@ -209,6 +209,7 @@ class OrganizationController extends BaseController {
                     }
                 }
                 $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
+                $_SESSION['loginUserOrganizationIdList'] = Organization::getOrganizationIdLists($_SESSION['loginUserOrganizationId'], array($_SESSION['loginUserOrganizationId']));
                 $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
                 $response->code = 0;
                 $response->message = "SUCCESS";

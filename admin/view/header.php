@@ -3,6 +3,8 @@
 $currSection = null;
 $role = (!empty($_SESSION['role'])?$_SESSION['role']:"");
 $superAdminSettingsRoleIds = array(1=>'Firmware', 2=>'Firmware', 7=>'Organization');
+$superAdminMirroring = array(1, 2, 7);
+$userList = array();
 
 $sideBarMenuArray = array(
     'Management'=>array('Dispenser'=>'Dispensers', 'DispenserGroup'=>'Dispenser Groups', 'Tag'=>'Tags', 'User'=>'Users', 'WifiSetting'=>'Wi-Fi Settings'),
@@ -70,8 +72,8 @@ if ($userRole != 6) {
                         <b>Time is displayed in UTC</b>
                     </span>
                     <?php
-                    if (!empty($_SESSION['userRoleId']) && $_SESSION['userRoleId'] < 3) {
-                        $userList = User::getOrganizationAdminUserList($_SESSION['user']->id);
+                    if (!empty($_SESSION['userRoleId']) && in_array($_SESSION['userRoleId'], $superAdminMirroring)) {
+                        $userList = User::getOrganizationAdminUserList($_SESSION['user']->id, $_SESSION['loginUserOrganizationIdList']);
                     ?>
                         <span class="nav-item dropdown mr-2">
                             <select name="organizationUser" id="organizationUser" class="form-control" onchange="changeUserRole('organizationUser')" tabindex="-1" aria-hidden="true" placeholdername="User Role">
@@ -147,7 +149,7 @@ if ($userRole != 6) {
                             </a>
                             <div class="dropdown-menu dropdown-menu-right" style="">
                                 <a class="dropdown-item cursorPointer">Time is displayed in UTC</a>
-                                <?php if (!empty($_SESSION['userRoleId']) && $_SESSION['userRoleId'] < 3) { ?>
+                                <?php if (!empty($_SESSION['userRoleId']) && in_array($_SESSION['userRoleId'], $superAdminMirroring)) { ?>
                                     <a class="dropdown-item cursorPointer" data-toggle="modal" data-target="#modal-user-role">Super-Admin Mirroring</a>
                                 <?php } ?>
                                 <?php if (!empty($userRole) && !empty($userRole) && array_key_exists($userRole, $superAdminSettingsRoleIds)) { ?>

@@ -55,6 +55,7 @@ class EventService extends DeviceService {
                         //$this->updateExitCompliant($dispenserTagActivity->tagId, $dispenserTagActivity->lastUpdatedAt, $dispenser->organizationId);
                     } else {
                         $tagNotProcessed = false;
+                        $dispenserTagActivity->lastSeenRssi = $tagRssi;
                         $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
                         $dispenserTagActivity->save();
                     }
@@ -64,7 +65,7 @@ class EventService extends DeviceService {
                 $tag = $this->getTagByMacAddress($macAddress);
                 if ($tag) {
                     $entryCompliant = $this->getIsCompliantEvent($tag->id, $dispenserTime, $this->getEntryCompliantDuration($dispenser->organizationId));
-                    $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $dispenserTime, null, $entryCompliant);
+                    $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $tagRssi, $dispenserTime, null, $entryCompliant);
                     $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, $entryCompliant);
                 }
             }
@@ -93,6 +94,7 @@ class EventService extends DeviceService {
                     if ($dispenserTagActivities) {
                         foreach ($dispenserTagActivities as $dispenserTagActivity) {
                             if ($dispenserTagActivity->dispenserGroupId == $dispenser->dispenserGroupId) {
+                                $dispenserTagActivity->lastSeenRssi = $tagRssi;
                                 $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
                                 $dispenserTagActivity->save();
                             }
@@ -185,6 +187,7 @@ class EventService extends DeviceService {
                         if (!$dispenserTagActivity->sanitizedAt) {
                             $dispenserTagActivity->sanitizedAt = $dispenserTime;
                             $dispenserTagActivity->sanitizedBy = $dispenser->id;
+                            $dispenserTagActivity->lastSeenRssi = $tagRssi;
                             $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
                             if ($dispenserTagActivity->entryCompliant == 0 && (strtotime($dispenserTime)-strtotime($dispenserTagActivity->createdAt)) < $this->getEntryCompliantDuration($dispenser->organizationId)) {
                                 $dispenserTagActivity->entryCompliant = 1;
@@ -200,7 +203,7 @@ class EventService extends DeviceService {
                     }
                 }
                 if (!$checkInProcessed && $tag) {
-                    $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $dispenserTime, $dispenserTime, 1);
+                    $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $tagRssi, $dispenserTime, $dispenserTime, 1);
                     if ($logHistory) {
                         $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, 1);
                     }
@@ -210,7 +213,7 @@ class EventService extends DeviceService {
                 $this->updateExitCompliant($tag->id, $dispenserTime, $dispenser->organizationId);
             }
         } else {
-            $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, null, $dispenserTime, $dispenserTime, 0);
+            $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, null, $tagRssi, $dispenserTime, $dispenserTime, 0);
         }
     }
 

@@ -27,7 +27,8 @@ if ($res = $con->query($sql)) {
             }
         }
         $updateRecords[$rec['id']] = array('organization_id'=>$rec['organization_id'], 'dispenser_id'=>$rec['dispenser_id'], 'tag_id'=>$rec['tag_id'],
-            'dispenser_group_id'=>$rec['dispenser_group_id'], 'exit_compliant'=>$exitCompliant, 'date_time'=>$checkoutTime);
+            'dispenser_group_id'=>$rec['dispenser_group_id'], 'exit_compliant'=>$exitCompliant, 'dispenser_compliant_events'=>$rec['dispenser_compliant_events'],
+            'date_time'=>$checkoutTime);
     }
 }
 if (!empty($updateRecords)) {
@@ -36,7 +37,7 @@ if (!empty($updateRecords)) {
         $con->query($sql);
         $sql = "insert into tag_history set event='Check Out', organization_id=".$data['organization_id'].", dispenser_id=".$data['dispenser_id'].", ";
         $sql .= "tag_id=".$data['tag_id'].", dispenser_group_id=".$data['dispenser_group_id'].", is_compliant=".$data['exit_compliant'].", ";
-        $sql .= "created_at='".$data['date_time']."'";
+        $sql .= "dispenser_compliant_events=".$data['dispenser_compliant_events'].", created_at='".$data['date_time']."'";
         $con->query($sql);
     }
 }

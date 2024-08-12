@@ -202,7 +202,7 @@
             var iCurrentPage = calcCurrentPage(oSettings);
 
             var an = oSettings.aanFeatures.p;
-            if (iPages <= 1) // hide paging when we can't page
+            if (iPages < 1) // hide paging when we can't page
             {
                 $(an).hide();
                 return;
@@ -244,7 +244,7 @@
                     to = oSettings._iRecordsTotal;
                 $(".paginate_input").append($("<option></option>")
                     .attr("value", i)
-                    .text(from + " to " + to));
+                    .text(from + "-" + to + " of "+ oSettings._iRecordsTotal));
                 /*
                 $(an).children(".pagination").children('.' + paginateInputClassName)
                     .append($("<option></option>")

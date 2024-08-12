@@ -19,7 +19,7 @@ class TagHistoryController extends ReportController {
         $sql .= " CASE WHEN tag_history.is_dispenser_hallway=0 THEN 'NO' WHEN tag_history.is_dispenser_hallway=1 THEN 'YES' END AS is_dispenser_hallway";
         $sql .= " FROM tag_history LEFT JOIN organization o ON o.id=tag_history.organization_id";
         $sql .= " LEFT JOIN dispenser d ON d.id=tag_history.dispenser_id";
-        $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=d.dispenser_group_id";
+        $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
         $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
         $sql .= " WHERE (tag_history.is_dispenser_hallway=0 or (tag_history.is_dispenser_hallway=1 and tag_history.event='Sanitized'))";

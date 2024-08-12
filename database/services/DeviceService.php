@@ -86,6 +86,10 @@ class DeviceService extends BaseService {
         return DispenserTagActivity::getLastDispenseEvent(array(), null, null, $tagId);
     }
 
+    protected function getIsCompliantEvent($tagId, $eventTime, $exitCompliantDuration) {
+        return DispenserTagActivity::getIsCompliantEvent($tagId, $eventTime, $exitCompliantDuration);
+    }
+
     protected function getEntryCompliantDuration($organizationId) {
         $organizationDetail = Organization::get($organizationId);
         $entryCompliantDuration = 10;
@@ -123,7 +127,7 @@ class DeviceService extends BaseService {
         return $tagHistory;
     }
 
-    protected function createDispenserTagActivity($dispenser, $tag, $dispenserTime, $sanitizedAt=null, $entryCompliant=0) {
+    protected function createDispenserTagActivity($dispenser, $tag, $tagRssi, $dispenserTime, $sanitizedAt=null, $entryCompliant=0) {
         $dispenserTagActivity = new DispenserTagActivity();
         $dispenserTagActivity->dispenserId = $dispenser->id;
         if ($tag) {
@@ -141,6 +145,7 @@ class DeviceService extends BaseService {
                 $dispenserTagActivity->modifiedAt = $dispenserTime;
             }
         }
+        $dispenserTagActivity->lastSeenRssi = $tagRssi;
         $dispenserTagActivity->lastUpdatedAt = $dispenserTime;
         $dispenserTagActivity->createdAt = $dispenserTime;
         $dispenserTagActivity->save();
@@ -248,10 +253,11 @@ class DeviceService extends BaseService {
 
     protected function checkoutTag($dispenserTagActivity, $tagRssi, $organizationId, $logHistory=true) {
         $eventTime = $dispenserTagActivity->lastUpdatedAt;
-        $exitCompliant = 0;
-        if (!empty($dispenserTagActivity->sanitizedAt) && (strtotime($eventTime)-strtotime($dispenserTagActivity->sanitizedAt)) < $this->getExitCompliantDuration($organizationId)) {
-            $exitCompliant = 1;
+        if (!empty($dispenserTagActivity->lastSeenRssi)) {
+            $tagRssi = $dispenserTagActivity->lastSeenRssi;
         }
+        $exitCompliantDuration = $this->getExitCompliantDuration($organizationId);
+        $exitCompliant = $this->getIsCompliantEvent($dispenserTagActivity->tagId, $eventTime, $exitCompliantDuration);
         $dispenserTagActivity->exitCompliant = $exitCompliant;
         $dispenserTagActivity->modifiedAt = $eventTime;
         if ($logHistory)

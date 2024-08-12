@@ -10,7 +10,7 @@ class DispenserTagActivity extends BaseModel {
     public static $fieldMap = array('id'=>'id', 'dispenserId'=>'dispenser_id', 'tagId'=>'tag_id', 'userId'=>'user_id',
         'dispenserGroupId'=>'dispenser_group_id', 'organizationId'=>'organization_id', 'sanitizedAt'=>'sanitized_at', 'sanitizedBy'=>'sanitized_by',
         'entryCompliant'=>'entry_compliant', 'exitCompliant'=>'exit_compliant', 'isDispenserHallway'=>'is_dispenser_hallway',
-        'lastUpdatedAt'=>'last_updated_at', 'createdAt'=>'created_at', 'modifiedAt'=>'modified_at');
+        'lastSeenRssi'=>'last_seen_rssi', 'lastUpdatedAt'=>'last_updated_at', 'createdAt'=>'created_at', 'modifiedAt'=>'modified_at');
 
     /**
     *@var $id
@@ -56,6 +56,10 @@ class DispenserTagActivity extends BaseModel {
     *@var $isDispenserHallway
     **/
     var $isDispenserHallway;
+    /**
+    *@var $lastSeenRssi
+    **/
+    var $lastSeenRssi;
     /**
     *@var $lastUpdatedAt
     **/
@@ -109,7 +113,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -138,7 +142,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -221,6 +225,9 @@ class DispenserTagActivity extends BaseModel {
             if ($this->isDispenserHallway) {
                 $sql .= ", `is_dispenser_hallway`";
             }
+            if ($this->lastSeenRssi) {
+                $sql .= ", `last_seen_rssi`";
+            }
             if ($this->lastUpdatedAt) {
                 $sql .= ", `last_updated_at`";
             }
@@ -246,6 +253,9 @@ class DispenserTagActivity extends BaseModel {
             }
             if ($this->isDispenserHallway) {
                 $sql .= ",".$this->isDispenserHallway;
+            }
+            if ($this->lastSeenRssi) {
+                $sql .= ",'".$this->lastSeenRssi."'";
             }
             if ($this->lastUpdatedAt) {
                 $sql .= ",'".$this->lastUpdatedAt."'";
@@ -277,6 +287,9 @@ class DispenserTagActivity extends BaseModel {
                 }
                 if ($this->exitCompliant) {
                     $sql .= ", `exit_compliant`=".$this->exitCompliant;
+                }
+                if ($this->lastSeenRssi) {
+                    $sql .= ", `last_seen_rssi`='".$this->lastSeenRssi."'";
                 }
                 if ($this->lastUpdatedAt) {
                     $sql .= ", `last_updated_at`='".$this->lastUpdatedAt."'";
@@ -745,6 +758,20 @@ class DispenserTagActivity extends BaseModel {
             return ($untaggedEventsCount['untaggedEvents']);
         }
         return 0;
+    }
+
+    public static function getIsCompliantEvent($tagId, $activityDate, $compliantDuration) {
+        $conn = DbUtil::connect();
+        $compliantEvent = 0;
+        $sql = "SELECT count(*) as cnt FROM dispenser_tag_activity WHERE sanitized_at is not null AND tag_id=".$tagId;
+        $sql .= " AND TIME_TO_SEC(TIMEDIFF('".$activityDate."', sanitized_at)) < ".$compliantDuration;
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            $rec = $res->fetch_assoc();
+            if ($rec['cnt'] > 0) {
+                $compliantEvent = 1;
+            }
+        }
+        return $compliantEvent;
     }
 }
 ?>

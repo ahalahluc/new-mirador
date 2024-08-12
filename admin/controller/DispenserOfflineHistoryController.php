@@ -25,7 +25,7 @@ class DispenserOfflineHistoryController extends BaseController {
     public function getColumnSpecs() {
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'dispenserId' => array('Label'=>'Device Name', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'dispenserId' => array('Label'=>'Device Name', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id'), 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>TEXTFIELD, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'status' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERHISTORYSTATUS, 'dbFieldName'=>'status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
@@ -47,8 +47,8 @@ class DispenserOfflineHistoryController extends BaseController {
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser.organization_id', 'sql'=>BaseController::$ORGANIZATIONSQL),
-            'dispenser_id'=>array('Label'=>'Dispenser Name', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL),
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser.organization_id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
+            'dispenser_id'=>array('Label'=>'Dispenser Name', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
             'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
     }

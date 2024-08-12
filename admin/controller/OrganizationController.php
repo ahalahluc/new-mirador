@@ -81,7 +81,7 @@ class OrganizationController extends BaseController {
     }
 
     public function updateColumns($columns) {
-        if ($_SESSION['roleId'] > 3) {
+        if (!in_array($_SESSION['role'], BaseController::$ADMIN_ROLES)) {
             $columns['parentId']['visibleInList'] = false;
             $columns['parentId']['visibleInDetail'] = false;
             $columns['parentId']['visibleInCreate'] = false;
@@ -209,6 +209,7 @@ class OrganizationController extends BaseController {
                     }
                 }
                 $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
+                $_SESSION['loginUserOrganizationIdList'] = Organization::getOrganizationIdLists($_SESSION['loginUserOrganizationId'], array($_SESSION['loginUserOrganizationId']));
                 $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
                 $response->code = 0;
                 $response->message = "SUCCESS";

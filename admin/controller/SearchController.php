@@ -17,11 +17,11 @@ class SearchController extends BaseController {
     }
 
     private function getSearchResult($searchString) {
-        $userSearchResult = User::globalSearch('User', $searchString);
-        $dispenserSearchResult = Dispenser::globalSearch('Dispenser', $searchString);
-        $tagSearchResult = Tag::globalSearch('Tag', $searchString);
-        $organizationSearchResult = Organization::globalSearch('Organization', $searchString);
-        $departmentSearchResult = Department::globalSearch('Department', $searchString);
+        $userSearchResult = User::globalSearch('User', $searchString, $_SESSION['organizationIdList']);
+        $dispenserSearchResult = Dispenser::globalSearch('Dispenser', $searchString, $_SESSION['organizationIdList']);
+        $tagSearchResult = Tag::globalSearch('Tag', $searchString, $_SESSION['organizationIdList']);
+        $organizationSearchResult = Organization::globalSearch('Organization', $searchString, $_SESSION['organizationIdList']);
+        $departmentSearchResult = Department::globalSearch('Department', $searchString, $_SESSION['organizationIdList']);
 
         return array_merge($userSearchResult, $dispenserSearchResult, $tagSearchResult, $organizationSearchResult, $departmentSearchResult);
     }

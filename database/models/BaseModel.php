@@ -182,17 +182,22 @@ abstract class BaseModel {
         return false;
     }
 
-    public static function globalSearch($className, $searchString) {
+    public static function globalSearch($className, $searchString, $organizationIdsList) {
         $conn = DbUtil::connect();
         $searchResult = array();
 
-        $sql = "select concat('".$className."', ' = ', `id`) as `id`, `name` from ".$className::$tableName." where (";
+        $sql = "SELECT concat('".$className."', ' = ', `id`) AS `id`, `name` FROM ".$className::$tableName." WHERE (";
         $searchFieldsList = explode(",", $className::$searchFields);
         foreach($searchFieldsList as $field) {
             $sql .= trim($field)." LIKE '%".trim($searchString)."%' OR ";
         }
         $sql = rtrim($sql, " OR ");
         $sql .= ")";
+        if ($className != 'Organization') {
+            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).")";
+        } else {
+            $sql .= " AND id IN (".implode(",", $organizationIdsList).")";
+        }
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {

@@ -764,14 +764,16 @@ class User extends BaseModel {
         return 0;
     }
 
-    public static function globalSearch($className, $searchString) {
+    public static function globalSearch($className, $searchString, $organizationIdsList) {
         $conn = DbUtil::connect();
         $searchResult = array();
 
-        $sql = "select concat('".$className."', ' = ', `id`) as `id`, concat(`first_name`, ' ', `last_name`) as `name` from ".$className::$tableName." where (";
+        $sql = "SELECT concat('".$className."', ' = ', `user`.`id`) AS `id`, concat(`user`.`first_name`, ' ', `user`.`last_name`) AS `name`";
+        $sql .= " FROM user LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id ";
+        $sql .= " WHERE user_organization_department.organization_id IN (".implode(",", $organizationIdsList).") AND (";
         $searchFieldsList = explode(",", $className::$searchFields);
         foreach($searchFieldsList as $field) {
-            $sql .= trim($field)." LIKE '%".trim($searchString)."%' OR ";
+            $sql .= "user.".trim($field)." LIKE '%".trim($searchString)."%' OR ";
         }
         $sql = rtrim($sql, " OR ");
         $sql .= ")";

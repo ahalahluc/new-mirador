@@ -9,7 +9,7 @@ class DispenserTagActivity extends BaseModel {
     public static $tableName = '`dispenser_tag_activity`';
     public static $fieldMap = array('id'=>'id', 'dispenserId'=>'dispenser_id', 'tagId'=>'tag_id', 'userId'=>'user_id',
         'dispenserGroupId'=>'dispenser_group_id', 'organizationId'=>'organization_id', 'sanitizedAt'=>'sanitized_at', 'sanitizedBy'=>'sanitized_by',
-        'entryCompliant'=>'entry_compliant', 'exitCompliant'=>'exit_compliant', 'isDispenserHallway'=>'is_dispenser_hallway',
+        'entryCompliant'=>'entry_compliant', 'exitCompliant'=>'exit_compliant', 'dispenserCompliantEvents'=>'dispenser_compliant_events',
         'lastSeenRssi'=>'last_seen_rssi', 'lastUpdatedAt'=>'last_updated_at', 'createdAt'=>'created_at', 'modifiedAt'=>'modified_at');
 
     /**
@@ -53,9 +53,9 @@ class DispenserTagActivity extends BaseModel {
     **/
     var $exitCompliant;
     /**
-    *@var $isDispenserHallway
+    *@var $dispenserCompliantEvents
     **/
-    var $isDispenserHallway;
+    var $dispenserCompliantEvents;
     /**
     *@var $lastSeenRssi
     **/
@@ -113,7 +113,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -142,7 +142,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -222,8 +222,8 @@ class DispenserTagActivity extends BaseModel {
             if ($this->entryCompliant) {
                 $sql .= ", `entry_compliant`";
             }
-            if ($this->isDispenserHallway) {
-                $sql .= ", `is_dispenser_hallway`";
+            if (isset($this->dispenserCompliantEvents)) {
+                $sql .= ", `dispenser_compliant_events`";
             }
             if ($this->lastSeenRssi) {
                 $sql .= ", `last_seen_rssi`";
@@ -251,8 +251,8 @@ class DispenserTagActivity extends BaseModel {
             if ($this->entryCompliant) {
                 $sql .= ",".$this->entryCompliant;
             }
-            if ($this->isDispenserHallway) {
-                $sql .= ",".$this->isDispenserHallway;
+            if (isset($this->dispenserCompliantEvents)) {
+                $sql .= ",".$this->dispenserCompliantEvents;
             }
             if ($this->lastSeenRssi) {
                 $sql .= ",'".$this->lastSeenRssi."'";
@@ -450,8 +450,8 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
 
         $sql = "SELECT DATE(sanitized_at) AS activityDate, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntry, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
+        $sql .= "SUM(CASE WHEN entry_compliant=1 AND dispenser_compliant_events in (1,3) THEN 1 ELSE 0 END) AS roomEntry, ";
+        $sql .= "SUM(CASE WHEN exit_compliant=1 AND dispenser_compliant_events in (2,3) AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
         $sql .= "FROM dispenser_tag_activity ";
         $sql .= "WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
 
@@ -481,8 +481,8 @@ class DispenserTagActivity extends BaseModel {
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, roomEntry, roomExit ";
         $sql .= "FROM (SELECT WEEK(sanitized_at, 1) AS week_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntry, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
+        $sql .= "SUM(CASE WHEN entry_compliant=1 AND dispenser_compliant_events in (1,3) THEN 1 ELSE 0 END) AS roomEntry, ";
+        $sql .= "SUM(CASE WHEN exit_compliant=1 AND dispenser_compliant_events in (2,3) AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
         $sql .= "FROM dispenser_tag_activity ";
         $sql .= "WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
 
@@ -516,8 +516,8 @@ class DispenserTagActivity extends BaseModel {
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, roomEntry, roomExit ";
         $sql .= "FROM (SELECT MONTH(sanitized_at) AS month_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntry, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
+        $sql .= "SUM(CASE WHEN entry_compliant=1 AND dispenser_compliant_events in (1,3) THEN 1 ELSE 0 END) AS roomEntry, ";
+        $sql .= "SUM(CASE WHEN exit_compliant=1 AND dispenser_compliant_events in (2,3) AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
         $sql .= "FROM dispenser_tag_activity ";
         $sql .= "WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
 

@@ -24,8 +24,10 @@ class CompliantEventsController extends ReportController {
         $sql .= "LEFT JOIN organization ON organization.id=tag_history.organization_id ";
         $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
         $sql .= "LEFT JOIN user ON user.id=tag_history.user_id ";
-        $sql .= "WHERE tag_history.is_compliant=1 AND tag_history.is_dispenser_hallway=0 AND organization.is_active=1 AND organization.is_deleted=0 ";
-        $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= "WHERE tag_history.is_compliant=1 AND organization.is_active=1 AND organization.is_deleted=0 ";
+        $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
+        $sql .= "AND ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3)) ";
+        $sql .= "OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events IN (2,3)))";
         return $sql;
     }
 

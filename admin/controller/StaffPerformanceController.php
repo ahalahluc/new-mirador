@@ -11,10 +11,10 @@ class StaffPerformanceController extends ReportController {
     public function getSqlForTable($type) {
         $sql = "SELECT user.id AS usr_id, organization.id AS org_id, department.id AS dept_id, ";
         $sql .= "user.first_name, user.last_name, organization.name AS organization_id, department.name AS department_id, user_type.name AS user_type_id, ";
-        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=1 AND dispenser_tag_activity.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=1 AND dispenser_tag_activity.is_dispenser_hallway=0 AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS events, ";
-        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=0 AND dispenser_tag_activity.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=0 AND dispenser_tag_activity.is_dispenser_hallway=0 AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS opportunities ";
+        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=1 AND dispenser_tag_activity.dispenser_compliant_events IN (1,3) THEN 1 ELSE 0 END) + ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=1 AND dispenser_tag_activity.dispenser_compliant_events IN (2,3) AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS events, ";
+        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=0 AND dispenser_tag_activity.dispenser_compliant_events IN (1,3) THEN 1 ELSE 0 END) + ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=0 AND dispenser_tag_activity.dispenser_compliant_events IN (2,3) AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS opportunities ";
         $sql .= "FROM dispenser_tag_activity JOIN `user` ON `user`.id=dispenser_tag_activity.user_id ";
         $sql .= "LEFT JOIN user_type ON user_type.id=user.user_type_id ";
         $sql .= "LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id ";

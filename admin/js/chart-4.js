@@ -54,6 +54,10 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
                 render: false,
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
                 scales: {
                     x: {
                         stacked: stacked,
@@ -188,6 +192,10 @@ function barChartSingle(labels, chartData, chartDataLabel, chartId) {
                 render: false,
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
                 scales: {
                     x: {
                         stacked: true,

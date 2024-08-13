@@ -75,7 +75,7 @@ class EmailController extends BaseController {
                     }
                     array_push($dateArr, $notificationRec['date']);
                     $notificationHtml .= '<div>';
-                    if ($_SESSION['roleId'] > 3) {
+                    if (!in_array($_SESSION['role'], BaseController::$ADMIN_ROLES)) {
                         $notificationHtml .= '<span id="notificationRead'.$notificationRec['id'].'" class="d-none">'.$notificationRec['is_read'].'</span>';
                     }
                     $notificationHtml .= '<i class="fas fa-envelope bg-color"></i>';
@@ -116,7 +116,7 @@ class EmailController extends BaseController {
     }
 
     public static function getUnreadNotificationNumber() {
-        if ($_SESSION['roleId'] > 3) {
+        if (!in_array($_SESSION['role'], BaseController::$ADMIN_ROLES)) {
             return Email::getUnreadNotificationNumber($_SESSION['organizationIdList'], $_SESSION['userId']);
         }
         return 0;

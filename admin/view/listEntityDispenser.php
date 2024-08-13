@@ -44,7 +44,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
                             <div class="form-group">
-                                <a href="<?=BASE_ADMIN?>DispenserBatteryHistory?ref=relatedReport&dispenserId=<?=$id?>">Dispenser Battery History</a>
+                                <a href="<?=BASE_ADMIN?>BatteryHistory?ref=relatedReport&dispenserId=<?=$id?>">Dispenser Battery History</a>
                             </div>
                             <hr>
                             <div class="form-group">

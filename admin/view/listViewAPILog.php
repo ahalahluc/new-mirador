@@ -147,7 +147,7 @@ $sortOrder = (!empty($topOptions['order']))?$topOptions['order']:'asc';
             if (param.length > 1) {
                 if ($('#'+param[0]).length > 0 && param[1].length > 0) {
                     if ($('#filterForm #'+param[0]).prop('type') == 'text') {
-                        if (param[0] == 'requested_at') {
+                        if (param[0] == 'requested_at' || param[0] == 'event_time') {
                             param[1] = param[1].replaceAll('+', ' ');
                             $('#filterForm #'+param[0]).val(param[1]);
                             setDateRangeFilters[param[0]] = param[1];

@@ -28,7 +28,7 @@
                                 <option value="TagAlerts">Tag Alerts</option>
                             </select>
                         </div>
-                        <?php if ($_SESSION['roleId'] > 3 && isset($_SESSION['emailNotificationUnRead']) && $_SESSION['emailNotificationUnRead']>0) {
+                        <?php if (!in_array($_SESSION['role'], BaseController::$ADMIN_ROLES) && isset($_SESSION['emailNotificationUnRead']) && $_SESSION['emailNotificationUnRead']>0) {
                             echo '<button value="Mark all as read" id="readAllNotification" name="readAllNotification" class="btn btn-dark" type="button" onclick="readNotications()">Mark all as read</button>';
                         } ?>
                     </div>

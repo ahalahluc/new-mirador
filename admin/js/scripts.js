@@ -536,7 +536,7 @@ function bulkUpdate(formId, updateAction) {
         'sendBulkEmail':'Email Sent Successfully.',
         'unassignTag':'Tag(s) Unassigned Successfully.',
         'updateDispenserModel':'Records Updated Successfully.',
-        'updateHallway':'Records Updated Successfully.',
+        'updateCompliantEvents':'Records Updated Successfully.',
         'updateUserRole':'Records Updated Successfully.',
         'updateUserType':'Records Updated Successfully.'
     };
@@ -858,13 +858,13 @@ function organizationHierarchyRedirect(url) {
     window.location = url;
 }
 
-function changeDateRange(value) {
+function changeDateRange(value, cancelButtonId) {
     if (value) {
-        $('.cancelButton').removeClass('d-none');
-        $('.cancelButton').addClass('d-block');
+        $('#'+cancelButtonId).removeClass('d-none');
+        $('#'+cancelButtonId).addClass('d-block');
     } else {
-        $('.cancelButton').removeClass('d-block');
-        $('.cancelButton').addClass('d-none');
+        $('#'+cancelButtonId).removeClass('d-block');
+        $('#'+cancelButtonId).addClass('d-none');
     }
 }
 
@@ -934,6 +934,13 @@ $("#printbutton").on('click', function () {
     });
     $(".content-wrapper").css('background-color', '');
 });
+
+function mobileMenu() {
+    $("#mobile-menu .mobile-menu-li .submenu").each(function() {
+        $(this).css("display", "none");
+    });
+    return;
+}
 
 $(document).ready(function() {
     $('.dateRangeInput').daterangepicker({
@@ -1017,6 +1024,30 @@ $(document).ready(function() {
             if (this.id.indexOf("entriesPerPage") !== -1) {
                 $("select#"+this.id).next("span").css("margin-left", "3rem");
             }
+        }
+    });
+
+    $("#mobile-menu .mobile-menu-li").on("touchstart",function(e) {
+        if ($(this).children(".submenu").is(":visible")) {
+            window.location = $(this).attr('href');
+        } else {
+            $("#mobile-menu .mobile-menu-li .submenu").each(function() {
+                $(this).css("display", "none");
+            });
+            $(this).children(".submenu").css("display", "block");
+            e.preventDefault();
+        }
+    });
+
+    $(".menu .dropdown").on("touchstart",function(e) {
+        if ($(this).children(".dropdown-menu").is(":visible")) {
+            window.location = $(this).attr('href');
+        } else {
+            $(".menu .dropdown .dropdown-menu").each(function() {
+                $(this).css("display", "none");
+            });
+            $(this).children(".dropdown-menu").css("display", "block");
+            e.preventDefault();
         }
     });
 });

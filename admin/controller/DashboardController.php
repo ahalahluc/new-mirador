@@ -290,7 +290,7 @@ class DashboardController extends BaseController {
     public function getMissedOpportunitiesByUser($duration, $organizationIdsList=array(), $userIdsList=array()) {
         $responseData = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getMissedOpportunitiesByUser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
+        $data = TagHistory::getMissedOpportunitiesByUser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
         return $data;
     }
 
@@ -347,6 +347,9 @@ class DashboardController extends BaseController {
         if (!empty($params['userTypeId'])) {
             $userTypeId = $params['userTypeId'];
             $userIdsList = User::getUserIdsByType($userTypeId);
+            if (empty($userIdsList)) {
+                $userIdsList = array(-1);
+            }
         } else if (!empty($params['userIdsList'])) {
             $userIdsList = $params['userIdsList'];
         }
@@ -414,20 +417,6 @@ class DashboardController extends BaseController {
             $response['sanitizations'][$labelName] = $responseData['sanitizations'];
         }
         return $response;
-    }
-
-    public function getSanitizationsByDispenser($duration, $organizationIdsList=array()) {
-        $responseData = array();
-        $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getSanitizationsByDispenser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
-        if (!empty($data)) {
-            foreach ($data as $row) {
-                $responseData['dispensers'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
-            }
-        }
-        return $responseData;
     }
 
     public function getMonthlyMissedOpportunities($duration, $organizationIdList=null, $departmentIdList=null) {

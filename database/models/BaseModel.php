@@ -182,17 +182,22 @@ abstract class BaseModel {
         return false;
     }
 
-    public static function globalSearch($className, $searchString) {
+    public static function globalSearch($className, $searchString, $organizationIdsList) {
         $conn = DbUtil::connect();
         $searchResult = array();
 
-        $sql = "select concat('".$className."', ' = ', `id`) as `id`, `name` from ".$className::$tableName." where (";
+        $sql = "SELECT concat('".$className."', ' = ', `id`) AS `id`, `name` FROM ".$className::$tableName." WHERE (";
         $searchFieldsList = explode(",", $className::$searchFields);
         foreach($searchFieldsList as $field) {
             $sql .= trim($field)." LIKE '%".trim($searchString)."%' OR ";
         }
         $sql = rtrim($sql, " OR ");
         $sql .= ")";
+        if ($className != 'Organization') {
+            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).")";
+        } else {
+            $sql .= " AND id IN (".implode(",", $organizationIdsList).")";
+        }
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
@@ -215,7 +220,7 @@ abstract class BaseModel {
             foreach ($this->getFieldMap() as $key=>$dbField) {
                 if (!in_array($dbField, self::$createSkipFields)) {
                     if (property_exists($this, $key)) {
-                        if ((str_ends_with($dbField, '_by') || $dbField == 'is_deleted' || $dbField == 'is_active' || $dbField == 'dispenser_type') && empty($this->$key)) {
+                        if ((str_ends_with($dbField, '_by') || $dbField == 'is_deleted' || $dbField == 'is_active' || $dbField == 'dispenser_type' || $dbField == 'dispenser_compliant_events') && empty($this->$key)) {
                             $sql .= $dbField."=0, ";
                         } elseif ((str_ends_with($dbField, '_id') || str_ends_with($dbField, '_date') || str_ends_with($dbField, '_at') || $dbField=='last_api_call_received') && empty($this->$key)) {
                             $sql .= $dbField."=null, ";
@@ -234,7 +239,7 @@ abstract class BaseModel {
                 foreach ($this->getFieldMap() as $key=>$dbField) {
                     if (!in_array($dbField, self::$updateSkipFields)) {
                         if (property_exists($this, $key)) {
-                            if ((str_ends_with($dbField, '_by') || $dbField == 'is_deleted' || $dbField == 'is_active' || $dbField == 'dispenser_type') && empty($this->$key)) {
+                            if ((str_ends_with($dbField, '_by') || $dbField == 'is_deleted' || $dbField == 'is_active' || $dbField == 'dispenser_type' || $dbField == 'dispenser_compliant_events') && empty($this->$key)) {
                                 $sql .= $dbField."=0, ";
                             } elseif ((str_ends_with($dbField, '_id') || str_ends_with($dbField, '_date') || str_ends_with($dbField, '_at') || $dbField=='last_api_call_received') && empty($this->$key)) {
                                 $sql .= $dbField."=null, ";

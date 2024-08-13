@@ -43,10 +43,10 @@
         </section>
 
         <div class="row content m-0">
-            <div id="sanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="sanitizationChartDiv" class="col-12 col-sm-12">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Total Dispense Count</h3>
+                        <h3 class="card-title">Tagged vs. Untagged Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
@@ -75,15 +75,15 @@
                 </div>
             </div>
 
-            <div id="taggedSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="monthDispenseCountChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Tagged Dispense Events</h3>
+                        <h3 class="card-title">Total Dispense Count Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
-                            <canvas id="taggedSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="taggedSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                            <canvas id="monthDispenseCountChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="monthDispenseCountChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -91,15 +91,31 @@
                 </div>
             </div>
 
-            <div id="unTaggedSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="sanitizationChartByDispensersGroupDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Untagged Dispense Events</h3>
+                        <h3 class="card-title">Top Ten Groups Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
-                        <div class="chart">
-                            <canvas id="unTaggedSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="unTaggedSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                        <div id="sanitizationByDispensersGroupChart" class="chart text-center">
+                            <canvas id="sanitizationChartByDispensersGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartByDispensersGroupNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sanitizationChartByDepartmentDiv" class="col-12 col-sm-12 col-xl-6">
+                <div class="card card-gray">
+                    <div class="card-header bg-color">
+                        <h3 class="card-title">Top Ten Departments Last 30 Days</h3>
+                    </div>
+                    <div class="card-body chart-body">
+                        <div id="sanitizationByDepartmentChart" class="chart text-center">
+                            <canvas id="sanitizationChartByDepartment" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartByDepartmentNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -142,7 +158,7 @@ function refreshDispenserRollupDashboard(dateFilter) {
             var jsonResponse = JSON.parse(response);
             var jsonData = jsonResponse.data;
             $.each(jsonData,function(index, value) {
-                if (index == "totalSanitizationCount") {
+                if (index == "sanitizationCountChart") {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#sanitizationChart').css('display', 'block');
                         $('#sanitizationChartNoData').css('display', 'none');
@@ -155,44 +171,59 @@ function refreshDispenserRollupDashboard(dateFilter) {
 
                 if (index == "sanitizationsByDispenser") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#sanitizationChartByDispensersChart').parent().css('margin', '1.25rem');
                         $('#sanitizationChartByDispensers').remove();
                         $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
                         $('#sanitizationChartByDispensers').css('display', 'block');
                         $('#sanitizationChartByDispensersNoData').css('display', 'none');
                         barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
                     } else {
-                        $('#sanitizationChartByDispensersChart').parent().css('margin', '');
                         $('#sanitizationChartByDispensers').remove();
                         $('#sanitizationChartByDispensers').css('display', 'none');
                         $('#sanitizationChartByDispensersNoData').css('display', 'block');
                     }
                 }
 
-                if (index == "taggedSanitizationChart") {
+                if (index == "monthDispenseCountChart") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#taggedSanitizationChart').css('display', 'block');
-                        $('#taggedSanitizationChartNoData').css('display', 'none');
-                        lineChart(value['date'], value['sanitizations'], 'taggedSanitizationChart', false);
+                        $('#monthDispenseCountChart').css('display', 'block');
+                        $('#monthDispenseCountChartNoData').css('display', 'none');
+                        doughnutChart(value['labels'], value['counts'], 'monthDispenseCountChart');
                     } else {
-                        $('#taggedSanitizationChart').css('display', 'none');
-                        $('#taggedSanitizationChartNoData').css('display', 'block');
+                        $('#monthDispenseCountChart').css('display', 'none');
+                        $('#monthDispenseCountChartNoData').css('display', 'block');
                     }
                 }
 
-                if (index == "unTaggedSanitizationChart") {
+                if (index == "taggedUntaggedSanitizationsByDispenserGroup") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#unTaggedSanitizationChart').css('display', 'block');
-                        $('#unTaggedSanitizationChartNoData').css('display', 'none');
-                        lineChart(value['date'], value['sanitizations'], 'unTaggedSanitizationChart', false);
+                        $('#sanitizationChartByDispensersGroup').remove();
+                        $('<canvas id="sanitizationChartByDispensersGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersGroupNoData');
+                        $('#sanitizationChartByDispensersGroup').css('display', 'block');
+                        $('#sanitizationChartByDispensersGroupNoData').css('display', 'none');
+                        barChart(value['dispenserGroups'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensersGroup', true);
                     } else {
-                        $('#unTaggedSanitizationChart').css('display', 'none');
-                        $('#unTaggedSanitizationChartNoData').css('display', 'block');
+                        $('#sanitizationChartByDispensersGroup').remove();
+                        $('#sanitizationChartByDispensersGroup').css('display', 'none');
+                        $('#sanitizationChartByDispensersGroupNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "taggedUntaggedSanitizationsByDepartment") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#sanitizationChartByDepartment').remove();
+                        $('<canvas id="sanitizationChartByDepartment" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDepartmentNoData');
+                        $('#sanitizationChartByDepartment').css('display', 'block');
+                        $('#sanitizationChartByDepartmentNoData').css('display', 'none');
+                        barChart(value['departments'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDepartment', true);
+                    } else {
+                        $('#sanitizationChartByDepartment').remove();
+                        $('#sanitizationChartByDepartment').css('display', 'none');
+                        $('#sanitizationChartByDepartmentNoData').css('display', 'block');
                     }
                 }
             });
 
-            if (getCookie('screenWidth') >= 1200) {
+            /*if (getCookie('screenWidth') >= 1200) {
                 if ($('#sanitizationChartByDispensersDiv .card').height() > $('#sanitizationChartDiv .card').height()) {
                     $('#sanitizationChartDiv .card').css('height', $('#sanitizationChartByDispensersDiv .card').height());
                     $('#sanitizationChartByDispensersDiv .card').css('height', '');
@@ -200,7 +231,7 @@ function refreshDispenserRollupDashboard(dateFilter) {
                     $('#sanitizationChartDiv .card').css('height', '');
                     $('#sanitizationChartByDispensersDiv .card').css('height', $('#sanitizationChartDiv .card').height());
                 }
-            }
+            }*/
         }
     });
 }

@@ -378,3 +378,18 @@ a:hover {
 .fa-arrow-down-short-wide {
     background: url('../images/arrow-down-short-wide-solid-white.svg') no-repeat center;
 }
+
+.dataTables_wrapper tr.even td.dtfc-fixed-left, .dataTables_wrapper tr.odd td.dtfc-fixed-left {
+    background-color: #222A35;
+}
+
+.dataTables_wrapper thead th.dtfc-fixed-left {
+    background-color: #222A35;
+    z-index: 1;
+}
+
+@media screen and (max-width: 991px) {
+    .control-sidebar-content>.card {
+        background: rgba(34, 42, 53) !important;
+    }
+}

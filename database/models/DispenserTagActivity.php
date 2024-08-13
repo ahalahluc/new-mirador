@@ -9,8 +9,8 @@ class DispenserTagActivity extends BaseModel {
     public static $tableName = '`dispenser_tag_activity`';
     public static $fieldMap = array('id'=>'id', 'dispenserId'=>'dispenser_id', 'tagId'=>'tag_id', 'userId'=>'user_id',
         'dispenserGroupId'=>'dispenser_group_id', 'organizationId'=>'organization_id', 'sanitizedAt'=>'sanitized_at', 'sanitizedBy'=>'sanitized_by',
-        'entryCompliant'=>'entry_compliant', 'exitCompliant'=>'exit_compliant', 'isDispenserHallway'=>'is_dispenser_hallway',
-        'lastUpdatedAt'=>'last_updated_at', 'createdAt'=>'created_at', 'modifiedAt'=>'modified_at');
+        'entryCompliant'=>'entry_compliant', 'exitCompliant'=>'exit_compliant', 'dispenserCompliantEvents'=>'dispenser_compliant_events',
+        'lastSeenRssi'=>'last_seen_rssi', 'lastUpdatedAt'=>'last_updated_at', 'createdAt'=>'created_at', 'modifiedAt'=>'modified_at');
 
     /**
     *@var $id
@@ -53,9 +53,13 @@ class DispenserTagActivity extends BaseModel {
     **/
     var $exitCompliant;
     /**
-    *@var $isDispenserHallway
+    *@var $dispenserCompliantEvents
     **/
-    var $isDispenserHallway;
+    var $dispenserCompliantEvents;
+    /**
+    *@var $lastSeenRssi
+    **/
+    var $lastSeenRssi;
     /**
     *@var $lastUpdatedAt
     **/
@@ -109,7 +113,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -138,7 +142,7 @@ class DispenserTagActivity extends BaseModel {
             $sql = "select dta.id, d.name as dispenser_id, t.name as tag_id,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
             $sql .= " o.name as organization_id, dta.sanitized_at, d1.name as sanitized_by, dta.last_updated_at, dta.created_at, dta.modified_at,";
-            $sql .= " dta.entry_compliant, dta.exit_compliant, dta.is_dispenser_hallway";
+            $sql .= " dta.last_seen_rssi, dta.entry_compliant, dta.exit_compliant, dta.dispenser_compliant_events";
             $sql .= " from ".self::$tableName." dta";
             $sql .= " LEFT JOIN dispenser d ON d.id = dta.dispenser_id";
             $sql .= " LEFT JOIN dispenser d1 ON d1.id = dta.sanitized_by";
@@ -218,8 +222,11 @@ class DispenserTagActivity extends BaseModel {
             if ($this->entryCompliant) {
                 $sql .= ", `entry_compliant`";
             }
-            if ($this->isDispenserHallway) {
-                $sql .= ", `is_dispenser_hallway`";
+            if (isset($this->dispenserCompliantEvents)) {
+                $sql .= ", `dispenser_compliant_events`";
+            }
+            if ($this->lastSeenRssi) {
+                $sql .= ", `last_seen_rssi`";
             }
             if ($this->lastUpdatedAt) {
                 $sql .= ", `last_updated_at`";
@@ -244,8 +251,11 @@ class DispenserTagActivity extends BaseModel {
             if ($this->entryCompliant) {
                 $sql .= ",".$this->entryCompliant;
             }
-            if ($this->isDispenserHallway) {
-                $sql .= ",".$this->isDispenserHallway;
+            if (isset($this->dispenserCompliantEvents)) {
+                $sql .= ",".$this->dispenserCompliantEvents;
+            }
+            if ($this->lastSeenRssi) {
+                $sql .= ",'".$this->lastSeenRssi."'";
             }
             if ($this->lastUpdatedAt) {
                 $sql .= ",'".$this->lastUpdatedAt."'";
@@ -277,6 +287,9 @@ class DispenserTagActivity extends BaseModel {
                 }
                 if ($this->exitCompliant) {
                     $sql .= ", `exit_compliant`=".$this->exitCompliant;
+                }
+                if ($this->lastSeenRssi) {
+                    $sql .= ", `last_seen_rssi`='".$this->lastSeenRssi."'";
                 }
                 if ($this->lastUpdatedAt) {
                     $sql .= ", `last_updated_at`='".$this->lastUpdatedAt."'";
@@ -437,8 +450,8 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
 
         $sql = "SELECT DATE(sanitized_at) AS activityDate, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntry, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
+        $sql .= "SUM(CASE WHEN entry_compliant=1 AND dispenser_compliant_events in (1,3) THEN 1 ELSE 0 END) AS roomEntry, ";
+        $sql .= "SUM(CASE WHEN exit_compliant=1 AND dispenser_compliant_events in (2,3) AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
         $sql .= "FROM dispenser_tag_activity ";
         $sql .= "WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
 
@@ -468,8 +481,8 @@ class DispenserTagActivity extends BaseModel {
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, roomEntry, roomExit ";
         $sql .= "FROM (SELECT WEEK(sanitized_at, 1) AS week_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntry, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
+        $sql .= "SUM(CASE WHEN entry_compliant=1 AND dispenser_compliant_events in (1,3) THEN 1 ELSE 0 END) AS roomEntry, ";
+        $sql .= "SUM(CASE WHEN exit_compliant=1 AND dispenser_compliant_events in (2,3) AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
         $sql .= "FROM dispenser_tag_activity ";
         $sql .= "WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
 
@@ -503,8 +516,8 @@ class DispenserTagActivity extends BaseModel {
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, roomEntry, roomExit ";
         $sql .= "FROM (SELECT MONTH(sanitized_at) AS month_number, YEAR(sanitized_at) AS year_number, ";
-        $sql .= "SUM(CASE WHEN entry_compliant=1 AND is_dispenser_hallway=0 THEN 1 ELSE 0 END) AS roomEntry, ";
-        $sql .= "SUM(CASE WHEN exit_compliant=1 AND is_dispenser_hallway=0 AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
+        $sql .= "SUM(CASE WHEN entry_compliant=1 AND dispenser_compliant_events in (1,3) THEN 1 ELSE 0 END) AS roomEntry, ";
+        $sql .= "SUM(CASE WHEN exit_compliant=1 AND dispenser_compliant_events in (2,3) AND modified_at IS NOT NULL THEN 1 ELSE 0 END) AS roomExit ";
         $sql .= "FROM dispenser_tag_activity ";
         $sql .= "WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
 
@@ -575,40 +588,13 @@ class DispenserTagActivity extends BaseModel {
         return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
     }
 
-    public static function getMissedOpportunitiesByUser($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null) {
-        $conn = DbUtil::connect();
-
-        $sql = "SELECT CONCAT(complianceData.first_name, ' ', complianceData.last_name) AS name, missedOpportunities, ";
-        $sql .= "COALESCE(ROUND(((sanitizations / (sanitizations + missedOpportunities))*100), 2), 0) AS compliance, userType, ";
-        $sql .= "(SELECT created_at FROM tag_history WHERE user_id=userId AND event='Sanitized' ORDER BY created_at DESC LIMIT 1) AS lastDispenseEvent ";
-        $sql .= "FROM (SELECT user.first_name, user.last_name, user.id AS userId, user_type.name as userType, ";
-        $sql .= "(SUM(CASE WHEN dta.entry_compliant=1 AND dta.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dta.exit_compliant=1 AND dta.is_dispenser_hallway=0 AND dta.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS sanitizations, ";
-        $sql .= "(SUM(CASE WHEN dta.entry_compliant=0 AND dta.is_dispenser_hallway=0 THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dta.exit_compliant=0 AND dta.is_dispenser_hallway=0 AND dta.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS missedOpportunities ";
-        $sql .= "FROM dispenser_tag_activity as dta LEFT JOIN user on user.id=dta.user_id ";
-        $sql .= "LEFT JOIN user_type ON user_type.id=user.user_type_id ";
-        $sql .= "WHERE DATE(dta.created_at)>='".$startDate."' AND DATE(dta.created_at)<='".$endDate."' AND user_id is not null ";
-        if (!empty($organizationIdsList))
-            $sql .= " AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
-        if (!empty($dispenserIdsList))
-            $sql .= " AND dta.dispenser_id IN (".implode(",", $dispenserIdsList).") ";
-        if (!empty($userIdsList))
-            $sql .= " AND dta.user_id IN (".implode(",", $userIdsList).") ";
-        $sql .= " GROUP BY dta.user_id ORDER BY missedOpportunities) AS complianceData ";
-        $sql .= " ORDER BY missedOpportunities DESC LIMIT 5 ";
-
-        $res = DbUtil::getSelectResult($conn, $sql);
-        return UserAggregates::renderResultSet($res, UserAggregates::$fieldMap, new UserAggregates);
-    }
-
     public static function getMonthlySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, sanitizations ";
-        $sql .= "FROM (SELECT MONTH(created_at) AS month_number, YEAR(created_at) AS year_number, ";
+        $sql .= "FROM (SELECT MONTH(sanitized_at) AS month_number, YEAR(sanitized_at) AS year_number, ";
         $sql .= "SUM(CASE WHEN sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
-        $sql .= "FROM dispenser_tag_activity WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
+        $sql .= "FROM dispenser_tag_activity WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
         }
@@ -626,11 +612,32 @@ class DispenserTagActivity extends BaseModel {
                 $sql .= " AND user_id is null ";
             }
         }
-        $sql .= " GROUP BY YEAR(created_at), MONTH(created_at) ORDER BY YEAR(created_at), MONTH(created_at)) AS complianceData";
+        $sql .= " GROUP BY YEAR(sanitized_at), MONTH(sanitized_at) ORDER BY YEAR(sanitized_at), MONTH(sanitized_at)) AS complianceData";
         $sql .= " LIMIT 12 ";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         return SanitizationAggregates::renderResultSet($res, SanitizationAggregates::$fieldMap, new SanitizationAggregates);
+    }
+
+    public static function getDispenseCount($startDate, $endDate, $organizationIdsList=null) {
+        $response = array();
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT SUM(CASE WHEN user_id is not null THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN user_id is null THEN 1 ELSE 0 END) AS untaggedSanitizations ";
+        $sql .= "FROM dispenser_tag_activity WHERE DATE(sanitized_at)>='".$startDate."' AND DATE(sanitized_at)<='".$endDate."' ";
+        $sql .= "AND sanitized_at IS NOT NULL ";
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $response['taggedSanitizations'] = $rec['taggedSanitizations'];
+                $response['untaggedSanitizations'] = $rec['untaggedSanitizations'];
+            }
+        }
+        return $response;
     }
 
     public static function getSanitizationsByDispenser($startDate, $endDate, $organizationIdsList=null) {
@@ -641,11 +648,50 @@ class DispenserTagActivity extends BaseModel {
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
-        $sql .= "WHERE DATE(dispenser_tag_activity.created_at)>='".$startDate."' AND DATE(dispenser_tag_activity.created_at)<='".$endDate."' ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
         }
         $sql .= "GROUP BY dispenser_tag_activity.dispenser_id ORDER BY sanitizations DESC ";
+        $sql .= "LIMIT 10";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
+    }
+
+    public static function getTaggedUntaggedSanitizationsByDispenserGroup($startDate, $endDate, $organizationIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT dispenser_group.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser_group on dispenser_group.id=dispenser_tag_activity.dispenser_group_id ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        $sql .= "GROUP BY dispenser_tag_activity.dispenser_group_id ORDER BY sanitizations DESC ";
+        $sql .= "LIMIT 10";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
+    }
+
+    public static function getTaggedUntaggedSanitizationsByDepartment($startDate, $endDate, $organizationIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT department.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
+        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        $sql .= "GROUP BY dispenser.department_id ORDER BY sanitizations DESC ";
         $sql .= "LIMIT 10";
 
         $res = DbUtil::getSelectResult($conn, $sql);
@@ -745,6 +791,20 @@ class DispenserTagActivity extends BaseModel {
             return ($untaggedEventsCount['untaggedEvents']);
         }
         return 0;
+    }
+
+    public static function getIsCompliantEvent($tagId, $activityDate, $compliantDuration) {
+        $conn = DbUtil::connect();
+        $compliantEvent = 0;
+        $sql = "SELECT count(*) as cnt FROM dispenser_tag_activity WHERE sanitized_at is not null AND tag_id=".$tagId;
+        $sql .= " AND TIME_TO_SEC(TIMEDIFF('".$activityDate."', sanitized_at)) < ".$compliantDuration;
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            $rec = $res->fetch_assoc();
+            if ($rec['cnt'] > 0) {
+                $compliantEvent = 1;
+            }
+        }
+        return $compliantEvent;
     }
 }
 ?>

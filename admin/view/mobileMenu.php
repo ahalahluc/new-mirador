@@ -1,9 +1,9 @@
                     <?php
                         $activeLink = "text-decoration: underline;";
                     ?>
-                    <div class="nav nav-pills ml-auto mt-auto mb-auto pl-3 d-md-none d-lg-none">
+                    <div id="mobile-menu" class="nav nav-pills ml-auto mt-auto mb-auto pl-3 d-md-none d-lg-none">
                         <ul class="nav-item dropdown pl-0" style="list-style-type: none; display: contents;">
-                            <li class="cursorPointer" data-toggle="dropdown" href="#" style="color: rgba(0,0,0,.5);">
+                            <li class="cursorPointer" data-toggle="dropdown" href="#" style="color: rgba(0,0,0,.5);" onclick="mobileMenu()">
                                 <i class="fas fa-bars"></i>
                             </li>
                             <li style="z-index: 100;">
@@ -16,7 +16,7 @@
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>UserTotalEvents" style="<?=($menuHighlight == 'UserTotalEvents')?$activeLink:"";?>">Event History</a>
                                         </li>
                                     <?php } else { ?>
-                                        <li>
+                                        <li class="mobile-menu-li">
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Dispensers" style="<?=($menuHighlight == 'Dispensers')?$activeLink:"";?>">Dispensers</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserStatus">Dispenser Status</a></li>
@@ -25,7 +25,7 @@
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>Sanitizations">Dispenser Activity History</a></li>
                                             </ul>
                                         </li>
-                                        <li>
+                                        <li class="mobile-menu-li">
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Events" style="<?=($menuHighlight == 'Events')?$activeLink:"";?>">Compliance</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>TagHistory">Tag History</a></li>
@@ -35,7 +35,7 @@
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UserSnapshot">User Snapshot</a></li>
                                             </ul>
                                         </li>
-                                        <li>
+                                        <li class="mobile-menu-li">
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>OrganizationHierarchy" style="<?=($menuHighlight == 'Organizations')?$activeLink:"";?>">Organization</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">
                                                 <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a></li>

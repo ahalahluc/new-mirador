@@ -67,10 +67,11 @@ if ($res = $con->query($qry)) {
                 $listQry = substr($listQry, 0, strpos($listQry, "LIMIT"));
             }
             if ($listRes = $con->query($listQry)) {
-                $fileName = "Mirador ".$rec['entity_name']."-".getFileNamePart().".".$rec['file_format'];
+                $fileName = "Mirador-".$rec['entity_name']."-".getFileNamePart().".".$rec['file_format'];
                 $filePath = FILES."reports/".$fileName;
                 $resFields = $listRes->fetch_fields();
                 $fields = array();
+
                 if ($rec['file_format'] == 'csv') {
                     foreach ($columns as $key=>$column) {
                         if (isset($column['visibleInList']) && $column['visibleInList'] == false) {
@@ -84,32 +85,56 @@ if ($res = $con->query($qry)) {
                     while ($listRec = $listRes->fetch_assoc()) {
                         $tempArr = array();
                         foreach ($fields as $key=>$value) {
-                            $tempArr[] = $listRec[$key];
+                            if (!empty($listRec[$key])) {
+                                $tempArr[] = $listRec[$key];
+                            } else {
+                                $tempArr[] = "";
+                            }
                         }
                         fputcsv($fileObj, $tempArr);
                     }
                     fclose($fileObj);
                 } else if ($rec['file_format'] == 'xlsx') {
                     require_once(ROOT."scripts/plugins/SimpleXLSXGen.php");
+                    $xlsx = new Shuchkin\SimpleXLSXGen();
                     $fileData = array();
                     $fields = array();
+                    $header = array();
 
                     foreach ($columns as $key=>$column) {
                         if (isset($column['visibleInList']) && $column['visibleInList'] == false) {
                             continue;
                         }
                         $fields[$column['dbFieldName']] = $column['Label'];
-                        $fileData[0][] = $column['Label'];
+                        $header[] = $column['Label'];
                     }
+                    $cnt = 1;
+                    $fileData[0] = $header;
                     while ($listRec = $listRes->fetch_assoc()) {
+                        $fileDataSaved = false;
                         $tempArr = array();
                         foreach ($fields as $key=>$value) {
-                            $tempArr[] = $listRec[$key];
+                            if (!empty($listRec[$key])) {
+                                $tempArr[] = $listRec[$key];
+                            } else {
+                                $tempArr[] = "";
+                            }
                         }
                         $fileData[] = $tempArr;
+                        if ($cnt%50000 == 0) {
+                            $fileDataSaved = true;
+                            $xlsx->addSheet($fileData);
+                            $xlsx->saveAs($filePath);
+                            $fileData = array(0=>$header);
+                        }
+                        $cnt++;
                     }
-                    $xlsx = Shuchkin\SimpleXLSXGen::fromArray($fileData);
-                    $xlsx->saveAs($filePath);
+                    if (!$fileDataSaved) {
+                        $xlsx->addSheet($fileData);
+                        $xlsx->saveAs($filePath);
+                    }
+                    //$xlsx = Shuchkin\SimpleXLSXGen::fromArray($fileData);
+                    //$xlsx->saveAs($filePath);
                 } else if ($rec['file_format'] == 'pdf') {
                     $pdf = new PDF('l');
                     $pdf->SetFont('Arial','',10);

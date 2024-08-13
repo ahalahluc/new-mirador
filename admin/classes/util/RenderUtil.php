@@ -300,8 +300,8 @@ class RenderUtil {
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
                     $tag .= '<div class="col-8 p-0" style="float:left;">';
-                    $tag .= '<input class="form-control dateRangeInput d-inline-block " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" onchange="changeDateRange(this.value)" />';
-                    $tag .= '<button type="button" class="cancelButton d-none"><span aria-hidden="true">×</span></button>';
+                    $tag .= '<input class="form-control dateRangeInput d-inline-block " type="text" name="'.$key.'" id="'.$key.'" value="" style="width: 94%;" placeholder="Select Date" onchange="changeDateRange(this.value, \''.$key.'cancelButton\')" />';
+                    $tag .= '<button id="'.$key.'cancelButton" type="button" class="cancelButton d-none"><span aria-hidden="true">×</span></button>';
                     $tag .= '</div></div></div>';
                     break;
 
@@ -609,18 +609,18 @@ class RenderUtil {
         return $htmlCode;
     }
 
-    public static function getHallwayOptionHtml($key, $option) {
-        $htmlCode = '<form id="bulkActionHallwayForm" name="bulkActionHallwayForm">';
+    public static function getCompliantEventsOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionCompliantEventsForm" name="bulkActionCompliantEventsForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
         $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
-        $htmlCode .= '<select name="update_hallway" id="update_hallway" class="mr-2 form-control" placeholdername="Hallway">';
+        $htmlCode .= '<select name="update_compliant_events" id="update_compliant_events" class="mr-2 form-control" placeholdername="Compliant Events">';
         $htmlCode .= '<option></option>';
         foreach ($option['data'] as $key=>$value) {
             $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
         }
         $htmlCode .= '</select>';
         $htmlCode .= '</div>';
-        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionHallwayForm\', \'updateHallway\')">Submit</a></div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionCompliantEventsForm\', \'updateCompliantEvents\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;

@@ -13,7 +13,7 @@ class EventService extends DeviceService {
     }
 
     private function logDispenserHistory($dispenser, $statusData, $dispenserTime) {
-        $dispenserHistory = $this->getActiveDispenserHistory($dispenser->id);
+        $dispenserHistory = $this->getActiveDispenserHistory($dispenser->id, $dispenserTime);
         if (!$dispenserHistory)
             $this->createDispenserHistory($dispenser, $statusData, $dispenserTime);
     }

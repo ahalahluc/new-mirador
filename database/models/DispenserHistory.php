@@ -104,16 +104,17 @@ class DispenserHistory extends BaseModel {
         return parent::renderResultSet($res, self::$fieldMap, new DispenserHistory);
     }
 
-    public static function getActiveDispenserHistory($dispenserId) {
+    public static function getActiveDispenserHistory($dispenserId, $dispenserTime) {
         $dispenserHistory = null;
         $conn = DbUtil::connect();
-        $sql = "select * from `dispenser_history` where dispenser_id=".$dispenserId;
-        $sql .= " and created_at>='".gmdate('Y-m-d H:i:s')."' + INTERVAL -6 HOUR";
-        $sql .= " and created_at<='".gmdate('Y-m-d H:i:s')."';";
-        $res = DbUtil::getSelectResult($conn, $sql);
-        $list = parent::renderResultSet($res, self::$fieldMap, new DispenserHistory);
-        if ($list !== false && !empty($list)) {
-            $dispenserHistory = $list[0];
+        $sql = "select count(*) as cnt from `dispenser_history` where dispenser_id=".$dispenserId;
+        $sql .= " and created_at>='".$dispenserTime."' + INTERVAL -6 HOUR";
+        $sql .= " and created_at<='".$dispenserTime."';";
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            $rec = $res->fetch_assoc();
+            if ($rec['cnt'] > 0) {
+                $dispenserHistory = 1;
+            }
         }
         return $dispenserHistory;
     }

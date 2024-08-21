@@ -25,12 +25,6 @@
     var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
     var columnsList = [];
     var columnDefs = "";
-    if (type == 'User') {
-        columnDefs = [{
-                targets: [9],
-                "className": "tableEditable d-flex pr-3 "
-            }];
-    }
     for (let i=columnListCounter; i<columnStr.length; i++) {
         columnsList.push(i);
     }
@@ -47,7 +41,6 @@
     let setDateRangeFilters = {};
     let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
     let tempFilterOptions = {};
-    let inlineEditing = "<?=(isset($topOptions['inlineEditing'])?$topOptions['inlineEditing']:false)?>";
     let fixedColumnNos = 0;
     let colReorderFixedCols = 0;
     if (type == 'Dispenser') {
@@ -213,19 +206,6 @@
             ],					
             initComplete: function () {
                 datatable.buttons().container().appendTo( $('#export') );
-                if (inlineEditing) {
-                    $(".dataTable").css("table-layout", "fixed");
-                    $('.dataTables_scrollHead th').removeClass('tableEditable d-flex');
-                    $(".tableEditable").hover(function() {
-                        if ($(this).find('select.changeValue').length !== 0) {
-                            $(this).append('<div class="cancel"><i class="fa fa-times" style="font-size: 1rem"></i></div>');
-                        } else {
-                            $(this).append('<div class="edit"><i class="fa fa-pencil fa-fw editRecord" style="font-size: 1rem"></i></div>');
-                        }
-                    }, function() {
-                        $(this).children("div").remove();
-                    });
-                }
             },
             stateLoadParams: function (settings, data) {
                 let refreshPageLength = sessionStorage.getItem('refreshPageLength');
@@ -272,55 +252,6 @@
         if (applyFilter || (showFilterOptions && $("#filters").is(":visible") == false)) {
             showFilters();
         }
-
-        $('#records tbody').on('click', '.tableEditable .edit', function() {
-            if (!$('#records').hasClass("editing")) {
-                $('#records').addClass("editing");
-                var element = $(this).parent();
-                $(element).find('div').remove();
-                var cellData = $(element).html();
-                var recordId = $(cellData).attr("recordId");
-                var tagId = "";
-                if ($(cellData).attr('href')) {
-                    var urlParts = $(cellData).attr('href').split("/");
-                    tagId = urlParts[urlParts.length-1];
-                }
-                var tagList = [];
-                var options = '';
-                $.ajax({
-                    url: BASE_ADMIN+'User/?ajax=true&inlineEdit=true&userId='+recordId,
-                    data: {},
-                    type: 'post',
-                    success: function(response) {
-                        var jsonResponse = JSON.parse(response);
-                        if (jsonResponse.success == 1) {
-                            var jsonData = jsonResponse.data;
-                            tagList = jsonData;
-                            jsonData = Object.entries(jsonData);
-                            jsonData.sort((a, b) => a[0].localeCompare(b[0]));
-                            jsonData = Object.fromEntries(jsonData);
-                            for (var key in jsonData) {
-                                selected = '';
-                                if (key == tagId) {
-                                    selected = 'selected';
-                                }
-                                options += '<option value="'+key+'" '+selected+'>'+jsonData[key]+'</option>';
-                            }
-                            $(element).html($('<select class="changeValue w-100" onchange="changeUserTag('+recordId+')"></select>').append(options));
-                            $(element).append(cellData);
-                            $(element).find('a').addClass('d-none');
-                        }
-                    }
-                });
-            }
-        });
-
-        $('#records tbody').on('click', '.tableEditable .cancel', function() {
-            var linkVal = $(this).parent().find("a");
-            $(linkVal).removeClass("d-none");
-            $(this).parent().html(linkVal);
-            $('#records').removeClass("editing");
-        });
     });
 
     function filterData(option) {
@@ -331,9 +262,7 @@
         if ($('#filters').is(":hidden")) {
             showFilters();
         }
-        $(".dataTable").css("table-layout", "unset");
         var baseUrl = "<?=BASE_ADMIN.$type?>";
-        var inlineEditing = "<?=(isset($topOptions['inlineEditing'])?$topOptions['inlineEditing']:false)?>";
         var searchTerm = "";
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
@@ -439,19 +368,6 @@
             ],
             initComplete: function() {
                 datatable.buttons().container().appendTo($('#export'));
-                if (inlineEditing) {
-                    $(".dataTable").css("table-layout", "fixed");
-                    $('.dataTables_scrollHead th').removeClass('tableEditable d-flex');
-                    $(".tableEditable").hover(function() {
-                        if ($(this).find('select.changeValue').length !== 0) {
-                            $(this).append('<div class="cancel"><i class="fa fa-times" style="font-size: 1rem"></i></div>');
-                        } else {
-                            $(this).append('<div class="edit"><i class="fa fa-pencil fa-fw editRecord" style="font-size: 1rem"></i></div>');
-                        }
-                    }, function() {
-                        $(this).children("div").remove();
-                    });
-                }
             },
             colReorder: {
                 fixedColumnsLeft: colReorderFixedCols,

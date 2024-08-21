@@ -808,12 +808,10 @@ class RenderUtil {
                                     if (isset($fieldValues[$key])) {
                                         $link = 'href="'.BASE_ADMIN.$spec['hyperlink']['className'].'/'.$fieldValues[$key].'"';
                                     }
-                                    $columnValue .= '<a '.$link.' recordId="'.$recordId.'">'.$value.'</a>, ';
+                                    $columnValue .= '<a '.$link.'>'.$value.'</a>, ';
                                 }
                                 $columnValue = rtrim($columnValue,", ");
                             }
-                        } else if ($dbcolumn == 'tag_id' && $type == 'User') {
-                            $columnValue .= '<a recordId="'.$recordId.'"></a>';
                         }
                         $nestedData[$dbcolumn] = iconv("UTF-8", "ISO-8859-1//IGNORE", $columnValue);
                     }

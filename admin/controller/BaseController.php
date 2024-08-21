@@ -22,7 +22,7 @@ abstract class BaseController {
     protected static $RTOSFIRMWARESQL = 'select `id` as value, `version` as name from firmware where is_deleted=0 and type="RTOS"';
     protected static $BLEFIRMWARESQL = 'select `id` as value, `version` as name from firmware where is_deleted=0 and type="BLE"';
     public static $DISPENSERCONFIGURATIONSQL = 'select `id` as value, `name` as name from dispenser_configuration where is_deleted=0';
-    protected static $ROLESQL = 'select `id` as value, `role` as name from role where id>=##VALUES##';
+    protected static $ROLESQL = 'select `id` as value, `role` as name from role where id in (##VALUES##)';
     protected static $PERMISSIONSQL = 'select `id` as value, CONCAT(`entity`, "=>", `operation`) as name from permission';
     protected static $PRODUCTSQL = 'select `id` as value, `name` as name from product where is_deleted=0';
     protected static $DISPENSERMODELSQL = 'select `id` as value, `name` as name from dispenser_model';

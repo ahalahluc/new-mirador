@@ -7,7 +7,6 @@ require_once (DB_MODEL.'UserRole.php');
 require_once (DB_MODEL.'DispenserTagActivity.php');
 require_once (DB_MODEL.'Tag.php');
 require_once (DB_MODEL.'Role.php');
-require_once (ADMIN_UTIL.'RenderUtil.php');
 
 class UserController extends BulkActionController {
 
@@ -99,7 +98,6 @@ class UserController extends BulkActionController {
             'bulkAction'=>true,
             'uploadOption'=>true,
             'showDeleted'=>false,
-            'inlineEditing'=>true,
             'orderByIndex'=>$orderByIndex,
             'orderByColumn'=>'last_name',
             'order'=>'asc',
@@ -414,18 +412,6 @@ class UserController extends BulkActionController {
             $UserOptions = User::getUsersByOrganization($organizationIdList);
             $UserOptions = array_flip($UserOptions);
             $response = array('success'=>1, 'data'=>$UserOptions);
-            echo json_encode($response);
-        } else if (isset($params['inlineEdit'])) {
-            $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id');
-            if (!empty($params['userId'])) {
-                $tagListSql .= ' union select `id` as value, `name` as name from tag where user_id='.$params['userId'].' and is_active=1';
-            }
-            $tagList = RenderUtil::getOptionData($tagListSql);
-            $response = array('success'=>1, 'data'=>$tagList);
-            echo json_encode($response);
-        } else if (isset($params['changesUserTag']) && $params['changesUserTag']) {
-            $this->saveUserTag($params['userId'], $params['tagId']);
-            $response = array('success'=>1);
             echo json_encode($response);
         } else {
             parent::showList($type, $editPermission, $deletePermission, $ajax, $params);

@@ -324,18 +324,22 @@
         });
     });
 
-    function filterData(option) {
+    function filterData(option, setPage) {
+        if (typeof setPage === 'undefined') {
+            setPage = false;
+        }
         if ($("#bulk_action_section").is(":visible")) {
             $('#bulk_action_section').hide();
             $('#update_action').val('').trigger("change");
         }
-        if ($('#filters').is(":hidden")) {
+        if ($('#filters').is(":hidden") && !setPage) {
             showFilters();
         }
         $(".dataTable").css("table-layout", "unset");
         var inlineEditing = "<?=(isset($topOptions['inlineEditing'])?$topOptions['inlineEditing']:false)?>";
         var baseUrl = "<?=BASE_ADMIN.$type?>";
         var searchTerm = "";
+        var displayStart = "";
         if (option == "filter") {
             baseUrl += "/?ajax=true&filter=true&draw=1&";
             baseUrl += $($("#filterForm")[0].elements).not(".multiple").serialize();
@@ -347,6 +351,9 @@
 
             searchTerm = datatable.search();
             pageLength = datatable.page.len();
+            if (setPage) {
+                displayStart = datatable.page.info().page*pageLength;
+            }
             datatable.state.clear();
         } else if (option == "reset") {
             baseUrl += "/?ajax=true";
@@ -398,6 +405,7 @@
             "bInfo": false,
             "searching": searching,
             "pageLength": pageLength,
+            "displayStart": displayStart,
             "language": {
                 "sZeroRecords": "No records found",
                 "processing": "<i class=\"fa fa-spinner fa-spin fa-2x fa-fw\" style=\"color:#343a40\"></i><span class=\"sr-only\">Loading..n.</span>",

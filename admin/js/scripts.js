@@ -906,7 +906,7 @@ function changeUserTag(recordId) {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 $('#records').removeClass("editing");
-                filterData('filter');
+                filterData('filter', true);
             }
         }
     });

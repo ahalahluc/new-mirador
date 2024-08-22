@@ -213,7 +213,7 @@ class EventService extends DeviceService {
                 $this->updateExitCompliant($tag->id, $dispenserTime, $dispenser->organizationId);
             }
         } else {
-            $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, null, $tagRssi, $dispenserTime, $dispenserTime, 0);
+            $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, null, null, $dispenserTime, $dispenserTime, 0);
         }
     }
 

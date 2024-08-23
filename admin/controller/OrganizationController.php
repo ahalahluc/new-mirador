@@ -122,45 +122,33 @@ class OrganizationController extends BaseController {
     }
 
     public function showEntity($id, $type, $editPermission=false, $deletePermission=false, $ajax=false) {
-        if (in_array($id, $_SESSION['organizationIdList']) || $id < 0) {
-            $columns = $this->getColumnSpecs();
-            $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
-            $columns = $this->updateColumns($columns);
-            $className = $this->getModel();
-            $object = new $className();
-            $entity = $object->get($id, null, true);
-            $topOptions = $this->getTopOptions();
-            if ($ajax) {
-                include VIEW.'listEntityDetail.php';
-            } else {
-                include VIEW.'listEntity.php';
-            }
+        $columns = $this->getColumnSpecs();
+        $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
+        $columns = $this->updateColumns($columns);
+        $className = $this->getModel();
+        $object = new $className();
+        $entity = $object->get($id, null, true);
+        $topOptions = $this->getTopOptions();
+        if ($ajax) {
+            include VIEW.'listEntityDetail.php';
         } else {
-            $errorMessage = "You do not have permission to perform the task!!";
-            $_SESSION['displaySidebarMenu'] = false;
-            include VIEW.'dashboardView.php';
+            include VIEW.'listEntity.php';
         }
     }
 
     public function editEntity($id, $type) {
-        if (in_array($id, $_SESSION['organizationIdList']) || $id < 0) {
-            $columns = $this->getColumnSpecs();
-            $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
-            $columns = $this->updateColumns($columns);
-            $className = $this->getModel();
-            $object = new $className();
-            $entity = $object->get($id, null, true);
-            if ($id < 0) {
-                $entity->entryCompliantDuration = 60;
-                $entity->exitCompliantDuration = 60;
-            }
-            $topOptions = $this->getTopOptions();
-            include VIEW.'editEntityFileUpload.php';
-        } else {
-            $errorMessage = "You do not have permission to perform the task!!";
-            $_SESSION['displaySidebarMenu'] = false;
-            include VIEW.'dashboardView.php';
+        $columns = $this->getColumnSpecs();
+        $columns['organizationAdministratorId']['sql'] = BaseController::getSqlWithSuffix($columns['organizationAdministratorId']['sql'], $id);
+        $columns = $this->updateColumns($columns);
+        $className = $this->getModel();
+        $object = new $className();
+        $entity = $object->get($id, null, true);
+        if ($id < 0) {
+            $entity->entryCompliantDuration = 60;
+            $entity->exitCompliantDuration = 60;
         }
+        $topOptions = $this->getTopOptions();
+        include VIEW.'editEntityFileUpload.php';
     }
 
     public function saveEntity($id, $type, $params, $files) {

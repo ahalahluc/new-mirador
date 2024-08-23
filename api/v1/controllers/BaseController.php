@@ -209,6 +209,7 @@ abstract class BaseController {
             $required_fields = $this->getRequiredParams();
         else
             $required_fields = $paramsToCheck;
+
         if (!empty($required_fields)) {
             $error = false;
             $error_fields = "";
@@ -219,7 +220,11 @@ abstract class BaseController {
                 parse_str($this->request, $request_params);
             }
             // Handling only json as of now
-            $input = json_decode($this->request);
+            if (is_array($this->request)) {
+                $input = (object) $this->request;
+            } else {
+                $input = json_decode($this->request);
+            }
             if ($input != null) {
                 foreach ($required_fields as $field) {
                     if (!isset($input->$field) || strlen(trim(print_r($input->$field, true))) <= 0) {

@@ -267,5 +267,36 @@ abstract class BaseModel {
         mysqli_close($conn);
         return $res;
     }
+
+    public static function checkEntityPermission($tableName, $entityId, $organizationIdsList, $userRolePermission) {
+        $entityList = array('tag', 'dispenser', 'dispenser_group', 'user', 'wifi_setting', 'department', 'organization');
+
+        if (in_array($tableName, $entityList)) {
+            if ($tableName == 'organization') {
+                if (in_array($entityId, $organizationIdsList)) {
+                    return true;
+                }
+                return false;
+            } else {
+                $conn = DbUtil::connect();
+                if ($tableName == 'user') {
+                    $sql = "SELECT count(uod.id) AS count FROM user_organization_department uod LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id";
+                    $sql .= " WHERE user_id=".$entityId." AND organization_id in (".implode(",", $organizationIdsList).")";
+                    $sql .= " AND ur.role_id in (".$userRolePermission.")";
+                } else {
+                    $sql = "SELECT count(*) AS count FROM ".$tableName." WHERE id=".$entityId;
+                    $sql .= " AND organization_id in (".implode(",", $organizationIdsList).")";
+                }
+                if ($res = DbUtil::getSelectResult($conn, $sql)) {
+                    $row = $res->fetch_assoc();
+                    if (!empty($row['count']) && $row['count'] > 0) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+        return true;
+    }
 }
 ?>

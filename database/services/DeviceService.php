@@ -58,8 +58,8 @@ class DeviceService extends BaseService {
         return DispenserModel::get($id);
     }
 
-    protected function getActiveDispenserHistory($dispenserId) {
-        return DispenserHistory::getActiveDispenserHistory($dispenserId);
+    protected function getActiveDispenserHistory($dispenserId, $dispenserTime) {
+        return DispenserHistory::getActiveDispenserHistory($dispenserId, $dispenserTime);
     }
 
     protected function getTagByMacAddress($macAddress) {

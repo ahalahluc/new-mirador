@@ -898,6 +898,22 @@ function refreshNotification() {
     });
 }
 
+function changeUserTag(recordId) {
+    tagId = $(".changeValue").val();
+    $.ajax({
+        url: BASE_ADMIN+'User/?ajax=true&changesUserTag=true&userId='+recordId+'&tagId='+tagId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                $('#records').removeClass("editing");
+                filterData('filter', true);
+            }
+        }
+    });
+}
+
 function checkUserSession() {
     $.ajax({
         url: BASE_ADMIN+'checkUserSession',

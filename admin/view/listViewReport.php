@@ -82,14 +82,14 @@ if (isset($errorMessage) && !empty($errorMessage)) {
     <section class="content">
         <div class="container-fluid">
             <div class="row bg-color report-header rounded-edges" style="min-height:55px;padding:9px 0px;margin:0 0 10px 0;">
-                <div class="col-12 col-md-5 col-xl-4">
+                <div class="col-12 col-md-5">
                     <div id="export">
                     </div>
                     <div id="exportText">
-                        <div class="color-white text-center text-md-left pb-1 pb-md-0" style="padding-left: 0.75rem; font-size: 0.7rem;">Maximum 10000 records will be exported.</div>
+                        <div class="color-white text-center text-md-left pb-1 pb-md-0" style="padding-left: 0.75rem; font-size: 0.7rem;">Export files containing over 10,000 records will be emailed.</div>
                     </div>
                 </div>
-                <div class="col-12 col-md-7 col-xl-8">
+                <div class="col-12 col-md-7">
                     <div style="float:right; display: table;" class="dt-buttons">
                         <?php if (!empty($getAdditionalFilter)) { ?>
                             <a id="additionalFilter" class="btn ahref" onclick="filterData('filter')"><?=$getAdditionalFilter?><input type="checkbox" name="applyAdditionalFilter" id="applyAdditionalFilter" value="true" /></a>

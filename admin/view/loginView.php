@@ -15,6 +15,7 @@
 
                     <span id="errorMessage" class="<?=(!empty($class))?'valid-feedback':'invalid-feedback'?> d-block"><?=(!empty($errorMessage))?$errorMessage:''?></span>
                     <form method="post" id="loginForm" name="loginForm" class="mb-0" onsubmit="return validateLogin()" >
+                        <input name="redirectURL" id="redirectURL" type="hidden" value="<?=(!empty($redirectURL))?$redirectURL:''?>" >
                         <span id="emailErr" class="invalid-feedback d-block"><?=(!empty($emailErr))?$emailErr:''?></span>
                         <div class="input-group mb-3">
                             <input name="email" id="email" type="email" class="form-control" placeholder="Email" value="<?=(isset($_POST['email']))?htmlspecialchars($_POST['email']) : ''?>" >

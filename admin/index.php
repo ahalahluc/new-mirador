@@ -118,7 +118,8 @@ if ($user instanceof User) {
     }
 } else {
     if (@$_REQUEST['login'] == 'Login') {
-        $authenticationController->verifyLogin($_REQUEST['email'], $_REQUEST['password']);
+        $redirectURL = (!empty($_REQUEST['redirectURL']))?$_REQUEST['redirectURL']:'';
+        $authenticationController->verifyLogin($_REQUEST['email'], $_REQUEST['password'], $redirectURL);
     } else if (@$_REQUEST['request'] == 'resetPassword') {
         $authenticationController->resetPassword(@$_REQUEST['token']);
     } else if (@$_REQUEST['request'] == 'reset' && @$_REQUEST['token'] != null) {
@@ -126,7 +127,13 @@ if ($user instanceof User) {
     } else if (@$_REQUEST['request'] == 'forgotPassword') {
         $authenticationController->forgotPassword($_POST);
     } else {
-        $authenticationController->login(@$_REQUEST['email']);
+        if (!empty($_SERVER['REDIRECT_URL'])) {
+            $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+            header("Location: ".BASE_ADMIN);
+            exit;
+        } else {
+            $authenticationController->login(@$_REQUEST['email'], @$_SESSION['REDIRECT_URL']);
+        }
     }
 }
 ?>

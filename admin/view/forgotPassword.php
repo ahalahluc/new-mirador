@@ -27,7 +27,7 @@
                             <div class="row row-eq-height">
                                 <div class="col-8">
                                     <div class="d-flex h-100 align-items-center">
-                                        <a href="login">Back to login</a>
+                                        <a href="<?=BASE_ADMIN?>">Back to login</a>
                                     </div>
                                 </div>
                                 <div class="col-4">

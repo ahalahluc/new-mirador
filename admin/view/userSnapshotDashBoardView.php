@@ -158,6 +158,7 @@ $(document).ready(function() {
 });
 
 function refreshUserSnapshot() {
+    checkUserSession();
     var userId = $('#userId').val();
     var duration = $('#snapshotDuration').val();
     setCookie('userSnapshotUserId', userId, 30);

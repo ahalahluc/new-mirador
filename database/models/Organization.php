@@ -234,7 +234,7 @@ class Organization extends BaseModel {
         $sql = "WITH RECURSIVE org (id, name, parent_id) AS (";
         $sql .= " SELECT id, name, parent_id FROM organization WHERE parent_id=".$organizationId." and is_active=1 and is_deleted=0";
         $sql .= " UNION SELECT o.id, o.name, o.parent_id FROM organization o INNER JOIN org ON o.parent_id=org.id where o.is_active=1 and o.is_deleted=0";
-        $sql .= " ) SELECT * FROM org";
+        $sql .= " ) SELECT * FROM org ORDER BY name ASC";
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {
             $organizationList[$rec['id']] = array("id"=>$rec['id'], "parent_id"=>$rec['parent_id'], "name"=>$rec['name']);

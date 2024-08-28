@@ -163,14 +163,14 @@ if ($user instanceof User) {
         $authenticationController->resetPasswordProcess($_POST);
     } else if (@$_REQUEST['request'] == 'forgotPassword') {
         $authenticationController->forgotPassword($_POST);
+    } else if (@$_REQUEST['request'] == 'login') {
+        $authenticationController->login(@$_REQUEST['email'], @$_SESSION['REDIRECT_URL']);
     } else {
-        if (!empty($_SERVER['REDIRECT_URL'])) {
+        if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {
             $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
-            header("Location: ".BASE_ADMIN);
-            exit;
-        } else {
-            $authenticationController->login(@$_REQUEST['email'], @$_SESSION['REDIRECT_URL']);
         }
+        header("Location: ".BASE_ADMIN."login");
+        exit;
     }
 }
 ?>

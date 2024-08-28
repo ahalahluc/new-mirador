@@ -32,7 +32,7 @@ class UserRoleController extends BaseController {
 
     public function getTopFilters() {
         return array(
-            'role_id'=>array('Label'=>'Role', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()))
+            'role_id'=>array('Label'=>'Role', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, BaseController::$ROLEPERMISSIONARRAY[$this->getUserRole()]))
         );
     }
 }

@@ -63,7 +63,7 @@ class AuthenticationController extends BaseController {
                             $_SESSION['userRoleId'] = $_SESSION['roleId'];
                         }
                         $url = BASE_ADMIN;
-                        if (!empty($redirectURL)) {
+                        if (!empty($redirectURL) && strpos($redirectURL, 'Dashboard') === false && strpos($redirectURL, '.css') === false) {
                             $url = $_SERVER['REQUEST_SCHEME']."://".$_SERVER['HTTP_HOST'].$redirectURL;
                         }
                         header("Location: ".$url);

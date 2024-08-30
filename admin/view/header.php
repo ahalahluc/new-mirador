@@ -73,7 +73,7 @@ if ($userRole != 6) {
                     </span>
                     <?php
                     if (!empty($_SESSION['userRoleId']) && in_array($_SESSION['userRoleId'], $superAdminMirroring)) {
-                        $userList = User::getOrganizationAdminUserList($_SESSION['user']->id, $_SESSION['loginUserOrganizationIdList']);
+                        $userList = User::getOrganizationAdminUserList($_SESSION['user']->id, $_SESSION['loginUserOrganizationIdList'], $_SESSION['userRoleId']);
                     ?>
                         <span class="nav-item dropdown mr-2">
                             <select name="organizationUser" id="organizationUser" class="form-control" onchange="changeUserRole('organizationUser')" tabindex="-1" aria-hidden="true" placeholdername="User Role">
@@ -89,7 +89,7 @@ if ($userRole != 6) {
                         </span>
                     <?php } ?>
                     <span class="nav-item dropdown my-auto">
-                        <a href="https://medguardtechnologies.atlassian.net/servicedesk/customer/portal/1/article/44400843" class="dropdown-item nav-icons" style="padding: 0 .25rem;" target="_blank">
+                        <a href="https://miradorhealth.odoo.com/" class="dropdown-item nav-icons" style="padding: 0 .25rem;" target="_blank">
                             <i class="fa fa-question nav-icon" aria-hidden="true" style="font-size: 1.7rem;"></i>
                         </a>
                     </span>
@@ -155,7 +155,7 @@ if ($userRole != 6) {
                                 <?php if (!empty($userRole) && !empty($userRole) && array_key_exists($userRole, $superAdminSettingsRoleIds)) { ?>
                                     <a class="dropdown-item" href="<?=BASE_ADMIN.$superAdminSettingsRoleIds[$userRole]?>">Super-Admin Settings</a>
                                 <?php } ?>
-                                <a class="dropdown-item" href="https://learn.miradorhealth.com/" target="_blank">Help</a>
+                                <a class="dropdown-item" href="https://miradorhealth.odoo.com/" target="_blank">Help</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>Email">Notifications</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>">Profile</a>
                                 <a href="javascript:changeTheme('light')" class="dropdown-item">

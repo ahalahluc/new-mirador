@@ -144,6 +144,7 @@ $(document).ready(function() {
 });
 
 function refreshDispenserRollupDashboard(dateFilter) {
+    checkUserSession();
     if (typeof(dateFilter) === 'undefined') {
         dateFilter = false;
     }

@@ -41,6 +41,16 @@ if (!empty($_SESSION['user'])) {
 }
 
 $authenticationController = new AuthenticationController();
+
+if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "checkUserSession") {
+    if (empty($_SESSION['user'])) {
+        echo json_encode(array('success'=>-1, 'data'=>'session expired'));
+    } else {
+        echo json_encode(array('success'=>1, 'data'=>'session continue'));
+    }
+    exit;
+}
+
 if ($user instanceof User) {
     $_SESSION['emailNotificationUnRead'] = EmailController::getUnreadNotificationNumber();
     $authenticationController->setUser($user);
@@ -78,19 +88,46 @@ if ($user instanceof User) {
                         $files = @$_FILES;
                         $controller->saveEntity($id, $type, $_POST, $files);
                     } else if ($operation == 'GET') {
-                        $editPermission = $authenticationController->userHasPermission($user, $type, 'PUT');
-                        $deletePermission = $authenticationController->userHasPermission($user, $type, 'DELETE');
-                        if (!empty($id)) {
-                            $controller->showEntity($id, $type, $editPermission, $deletePermission, $ajax);
+                        if ($type == 'UserProfile' && $id != $user->id) {
+                            header("Location: ".BASE_ADMIN);
                         } else {
-                            $controller->showList($type, $editPermission, $deletePermission, $ajax, $params);
+                            $editPermission = $authenticationController->userHasPermission($user, $type, 'PUT');
+                            $deletePermission = $authenticationController->userHasPermission($user, $type, 'DELETE');
+                            if (!empty($id)) {
+                                $userHasPermission = $controller->checkEntityPermission($id, $_SESSION['organizationIdList']);
+                                if ($userHasPermission) {
+                                    $controller->showEntity($id, $type, $editPermission, $deletePermission, $ajax);
+                                } else {
+                                    header("Location: ".BASE_ADMIN);
+                                }
+                            } else {
+                                $controller->showList($type, $editPermission, $deletePermission, $ajax, $params);
+                            }
                         }
                     } else if ($operation == 'POST' || $operation == 'PUT') {
-                        $controller->editEntity($id, $type);
+                        if ($type == 'UserProfile' && $id != $user->id) {
+                            header("Location: ".BASE_ADMIN);
+                        } else {
+                            $userHasPermission = $controller->checkEntityPermission($id, $_SESSION['organizationIdList']);
+                            if ($id < 0 || $userHasPermission) {
+                                $controller->editEntity($id, $type);
+                            } else {
+                                header("Location: ".BASE_ADMIN);
+                            }
+                        }
                     } else if ($operation == 'DELETE') {
-                        $controller->deleteEntity($id);
+                        $userHasPermission = $controller->checkEntityPermission($id, $_SESSION['organizationIdList']);
+                        if ($id < 0 || $userHasPermission) {
+                            $controller->deleteEntity($id);
+                        } else {
+                            header("Location: ".BASE_ADMIN);
+                        }
                     } else if ($operation == 'ChangePassword') {
-                        $controller->changePassword($id, $type);
+                        if ($id == $user->id) {
+                            $controller->changePassword($id, $type);
+                        } else {
+                            header("Location: ".BASE_ADMIN);
+                        }
                     } else if ($operation == 'SavePassword') {
                         $controller->savePassword($id, $_POST);
                     }
@@ -118,15 +155,22 @@ if ($user instanceof User) {
     }
 } else {
     if (@$_REQUEST['login'] == 'Login') {
-        $authenticationController->verifyLogin($_REQUEST['email'], $_REQUEST['password']);
+        $redirectURL = (!empty($_REQUEST['redirectURL']))?$_REQUEST['redirectURL']:'';
+        $authenticationController->verifyLogin($_REQUEST['email'], $_REQUEST['password'], $redirectURL);
     } else if (@$_REQUEST['request'] == 'resetPassword') {
         $authenticationController->resetPassword(@$_REQUEST['token']);
     } else if (@$_REQUEST['request'] == 'reset' && @$_REQUEST['token'] != null) {
         $authenticationController->resetPasswordProcess($_POST);
     } else if (@$_REQUEST['request'] == 'forgotPassword') {
         $authenticationController->forgotPassword($_POST);
+    } else if (@$_REQUEST['request'] == 'login') {
+        $authenticationController->login(@$_REQUEST['email'], @$_SESSION['REDIRECT_URL']);
     } else {
-        $authenticationController->login(@$_REQUEST['email']);
+        if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {
+            $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+        }
+        header("Location: ".BASE_ADMIN."login");
+        exit;
     }
 }
 ?>

@@ -22,7 +22,7 @@ abstract class BaseController {
     protected static $RTOSFIRMWARESQL = 'select `id` as value, `version` as name from firmware where is_deleted=0 and type="RTOS"';
     protected static $BLEFIRMWARESQL = 'select `id` as value, `version` as name from firmware where is_deleted=0 and type="BLE"';
     public static $DISPENSERCONFIGURATIONSQL = 'select `id` as value, `name` as name from dispenser_configuration where is_deleted=0';
-    protected static $ROLESQL = 'select `id` as value, `role` as name from role where id>=##VALUES##';
+    protected static $ROLESQL = 'select `id` as value, `role` as name from role where id in (##VALUES##)';
     protected static $PERMISSIONSQL = 'select `id` as value, CONCAT(`entity`, "=>", `operation`) as name from permission';
     protected static $PRODUCTSQL = 'select `id` as value, `name` as name from product where is_deleted=0';
     protected static $DISPENSERMODELSQL = 'select `id` as value, `name` as name from dispenser_model';
@@ -43,6 +43,7 @@ abstract class BaseController {
     protected static $COUNTRY_CODES = array('AD'=>'AD', 'AE'=>'AE', 'AF'=>'AF', 'AI'=>'AI', 'AL'=>'AL', 'AM'=>'AM', 'AR'=>'AR', 'AS'=>'AS', 'AT'=>'AT', 'AU'=>'AU', 'AW'=>'AW', 'AZ'=>'AZ', 'BA'=>'BA', 'BB'=>'BB', 'BD'=>'BD', 'BE'=>'BE', 'BF'=>'BF', 'BG'=>'BG', 'BH'=>'BH', 'BL'=>'BL', 'BM'=>'BM', 'BN'=>'BN', 'BO'=>'BO', 'BR'=>'BR', 'BS'=>'BS', 'BT'=>'BT', 'BY'=>'BY', 'BZ'=>'BZ', 'CA'=>'CA', 'CF'=>'CF', 'CH'=>'CH', 'CI'=>'CI', 'CL'=>'CL', 'CN'=>'CN', 'CO'=>'CO', 'CR'=>'CR', 'CU'=>'CU', 'CX'=>'CX', 'CY'=>'CY', 'CZ'=>'CZ', 'DE'=>'DE', 'DK'=>'DK', 'DM'=>'DM', 'DO'=>'DO', 'DZ'=>'DZ', 'EC'=>'EC', 'EE'=>'EE', 'EG'=>'EG', 'ES'=>'ES', 'ET'=>'ET', 'EU'=>'EU', 'FI'=>'FI', 'FM'=>'FM', 'FR'=>'FR', 'GA'=>'GA', 'GB'=>'GB', 'GD'=>'GD', 'GE'=>'GE', 'GF'=>'GF', 'GH'=>'GH', 'GL'=>'GL', 'GP'=>'GP', 'GR'=>'GR', 'GT'=>'GT', 'GU'=>'GU', 'GY'=>'GY', 'HK'=>'HK', 'HN'=>'HN', 'HR'=>'HR', 'HT'=>'HT', 'HU'=>'HU', 'ID'=>'ID', 'IE'=>'IE', 'IL'=>'IL', 'IN'=>'IN', 'IR'=>'IR', 'IS'=>'IS', 'IT'=>'IT', 'JM'=>'JM', 'JO'=>'JO', 'JP'=>'JP', 'KE'=>'KE', 'KH'=>'KH', 'KN'=>'KN', 'KP'=>'KP', 'KR'=>'KR', 'KW'=>'KW', 'KY'=>'KY', 'KZ'=>'KZ', 'LB'=>'LB', 'LC'=>'LC', 'LI'=>'LI', 'LK'=>'LK', 'LS'=>'LS', 'LT'=>'LT', 'LU'=>'LU', 'LV'=>'LV', 'MA'=>'MA', 'MC'=>'MC', 'MD'=>'MD', 'ME'=>'ME', 'MF'=>'MF', 'MH'=>'MH', 'MK'=>'MK', 'MN'=>'MN', 'MO'=>'MO', 'MP'=>'MP', 'MQ'=>'MQ', 'MR'=>'MR', 'MT'=>'MT', 'MU'=>'MU', 'MV'=>'MV', 'MW'=>'MW', 'MX'=>'MX', 'MY'=>'MY', 'NG'=>'NG', 'NI'=>'NI', 'NL'=>'NL', 'NO'=>'NO', 'NP'=>'NP', 'NZ'=>'NZ', 'OM'=>'OM', 'PA'=>'PA', 'PE'=>'PE', 'PF'=>'PF', 'PG'=>'PG', 'PH'=>'PH', 'PK'=>'PK', 'PL'=>'PL', 'PM'=>'PM', 'PR'=>'PR', 'PT'=>'PT', 'PW'=>'PW', 'PY'=>'PY', 'QA'=>'QA', 'RE'=>'RE', 'RO'=>'RO', 'RS'=>'RS', 'RU'=>'RU', 'RW'=>'RW', 'SA'=>'SA', 'SE'=>'SE', 'SG'=>'SG', 'SI'=>'SI', 'SK'=>'SK', 'SN'=>'SN', 'SR'=>'SR', 'SV'=>'SV', 'SY'=>'SY', 'TC'=>'TC', 'TD'=>'TD', 'TG'=>'TG', 'TH'=>'TH', 'TN'=>'TN', 'TR'=>'TR', 'TT'=>'TT', 'TW'=>'TW', 'TZ'=>'TZ', 'UA'=>'UA', 'UG'=>'UG', 'UK'=>'UK', 'US'=>'US', 'UY'=>'UY', 'UZ'=>'UZ', 'VA'=>'VA', 'VC'=>'VC', 'VE'=>'VE', 'VI'=>'VI', 'VN'=>'VN', 'VU'=>'VU', 'WF'=>'WF', 'WS'=>'WS', 'YE'=>'YE', 'YT'=>'YT', 'ZA'=>'ZA', 'ZW'=>'ZW', 'ALL'=>'ALL');
     protected static $EVENTARRAY = array('Sanitized'=>'Sanitized', 'Check In'=>'Check In', 'Check Out'=>'Check Out');
     protected static $COMPLIANTEVENTS = array(0=>'None', 1=>'Entry Compliant', 2=>'Exit Compliant', 3=>'Both');
+    protected static $ROLEPERMISSIONARRAY = array(1=>'1,2,3,4,5,6,7', 2=>'2,3,4,5,6,7', 3=>'3,4,5,6', 4=>'4,5,6', 5=>'5,6', 6=>'6', 7=>'4,5,6,7');
 
     public function __construct($ajax, $user=null) {
         $this->ajax = $ajax;
@@ -164,6 +165,10 @@ abstract class BaseController {
 
     public static function getOrganizationId() {
         return $_SESSION['organizationId'];
+    }
+
+    public function checkEntityPermission($entityId, $organizationIdsList) {
+        return BaseModel::checkEntityPermission($this->getTableName(), $entityId, $organizationIdsList, $this::$ROLEPERMISSIONARRAY[$this->getUserRole()]);
     }
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {

@@ -567,6 +567,10 @@ body:not(.layout-fixed) .main-sidebar {
     background-color: unset !important;
 }
 
+#records .tableEditable {
+    cursor: pointer;
+}
+
 @media screen and (min-width: 577px) {
     .sidebarMenu {
         display: none;

@@ -85,6 +85,7 @@ $(document).ready(function() {
 });
 
 function refreshBatteryHistoryDashboard() {
+    checkUserSession();
     var dispenserId = $('#dispenserId').val();
     setCookie('batteryHistoryDispenserId', dispenserId, 30);
 

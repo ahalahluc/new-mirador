@@ -584,6 +584,7 @@ function bulkUpdate(formId, updateAction) {
 }
 
 function dashboardRefreshCharts() {
+    checkUserSession();
     let organizationId = $('#dashboardOrganizationFilter').val();
     let userTypeId = $('#dashboardUserRoleFilter').val();
     let dateRange = $('#dashboardDuration').val();
@@ -747,6 +748,7 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
 }
 
 function dispensersDashboardRefreshCharts(orgField) {
+    checkUserSession();
     let organizationId = $('#'+orgField).val();
     setCookie('dispenserDashboardOrgId', organizationId, 30);
 
@@ -893,6 +895,36 @@ function refreshNotification() {
                 }
             });
         },
+    });
+}
+
+function changeUserTag(recordId) {
+    tagId = $(".changeValue").val();
+    $.ajax({
+        url: BASE_ADMIN+'User/?ajax=true&changesUserTag=true&userId='+recordId+'&tagId='+tagId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                $('#records').removeClass("editing");
+                filterData('filter', true);
+            }
+        }
+    });
+}
+
+function checkUserSession() {
+    $.ajax({
+        url: BASE_ADMIN+'checkUserSession',
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == -1) {
+                redirectPage($(location).attr("href"));
+            }
+        }
     });
 }
 

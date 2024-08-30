@@ -836,13 +836,18 @@ class User extends BaseModel {
         return $userList;
     }
 
-    public static function getOrganizationAdminUserList($userId, $organizationIdList) {
+    public static function getOrganizationAdminUserList($userId, $organizationIdList, $userRoleId) {
         $userList = array();
         $conn = DbUtil::connect();
         $sql = "SELECT u.id, u.first_name, o.name AS organization_name, r.role AS role_name FROM user AS u";
         $sql .= " LEFT JOIN user_organization_department uod ON uod.user_id=u.id LEFT JOIN organization o ON o.id=uod.organization_id";
         $sql .= " LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id LEFT JOIN role r ON r.id=ur.role_id";
-        $sql .= " WHERE (u.id=".$userId." OR ur.role_id=4) AND u.is_active=1 AND u.is_deleted=0";
+        $sql .= " WHERE u.is_active=1 AND u.is_deleted=0";
+        if ($userRoleId == 7) {
+            $sql .= " AND (u.id=".$userId." OR ur.role_id=4)";
+        } else {
+            $sql .= " AND (u.id=".$userId." OR ur.role_id=4 OR ur.role_id=7)";
+        }
         if (!empty($organizationIdList)) {
             $sql .= " AND uod.organization_id in (".implode(",", $organizationIdList).")";
         }

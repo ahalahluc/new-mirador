@@ -1,4 +1,4 @@
-name,organization,description,compliant_event
+name,organization,notes,compliant_event
 Test,Test Hospital,Test Hospital Group,None
 Test1,Test Hospital,Test Hospital Group 1,Entry Compliant
 Test2,Test Hospital,Test Hospital Group 2,Exit Compliant

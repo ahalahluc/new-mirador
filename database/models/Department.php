@@ -166,7 +166,7 @@ class Department extends BaseModel {
     public static function getDepartmentsByOrganization($organizationId) {
         $conn = DbUtil::connect();
         $departmentList = array();
-        $sql = "select id, name, organization_id from department where organization_id in (".$organizationId.") and is_deleted=0";
+        $sql = "SELECT id, name, organization_id FROM department WHERE organization_id IN (".$organizationId.") AND is_deleted=0 ORDER BY name ASC";
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {
             $departmentList[$rec['organization_id']][] = $rec;

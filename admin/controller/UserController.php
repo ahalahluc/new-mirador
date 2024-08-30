@@ -7,6 +7,7 @@ require_once (DB_MODEL.'UserRole.php');
 require_once (DB_MODEL.'DispenserTagActivity.php');
 require_once (DB_MODEL.'Tag.php');
 require_once (DB_MODEL.'Role.php');
+require_once (ADMIN_UTIL.'RenderUtil.php');
 
 class UserController extends BulkActionController {
 
@@ -44,6 +45,7 @@ class UserController extends BulkActionController {
         $sql .= " LEFT JOIN user_role ur on ur.user_organization_department_id=uod.id";
         $sql .= " LEFT JOIN role r on r.id=ur.role_id";
         $sql .= " WHERE user.is_deleted=0 AND uod.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " AND ur.role_id in (".BaseController::$ROLEPERMISSIONARRAY[$this->getUserRole()].")";
         return $sql;
     }
 
@@ -66,7 +68,7 @@ class UserController extends BulkActionController {
             'lastName' => array('Label'=>'Last Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'last_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'id')),
             'firstName' => array('Label'=>'First Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'first_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'email' => array('Label'=>'Email', 'Style'=>TEXTFIELD, 'dbFieldName'=>'email', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'roleId' => array('Label'=>'Role', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'Required'=>REQUIRED, 'dbFieldName'=>'role_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'roleId' => array('Label'=>'Role', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, BaseController::$ROLEPERMISSIONARRAY[$this->getUserRole()]), 'Required'=>REQUIRED, 'dbFieldName'=>'role_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'password' => array('Label'=>'Password', 'Style'=>PASSWORD, 'Required'=>REQUIRED, 'dbFieldName'=>'password', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'setDepartment(\'organizationId\', \'departmentId\')', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id', 'multipleValue'=>true)),
             'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id'), 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id', 'multipleValue'=>true)),
@@ -97,6 +99,7 @@ class UserController extends BulkActionController {
             'bulkAction'=>true,
             'uploadOption'=>true,
             'showDeleted'=>false,
+            'inlineEditing'=>true,
             'orderByIndex'=>$orderByIndex,
             'orderByColumn'=>'last_name',
             'order'=>'asc',
@@ -112,7 +115,7 @@ class UserController extends BulkActionController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'uod.organization_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');'),
             'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'uod.department_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id'), 'Enabled'=>false),
-            'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'ur.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'Multiple'=>true),
+            'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'ur.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, BaseController::$ROLEPERMISSIONARRAY[$this->getUserRole()]), 'Multiple'=>true),
             'user_type_id'=>array('Label'=>'User Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),
             'is_active'=>array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS),
         );
@@ -124,7 +127,7 @@ class UserController extends BulkActionController {
             'reset_password'=>array('Label'=>'Reset Password Email', 'function'=>'getBulkActionSubmitButtonHtml', 'checkRole'=>false),
             'update_status'=>array('Label'=>'Update Status', 'data'=>BaseController::$ACTIVESTATUS, 'function'=>'getStatusOptionHtml', 'checkRole'=>false),
             'update_unassign_tag'=>array('Label'=>'Unassign Tag', 'function'=>'getUnassignTagHtml', 'checkRole'=>false),
-            'update_user_role'=>array('Label'=>'Update Role', 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, $this->getUserRole()), 'function'=>'getUserRoleOptionHtml', 'checkRole'=>false),
+            'update_user_role'=>array('Label'=>'Update Role', 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, BaseController::$ROLEPERMISSIONARRAY[$this->getUserRole()]), 'function'=>'getUserRoleOptionHtml', 'checkRole'=>false),
             'update_user_type'=>array('Label'=>'Update User Type', 'sql'=>BaseController::$USERTYPESQL, 'function'=>'getUserTypeOptionHtml', 'checkRole'=>false)
         );
     }
@@ -411,6 +414,18 @@ class UserController extends BulkActionController {
             $UserOptions = User::getUsersByOrganization($organizationIdList);
             $UserOptions = array_flip($UserOptions);
             $response = array('success'=>1, 'data'=>$UserOptions);
+            echo json_encode($response);
+        } else if (isset($params['inlineEdit'])) {
+            $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id');
+            if (!empty($params['userId'])) {
+                $tagListSql .= ' union select `id` as value, `name` as name from tag where user_id='.$params['userId'].' and is_active=1';
+            }
+            $tagList = RenderUtil::getOptionData($tagListSql);
+            $response = array('success'=>1, 'data'=>$tagList);
+            echo json_encode($response);
+        } else if (isset($params['changesUserTag']) && $params['changesUserTag']) {
+            $this->saveUserTag($params['userId'], $params['tagId']);
+            $response = array('success'=>1);
             echo json_encode($response);
         } else {
             parent::showList($type, $editPermission, $deletePermission, $ajax, $params);

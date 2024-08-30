@@ -50,7 +50,7 @@ class DispenserController extends BaseController {
             } else if ($id == 'resetConsumable') {
                 $consumableData = json_decode((!empty($this->request))?$this->request:'{}');
                 $consumableReset = (!empty($consumableData) && !empty($consumableData->consumable_reset))?$consumableData->consumable_reset:false;
-                $dispenserTime = date('Y-m-d H:i:s');
+                $dispenserTime = gmdate('Y-m-d H:i:s');
                 if (!empty($consumableData) && !empty($consumableData->time)) {
                     $dispenserTime = trim(str_replace('.', '-', str_replace('UTC', '', $consumableData->time)));
                 }

@@ -177,6 +177,7 @@ $(document).ready(function() {
 });
 
 function saffDashboardRefreshCharts(dateFilter) {
+    checkUserSession();
     if (typeof(dateFilter) === 'undefined') {
         dateFilter = false;
     }

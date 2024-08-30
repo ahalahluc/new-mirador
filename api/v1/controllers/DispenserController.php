@@ -34,7 +34,8 @@ class DispenserController extends BaseController {
                 $versionData = json_decode((!empty($this->request))?$this->request:'{}');
                 if (!empty($versionData) && property_exists($versionData, 'version')) {
                     $version = $versionData->version;
-                    $result = $this->getService()->updateFirmwareVersion($this->dispenserId, $version);
+                    $bleVersion = (property_exists($versionData, 'ble_ver'))?$versionData->ble_ver:'';
+                    $result = $this->getService()->updateFirmwareVersion($this->dispenserId, $version, $bleVersion);
                 } else {
                     $result = array('code'=>400, 'message'=>'Required field(s) version is missing or empty');
                 }

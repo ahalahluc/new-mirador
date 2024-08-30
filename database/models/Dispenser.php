@@ -10,7 +10,7 @@ class Dispenser extends BaseModel {
         'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
         'departmentId'=>'department_id', 'dispenserGroupId'=>'dispenser_group_id', 'status'=>'status', 'configurationId'=>'configuration_id',
         'configurationUpdateId'=>'configuration_update_id', 'firmwareVersion'=>'firmware_version', 'firmwareUpdateId'=>'firmware_update_id',
-        'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
+        'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareVersion'=>'ble_firmware_version', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
         'bleFirmwareActivationDate'=>'ble_firmware_activation_date', 'sanitizationCounter'=>'sanitization_counter', 'batteryVoltage'=>'battery_voltage',
         'batteryStatus'=>'battery_status', 'lastApiCallReceived'=>'last_api_call_received', 'isDeleted'=>'is_deleted', 'compliantEvents'=>'compliant_events',
         'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
@@ -80,6 +80,10 @@ class Dispenser extends BaseModel {
     *@var $firmwareActivationDate
     **/
     var $firmwareActivationDate;
+    /**
+    *@var $bleFirmwareVersion
+    **/
+    var $bleFirmwareVersion;
     /**
     *@var $bleFirmwareUpdateId
     **/
@@ -175,7 +179,7 @@ class Dispenser extends BaseModel {
             $sql .= " CASE WHEN d.firmware_update_id is not null THEN CASE WHEN d.firmware_activation_date!=0 AND d.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
             $sql .= " CASE WHEN d.ble_firmware_update_id is not null THEN CASE WHEN d.ble_firmware_activation_date!=0 AND d.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
             $sql .= " CASE WHEN d.sanitization_counter<0 THEN 0 ELSE d.sanitization_counter END AS sanitization_counter,";
-            $sql .= " d.firmware_activation_date, d.ble_firmware_activation_date, d.battery_voltage, d.last_api_call_received,";
+            $sql .= " d.ble_firmware_version, d.firmware_activation_date, d.ble_firmware_activation_date, d.battery_voltage, d.last_api_call_received,";
             $sql .= " CASE WHEN d.battery_status=0 THEN 'CRITICAL' WHEN d.battery_status=1 THEN 'LOW' WHEN d.battery_status=2 THEN 'GOOD' END AS battery_status,";
             $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted, d.compliant_events,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, d.created_at,";
@@ -213,7 +217,7 @@ class Dispenser extends BaseModel {
             $sql .= " CASE WHEN d.firmware_update_id is not null THEN CASE WHEN d.firmware_activation_date!=0 AND d.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
             $sql .= " CASE WHEN d.ble_firmware_update_id is not null THEN CASE WHEN d.ble_firmware_activation_date!=0 AND d.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
             $sql .= " CASE WHEN d.sanitization_counter<0 THEN 0 ELSE d.sanitization_counter END AS sanitization_counter,";
-            $sql .= " d.firmware_activation_date, d.ble_firmware_activation_date, d.battery_voltage, d.last_api_call_received,";
+            $sql .= " d.ble_firmware_version, d.firmware_activation_date, d.ble_firmware_activation_date, d.battery_voltage, d.last_api_call_received,";
             $sql .= " CASE WHEN d.battery_status=0 THEN 'CRITICAL' WHEN d.battery_status=1 THEN 'LOW' WHEN d.battery_status=2 THEN 'GOOD' END AS battery_status,";
             $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted, d.compliant_events,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) as created_by, d.created_at,";
@@ -492,7 +496,7 @@ class ExtendedDispenser extends Dispenser {
         'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
         'departmentId'=>'department_id', 'dispenserGroupId'=>'dispenser_group_id', 'status'=>'status', 'configurationId'=>'configuration_id',
         'configurationUpdateId'=>'configuration_update_id', 'firmwareVersion'=>'firmware_version', 'firmwareUpdateId'=>'firmware_update_id',
-        'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
+        'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareVersion'=>'ble_firmware_version', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
         'bleFirmwareActivationDate'=>'ble_firmware_activation_date', 'sanitizationCounter'=>'sanitization_counter', 'batteryVoltage'=>'battery_voltage',
         'batteryStatus'=>'battery_status', 'lastApiCallReceived'=>'last_api_call_received', 'isDeleted'=>'is_deleted', 'compliantEvents'=>'compliant_events',
         'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at', 'wifiSettingUpdateId'=>'wifi_setting_update_id',
@@ -540,7 +544,7 @@ class ExtendedDispenser extends Dispenser {
             $sql .= " CASE WHEN d.firmware_update_id is not null AND d.firmware_update_id>0 THEN CASE WHEN d.firmware_activation_date!=0 AND d.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
             $sql .= " CASE WHEN d.ble_firmware_update_id is not null THEN CASE WHEN d.ble_firmware_activation_date!=0 AND d.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
             $sql .= " CASE WHEN dd.wifi_setting_update_id is not null AND dd.wifi_setting_update_id>0 THEN CASE WHEN dd.wifi_activation_date!=0 AND dd.wifi_activation_date>NOW() THEN CONCAT('Scheduled for ', dd.wifi_activation_date) ELSE 'Yes' END ELSE 'No' END AS wifi_setting_update_id,";
-            $sql .= " d.firmware_activation_date, d.ble_firmware_activation_date, dd.wifi_activation_date, dd.wifi_setting_ssid, dd.last_liquid_refill_date,";
+            $sql .= " d.ble_firmware_version, d.firmware_activation_date, d.ble_firmware_activation_date, dd.wifi_activation_date, dd.wifi_setting_ssid, dd.last_liquid_refill_date,";
             $sql .= " CASE WHEN d.sanitization_counter<0 THEN 0 ELSE d.sanitization_counter END AS sanitization_counter, d.battery_voltage, d.last_api_call_received,";
             $sql .= " CASE WHEN d.battery_status=0 THEN 'CRITICAL' WHEN d.battery_status=1 THEN 'LOW' WHEN d.battery_status=2 THEN 'GOOD' END AS battery_status,";
             $sql .= " CASE WHEN d.is_deleted=0 THEN 'NO' WHEN d.is_deleted=1 THEN 'YES' END AS is_deleted, d.compliant_events,";

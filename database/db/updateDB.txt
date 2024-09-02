@@ -1,15 +1,1 @@
-ALTER TABLE `dispenser_group` ADD COLUMN `compliant_events` TINYINT NOT NULL DEFAULT 3 COMMENT '0 - None, 1 - Entry Compliant, 2 - Exit Compliant, 3 - Entry & Exit Compliant' AFTER `is_hallway`;
-UPDATE `dispenser_group` SET compliant_events=0 WHERE is_hallway=1 AND id>0;
-
-ALTER TABLE `dispenser` ADD COLUMN `compliant_events` TINYINT NOT NULL DEFAULT 3 COMMENT '0 - None, 1 - Entry Compliant, 2 - Exit Compliant, 3 - Entry & Exit Compliant' AFTER `is_hallway`;
-UPDATE `dispenser` SET compliant_events=0 WHERE is_hallway=1 AND id>0;
-
-ALTER TABLE `dispenser_tag_activity` ADD COLUMN `dispenser_compliant_events` TINYINT NOT NULL DEFAULT 3 COMMENT '0 - None, 1 - Entry Compliant, 2 - Exit Compliant, 3 - Entry & Exit Compliant' AFTER `is_dispenser_hallway`;
-UPDATE dispenser_tag_activity SET dispenser_compliant_events=3 WHERE is_dispenser_hallway=0 AND id>0;
-UPDATE dispenser_tag_activity SET dispenser_compliant_events=0 WHERE is_dispenser_hallway=1 AND id>0;
-
-ALTER TABLE `tag_history` ADD COLUMN `dispenser_compliant_events` TINYINT NOT NULL DEFAULT 3 COMMENT '0 - None, 1 - Entry Compliant, 2 - Exit Compliant, 3 - Entry & Exit Compliant' AFTER `is_dispenser_hallway`;
-UPDATE tag_history SET dispenser_compliant_events=3 WHERE is_dispenser_hallway=0 AND id>0;
-UPDATE tag_history SET dispenser_compliant_events=0 WHERE is_dispenser_hallway=1 AND id>0;
-
-ALTER TABLE `dispenser_tag_activity` ADD COLUMN `last_seen_rssi` VARCHAR(16) NULL AFTER `dispenser_compliant_events`;
+ALTER TABLE `dispenser` ADD COLUMN `ble_firmware_version` VARCHAR(32) NULL AFTER `firmware_activation_date`;

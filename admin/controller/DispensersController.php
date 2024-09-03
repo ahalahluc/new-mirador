@@ -26,7 +26,6 @@ class DispensersController extends BaseController {
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             $organizationId = $this->getOrganizationId();
-            $subOrganizationlist = Organization::getSubOrganizationList($this->getOrganizationId());
             include VIEW.'dispensersDashBoardView.php';
         }
     }

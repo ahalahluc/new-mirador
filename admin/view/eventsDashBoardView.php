@@ -173,6 +173,7 @@ $(document).ready(function() {
 });
 
 function refreshEventsDashboard() {
+    checkUserSession();
     var organizationId = $('#organizationId').val();
     var dispenserGroupId = $('#dispenserRoomId').val();
     setCookie('eventsDashboardOrgId', organizationId, 30);

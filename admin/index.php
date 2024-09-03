@@ -41,6 +41,16 @@ if (!empty($_SESSION['user'])) {
 }
 
 $authenticationController = new AuthenticationController();
+
+if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "checkUserSession") {
+    if (empty($_SESSION['user'])) {
+        echo json_encode(array('success'=>-1, 'data'=>'session expired'));
+    } else {
+        echo json_encode(array('success'=>1, 'data'=>'session continue'));
+    }
+    exit;
+}
+
 if ($user instanceof User) {
     $_SESSION['emailNotificationUnRead'] = EmailController::getUnreadNotificationNumber();
     $authenticationController->setUser($user);

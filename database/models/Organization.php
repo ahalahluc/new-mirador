@@ -231,13 +231,17 @@ class Organization extends BaseModel {
         $conn = DbUtil::connect();
         $organizationList = array();
         $departmentList = array();
-        $sql = "WITH RECURSIVE org (id, name, parent_id) AS (";
-        $sql .= " SELECT id, name, parent_id FROM organization WHERE parent_id=".$organizationId." and is_active=1 and is_deleted=0";
-        $sql .= " UNION SELECT o.id, o.name, o.parent_id FROM organization o INNER JOIN org ON o.parent_id=org.id where o.is_active=1 and o.is_deleted=0";
-        $sql .= " ) SELECT * FROM org";
+        $sql = "WITH RECURSIVE org (id, name, parent_id, orgType) AS (";
+        $sql .= " SELECT organization.id, organization.name, organization.parent_id, organization_type.name as orgType FROM organization";
+        $sql .= " LEFT JOIN organization_type ON organization_type.id=organization.organization_type_id";
+        $sql .= " WHERE parent_id=".$organizationId." and is_active=1 and is_deleted=0";
+        $sql .= " UNION SELECT o.id, o.name, o.parent_id, organization_type.name as orgType FROM organization o INNER JOIN org ON o.parent_id=org.id";
+        $sql .= " LEFT JOIN organization_type ON organization_type.id=o.organization_type_id";
+        $sql .= " where o.is_active=1 and o.is_deleted=0) SELECT * FROM org";
+
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {
-            $organizationList[$rec['id']] = array("id"=>$rec['id'], "parent_id"=>$rec['parent_id'], "name"=>$rec['name']);
+            $organizationList[$rec['id']] = array("id"=>$rec['id'], "parent_id"=>$rec['parent_id'], "name"=>$rec['name'], "orgType"=>$rec['orgType']);
         }
         return $organizationList;
     }

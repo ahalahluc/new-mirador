@@ -13,7 +13,11 @@ function organizationTreeStructure($organizations, $departments, $parentId=0) {
         if ($organization['parent_id'] == $parentId) {
             $subOrganization = organizationTreeStructure($organizations, $departments, $organization['id']);
             $organizationHtml = '<tr id="org-'.$organization['id'].'" class="cursorPointer" aria-expanded="false" onclick="showSubOrg(\'Organization\', \'org\', '.$organization['id'].')">';
-            $organizationHtml .= '<td><i class="fas fa-sitemap" style="padding: 0 0.4rem;"></i>'.$organization['name'];
+            $organizationIcon = 'fa-sitemap';
+            if (!empty($organization['orgType']) && $organization['orgType'] == 'Mirador Partner') {
+                $organizationIcon = 'fa-university';
+            }
+            $organizationHtml .= '<td><i class="fas '.$organizationIcon.'" style="padding: 0 0.4rem;"></i>'.$organization['name'];
             if (!empty($subOrganization)) {
                 $addOrgDept = true;
                 foreach ($subOrganization as $org) {

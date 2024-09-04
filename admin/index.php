@@ -78,19 +78,46 @@ if ($user instanceof User) {
                         $files = @$_FILES;
                         $controller->saveEntity($id, $type, $_POST, $files);
                     } else if ($operation == 'GET') {
-                        $editPermission = $authenticationController->userHasPermission($user, $type, 'PUT');
-                        $deletePermission = $authenticationController->userHasPermission($user, $type, 'DELETE');
-                        if (!empty($id)) {
-                            $controller->showEntity($id, $type, $editPermission, $deletePermission, $ajax);
+                        if ($type == 'UserProfile' && $id != $user->id) {
+                            header("Location: ".BASE_ADMIN);
                         } else {
-                            $controller->showList($type, $editPermission, $deletePermission, $ajax, $params);
+                            $editPermission = $authenticationController->userHasPermission($user, $type, 'PUT');
+                            $deletePermission = $authenticationController->userHasPermission($user, $type, 'DELETE');
+                            if (!empty($id)) {
+                                $userHasPermission = $controller->checkEntityPermission($id, $_SESSION['organizationIdList']);
+                                if ($userHasPermission) {
+                                    $controller->showEntity($id, $type, $editPermission, $deletePermission, $ajax);
+                                } else {
+                                    header("Location: ".BASE_ADMIN);
+                                }
+                            } else {
+                                $controller->showList($type, $editPermission, $deletePermission, $ajax, $params);
+                            }
                         }
                     } else if ($operation == 'POST' || $operation == 'PUT') {
-                        $controller->editEntity($id, $type);
+                        if ($type == 'UserProfile' && $id != $user->id) {
+                            header("Location: ".BASE_ADMIN);
+                        } else {
+                            $userHasPermission = $controller->checkEntityPermission($id, $_SESSION['organizationIdList']);
+                            if ($id < 0 || $userHasPermission) {
+                                $controller->editEntity($id, $type);
+                            } else {
+                                header("Location: ".BASE_ADMIN);
+                            }
+                        }
                     } else if ($operation == 'DELETE') {
-                        $controller->deleteEntity($id);
+                        $userHasPermission = $controller->checkEntityPermission($id, $_SESSION['organizationIdList']);
+                        if ($id < 0 || $userHasPermission) {
+                            $controller->deleteEntity($id);
+                        } else {
+                            header("Location: ".BASE_ADMIN);
+                        }
                     } else if ($operation == 'ChangePassword') {
-                        $controller->changePassword($id, $type);
+                        if ($id == $user->id) {
+                            $controller->changePassword($id, $type);
+                        } else {
+                            header("Location: ".BASE_ADMIN);
+                        }
                     } else if ($operation == 'SavePassword') {
                         $controller->savePassword($id, $_POST);
                     }

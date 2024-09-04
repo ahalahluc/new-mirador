@@ -89,7 +89,7 @@ if ($userRole != 6) {
                         </span>
                     <?php } ?>
                     <span class="nav-item dropdown my-auto">
-                        <a href="https://medguardtechnologies.atlassian.net/servicedesk/customer/portal/1/article/44400843" class="dropdown-item nav-icons" style="padding: 0 .25rem;" target="_blank">
+                        <a href="https://miradorhealth.odoo.com/" class="dropdown-item nav-icons" style="padding: 0 .25rem;" target="_blank">
                             <i class="fa fa-question nav-icon" aria-hidden="true" style="font-size: 1.7rem;"></i>
                         </a>
                     </span>
@@ -155,7 +155,7 @@ if ($userRole != 6) {
                                 <?php if (!empty($userRole) && !empty($userRole) && array_key_exists($userRole, $superAdminSettingsRoleIds)) { ?>
                                     <a class="dropdown-item" href="<?=BASE_ADMIN.$superAdminSettingsRoleIds[$userRole]?>">Super-Admin Settings</a>
                                 <?php } ?>
-                                <a class="dropdown-item" href="https://learn.miradorhealth.com/" target="_blank">Help</a>
+                                <a class="dropdown-item" href="https://miradorhealth.odoo.com/" target="_blank">Help</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>Email">Notifications</a>
                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>UserProfile/<?=$_SESSION['userId']?>">Profile</a>
                                 <a href="javascript:changeTheme('light')" class="dropdown-item">

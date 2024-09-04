@@ -32,6 +32,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                 } ?>
                                 <div class="form-group <?=($column['Style']==CHECKBOX)?'d-flex':''?>">
                                     <?=RenderUtil::getColumnComponent($key, $column, $entity, $prefilled)?>
+                                    <?=($key == "email")?'<span style="font-size: 0.7rem; font-style: italic;">*Contact Organization Administrator for email address changes</span>':'';?>
                                 </div>
                             <?php } ?>
                             <?php if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] != 6) { ?>

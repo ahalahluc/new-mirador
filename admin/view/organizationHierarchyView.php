@@ -14,7 +14,7 @@ function organizationTreeStructure($organizations, $departments, $parentId=0) {
             $subOrganization = organizationTreeStructure($organizations, $departments, $organization['id']);
             $organizationHtml = '<tr id="org-'.$organization['id'].'" class="cursorPointer" aria-expanded="false" onclick="showSubOrg(\'Organization\', \'org\', '.$organization['id'].')">';
             $organizationIcon = 'fa-sitemap';
-            if (!empty($organization['orgType']) && $organization['orgType'] == 'Mirador Partner') {
+            if ($organization['is_partner']) {
                 $organizationIcon = 'fa-university';
             }
             $organizationHtml .= '<td><i class="fas '.$organizationIcon.'" style="padding: 0 0.4rem;"></i>'.$organization['name'];

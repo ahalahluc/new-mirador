@@ -144,7 +144,7 @@ body {
     color:#CCCCCC;
 }
 
-.cursorPointer {
+.cursorPointer, .organizational-hierarchy .fa-bars {
     color:#CCCCCC !important;
 }
 

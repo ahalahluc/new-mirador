@@ -73,7 +73,7 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
         </div>
     </section>
 
-    <section class="content">
+    <section class="content organizational-hierarchy">
         <div class="container-fluid">
             <nav class="main-header navbar d-block d-lg-none rounded-edges" style="z-index: 99;">
                 <ul class="navbar-nav">

@@ -19,6 +19,7 @@ class OrganizationController extends BaseController {
         $sql .= " po.name AS parent_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
         $sql .= " (CASE WHEN (organization.parent_id IS NOT NULL) THEN (SELECT o3.name FROM organization o2 JOIN organization o3 ON o3.id=o2.parent_id WHERE o2.id=organization.parent_id) ELSE NULL END) AS grand_parent_id,";
         $sql .= " ot.name AS organization_type_id, CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
+        $sql .= " CASE WHEN organization.is_partner=0 THEN 'NO' WHEN organization.is_partner=1 THEN 'YES' END AS is_partner,";
         $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
         $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) AS created_by,  organization.created_at,";
         $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by,  organization.modified_at";
@@ -52,6 +53,7 @@ class OrganizationController extends BaseController {
             'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isPartner' => array('Label'=>'Partner', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_partner', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'configuration' => array('Label'=>'Configuration', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'configuration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),

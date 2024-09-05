@@ -73,6 +73,14 @@ if (!empty($requestData['order'])) {
 } else if (!empty($topOptions['orderByColumn'])) {
     $sql .= " ORDER BY `".$topOptions['orderByColumn']."` ".$topOptions['order']." ";
 }
+if ($type == 'TagHistory' || $type == 'UserTotalEvents' || $type == 'CompliantEvents' || $type == 'MissedOpportunities') {
+    if (strpos($sql, 'ORDER BY') === false) {
+        $sql .= " ORDER BY ";
+    } else {
+        $sql .= ", ";
+    }
+    $sql .= "id desc ";
+}
 $_SESSION['listDataQuery'] = $sql;
 $limitStart = (!empty($requestData['start']))?$requestData['start']:0;
 $limitLength = (!empty($requestData['length']))?$requestData['length']:10;

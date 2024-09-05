@@ -10,12 +10,24 @@ include_once CONTROLLER.'AuthenticationController.php';
 include_once CONTROLLER.'EmailController.php';
 include_once VIEW.'validation.php';
 
+$args = array();
+if (!empty($_GET['request'])) {
+    $args = explode('/', rtrim($_GET['request'], '/'));
+}
+
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 
     if (isset($_SESSION["LAST_ACCESSED_AT"]) && !empty($_SESSION['user'])) {
         if ($_SESSION["LAST_ACCESSED_AT"]+1440 < time()) {
-            header("Location: ".BASE_ADMIN."logout");
+            session_destroy();
+            if (isset($args) && !empty($args[0]) && $args[0] == "checkUserSession") {
+                echo json_encode(array('success'=>-1, 'data'=>'session expired'));
+                exit;
+            } else {
+                $url = $_SERVER['REQUEST_SCHEME']."://".$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+                header("Location: ".$url);
+            }
         } else {
             $_SESSION["LAST_ACCESSED_AT"] = time();
         }
@@ -24,22 +36,17 @@ if (session_status() == PHP_SESSION_NONE) {
     }
 }
 
-$user = "";
-$args = array();
-$_SESSION['displaySidebarMenu'] = true;
-if (!empty($_GET['request'])) {
-    $args = explode('/', rtrim($_GET['request'], '/'));
-}
-
 if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "download") {
     include VIEW.'download.php';
     exit;
 }
 
+$user = "";
 if (!empty($_SESSION['user'])) {
     $user = $_SESSION['user'];
 }
 
+$_SESSION['displaySidebarMenu'] = true;
 $authenticationController = new AuthenticationController();
 
 if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "checkUserSession") {

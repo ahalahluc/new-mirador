@@ -16,6 +16,10 @@ class SearchController extends BaseController {
         return null;
     }
 
+    public function getTableName() {
+        return null;
+    }
+
     private function getSearchResult($searchString) {
         $userSearchResult = User::globalSearch('User', $searchString, $_SESSION['organizationIdList']);
         $dispenserSearchResult = Dispenser::globalSearch('Dispenser', $searchString, $_SESSION['organizationIdList']);

@@ -168,7 +168,11 @@ abstract class BaseController {
     }
 
     public function checkEntityPermission($entityId, $organizationIdsList) {
-        return BaseModel::checkEntityPermission($this->getTableName(), $entityId, $organizationIdsList, $this::$ROLEPERMISSIONARRAY[$this->getUserRole()]);
+        $tableName = $this->getTableName();
+        if (!empty($tableName)) {
+            return BaseModel::checkEntityPermission($tableName, $entityId, $organizationIdsList, $this::$ROLEPERMISSIONARRAY[$this->getUserRole()]);
+        }
+        return true;
     }
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {

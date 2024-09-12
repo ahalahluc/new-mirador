@@ -15,6 +15,7 @@
     var endDate = "<?=!empty($endDate)?$endDate:null?>";
     var userId = "<?=(!empty($userId)?$userId:null)?>";
     var filterDispenserId = "<?=(!empty($filterDispenserId)?$filterDispenserId:null)?>";
+    var filterTagId = "<?=(!empty($filterTagId)?$filterTagId:null)?>";
     var filterDispenserGroupId = "<?=(!empty($filterDispenserGroupId)?$filterDispenserGroupId:null)?>";
     var filterUserTypeId = "<?=(!empty($filterUserTypeId)?$filterUserTypeId:null)?>";
     var filterOrganizationId = "<?=(!empty($filterOrganizationId)?$filterOrganizationId:null)?>";
@@ -124,6 +125,10 @@
             if (filterDispenserId) {
                 $('#dispenser_id').val(filterDispenserId).trigger('change');
                 baseUrl += "&dispenser_id="+filterDispenserId;
+            }
+            if (filterTagId) {
+                $('#tag_id').val(filterTagId).trigger('change');
+                baseUrl += "&tag_id="+filterTagId;
             }
             if (filterDispenserGroupId) {
                 setTimeout(function(){

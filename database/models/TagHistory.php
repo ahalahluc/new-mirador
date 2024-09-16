@@ -283,8 +283,8 @@ class TagHistory extends BaseModel {
         $sql = "SELECT COALESCE(FORMAT((compliance.compliant_events/(compliance.compliant_events+compliance.missed_opportunity_events))*100, 2), 0) AS complianceAverage";
         $sql .= " FROM (SELECT SUM(CASE WHEN is_compliant=1 AND ".self::$dispenserCompliantEventsQry." THEN 1 ELSE 0 END) AS compliant_events,";
         $sql .= " SUM(CASE WHEN is_compliant=0 AND ".self::$dispenserCompliantEventsQry." THEN 1 ELSE 0 END) AS missed_opportunity_events";
-        $sql .= " FROM tag_history WHERE LEFT JOIN tag ON tag.id=tag_history.tag_id";
-        $sql .= " (tag_history.created_at BETWEEN '".$utcCurrentDate."' - INTERVAL 1 MONTH AND '".$utcCurrentDate."') AND event!='Sanitized'";
+        $sql .= " FROM tag_history LEFT JOIN tag ON tag.id=tag_history.tag_id";
+        $sql .= " WHERE (tag_history.created_at BETWEEN '".$utcCurrentDate."' - INTERVAL 1 MONTH AND '".$utcCurrentDate."') AND event!='Sanitized'";
         if (!empty($userIdsList)) {
             $sql .= " AND tag_history.user_id IN (".implode(',', $userIdsList).")";
         }

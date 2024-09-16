@@ -8,7 +8,7 @@ class Organization extends BaseModel {
     public static $tableName = 'organization';
     public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'url'=>'url',
         'organizationAdministratorId'=>'organization_administrator_id', 'phone'=>'phone',
-        'address'=>'address', 'city'=>'city', 'state'=>'state', 'zipcode'=>'zipcode', 'logoImage'=>'logo_image', 'parentId'=>'parent_id',
+        'address'=>'address', 'city'=>'city', 'state'=>'state', 'zipcode'=>'zipcode', 'country'=>'country', 'logoImage'=>'logo_image', 'parentId'=>'parent_id',
         'organizationTypeId'=>'organization_type_id', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'configuration'=>'configuration',
         'timezone'=>'timezone', 'entryCompliantDuration'=>'entry_compliant_duration', 'exitCompliantDuration'=>'exit_compliant_duration',
         'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
@@ -54,6 +54,10 @@ class Organization extends BaseModel {
     *@var $zipcode
     **/
     var $zipcode;
+    /**
+    *@var $country
+    **/
+    var $country;
     /**
     *@var $logoImage
     **/
@@ -146,7 +150,7 @@ class Organization extends BaseModel {
         if ($full) {
             $sql = "SELECT organization.id, organization.name, organization.description, organization.url,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
-            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
+            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.country, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
             $sql .= " CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
@@ -178,7 +182,7 @@ class Organization extends BaseModel {
         if ($full) {
             $sql = "SELECT organization.id, organization.name, organization.description, organization.url,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
-            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
+            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.country, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
             $sql .= " CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";

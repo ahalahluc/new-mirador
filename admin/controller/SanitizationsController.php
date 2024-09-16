@@ -29,9 +29,10 @@ class SanitizationsController extends ReportController {
         $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id ";
         $sql .= "LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id ";
         $sql .= "WHERE dispenser_tag_activity.sanitized_at is not null AND organization.is_active=1 AND organization.is_deleted=0 ";
-        $sql .= "AND dispenser_tag_activity.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= "AND dispenser_tag_activity.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
+        $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $_SESSION['organizationIdList'])."))) ";
         if ($this->getUserRole() == 6) {
-            $sql .= " AND dispenser_tag_activity.user_id=".$_SESSION['user']->id;
+            $sql .= "AND dispenser_tag_activity.user_id=".$_SESSION['user']->id;
         }
         return $sql;
     }

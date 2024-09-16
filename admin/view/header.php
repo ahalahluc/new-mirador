@@ -73,7 +73,7 @@ if ($userRole != 6) {
                     </span>
                     <?php
                     if (!empty($_SESSION['userRoleId']) && in_array($_SESSION['userRoleId'], $superAdminMirroring)) {
-                        $userList = User::getOrganizationAdminUserList($_SESSION['user']->id, $_SESSION['loginUserOrganizationIdList']);
+                        $userList = User::getOrganizationAdminUserList($_SESSION['user']->id, $_SESSION['loginUserOrganizationIdList'], $_SESSION['userRoleId']);
                     ?>
                         <span class="nav-item dropdown mr-2">
                             <select name="organizationUser" id="organizationUser" class="form-control" onchange="changeUserRole('organizationUser')" tabindex="-1" aria-hidden="true" placeholdername="User Role">

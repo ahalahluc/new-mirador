@@ -1,2 +1,4 @@
 ALTER TABLE `prod_mirador_insights_new`.`organization` ADD COLUMN `country` VARCHAR(64) NULL DEFAULT NULL AFTER `zipcode`;
 ALTER TABLE `prod_mirador_insights_new`.`organization` CHANGE COLUMN `state` `state` VARCHAR(64) NULL DEFAULT NULL;
+
+ALTER TABLE `organization` ADD COLUMN `is_partner` TINYINT NOT NULL DEFAULT 0 AFTER `exit_compliant_duration`;

@@ -469,6 +469,7 @@ CREATE TABLE `organization` (
   `timezone` varchar(64) DEFAULT NULL,
   `entry_compliant_duration` tinyint NOT NULL DEFAULT '10',
   `exit_compliant_duration` tinyint NOT NULL DEFAULT '10',
+  `is_partner` tinyint NOT NULL DEFAULT '0',
   `created_by` bigint NOT NULL DEFAULT '1',
   `created_at` datetime NOT NULL,
   `modified_by` bigint DEFAULT NULL,

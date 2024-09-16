@@ -15,7 +15,7 @@ class AuthenticationController extends BaseController {
         return null;
     }
 
-    public function login($email=null) {
+    public function login($email=null, $redirectURL=null) {
         if ($email != null) {
             Util::sendForgotPasswordEmail($email);
             $errorMessage = "Please check your email(".$email.") for further instruction to reset password.";
@@ -24,7 +24,7 @@ class AuthenticationController extends BaseController {
         include VIEW.'loginView.php';
     }
 
-    public function verifyLogin($email, $password) {
+    public function verifyLogin($email, $password, $redirectURL=null) {
         try {
             $user = User::getUserByEmail($email);
             if ($user instanceof User) {
@@ -62,7 +62,11 @@ class AuthenticationController extends BaseController {
                         if (!empty($_SESSION['roleId'])) {
                             $_SESSION['userRoleId'] = $_SESSION['roleId'];
                         }
-                        header("Location: ".BASE_ADMIN);
+                        $url = BASE_ADMIN;
+                        if (!empty($redirectURL) && strpos($redirectURL, 'Dashboard') === false && strpos($redirectURL, '.css') === false) {
+                            $url = $_SERVER['REQUEST_SCHEME']."://".$_SERVER['HTTP_HOST'].$redirectURL;
+                        }
+                        header("Location: ".$url);
                         return;
                     }
                 } else {

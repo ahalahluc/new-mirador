@@ -346,7 +346,7 @@ class DashboardController extends BaseController {
         }
         if (!empty($params['userTypeId'])) {
             $userTypeId = $params['userTypeId'];
-            $userIdsList = User::getUserIdsByType($userTypeId);
+            $userIdsList = User::getUserIdsByType($userTypeId, $organizationIdsList);
             if (empty($userIdsList)) {
                 $userIdsList = array(-1);
             }

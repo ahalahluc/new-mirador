@@ -251,7 +251,7 @@ class BaseHelper {
 
         if (!empty($userTypeId)) {
             $userId = $userIdsList[0];
-            $userListIds = User::getUserIdsByType($userTypeId, $organizationIdsList);
+            $userListIds = User::getUserIdsByType($userTypeId);
             unset($userListIds[array_search($userId, $userListIds)]);
             $typeData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userListIds);
             $userType = UserType::get($userTypeId);

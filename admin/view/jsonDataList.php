@@ -41,11 +41,6 @@ if (!empty($requestData['search']['value'])) { // if there is a search parameter
 if (!empty($requestData['filter'])) {
     $filterSql = BaseController::getSqlConditionalOperator($sql).RenderUtil::getFilteredSql($topFilters, $requestData, $tableName);
     $sql .= $filterSql;
-    if (($type == 'TagHistory' || $type == 'CompliantEvents' || $type == 'MissedOpportunities' || $type == 'UserEntryReport') && strpos($filterSql, 'organization_id') !== false) {
-        $sql .= " AND t.organization_id=".$requestData['organization_id']." ";
-    } else if (($type == 'Sanitizations' || $type == 'DispenserEventHistory' || $type == 'StaffPerformance') && strpos($filterSql, 'organization_id') !== false) {
-        $sql .= " AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id=".$requestData['organization_id'].")) ";
-    }
 }
 if (method_exists($controller, 'getAdditionalConditionForTable')) {
     if (!isset($requestData['additionalFilter']) || (isset($requestData['additionalFilter']) && $requestData['additionalFilter'] === "true")) {

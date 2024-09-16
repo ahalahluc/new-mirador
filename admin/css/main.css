@@ -159,7 +159,9 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
 .select2-selection__clear {
     margin-top: -2px;
 }
-
+.organizational-hierarchy .fa-bars {
+    color: rgba(0,0,0,.5);
+}
 .dropdown-menu li {
     position: relative;
 }

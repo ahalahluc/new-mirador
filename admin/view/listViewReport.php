@@ -40,6 +40,10 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport'
     $applyFilter = 1;
     $filterDispenserId = $params['dispenserId'];
 }
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport' && !empty($params['tagId'])) {
+    $applyFilter = 1;
+    $filterTagId = $params['tagId'];
+}
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport' && !empty($params['dispenserGroupId'])) {
     $applyFilter = 1;
     $filterDispenserGroupId = $params['dispenserGroupId'];

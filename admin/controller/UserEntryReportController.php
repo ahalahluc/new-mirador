@@ -18,7 +18,6 @@ class UserEntryReportController extends ReportController {
         $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
         $sql .= " WHERE tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3)";
         $sql .= " AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
-        $sql .= " AND t.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 

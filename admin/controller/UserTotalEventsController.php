@@ -29,7 +29,6 @@ class UserTotalEventsController extends ReportController {
             $sql .= " AND tag_history.user_id=".$_SESSION['userId'];
         } else {
             $sql .= " AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
-            $sql .= " AND t.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         }
         return $sql;
     }

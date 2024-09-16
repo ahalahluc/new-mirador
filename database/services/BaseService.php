@@ -168,7 +168,7 @@ abstract class BaseService {
             }
             $apiLog->url = $url;
             $apiLog->header = json_encode($requestHeader);
-            $apiLog->requestBody = json_encode($request);
+            $apiLog->requestBody = trim(json_encode($request), '"');
             $apiLog->response = json_encode($response);
             $apiLog->responseCode = $response['code'];
             $apiLog->save();

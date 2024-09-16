@@ -797,12 +797,12 @@ class DispenserTagActivity extends BaseModel {
     public static function getUntaggedEventsCount($startDate, $endDate, $organizationIdsList) {
         $conn = DbUtil::connect();
 
-        $sql = "SELECT count(*) as untaggedEvents FROM dispenser_tag_activity LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
-        $sql .= "WHERE user_id IS NULL AND modified_at IS NOT NULL ";
-        $sql .= "AND DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
+        $sql = "SELECT count(*) as untaggedEvents FROM dispenser_tag_activity AS dta LEFT JOIN tag ON tag.id=dta.tag_id ";
+        $sql .= "WHERE dta.user_id IS NULL AND dta.modified_at IS NOT NULL ";
+        $sql .= "AND DATE(dta.created_at)>='".$startDate."' AND DATE(dta.created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
-            $sql .= " AND organization_id IN (".$organizationIdsList.") ";
-            $sql .= " AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".$organizationIdsList."))) ";
+            $sql .= " AND dta.organization_id IN (".$organizationIdsList.") ";
+            $sql .= " AND (dta.tag_id IS NULL OR (dta.tag_id IS NOT NULL AND tag.organization_id IN (".$organizationIdsList."))) ";
         }
 
         $res = DbUtil::getSelectResult($conn, $sql);

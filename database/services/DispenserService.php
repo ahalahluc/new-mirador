@@ -186,13 +186,16 @@ class DispenserService extends DeviceService {
         return $response;
     }
 
-    public function updateFirmwareVersion($id, $version) {
+    public function updateFirmwareVersion($id, $version, $bleVersion) {
         $response = array('code'=>401, 'message'=>'Success');
         $dispenser = $this->getDispenser($id);
         if ($dispenser->status != 'Approved') {
             $response['message'] = 'Device Approval Pending';
         } else {
             $dispenser->firmwareVersion = $version;
+            if (!empty($bleVersion)) {
+                $dispenser->bleFirmwareVersion = $bleVersion;
+            }
             $response['code'] = 200;
         }
         $this->updateLastApiCall($dispenser);

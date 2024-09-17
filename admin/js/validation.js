@@ -134,6 +134,14 @@ function validateAlphaNumericSpecial(str) {
     return true;
 }
 
+function validateZipCode(str) {
+    var regName = /^([0-9a-zA-Z-]+)*$/;
+    if (!regName.test(str)) {
+        return false;
+    }
+    return true;
+}
+
 function validatePhoneNumber(str) {
     var regName = /^[0-9]{10}$/;
     if (!regName.test(str)) {
@@ -221,6 +229,10 @@ function validateForm(formId) {
                 } else if (this.id == 'macAddress' && !validateDeviceId(inputVal)) {
                     inputId.addClass("is-invalid");
                     errorMessage += "<br>Device ID must include Alphanumeric (A-F, 0-9) & : only";
+                    error = true;
+                } else if (this.id == 'zipcode' && !validateZipCode(inputVal)) {
+                    inputId.addClass("is-invalid");
+                    errorMessage += "<br>Zip/Postal Code must include Alphanumeric, -";
                     error = true;
                 } else if (this.id in alphaNumericFields && !validateAlphaNumeric(inputVal)) {
                     inputId.addClass("is-invalid");

@@ -10,12 +10,24 @@ include_once CONTROLLER.'AuthenticationController.php';
 include_once CONTROLLER.'EmailController.php';
 include_once VIEW.'validation.php';
 
+$args = array();
+if (!empty($_GET['request'])) {
+    $args = explode('/', rtrim($_GET['request'], '/'));
+}
+
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 
     if (isset($_SESSION["LAST_ACCESSED_AT"]) && !empty($_SESSION['user'])) {
         if ($_SESSION["LAST_ACCESSED_AT"]+1440 < time()) {
-            header("Location: ".BASE_ADMIN."logout");
+            session_destroy();
+            if (isset($args) && !empty($args[0]) && $args[0] == "checkUserSession") {
+                echo json_encode(array('success'=>-1, 'data'=>'session expired'));
+                exit;
+            } else {
+                $url = $_SERVER['REQUEST_SCHEME']."://".$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+                header("Location: ".$url);
+            }
         } else {
             $_SESSION["LAST_ACCESSED_AT"] = time();
         }
@@ -24,23 +36,28 @@ if (session_status() == PHP_SESSION_NONE) {
     }
 }
 
-$user = "";
-$args = array();
-$_SESSION['displaySidebarMenu'] = true;
-if (!empty($_GET['request'])) {
-    $args = explode('/', rtrim($_GET['request'], '/'));
-}
-
 if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "download") {
     include VIEW.'download.php';
     exit;
 }
 
+$user = "";
 if (!empty($_SESSION['user'])) {
     $user = $_SESSION['user'];
 }
 
+$_SESSION['displaySidebarMenu'] = true;
 $authenticationController = new AuthenticationController();
+
+if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "checkUserSession") {
+    if (empty($_SESSION['user'])) {
+        echo json_encode(array('success'=>-1, 'data'=>'session expired'));
+    } else {
+        echo json_encode(array('success'=>1, 'data'=>'session continue'));
+    }
+    exit;
+}
+
 if ($user instanceof User) {
     $_SESSION['emailNotificationUnRead'] = EmailController::getUnreadNotificationNumber();
     $authenticationController->setUser($user);
@@ -145,15 +162,22 @@ if ($user instanceof User) {
     }
 } else {
     if (@$_REQUEST['login'] == 'Login') {
-        $authenticationController->verifyLogin($_REQUEST['email'], $_REQUEST['password']);
+        $redirectURL = (!empty($_REQUEST['redirectURL']))?$_REQUEST['redirectURL']:'';
+        $authenticationController->verifyLogin($_REQUEST['email'], $_REQUEST['password'], $redirectURL);
     } else if (@$_REQUEST['request'] == 'resetPassword') {
         $authenticationController->resetPassword(@$_REQUEST['token']);
     } else if (@$_REQUEST['request'] == 'reset' && @$_REQUEST['token'] != null) {
         $authenticationController->resetPasswordProcess($_POST);
     } else if (@$_REQUEST['request'] == 'forgotPassword') {
         $authenticationController->forgotPassword($_POST);
+    } else if (@$_REQUEST['request'] == 'login') {
+        $authenticationController->login(@$_REQUEST['email'], @$_SESSION['REDIRECT_URL']);
     } else {
-        $authenticationController->login(@$_REQUEST['email']);
+        if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {
+            $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+        }
+        header("Location: ".BASE_ADMIN."login");
+        exit;
     }
 }
 ?>

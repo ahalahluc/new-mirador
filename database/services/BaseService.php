@@ -156,7 +156,7 @@ abstract class BaseService {
             }
             $apiLog = new ApiLog;
             $apiLog->dispenserId = $id;
-            $apiLog->requestedAt = date('Y-m-d H:i:s');
+            $apiLog->requestedAt = gmdate('Y-m-d H:i:s');
             if (isset($requestObj['status']) && isset($requestObj['status']['time'])) {
                 if (!empty($response['eventTime'])) {
                     $apiLog->eventTime = $response['eventTime'];
@@ -168,7 +168,7 @@ abstract class BaseService {
             }
             $apiLog->url = $url;
             $apiLog->header = json_encode($requestHeader);
-            $apiLog->requestBody = json_encode($request);
+            $apiLog->requestBody = trim(json_encode($request), '"');
             $apiLog->response = json_encode($response);
             $apiLog->responseCode = $response['code'];
             $apiLog->save();

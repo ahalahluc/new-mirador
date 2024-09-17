@@ -54,6 +54,10 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             <div class="form-group">
                                 <label>Last Tagged User Event:&nbsp;&nbsp;</label><?=(!empty($getLastTaggedUserEvent['last_updated_at'])?$getLastTaggedUserEvent['last_updated_at']:'');?>
                             </div>
+                            <hr>
+                            <div class="form-group">
+                                <a href="<?=BASE_ADMIN?>TagHistory?ref=relatedReport&tagId=<?=$id?>">Tag History Report</a>
+                            </div>
                         </div>
                     </div>
                 </div>

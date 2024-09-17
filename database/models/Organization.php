@@ -8,10 +8,10 @@ class Organization extends BaseModel {
     public static $tableName = 'organization';
     public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'url'=>'url',
         'organizationAdministratorId'=>'organization_administrator_id', 'phone'=>'phone',
-        'address'=>'address', 'city'=>'city', 'state'=>'state', 'zipcode'=>'zipcode', 'logoImage'=>'logo_image', 'parentId'=>'parent_id',
+        'address'=>'address', 'city'=>'city', 'state'=>'state', 'zipcode'=>'zipcode', 'country'=>'country', 'logoImage'=>'logo_image', 'parentId'=>'parent_id',
         'organizationTypeId'=>'organization_type_id', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'configuration'=>'configuration',
         'timezone'=>'timezone', 'entryCompliantDuration'=>'entry_compliant_duration', 'exitCompliantDuration'=>'exit_compliant_duration',
-        'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
+        'isPartner'=>'is_partner', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
     public static $searchFields = "`name`, `description`";
 
     /**
@@ -55,6 +55,10 @@ class Organization extends BaseModel {
     **/
     var $zipcode;
     /**
+    *@var $country
+    **/
+    var $country;
+    /**
     *@var $logoImage
     **/
     var $logoImage;
@@ -90,6 +94,10 @@ class Organization extends BaseModel {
     *@var $exitCompliantDuration
     **/
     var $exitCompliantDuration;
+    /**
+    *@var $isPartner
+    **/
+    var $isPartner;
     /**
     *@var $createdBy
     **/
@@ -146,9 +154,10 @@ class Organization extends BaseModel {
         if ($full) {
             $sql = "SELECT organization.id, organization.name, organization.description, organization.url,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
-            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
+            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.country, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
             $sql .= " CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
+            $sql .= " CASE WHEN organization.is_partner=0 THEN 'NO' WHEN organization.is_partner=1 THEN 'YES' END AS is_partner,";
             $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
             $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) as created_by, organization.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at";
@@ -178,9 +187,10 @@ class Organization extends BaseModel {
         if ($full) {
             $sql = "SELECT organization.id, organization.name, organization.description, organization.url,";
             $sql .= " CONCAT(u.first_name, ' ', u.last_name, ' (', u.email, ')') AS organization_administrator_id,";
-            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.logo_image,";
+            $sql .= " organization.phone, organization.address, organization.city, organization.state, organization.zipcode, organization.country, organization.logo_image,";
             $sql .= " po.name as parent_id, ot.name as organization_type_id, organization.entry_compliant_duration, organization.exit_compliant_duration,";
             $sql .= " CASE WHEN organization.is_deleted=0 THEN 'NO' WHEN organization.is_deleted=1 THEN 'YES' END AS is_deleted,";
+            $sql .= " CASE WHEN organization.is_partner=0 THEN 'NO' WHEN organization.is_partner=1 THEN 'YES' END AS is_partner,";
             $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
             $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) as created_by, organization.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at";
@@ -230,14 +240,15 @@ class Organization extends BaseModel {
     public static function getSubOrganizationList($organizationId) {
         $conn = DbUtil::connect();
         $organizationList = array();
-        $departmentList = array();
-        $sql = "WITH RECURSIVE org (id, name, parent_id) AS (";
-        $sql .= " SELECT id, name, parent_id FROM organization WHERE parent_id=".$organizationId." and is_active=1 and is_deleted=0";
-        $sql .= " UNION SELECT o.id, o.name, o.parent_id FROM organization o INNER JOIN org ON o.parent_id=org.id where o.is_active=1 and o.is_deleted=0";
-        $sql .= " ) SELECT * FROM org";
+
+        $sql = "WITH RECURSIVE org (id, name, parent_id, is_partner) AS (";
+        $sql .= " SELECT id, name, parent_id, is_partner FROM organization WHERE parent_id=".$organizationId." and is_active=1 and is_deleted=0";
+        $sql .= " UNION SELECT o.id, o.name, o.parent_id, o.is_partner FROM organization o INNER JOIN org ON o.parent_id=org.id";
+        $sql .= " where o.is_active=1 and o.is_deleted=0) SELECT * FROM org ORDER BY name ASC";
+
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {
-            $organizationList[$rec['id']] = array("id"=>$rec['id'], "parent_id"=>$rec['parent_id'], "name"=>$rec['name']);
+            $organizationList[$rec['id']] = array("id"=>$rec['id'], "parent_id"=>$rec['parent_id'], "name"=>$rec['name'], "is_partner"=>$rec['is_partner']);
         }
         return $organizationList;
     }

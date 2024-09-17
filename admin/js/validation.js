@@ -127,7 +127,7 @@ function validateAlphaNumeric(str) {
 }
 
 function validateAlphaNumericSpecial(str) {
-    var regName = /^([0-9a-zA-Z .-_]+)*$/;
+    var regName = /^([0-9a-zA-Z ._-]+)*$/;
     if (!regName.test(str)) {
         return false;
     }

@@ -18,14 +18,15 @@ class CompliantEventsController extends ReportController {
         $sql = "SELECT dispenser_group.id AS dispenserGroup_id, dispenser_group.name AS dispenser_group_id, organization.id AS org_id, ";
         $sql .= "organization.name AS organization_id, tag_history.user_id AS usr_id, ";
         $sql .= "CASE WHEN tag_history.user_id is not null THEN concat(user.first_name, ' ', user.last_name) ELSE NULL END AS user_id, ";
-        $sql .= "tag_history.tag_id as t_id, tag.name AS tag_id, ";
+        $sql .= "tag_history.tag_id as t_id, t.name AS tag_id, ";
         $sql .= "tag_history.created_at FROM tag_history ";
         $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id ";
         $sql .= "LEFT JOIN organization ON organization.id=tag_history.organization_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+        $sql .= "LEFT JOIN tag AS t ON t.id=tag_history.tag_id ";
         $sql .= "LEFT JOIN user ON user.id=tag_history.user_id ";
         $sql .= "WHERE tag_history.is_compliant=1 AND organization.is_active=1 AND organization.is_deleted=0 ";
         $sql .= "AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
+        $sql .= "AND t.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
         $sql .= "AND ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3)) ";
         $sql .= "OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events IN (2,3)))";
         return $sql;

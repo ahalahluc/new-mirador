@@ -825,10 +825,14 @@ class User extends BaseModel {
         return $res;
     }
 
-    public static function getUserIdsByType($userTypeId) {
+    public static function getUserIdsByType($userTypeId, $organizationIdsList) {
         $userList = array();
         $conn = DbUtil::connect();
-        $sql = "SELECT id FROM ".self::$tableName." WHERE user_type_id=".$userTypeId;
+        $sql = "SELECT user.id FROM ".self::$tableName." LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id";
+        $sql .= " WHERE user_type_id=".$userTypeId;
+        if (!empty($organizationIdsList)) {
+            $sql .= " AND user_organization_department.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {
             $userList[] = $rec['id'];

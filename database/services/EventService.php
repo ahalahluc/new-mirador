@@ -18,6 +18,11 @@ class EventService extends DeviceService {
             $this->createDispenserHistory($dispenser, $statusData, $dispenserTime);
     }
 
+    private function updateTagActivationDate($tag, $dateTime) {
+        $tag->activationDate = date("Y-m-d", strtotime($dateTime));
+        $tag->save();
+    }
+
     private function getCheckingInTags($dispenserConfiguration, $statusData, $threshold) {
         $tagIds = (!empty($statusData->tag_ids))?$statusData->tag_ids:array();
         $tagRssis = (!empty($statusData->tag_rssi))?$statusData->tag_rssi:array();
@@ -67,6 +72,9 @@ class EventService extends DeviceService {
                     $entryCompliant = $this->getIsCompliantEvent($tag->id, $dispenserTime, $this->getEntryCompliantDuration($dispenser->organizationId));
                     $dispenserTagActivity = $this->createDispenserTagActivity($dispenser, $tag, $tagRssi, $dispenserTime, null, $entryCompliant);
                     $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, $entryCompliant);
+                    if (empty($tag->activationDate)) {
+                        $this->updateTagActivationDate($tag, $dispenserTime);
+                    }
                 }
             }
             if (!empty($dispenserTagActivity)) {
@@ -208,6 +216,9 @@ class EventService extends DeviceService {
                         $this->createTagHistory('Check In', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime, null, 1);
                     }
                     $this->createTagHistory('Sanitized', $dispenser, $tag->id, $tag->userId, $tagRssi, $dispenserTime);
+                    if (empty($tag->activationDate)) {
+                        $this->updateTagActivationDate($tag, $dispenserTime);
+                    }
                 }
                 $this->updateEntryCompliant($tag->id, $dispenserTime, $dispenser->organizationId);
                 $this->updateExitCompliant($tag->id, $dispenserTime, $dispenser->organizationId);

@@ -178,7 +178,7 @@ function validateForm(formId) {
     var formInput = $("#"+formId+" :input");
     var inputTypeArr = ["hidden", "submit", "reset"];
     var alphaNumericFields = {"serialNumber":"Serial Number", "bleBadge":"Serial Number"};
-    var alphaNumericSpecialFields = {"ssid":"SSID", "version":"Version Number"};
+    var alphaNumericSpecialFields = {"version":"Version Number"};
     var floatFields = {"lowBatteryThreshold":"Low Battery Threshold", "criticalBatteryThreshold":"Critical Battery Threshold"};
     var tableName = $('#tableName').val();
     $('#formMessage').html('');

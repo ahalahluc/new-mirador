@@ -1,4 +1,5 @@
 <?php
+require_once CONTROLLER.'DashboardController.php';
 require_once (DB_MODEL.'DispenserTagActivity.php');
 require_once (DB_MODEL.'TagHistory.php');
 require_once (DB_MODEL.'User.php');
@@ -20,6 +21,7 @@ class UserSnapshotController extends BaseController {
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         $userSnapshotHelper = new UserSnapshotHelper();
+        $dashboardController = new DashboardController();
         $userId = $this->getUser()->id;
         if (!empty($params['userId'])) {
             $userId = $params['userId'];
@@ -29,7 +31,7 @@ class UserSnapshotController extends BaseController {
         if (!empty($params['duration'])) {
             $duration = $params['duration'];
         }
-        $dateRange = $userSnapshotHelper->getStartEndDate($duration);
+        $dateRange = $dashboardController->getStartEndDate($duration);
 
         $response = array();
         $response['lastLogin'] = User::getUserLastLogin($userId);
@@ -40,8 +42,8 @@ class UserSnapshotController extends BaseController {
             $userData = User::get($userId);
             $functionName = 'get'.$duration.'Agreegates';
             $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], $userIdsList, $userData->userTypeId);
-            $response['dispenseEventsByDepartment'] = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
-            $response['missedOpportunitiesByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
+            $response['dispenseEventsByDepartment'] = $dashboardController->getDispenseEventsByDepartment($duration, $userIdsList);
+            $response['missedOpportunitiesVSSanitizationChart'] = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
 
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
@@ -52,6 +54,9 @@ class UserSnapshotController extends BaseController {
                 $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {
+                $complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance();
+                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount(null);
+                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
                 include VIEW.'userSnapshotDashBoardView.php';
             }
         }

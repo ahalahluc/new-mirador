@@ -6,11 +6,11 @@
                     <li class="nav-item d-flex">
                         <a href="<?=BASE_ADMIN?>" style="padding: 1rem; <?=($menuHighlight == 'Dashboard')?$activeLink:"";?>">Dashboard</a>
                     </li>
-                    <?php if ($userRole == 6) { ?>
+                    <?php if ($userRole == 6) { /* ?>
                         <li class="nav-item d-flex">
                             <a href="<?=BASE_ADMIN?>UserTotalEvents" style="padding: 1rem; <?=($menuHighlight == 'UserTotalEvents')?$activeLink:"";?>">Event History</a>
                         </li>
-                    <?php } else { ?>
+                    <?php */ } else { ?>
                         <li class="nav-item d-flex dropdown dropdown-hover">
                             <a href="<?=BASE_ADMIN?>Dispensers" style="padding: 1rem; <?=($menuHighlight == 'Dispensers')?$activeLink:"";?>">Dispensers</a>
                             <div class="dropdown-menu dropdown-menu-lg" aria-labelledby="navbarDropdown" style="margin-top: -2px;">

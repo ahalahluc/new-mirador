@@ -358,7 +358,8 @@ class DashboardController extends BaseController {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = TagHistory::getDispenseEventsByDepartment(implode(',', $_SESSION['organizationIdList']), $userIdsList, $startEndDate['startDate'], $startEndDate['endDate']);
+        $functionName = 'get'.$duration.'DispenseEventsByDepartment';
+        $data = TagHistory::$functionName(implode(',', $_SESSION['organizationIdList']), $userIdsList, $startEndDate['startDate'], $startEndDate['endDate']);
         if (!empty($data)) {
             $responseData = $this->fillMissingData($data, $startEndDate, $duration);
             if (!empty($responseData)) {

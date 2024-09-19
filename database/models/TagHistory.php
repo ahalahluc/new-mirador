@@ -648,7 +648,98 @@ class TagHistory extends BaseModel {
         return $response;
     }
 
-    public static function getDispenseEventsByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate) {
+    public static function getDailyDispenseEventsByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate) {
+        $conn = DbUtil::connect();
+        $response = array();
+
+        $sql = "SELECT activityDate, name, sanitizations FROM ";
+        $sql .= "(SELECT DATE(tag_history.created_at) AS activityDate, ";
+        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
+        $sql .= "SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
+        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+
+        if (!empty($organizationIdsList)) {
+            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.organization_id IN (".$organizationIdsList.") ";
+            $sql .= "AND tag.organization_id IN (".$organizationIdsList.") ";
+        }
+        if (!empty($startDate) && !empty($endDate)) {
+            $sql .= DbUtil::getSqlConditionOperator($sql)." DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
+        }
+        $sql .= "GROUP BY dispenser.department_id, DATE(tag_history.created_at) ORDER BY DATE(tag_history.created_at)) AS complianceData ";
+        $sql .= "LIMIT 10";
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            $inc = 0;
+            if ($res->num_rows > 0) {
+                $response = array('activityDate'=>array());
+                while ($rec = $res->fetch_assoc()) {
+                    if (in_array($rec['activityDate'], $response['activityDate'])) {
+                        $inc--;
+                    } else {
+                        $response['activityDate'][] = $rec['activityDate'];
+                    }
+                    $response[$rec['name']][$inc] = $rec['sanitizations'];
+                    $inc++;
+                }
+            }
+        }
+        return $response;
+    }
+
+    public static function getWeeklyDispenseEventsByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate, $limit=10) {
+        $conn = DbUtil::connect();
+        $response = array();
+
+        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, name, sanitizations FROM ";
+        $sql .= "(SELECT WEEK(tag_history.created_at, 1) AS week_number, YEAR(tag_history.created_at) AS year_number, ";
+        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
+        $sql .= "SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
+        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+
+        if (!empty($organizationIdsList)) {
+            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.organization_id IN (".$organizationIdsList.") ";
+            $sql .= "AND tag.organization_id IN (".$organizationIdsList.") ";
+        }
+        if (!empty($startDate) && !empty($endDate)) {
+            $sql .= DbUtil::getSqlConditionOperator($sql)." DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
+        }
+        $sql .= "GROUP BY dispenser.department_id, YEAR(tag_history.created_at), WEEK(tag_history.created_at, 1) ";
+        $sql .= "ORDER BY YEAR(tag_history.created_at), WEEK(tag_history.created_at, 1)) AS complianceData ";
+        $sql .= "LIMIT ".$limit;
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            $inc = 0;
+            if ($res->num_rows > 0) {
+                $response = array('activityDate'=>array());
+                while ($rec = $res->fetch_assoc()) {
+                    if (in_array($rec['activityDate'], $response['activityDate'])) {
+                        $inc--;
+                    } else {
+                        $response['activityDate'][] = $rec['activityDate'];
+                    }
+                    $response[$rec['name']][$inc] = $rec['sanitizations'];
+                    $inc++;
+                }
+            }
+        }
+        return $response;
+    }
+
+    public static function getBiWeeklyDispenseEventsByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate) {
+        return self::getWeeklyDispenseEventsByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate, 20);
+    }
+
+    public static function getMonthlyDispenseEventsByDepartment($organizationIdsList, $userIdsList, $startDate, $endDate) {
         $conn = DbUtil::connect();
         $response = array();
 

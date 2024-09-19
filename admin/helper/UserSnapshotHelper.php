@@ -21,11 +21,6 @@ class UserSnapshotHelper extends BaseHelper {
         return array();
     }
 
-    public function getDispenseEventsByDepartment($dateRange, $userIdsList) {
-        list($startDate, $endDate) = explode(" - ", $dateRange);
-        return TagHistory::getDispenseEventsByDepartment(implode(',', $_SESSION['organizationIdList']), $userIdsList, $startDate, $endDate);
-    }
-
     public function getMissedOpportunitiesByDepartment($dateRange, $userIdsList, $organizationIdList=null, $departmentIdList=null) {
         if (empty($organizationIdList)) {
             $organizationIdList = $_SESSION['organizationIdList'];

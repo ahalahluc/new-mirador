@@ -11,11 +11,11 @@
                                     <li>
                                         <a class="dropdown-item" href="<?=BASE_ADMIN?>" style="<?=($menuHighlight == 'Dashboard')?$activeLink:"";?>">Dashboard</a>
                                     <li>
-                                    <?php if ($userRole == 6) { ?>
+                                    <?php if ($userRole == 6) { /* ?>
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>UserTotalEvents" style="<?=($menuHighlight == 'UserTotalEvents')?$activeLink:"";?>">Event History</a>
                                         </li>
-                                    <?php } else { ?>
+                                    <?php */ } else { ?>
                                         <li class="mobile-menu-li">
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>Dispensers" style="<?=($menuHighlight == 'Dispensers')?$activeLink:"";?>">Dispensers</a>
                                             <ul class="submenu dropdown-menu dropdown-menu-left">

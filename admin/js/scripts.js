@@ -702,7 +702,8 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
-                        barChartSingle(value['name'], value['sanitizations'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
+                        //barChartSingle(value['name'], value['sanitizations'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
+                        barChartMultiple(value['date'], value['deptments'], 'dispenseEventsByDepartmentChart', true);
                     } else {
                         $('#dispenseEventsByDepartmentChart').css('display', 'none');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'block');
@@ -719,17 +720,6 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
                         $('#missedOpportunitiesVSSanitizationChart').css('display', 'none');
                         $('#missedOpportunitiesVSSanitizationChartLegend').css('display', 'none');
                         $('#missedOpportunitiesVSSanitizationChartNoData').css('display', 'block');
-                    }
-                }
-
-                if (index == "missedOpportunitiesByDepartment") {
-                    if (!jQuery.isEmptyObject(value)) {
-                        $('#missedOpportunitiesByDepartmentChart').css('display', 'block');
-                        $('#missedOpportunitiesByDepartmentChartNoData').css('display', 'none');
-                        barChartSingle(value['name'], value['missedopportunities'], 'Missed Opportunities', 'missedOpportunitiesByDepartmentChart');
-                    } else {
-                        $('#missedOpportunitiesByDepartmentChart').css('display', 'none');
-                        $('#missedOpportunitiesByDepartmentChartNoData').css('display', 'block');
                     }
                 }
 

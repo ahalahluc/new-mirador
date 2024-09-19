@@ -1,7 +1,9 @@
         <?php
+        include_once CONTROLLER.'UserTotalEventsController.php';
         $lastLogin = User::getUserLastLogin($user->id);
         $lastDispenserUsed = DispenserTagActivity::getLastDispenserUsedByUser($user->id);
         $lastDispenseEvent = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), array($user->id));
+        $userTotalEventsController = new UserTotalEventsController(false);
         ?>
         <section class="content px-3 pt-4">
             <div class="container-fluid p-0">
@@ -105,7 +107,7 @@
         </section>
 
         <div class="row content m-0">
-            <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="complianceTrendChartDiv" class="col-12 col-sm-12">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
                         <h3 class="card-title">Compliance Trends</h3>
@@ -114,22 +116,6 @@
                         <div class="chart">
                             <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                             <div id="complianceTrendChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
-                                <b>No Data Available</b>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
-                <div class="card card-gray">
-                    <div class="card-header bg-color">
-                        <h3 class="card-title">Missed Opportunities vs. Compliant Events</h3>
-                    </div>
-                    <div class="card-body chart-body">
-                        <div class="chart">
-                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -153,19 +139,30 @@
                 </div>
             </div>
 
-            <div id="missedOpportunitiesByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Missed Opportunities By Department</h3>
+                        <h3 class="card-title">Missed Opportunities vs. Compliant Events</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
-                            <canvas id="missedOpportunitiesByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="missedOpportunitiesByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <hr class="border-dark mx-2" style="border-width: medium;">
+        </div>
+
+        <div class="row m-0 px-2">
+            <div class="col-12 col-sm-12 col-xl-12 mt-3">
+                <div>
+                    <?php $userTotalEventsController->renderReport('UserTotalEvents', false); ?>
             </div>
         </div>

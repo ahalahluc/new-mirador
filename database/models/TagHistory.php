@@ -652,7 +652,9 @@ class TagHistory extends BaseModel {
         $conn = DbUtil::connect();
         $response = array();
 
-        $sql = "SELECT (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
+        $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, name, sanitizations FROM ";
+        $sql .= "(SELECT MONTH(tag_history.created_at) AS month_number, YEAR(tag_history.created_at) AS year_number, ";
+        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
         $sql .= "SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizations ";
         $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
         $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
@@ -668,12 +670,21 @@ class TagHistory extends BaseModel {
         if (!empty($userIdsList)) {
             $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
         }
-        $sql .= "GROUP BY dispenser.department_id";
+        $sql .= "GROUP BY dispenser.department_id, YEAR(tag_history.created_at), MONTH(tag_history.created_at)) AS complianceData";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            while ($rec = $res->fetch_assoc()) {
-                $response['name'][] = $rec['name'];
-                $response['sanitizations'][] = $rec['sanitizations'];
+            $inc = 0;
+            if ($res->num_rows > 0) {
+                $response = array('activityDate'=>array());
+                while ($rec = $res->fetch_assoc()) {
+                    if (in_array($rec['activityDate'], $response['activityDate'])) {
+                        $inc--;
+                    } else {
+                        $response['activityDate'][] = $rec['activityDate'];
+                    }
+                    $response[$rec['name']][$inc] = $rec['sanitizations'];
+                    $inc++;
+                }
             }
         }
         return $response;

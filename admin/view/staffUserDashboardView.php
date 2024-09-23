@@ -52,23 +52,6 @@
                             <a class="btn" id="printbutton">Print</a>
                         </div>
                         <div class="dashboardFilterSection d-flex row ml-md-auto mr-md-0 col-12 col-md-auto justify-content-md-end">
-                            <div class="d-flex row align-items-baseline m-0 mb-2 mb-md-auto col-12 col-sm-6 col-md-auto px-0">
-                                <div class="col-11 col-md-auto px-0">
-                                    <select id="staffDashboardOrganization" name="staffDashboardOrganization" class="searchableSelectClass col-12 col-sm-5" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>', '<?=$user->userTypeId;?>')" placeholdername="Organization">
-                                        <option></option>
-                                        <?php
-                                        $organizationList = RenderUtil::getOptionData(BaseController::$ORGANIZATIONSQL." and id in (".implode(",", $_SESSION['organizationIdList']).")");
-                                        foreach ($organizationList as $key=>$value) {
-                                            $selected = "";
-                                            if (!empty($_COOKIE['staffDashboardOrganization']) && $key == $_COOKIE['staffDashboardOrganization']) {
-                                                $selected = "selected";
-                                            }
-                                            echo '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
-                                        }
-                                        ?>
-                                    </select>
-                                </div>
-                            </div>
                             <div class="d-flex row align-items-baseline m-0 col-12 col-sm-6 col-md-auto px-0">
                                 <div class="col-11 col-md-auto px-0">
                                     <select id="staffDashboardDuration" name="staffDashboardDuration" onchange="staffUserDashboardRefreshCharts('<?=$user->id;?>', '<?=$user->userTypeId;?>')" placeholdername="Duration">

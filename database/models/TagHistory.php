@@ -691,7 +691,7 @@ class TagHistory extends BaseModel {
         if (!empty($userIdsList))
             $sql .= " AND th.user_id IN (".implode(",", $userIdsList).") ";
         $sql .= " GROUP BY th.user_id ORDER BY missedOpportunities) AS complianceData ";
-        $sql .= " ORDER BY missedOpportunities DESC, compliance ASC, lastDispenseEvent DESC, name ASC LIMIT 5 ";
+        $sql .= " ORDER BY missedOpportunities DESC, compliance ASC, name ASC LIMIT 5 ";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         return UserAggregates::renderResultSet($res, UserAggregates::$fieldMap, new UserAggregates);

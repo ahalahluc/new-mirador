@@ -111,7 +111,7 @@ function validateFileName(str) {
 }
 
 function validateDeviceId(str) {
-    var regName = /^([0-9A-F:]+)*$/;
+    var regName = /^([0-9A-Fa-f:]){17}$/;
     if (!regName.test(str)) {
         return false;
     }

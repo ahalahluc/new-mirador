@@ -174,7 +174,7 @@ function validateEmpty(str) {
 }
 
 function isValidSSID(ssid) {
-    var regName = /^[\u0020-\u007e]{0,32}$/;
+    var regName = /^[\u0020-\u007e]{1,32}$/;
     if (!regName.test(ssid)) {
         return false;
     }

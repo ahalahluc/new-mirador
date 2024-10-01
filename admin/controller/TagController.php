@@ -216,7 +216,9 @@ class TagController extends BulkActionController {
                             $entity->description = $data[3];
                             $entity->major = $data[4];
                             $entity->minor = $data[5];
-                            $entity->activationDate = date('Y-m-d', strtotime($data[6]));
+                            if (!empty($data[6])) {
+                                $entity->activationDate = date('Y-m-d', strtotime($data[6]));
+                            }
                             $entity->isActive = (strtolower($data[7]) == 'active')?1:0;
                             $entity->lifespan = (!empty($data[8] && is_numeric($data[8]))?$data[8]:52);
                             $entity->organizationId = $organizationId;

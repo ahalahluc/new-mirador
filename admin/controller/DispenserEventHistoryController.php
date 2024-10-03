@@ -21,17 +21,16 @@ class DispenserEventHistoryController extends ReportController {
         $sql .= " dispenser.id AS disp_id, IFNULL(NULL, dispenser.name) AS dispenser_id,";
         $sql .= " dispenser_group.id AS disp_group_id, dispenser_group.name AS dispenser_group_id,";
         $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS total_events,";
-        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_tag_activity.user_id!=0 THEN 1 ELSE 0 END) AS registered_user,";
-        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND (dispenser_tag_activity.user_id=0 or dispenser_tag_activity.user_id is null) THEN 1 ELSE 0 END) AS unregistered_user,";
+        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_tag_activity.user_id!=0 AND uod.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN 1 ELSE 0 END) AS registered_user,";
+        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND (dispenser_tag_activity.user_id=0 OR dispenser_tag_activity.user_id IS NULL OR (dispenser_tag_activity.user_id!=0 AND uod.organization_id NOT IN (".implode(",", $_SESSION['organizationIdList'])."))) THEN 1 ELSE 0 END) AS unregistered_user,";
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_event FROM `dispenser_tag_activity`";
         $sql .= " LEFT JOIN `organization` ON organization.id=dispenser_tag_activity.organization_id";
         $sql .= " LEFT JOIN dispenser ON dispenser.id=dispenser_tag_activity.dispenser_id";
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
-        $sql .= " LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id";
+        $sql .= " LEFT JOIN user_organization_department AS uod ON uod.user_id=dispenser_tag_activity.user_id";
         $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0";
         $sql .= " AND dispenser_tag_activity.organization_id IN (".implode(",", $_SESSION['organizationIdList']).")";
-        $sql .= " AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $_SESSION['organizationIdList']).")))";
         return $sql;
     }
 

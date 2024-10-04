@@ -356,12 +356,10 @@ class DispenserTagActivity extends BaseModel {
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soaps ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
         $sql .= "LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
 
         if (!empty($organizationIdsList)) {
             $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         if (!empty($userIdsList)) {
             $sql .= "AND dispenser_tag_activity.user_id IN (".implode(",", $userIdsList).") ";
@@ -390,12 +388,10 @@ class DispenserTagActivity extends BaseModel {
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soaps ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
         $sql .= "LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
 
         if (!empty($organizationIdsList)) {
             $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         if (!empty($userIdsList)) {
             $sql .= "AND dispenser_tag_activity.user_id IN (".implode(",", $userIdsList).") ";
@@ -428,12 +424,10 @@ class DispenserTagActivity extends BaseModel {
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soaps ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
         $sql .= "LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
 
         if (!empty($organizationIdsList)) {
             $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         if (!empty($userIdsList)) {
             $sql .= "AND dispenser_tag_activity.user_id IN (".implode(',', $userIdsList).") ";
@@ -580,11 +574,9 @@ class DispenserTagActivity extends BaseModel {
         $sql = "SELECT (CASE WHEN dispenser_group.name IS NOT NULL THEN dispenser_group.name ELSE 'Default' END) AS name, ";
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN dispenser_group on dispenser_group.id=dispenser_tag_activity.dispenser_group_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         if (!empty($dispenserIdsList))
             $sql .= "AND dispenser_tag_activity.dispenser_id IN (".implode(",", $dispenserIdsList).") ";
@@ -603,11 +595,10 @@ class DispenserTagActivity extends BaseModel {
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, sanitizations ";
         $sql .= "FROM (SELECT MONTH(dta.sanitized_at) AS month_number, YEAR(dta.sanitized_at) AS year_number, ";
         $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
-        $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN tag ON tag.id=dta.tag_id ";
+        $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
         $sql .= "WHERE DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dta.tag_id IS NULL OR (dta.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         if (!empty($dispenserIdsList)) {
             $sql .= "AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
@@ -618,9 +609,9 @@ class DispenserTagActivity extends BaseModel {
 
         if (!empty($userTagged)) {
             if ($userTagged == 'tagged') {
-                $sql .= "AND dta.user_id IS NOT NULL ";
+                $sql .= "AND dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") ";
             } else if ($userTagged == 'untagged') {
-                $sql .= "AND dta.user_id IS NULL ";
+                $sql .= "AND (dta.user_id IS NULL OR (dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList)."))) ";
             }
         }
         $sql .= "GROUP BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at) ORDER BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at)) AS complianceData ";
@@ -634,13 +625,12 @@ class DispenserTagActivity extends BaseModel {
         $response = array();
         $conn = DbUtil::connect();
 
-        $sql = "SELECT SUM(CASE WHEN dta.user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations ";
-        $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN tag ON tag.id=dta.tag_id ";
+        $sql = "SELECT SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations ";
+        $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
         $sql .= "WHERE dta.sanitized_at IS NOT NULL AND DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dta.tag_id IS NULL OR (dta.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
@@ -656,15 +646,14 @@ class DispenserTagActivity extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT dispenser.name AS name, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL AND dta.user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL AND dta.user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations, ";
+        $sql .= "count(dta.id) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN dispenser on dispenser.id=dta.dispenser_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=dta.tag_id ";
+        $sql .= "LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
         $sql .= "WHERE dta.sanitized_at IS NOT NULL AND DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dta.tag_id IS NULL OR (dta.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         $sql .= "GROUP BY dta.dispenser_id ORDER BY sanitizations DESC ";
         $sql .= "LIMIT 10";
@@ -677,15 +666,14 @@ class DispenserTagActivity extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT dispenser_group.name AS name, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL AND dta.user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL AND dta.user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations, ";
+        $sql .= "COUNT(dta.id) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN dispenser_group on dispenser_group.id=dta.dispenser_group_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=dta.tag_id ";
+        $sql .= "LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
         $sql .= "WHERE dta.sanitized_at IS NOT NULL AND DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dta.tag_id IS NULL OR (dta.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         $sql .= "GROUP BY dta.dispenser_group_id ORDER BY sanitizations DESC ";
         $sql .= "LIMIT 10";
@@ -698,15 +686,14 @@ class DispenserTagActivity extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT department.name AS name, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL AND dta.user_id IS NOT NULL THEN 1 ELSE 0 END) AS taggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL AND dta.user_id IS NULL THEN 1 ELSE 0 END) AS untaggedSanitizations, ";
-        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations, ";
+        $sql .= "COUNT(dta.id) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN dispenser on dispenser.id=dta.dispenser_id ";
-        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id LEFT JOIN tag ON tag.id=dta.tag_id ";
+        $sql .= "LEFT JOIN department ON department.id=dispenser.department_id LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
         $sql .= "WHERE dta.sanitized_at IS NOT NULL AND DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dta.tag_id IS NULL OR (dta.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
         $sql .= "GROUP BY dispenser.department_id ORDER BY sanitizations DESC ";
         $sql .= "LIMIT 10";
@@ -797,12 +784,13 @@ class DispenserTagActivity extends BaseModel {
     public static function getUntaggedEventsCount($startDate, $endDate, $organizationIdsList) {
         $conn = DbUtil::connect();
 
-        $sql = "SELECT count(*) as untaggedEvents FROM dispenser_tag_activity AS dta LEFT JOIN tag ON tag.id=dta.tag_id ";
-        $sql .= "WHERE dta.user_id IS NULL AND dta.modified_at IS NOT NULL ";
-        $sql .= "AND DATE(dta.created_at)>='".$startDate."' AND DATE(dta.created_at)<='".$endDate."' ";
+        $sql = "SELECT count(*) as untaggedEvents FROM dispenser_tag_activity AS dta LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
+        $sql .= "WHERE dta.modified_at IS NOT NULL AND DATE(dta.created_at)>='".$startDate."' AND DATE(dta.created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
-            $sql .= " AND dta.organization_id IN (".$organizationIdsList.") ";
-            $sql .= " AND (dta.tag_id IS NULL OR (dta.tag_id IS NOT NULL AND tag.organization_id IN (".$organizationIdsList."))) ";
+            $sql .= "AND dta.organization_id IN (".$organizationIdsList.") ";
+            $sql .= "AND (dta.user_id IS NULL OR (dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".$organizationIdsList."))) ";
+        } else {
+            $sql .= "AND dta.user_id IS NULL ";
         }
 
         $res = DbUtil::getSelectResult($conn, $sql);

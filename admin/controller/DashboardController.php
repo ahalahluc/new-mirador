@@ -38,7 +38,7 @@ class DashboardController extends BaseController {
         return Dispenser::getLowLiquidLevelCount(implode(',', $_SESSION['organizationIdList']), 'critical_liquid_threshold');
     }
 
-    private function getStartEndDate($duration) {
+    public static function getStartEndDate($duration) {
         if ($duration == 'Monthly') {
             return array('startDate'=>date("Y-m-01", strtotime("-11 months")), 'endDate'=>date("Y-m-t"));
         }
@@ -70,24 +70,21 @@ class DashboardController extends BaseController {
             $monthYear = date("M", strtotime($date))." ".date("Y", strtotime($date));
             if (!empty($responseData[$keys[0]]) && !in_array($monthYear, $responseData[$keys[0]])) {
                 $response[$keys[0]][$inc] = $monthYear;
-                $response[$keys[1]][$inc] = 0;
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = 0;
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = 0;
                 }
             } else if (!empty($responseData[$keys[0]])) {
                 $key = array_search ($monthYear, $responseData[$keys[0]]);
                 $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
-                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = (!empty($responseData[$keys[$i]][$key]))?$responseData[$keys[$i]][$key]:0;
                 }
             }
             $inc++;
         }
         $response[$keys[0]] = array_reverse($response[$keys[0]]);
-        $response[$keys[1]] = array_reverse($response[$keys[1]]);
-        if (!empty($keys[2])) {
-            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        for ($i=1; $i<count($keys); $i++) {
+            $response[$keys[$i]] = array_reverse($response[$keys[$i]]);
         }
         return $response;
     }
@@ -102,56 +99,28 @@ class DashboardController extends BaseController {
         for ($date=$startDate; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-2 weeks"))) {
             if (!empty($responseData[$keys[0]]) && !in_array($date, $responseData[$keys[0]])) {
                 $response[$keys[0]][$inc] = $date;
-                $response[$keys[1]][$inc] = 0;
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = 0;
-                }
-                if (!empty($keys[3])) {
-                    $response[$keys[3]][$inc] = 0;
-                }
-                if (!empty($keys[4])) {
-                    $response[$keys[4]][$inc] = 0;
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = 0;
                 }
             } else if (!empty($responseData[$keys[0]])) {
                 $key = array_search ($date, $responseData[$keys[0]]);
                 $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
-                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
-                }
-                if (!empty($keys[3])) {
-                    $response[$keys[3]][$inc] = $responseData[$keys[3]][$key];
-                }
-                if (!empty($keys[4])) {
-                    $response[$keys[4]][$inc] = $responseData[$keys[4]][$key];
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = (!empty($responseData[$keys[$i]][$key]))?$responseData[$keys[$i]][$key]:0;
                 }
             }
             $dateBeforeWeek = date("Y-m-d", strtotime($date."-1 weeks"));
             if (in_array($dateBeforeWeek, $responseData[$keys[0]])) {
                 $key = array_search ($dateBeforeWeek, $responseData[$keys[0]]);
-                $response[$keys[1]][$inc] += $responseData[$keys[1]][$key];
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] += $responseData[$keys[2]][$key];
-                }
-                if (!empty($keys[3])) {
-                    $response[$keys[3]][$inc] += $responseData[$keys[3]][$key];
-                }
-                if (!empty($keys[4])) {
-                    $response[$keys[4]][$inc] += $responseData[$keys[4]][$key];
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] += (!empty($responseData[$keys[$i]][$key]))?$responseData[$keys[$i]][$key]:0;
                 }
             }
             $inc++;
         }
         $response[$keys[0]] = array_reverse($response[$keys[0]]);
-        $response[$keys[1]] = array_reverse($response[$keys[1]]);
-        if (!empty($keys[2])) {
-            $response[$keys[2]] = array_reverse($response[$keys[2]]);
-        }
-        if (!empty($keys[3])) {
-            $response[$keys[3]] = array_reverse($response[$keys[3]]);
-        }
-        if (!empty($keys[4])) {
-            $response[$keys[4]] = array_reverse($response[$keys[4]]);
+        for ($i=1; $i<count($keys); $i++) {
+            $response[$keys[$i]] = array_reverse($response[$keys[$i]]);
         }
         return $response;
     }
@@ -163,24 +132,21 @@ class DashboardController extends BaseController {
             $weekEndDate = date('Y-m-d', strtotime('next sunday', strtotime($date)));
             if (!empty($responseData[$keys[0]]) && !in_array($weekEndDate, $responseData[$keys[0]])) {
                 $response[$keys[0]][$inc] = $weekEndDate;
-                $response[$keys[1]][$inc] = 0;
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = 0;
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = 0;
                 }
             } else if (!empty($responseData[$keys[0]])) {
                 $key = array_search ($weekEndDate, $responseData[$keys[0]]);
                 $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
-                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = $responseData[$keys[$i]][$key];
                 }
             }
             $inc++;
         }
         $response[$keys[0]] = array_reverse($response[$keys[0]]);
-        $response[$keys[1]] = array_reverse($response[$keys[1]]);
-        if (!empty($keys[2])) {
-            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        for ($i=1; $i<count($keys); $i++) {
+            $response[$keys[$i]] = array_reverse($response[$keys[$i]]);
         }
         return $response;
     }
@@ -191,24 +157,21 @@ class DashboardController extends BaseController {
         for ($date=$startEndDate['endDate']; $date>=$startEndDate['startDate']; $date=date("Y-m-d", strtotime($date."-1 days"))) {
             if (!empty($responseData[$keys[0]]) && !in_array($date, $responseData[$keys[0]])) {
                 $response[$keys[0]][$inc] = $date;
-                $response[$keys[1]][$inc] = 0;
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = 0;
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = 0;
                 }
             } else if (!empty($responseData[$keys[0]])) {
                 $key = array_search ($date, $responseData[$keys[0]]);
                 $response[$keys[0]][$inc] = $responseData[$keys[0]][$key];
-                $response[$keys[1]][$inc] = $responseData[$keys[1]][$key];
-                if (!empty($keys[2])) {
-                    $response[$keys[2]][$inc] = $responseData[$keys[2]][$key];
+                for ($i=1; $i<count($keys); $i++) {
+                    $response[$keys[$i]][$inc] = $responseData[$keys[$i]][$key];
                 }
             }
             $inc++;
         }
         $response[$keys[0]] = array_reverse($response[$keys[0]]);
-        $response[$keys[1]] = array_reverse($response[$keys[1]]);
-        if (!empty($keys[2])) {
-            $response[$keys[2]] = array_reverse($response[$keys[2]]);
+        for ($i=1; $i<count($keys); $i++) {
+            $response[$keys[$i]] = array_reverse($response[$keys[$i]]);
         }
         return $response;
     }
@@ -380,18 +343,36 @@ class DashboardController extends BaseController {
             $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList, $params['typeId']);
             $response['complianceTrend'] = $complianceTrendData;
 
-            $dateRange = $userSnapshotHelper->getStartEndDate($duration);
-            $dispenseEventsByDepartment = $userSnapshotHelper->getDispenseEventsByDepartment($dateRange, $userIdsList);
+            $dateRange = $this->getStartEndDate($duration);
+            $dispenseEventsByDepartment = $this->getDispenseEventsByDepartment($duration, $userIdsList);
             $response['dispenseEventsByDepartment'] = $dispenseEventsByDepartment;
 
             $missedOpportunitiesVSSanitizationChart = $this->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
             $response['missedOpportunitiesVSSanitizationChart'] = $missedOpportunitiesVSSanitizationChart;
-
-            $missedOpportunitiesByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, $userIdsList);
-            $response['missedOpportunitiesByDepartment'] = $missedOpportunitiesByDepartment;
         }
 
         echo json_encode(array('success'=>1, 'data'=>$response));
+    }
+
+    public function getDispenseEventsByDepartment($duration, $userIdsList) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $functionName = 'get'.$duration.'DispenseEventsByDepartment';
+        $data = TagHistory::$functionName(implode(',', $_SESSION['organizationIdList']), $userIdsList, $startEndDate['startDate'], $startEndDate['endDate']);
+        if (!empty($data)) {
+            $responseData = $this->fillMissingData($data, $startEndDate, $duration);
+            if (!empty($responseData)) {
+                $keys = array_keys($responseData);
+                $response['date'] = $responseData['activityDate'];
+                foreach ($keys as $key) {
+                    if ($key != 'activityDate') {
+                        $response['deptments'][$key] = $responseData[$key];
+                    }
+                }
+            }
+        }
+        return $response;
     }
 
     public function getMonthlySanitizations($duration, $organizationIdsList, $userTagged=null) {

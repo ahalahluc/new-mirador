@@ -61,7 +61,7 @@ class TagController extends BulkActionController {
             'Dispenser' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'dispenser_id')),
             'major' => array('Label'=>'Major', 'Style'=>NUMBER, 'dbFieldName'=>'major', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'minor' => array('Label'=>'Minor', 'Style'=>NUMBER, 'dbFieldName'=>'minor', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'activationDate' => array('Label'=>'Activation Date', 'Style'=>DATE, 'Required'=>REQUIRED, 'dbFieldName'=>'activation_date', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'activationDate' => array('Label'=>'Activation Date', 'Style'=>DATE, 'dbFieldName'=>'activation_date', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'lifespan' => array('Label'=>'Lifespan (weeks)', 'Style'=>OPTIONS, 'Range'=>array(0, 100), 'Required'=>REQUIRED, 'dbFieldName'=>'lifespan', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'lastApiCallReceived' => array('Label'=>'Last Api Call Received', 'Style'=>DATE, 'dbFieldName'=>'last_api_call_received', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'emailNotification' => array('Label'=>'Email Notification', 'Style'=>OPTIONS, 'data'=>TagController::$TAGEMAILNOTIFICATION, 'dbFieldName'=>'email_notification', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -197,7 +197,7 @@ class TagController extends BulkActionController {
                     if ($inc == 0) {
                         $header = $data;
                     } else {
-                        if (empty($data[6]) || !(strtotime($data[6]))) {
+                        if (!empty($data[6]) && !(strtotime($data[6]))) {
                             $error = true;
                             $errorMsg .= 'Invalid Activation Date ';
                         }
@@ -216,7 +216,9 @@ class TagController extends BulkActionController {
                             $entity->description = $data[3];
                             $entity->major = $data[4];
                             $entity->minor = $data[5];
-                            $entity->activationDate = date('Y-m-d', strtotime($data[6]));
+                            if (!empty($data[6])) {
+                                $entity->activationDate = date('Y-m-d', strtotime($data[6]));
+                            }
                             $entity->isActive = (strtolower($data[7]) == 'active')?1:0;
                             $entity->lifespan = (!empty($data[8] && is_numeric($data[8]))?$data[8]:52);
                             $entity->organizationId = $organizationId;

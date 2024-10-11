@@ -19,14 +19,10 @@
             include "staffUserDashboardView.php";
         } else {
             include 'adminUserDashboardView.php';
-        ?>
-        <?php } ?>
+            include 'footer.php';
+        } ?>
     </div>
 
-    <?php
-    include 'footer.php';
-    //include 'dashboardViewJs.php';
-    ?>
     <script>
     var charts=[];
     if ($('#adminDashboardFilters').length) {

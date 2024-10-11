@@ -8,7 +8,7 @@ abstract class BaseModel {
     public static $ignoreUpdateList = array('id', 'createdBy', 'modifiedBy');
     public static $createSkipFields = array('id','modified_at', 'modified_by');
     public static $updateSkipFields = array('id', 'created_by', 'created_at', 'user_name');
-    public static $useEscape = array('name', 'description', 'first_name', 'last_name', 'query', 'change_history', 'address', 'city');
+    public static $useEscape = array('name', 'description', 'first_name', 'last_name', 'query', 'change_history', 'address', 'city', 'ssid');
 
     public function getId() {
         return $this->id;

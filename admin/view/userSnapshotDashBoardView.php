@@ -20,6 +20,45 @@
             </div>
         </section>
 
+        <section class="content p-0">
+            <div class="container-fluid p-0">
+                <div class="row">
+                    <div class="col-6 col-sm-6 col-md-4">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="events-dashboard-cards">
+                                    <p class="m-0">Compliance Average Last 30 Days</p>
+                                </div>
+                                <h3 id="monthToDateCompliance" class="m-0"><?=$complianceAverageMTD?>%</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 col-md-4">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="events-dashboard-cards">
+                                    <p class="m-0">Dispense Events Last 30 Days</p>
+                                </div>
+                                <h3 id="totalSanitization" class="m-0"><?=$sanitizationCount?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 col-md-4">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="events-dashboard-cards">
+                                    <p class="m-0">Missed Opportunities Last 30 Days</p>
+                                </div>
+                                <h3 id="totalMissedOpportunities" class="m-0"><?=$missedOpportunitiesCount?></h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section class="content">
             <div class="container-fluid">
                 <div class="row report-header m-0 mb-3 rounded-edges p-3">
@@ -118,15 +157,15 @@
                         </div>
                     </div>
 
-                    <div id="missedOpportunitiesByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6 p-0 pl-xl-3">
+                    <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                         <div class="card card-gray">
                             <div class="card-header bg-color">
-                                <h3 class="card-title">Missed Opportunities By Department</h3>
+                                <h3 class="card-title">Missed Opportunities vs. Compliant Events</h3>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">
-                                    <canvas id="missedOpportunitiesByDepartmentChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                                    <div id="missedOpportunitiesByDepartmentChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                    <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                         <b>No Data Available</b>
                                     </div>
                                 </div>
@@ -208,21 +247,23 @@ function refreshUserSnapshot() {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
-                        barChartSingle(value['name'], value['sanitizations'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
+                        barChartMultiple(value['date'], value['deptments'], 'dispenseEventsByDepartmentChart', true);
                     } else {
                         $('#dispenseEventsByDepartmentChart').css('display', 'none');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'block');
                     }
                 }
 
-                if (index == "missedOpportunitiesByDepartment") {
+                if (index == "missedOpportunitiesVSSanitizationChart") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#missedOpportunitiesByDepartmentChart').css('display', 'block');
-                        $('#missedOpportunitiesByDepartmentChartNoData').css('display', 'none');
-                        barChartSingle(value['name'], value['missedopportunities'], 'Missed Opportunities', 'missedOpportunitiesByDepartmentChart');
+                        $('#missedOpportunitiesVSSanitizationChart').css('display', 'block');
+                        $('#missedOpportunitiesVSSanitizationChartLegend').css('display', 'flex');
+                        $('#missedOpportunitiesVSSanitizationChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['chartData'], 'missedOpportunitiesVSSanitizationChart', false);
                     } else {
-                        $('#missedOpportunitiesByDepartmentChart').css('display', 'none');
-                        $('#missedOpportunitiesByDepartmentChartNoData').css('display', 'block');
+                        $('#missedOpportunitiesVSSanitizationChart').css('display', 'none');
+                        $('#missedOpportunitiesVSSanitizationChartLegend').css('display', 'none');
+                        $('#missedOpportunitiesVSSanitizationChartNoData').css('display', 'block');
                     }
                 }
             });

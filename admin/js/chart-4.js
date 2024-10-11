@@ -146,6 +146,149 @@ function barChart(labels, chartData1, chartDataLabel1, chartData2, chartDataLabe
     }
 }
 
+function barChartMultiple(labels, chartData, chartId, stacked) {
+    if (typeof(stacked) === 'undefined') {
+        stacked = false;
+    }
+    var barColor = ['#25B9C0', '#0A286A', '#701851', '#FAB217', '#0063e1', '#F6691C'];
+    var gridColor = '#F2F2F2';
+    var fontColor = '#404040';
+    if (activeTheme == "dark") {
+        barColor = ['#25B9C0', '#F6691C', '#0063e1', '#FAB217', '#701851', '#E9F8F9'];
+        gridColor = '#374557';
+        fontColor = '#FFFFFF';
+    }
+    var fontSize = 12;
+    let screenWidth = $(document).width();
+    if (screenWidth > 1200) {
+        fontSize = 14;
+    } else if (screenWidth > 991) {
+        fontSize = 12;
+    } else if (screenWidth > 767) {
+        fontSize = 10;
+    } else if (screenWidth > 576) {
+        fontSize = 8;
+    }
+    var chartElement = document.getElementById(chartId);
+    if (typeof(chartElement) !== 'undefined' && chartElement != null) {
+        var datasets = [];
+        let i=0
+        $.each(chartData, function(key, value) {
+            datasets.push({
+                label: key,
+                data: value,
+                borderColor: barColor[i],
+                backgroundColor: barColor[i],
+                barPercentage: 0.95,
+                borderRadius: 5
+            });
+            i++;
+        });
+
+        const data = {
+            labels: labels,
+            datasets: datasets
+        };
+
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                render: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+                scales: {
+                    x: {
+                        stacked: stacked,
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        ticks: {
+                            minRotation: 20,
+                            color: fontColor,
+                            font: {
+                                size: fontSize,
+                            }
+                        },
+                    },
+                    y: {
+                        min: 0,
+                        stacked, stacked,
+                        grid: {
+                            display: true,
+                            color: gridColor,
+                        },
+                        ticks: {
+                            callback: function(value, index, values) {
+                                if (Math.floor(value) === value) {
+                                    return value;
+                                }
+                            },
+                            color: fontColor,
+                            font: {
+                                size: fontSize,
+                            }
+                        },
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            color: fontColor,
+                            font: {
+                                size: fontSize,
+                            },
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxHeight: 10,
+                        },
+                    },
+                    tooltip: {
+                        backgroundColor: '#FFFFFF',
+                        bodyColor: '#000000',
+                        bodySpacing: 15,
+                        titleColor: '#000000',
+                        titleMarginBottom: 15,
+                        padding: 15,
+                        usePointStyle: true,
+                        borderColor: '#ebedee',
+                        borderWidth: 2,
+                        callbacks: {
+                            labelPointStyle: function(context) {
+                                return {
+                                    pointStyle: 'circle',
+                                    rotation: 0,
+                                };
+                            },
+                            label: function(context) {
+                                var label = '  '+context.dataset.label || '';
+                                if (context.parsed.y !== null) {
+                                    label += ' '+context.parsed.y;
+                                }
+                                return label;
+                            },
+                        },
+                    }
+                },
+            },
+        };
+        if(typeof charts[chartId] == "undefined") {
+            charts[chartId] = new (function() {
+                this.chart = new Chart(chartElement, config, data);
+            })();
+        } else {
+            charts[chartId].chart.destroy();
+            charts[chartId].chart = new Chart(chartElement, config, data);
+        }
+    }
+}
+
 function barChartSingle(labels, chartData, chartDataLabel, chartId) {
     var chartElement = document.getElementById(chartId);
     var barColor = '#25B9C0';

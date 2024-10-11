@@ -248,7 +248,7 @@ class Tag extends BaseModel {
         if (!empty($macAddress)) {
             $conn = DbUtil::connect();
             $sql = "SELECT count(*) as tagCount FROM ".self::$tableName." WHERE `mac_address`='".$macAddress."' AND is_active=1 AND is_deleted=0 ";
-            $sql .= "AND DATE_ADD(activation_date, INTERVAL lifespan WEEK)>DATE(now())";
+            $sql .= "AND (activation_date IS NULL OR DATE_ADD(activation_date, INTERVAL lifespan WEEK)>DATE(now()))";
             $res = DbUtil::getSelectResult($conn, $sql);
             $rec = $res->fetch_assoc();
             if ($rec['tagCount'] > 0) {

@@ -26,6 +26,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                         <div id="formMessage" class="invalid-feedback d-block" style="font-size: 0.85rem;"></div>
                         <form method="post" name="<?=$type?>Form" id="<?=$type?>Form" enctype="multipart/form-data" action="POST" onsubmit="return validateForm('<?=$type?>Form')">
                             <input type="hidden" id=<?=SAVE?> name=<?=SAVE?> value=<?=SAVE?>>
+                            <input type="hidden" id="recordId" name="recordId" value="<?=$id?>">
                             <?php
                             foreach($columns as $key=>$column) {
                                 if(isset($column[$visibleCheck]) && $column[$visibleCheck] == false) {

@@ -25,7 +25,7 @@ $currentDate = date('Y-m-d H:i:s');
 
 $tagListQry = "select GROUP_CONCAT(tag.id) as ids, GROUP_CONCAT(tag.mac_address) as mac_addresses, GROUP_CONCAT(tag.name) as names, o.id as organization_id, o.name as organization_name ";
 $tagListQry .= "FROM tag, organization o where tag.organization_id=o.id and tag.email_notification=0 and tag.is_active=1 and ";
-$tagListQry .= "DATEDIFF(DATE_ADD(activation_date, INTERVAL lifespan WEEK), CURDATE()) BETWEEN 0 AND 90 ";
+$tagListQry .= "tag.activation_date is not null and DATEDIFF(DATE_ADD(activation_date, INTERVAL lifespan WEEK), CURDATE()) BETWEEN 0 AND 90 ";
 $tagListQry .= "group by tag.organization_id";
 
 if ($tagListRes = $con->query($tagListQry)) {
@@ -36,7 +36,7 @@ if ($tagListRes = $con->query($tagListQry)) {
     $message .= "Expired tags may provide erratic results and inaccurate readings associated to your user(s).<br><br>";
     $message .= "Please replace the expiring tag(s) at your earliest convenience. ";
     $message .= "Instructions for disabling a tag, as well as assigning a new tag to a user, can be found in our ";
-    $message .= "<a href=\"https://learn.miradorhealth.com\">Help Center</a>.<br><br>";
+    $message .= "<a href=\"https://miradorhealth.odoo.com\">Help Center</a>.<br><br>";
     $message .= "Warm Regards,<br>";
     $message .= "The Mirador Team";
 
@@ -77,7 +77,7 @@ if ($tagListRes = $con->query($tagListQry)) {
 }
 
 $tagListQry = "select GROUP_CONCAT(tag.id) as ids, GROUP_CONCAT(tag.mac_address) as mac_addresses, GROUP_CONCAT(tag.name) as names, o.id as organization_id, ";
-$tagListQry .= "o.name as organization_name FROM tag, organization o where tag.is_active=1 and ";
+$tagListQry .= "o.name as organization_name FROM tag, organization o where tag.is_active=1 and tag.activation_date is not null and ";
 $tagListQry .= "tag.organization_id=o.id and CURDATE() >= DATE_ADD(tag.activation_date, INTERVAL tag.lifespan WEEK) ";
 $tagListQry .= "group by tag.organization_id";
 
@@ -89,7 +89,7 @@ if ($tagListRes = $con->query($tagListQry)) {
     $message .= "Deactivated tags will no longer collect data in the application.<br><br>";
     $message .= "Please replace the expired tag(s) at your earliest convenience to continue observation on the impacted user(s). ";
     $message .= "Instructions for disabling a tag, as well as assigning a new tag to a user, can be found in our ";
-    $message .= "<a href=\"https://learn.miradorhealth.com\">Help Center</a>.<br><br>";
+    $message .= "<a href=\"https://miradorhealth.odoo.com\">Help Center</a>.<br><br>";
     $message .= "Warm Regards,<br>";
     $message .= "The Mirador Team";
 

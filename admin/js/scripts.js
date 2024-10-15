@@ -274,8 +274,12 @@ function setUserDropdown(organizationField, userField) {
     });
 }
 
-function setTag(organizationField, tagField) {
+function setTag(organizationField, tagField, recordIdField) {
     let organizationId = 0;
+    let userId = "";
+    if (recordIdField) {
+        userId = $('#'+recordIdField).val();
+    }
     var tagOptions = '<option value="">Select Tag Name</option>';
 
     if ($('#'+organizationField).length) {
@@ -285,7 +289,7 @@ function setTag(organizationField, tagField) {
     $('#'+tagField).empty();
 
     $.ajax({
-        url: BASE_ADMIN+'Tag/?ajax=true&organizationId='+organizationId,
+        url: BASE_ADMIN+'Tag/?ajax=true&organizationId='+organizationId+'&userId='+userId,
         data: {},
         type: 'post',
         success: function(response) {

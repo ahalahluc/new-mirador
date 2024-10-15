@@ -49,7 +49,7 @@ class EmailService extends BaseService {
                 $message .= "This is an indicator that liquid levels have reached 10%. Please refill this dispenser as soon as";
                 $message .= " possible to prevent sanitization coverage and data loss.<br><br>";
                 $message .= "Reminder: Reset the dispenser's liquid level counter upon refill. Instructions can be found in our ";
-                $message .= "<a href=\"https://learn.miradorhealth.com\">Help Center</a> if needed.<br><br>";
+                $message .= "<a href=\"https://miradorhealth.odoo.com\">Help Center</a> if needed.<br><br>";
             }
         } else if ($entity == 'battery') {
             if ($status == 'low') {

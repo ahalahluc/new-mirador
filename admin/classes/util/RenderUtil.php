@@ -236,7 +236,7 @@ class RenderUtil {
         foreach ($organizationList as $organization) {
             $organizationSelectId = 'organizationId'.$i;
             $departmentSelectId = 'departmentId'.$i;
-            $onChange = 'onchange="setDepartment(\''.$organizationSelectId.'\', \''.$departmentSelectId.'\')"';
+            $onChange = 'onchange="setDepartment(\''.$organizationSelectId.'\', \''.$departmentSelectId.'\'); setTag(\''.$organizationSelectId.'\', \'tagId\', \'recordId\');"';
             $tag .= '<div class="row p-0 col-12 col-sm-12 mb-2" id="orgDeptSection'.$i.'">';
             $tag .= '<div class="col-5 col-sm-5 mr-2">';
             $tag .= '<select class="form-control searchableSelectClass '.$requiredClass.'" id='.$organizationSelectId.' name="organizationId[]" '.$onChange.' placeholdername="'.self::getFieldLabelName($column).'">';

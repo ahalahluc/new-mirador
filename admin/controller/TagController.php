@@ -154,7 +154,7 @@ class TagController extends BulkActionController {
             } else {
                 $organizationIdList = implode(",", $_SESSION['organizationIdList']);
             }
-            $tagOptions = Tag::getTagsByOrganization($organizationIdList);
+            $tagOptions = Tag::getTagsByOrganization($organizationIdList, $params['userId']);
             $tagOptions = array_flip($tagOptions);
             $response = array('success'=>1, 'data'=>$tagOptions);
             echo json_encode($response);

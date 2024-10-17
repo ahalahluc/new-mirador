@@ -37,7 +37,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                     echo RenderUtil::getUserOrganizationDepartmentHtml($otherData, $column);
                                     echo '</div>';
                                     echo '<div id="organizationDepartmentSelection" class="form-group">';
-                                    echo '<a type="button" class="btn btn-dark" onclick="addOrganizationDepartmentSection()"><i class="fas fa-plus"></i> ADD</a>';
+                                    //echo '<a type="button" class="btn btn-dark" onclick="addOrganizationDepartmentSection()"><i class="fas fa-plus"></i> ADD</a>';
                                     echo '</div>';
                                 } else if ($key == 'tagId') {
                                     echo '<div class="form-group">';

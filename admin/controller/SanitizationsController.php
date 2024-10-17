@@ -17,21 +17,23 @@ class SanitizationsController extends ReportController {
     public function getSqlForTable($type) {
         $sql = "SELECT dispenser.id AS disp_id, dispenser_group.id AS dispenserGroup_id, organization.id AS org_id, department.id AS dept_id, user.id AS usr_id, ";
         $sql .= "dispenser.name AS dispenser_id, organization.name AS organization_id, ";
-        $sql .= "IFNULL(concat(user.first_name, ' ', user.last_name), tag.mac_address) AS user_id, ";
+        $sql .= "CASE WHEN dispenser_tag_activity.user_id IS NOT NULL THEN CASE WHEN uod.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN concat(user.first_name, ' ', user.last_name) ELSE '' END ";
+        $sql .= "ELSE CASE WHEN dispenser_tag_activity.tag_id IS NOT NULL THEN CASE WHEN tag.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN tag.mac_address ELSE '' END ELSE '' END END AS user_id, ";
         $sql .= "dispenser_tag_activity.sanitized_at AS sanitized_at, department.name AS department_id, dispenser_group.name AS dispenser_group_id, ";
         $sql .= "CASE WHEN dispenser_model.dispenser_type=0 THEN 'Sanitizer' WHEN dispenser_model.dispenser_type=1 THEN 'Soap' END AS dispenser_type ";
         $sql .= "FROM `dispenser_tag_activity` ";
         $sql .= "LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
         $sql .= "LEFT JOIN organization on organization.id=dispenser_tag_activity.organization_id ";
         $sql .= "LEFT JOIN user on user.id=dispenser_tag_activity.user_id ";
+        $sql .= "LEFT JOIN user_organization_department AS uod ON uod.user_id=dispenser_tag_activity.user_id ";
         $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
         $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id ";
         $sql .= "LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id ";
         $sql .= "WHERE dispenser_tag_activity.sanitized_at is not null AND organization.is_active=1 AND organization.is_deleted=0 ";
-        $sql .= "AND dispenser_tag_activity.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= "AND dispenser_tag_activity.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
         if ($this->getUserRole() == 6) {
-            $sql .= " AND dispenser_tag_activity.user_id=".$_SESSION['user']->id;
+            $sql .= "AND dispenser_tag_activity.user_id=".$_SESSION['user']->id;
         }
         return $sql;
     }

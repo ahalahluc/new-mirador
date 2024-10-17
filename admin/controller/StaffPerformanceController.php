@@ -20,7 +20,9 @@ class StaffPerformanceController extends ReportController {
         $sql .= "LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id ";
         $sql .= "LEFT JOIN department ON department.id=user_organization_department.department_id ";
         $sql .= "LEFT JOIN `organization` ON organization.id=user_organization_department.organization_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "WHERE user.is_deleted=0 AND user_organization_department.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
+        $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $_SESSION['organizationIdList'])."))) ";
         return $sql;
     }
 

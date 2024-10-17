@@ -12,7 +12,7 @@ require_once (ADMIN_UTIL.'RenderUtil.php');
 class UserController extends BulkActionController {
 
     public $searchFields = "`user`.`first_name`, `user`.`last_name`, `user`.`email`, `user`.`phone`";
-    protected static $TAGSQL = 'select `id` as value, `name` as name from tag where is_active=1 and is_deleted=0 and DATEDIFF(DATE_ADD(activation_date, INTERVAL lifespan WEEK), CURDATE())>0 and (user_id is null or user_id=0)';
+    protected static $TAGSQL = 'select `id` as value, `name` as name from tag where is_active=1 and is_deleted=0 and (activation_date IS NULL OR DATEDIFF(DATE_ADD(activation_date, INTERVAL lifespan WEEK), CURDATE())>0) and (user_id is null or user_id=0)';
     private $hasEditPermission = true;
 
     public function getModel() {
@@ -70,7 +70,7 @@ class UserController extends BulkActionController {
             'email' => array('Label'=>'Email', 'Style'=>TEXTFIELD, 'dbFieldName'=>'email', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'roleId' => array('Label'=>'Role', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, BaseController::$ROLEPERMISSIONARRAY[$this->getUserRole()]), 'Required'=>REQUIRED, 'dbFieldName'=>'role_id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'password' => array('Label'=>'Password', 'Style'=>PASSWORD, 'Required'=>REQUIRED, 'dbFieldName'=>'password', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'setDepartment(\'organizationId\', \'departmentId\')', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id', 'multipleValue'=>true)),
+            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'setDepartment(\'organizationId\', \'departmentId\'); setTag(\'organizationId\', \'tagId\', \'id\');', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id', 'multipleValue'=>true)),
             'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id'), 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id', 'multipleValue'=>true)),
             'phone' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'phone', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'maxlength'=>10),
             'profileImage' => array('Label'=>'Profile Image', 'Style'=>TEXTFIELD, 'dbFieldName'=>'profile_image', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -416,9 +416,17 @@ class UserController extends BulkActionController {
             $response = array('success'=>1, 'data'=>$UserOptions);
             echo json_encode($response);
         } else if (isset($params['inlineEdit'])) {
-            $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id');
             if (!empty($params['userId'])) {
+                $organizationId = null;
+                $userOrgDeptobject = new UserOrganizationDepartment();
+                $userOrganizationDepartment = $userOrgDeptobject->find(array('user_id'=>$params['userId']), UserOrganizationDepartment::$tableName, UserOrganizationDepartment::$fieldMap);
+                if ($userOrganizationDepartment) {
+                    $organizationId = $userOrganizationDepartment[0]->organizationId;
+                }
+                $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id', $organizationId);
                 $tagListSql .= ' union select `id` as value, `name` as name from tag where user_id='.$params['userId'].' and is_active=1';
+            } else {
+                $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id');
             }
             $tagList = RenderUtil::getOptionData($tagListSql);
             $response = array('success'=>1, 'data'=>$tagList);

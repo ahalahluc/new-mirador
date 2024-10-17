@@ -229,12 +229,17 @@ class Tag extends BaseModel {
         return $res;
     }
 
-    public static function getTagsByOrganization($organizationIdsList) {
+    public static function getTagsByOrganization($organizationIdsList, $userId=null) {
         $tagList = array();
         $conn = DbUtil::connect();
         $sql = "SELECT `id`, `name` FROM ".self::$tableName." WHERE is_deleted=0 AND is_active=1";
         if (!empty($organizationIdsList)) {
             $sql .= " AND organization_id in (".$organizationIdsList.")";
+        }
+        if (!empty($userId)) {
+            $sql .= " AND (activation_date IS NULL OR DATEDIFF(DATE_ADD(activation_date, INTERVAL lifespan WEEK), CURDATE())>0)";
+            $sql .= " AND (user_id IS NULL OR user_id=0)";
+            $sql .= " UNION SELECT `id` AS value, `name` AS name FROM tag WHERE user_id=".$userId." AND is_active=1";
         }
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {

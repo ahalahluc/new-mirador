@@ -26,6 +26,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                         <div id="formMessage" class="invalid-feedback d-block" style="font-size: 0.85rem;"></div>
                         <form method="post" name="<?=$type?>Form" id="<?=$type?>Form" enctype="multipart/form-data" action="POST" onsubmit="return validateForm('<?=$type?>Form')">
                             <input type="hidden" id=<?=SAVE?> name=<?=SAVE?> value=<?=SAVE?>>
+                            <input type="hidden" id="recordId" name="recordId" value="<?=$id?>">
                             <?php
                             foreach($columns as $key=>$column) {
                                 if(isset($column[$visibleCheck]) && $column[$visibleCheck] == false) {
@@ -36,7 +37,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                     echo RenderUtil::getUserOrganizationDepartmentHtml($otherData, $column);
                                     echo '</div>';
                                     echo '<div id="organizationDepartmentSelection" class="form-group">';
-                                    echo '<a type="button" class="btn btn-dark" onclick="addOrganizationDepartmentSection()"><i class="fas fa-plus"></i> ADD</a>';
+                                    //echo '<a type="button" class="btn btn-dark" onclick="addOrganizationDepartmentSection()"><i class="fas fa-plus"></i> ADD</a>';
                                     echo '</div>';
                                 } else if ($key == 'tagId') {
                                     echo '<div class="form-group">';

@@ -292,7 +292,7 @@
                     tagId = urlParts[urlParts.length-1];
                 }
                 var tagList = [];
-                var options = '';
+                var options = '<option value=""></option>';
                 $.ajax({
                     url: BASE_ADMIN+'User/?ajax=true&inlineEdit=true&userId='+recordId,
                     data: {},

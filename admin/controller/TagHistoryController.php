@@ -26,6 +26,7 @@ class TagHistoryController extends ReportController {
         $sql .= " WHERE ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3))";
         $sql .= " OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events IN (2,3)) OR (tag_history.event='Sanitized'))";
         $sql .= " AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " AND t.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
 
@@ -60,7 +61,7 @@ class TagHistoryController extends ReportController {
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\'); setDispenserGroup(\'organization_id\', \'dispenser_group_id\'); setTag(\'organization_id\', \'tag_id\');'),
+            'organization_id'=>array('Label'=>'Organization', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\'); setDispenserGroup(\'organization_id\', \'dispenser_group_id\'); setTag(\'organization_id\', \'tag_id\', \'\');'),
             'tag_id'=>array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$TAGSQL, 'organization_id')),
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),

@@ -97,7 +97,7 @@ class LiquidThreshold extends BaseModel {
             $sql = "SELECT `liquid_threshold`.id, `liquid_threshold`.name, `liquid_threshold`.description, `liquid_threshold`.max_dipense_count,";
             $sql .= " CASE WHEN `liquid_threshold`.dispenser_type=0 THEN 'Sanitizer' WHEN `liquid_threshold`.dispenser_type=1 THEN 'Soap' END AS dispenser_type,";
             $sql .= " `liquid_threshold`.low_liquid_threshold, `liquid_threshold`.critical_liquid_threshold,";
-            $sql .= " CASE WHEN hc.is_deleted=0 THEN 'NO' WHEN hc.is_deleted=1 THEN 'YES' END AS is_deleted,";
+            $sql .= " CASE WHEN `liquid_threshold`.is_deleted=0 THEN 'NO' WHEN `liquid_threshold`.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, `liquid_threshold`.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `liquid_threshold`.modified_at";
             $sql .= " FROM `liquid_threshold`";
@@ -125,7 +125,7 @@ class LiquidThreshold extends BaseModel {
             $sql = "SELECT `liquid_threshold`.id, `liquid_threshold`.name, `liquid_threshold`.description, `liquid_threshold`.max_dipense_count,";
             $sql .= " CASE WHEN `liquid_threshold`.dispenser_type=0 THEN 'Sanitizer' WHEN `liquid_threshold`.dispenser_type=1 THEN 'Soap' END AS dispenser_type,";
             $sql .= " `liquid_threshold`.low_liquid_threshold, `liquid_threshold`.critical_liquid_threshold,";
-            $sql .= " CASE WHEN hc.is_deleted=0 THEN 'NO' WHEN hc.is_deleted=1 THEN 'YES' END AS is_deleted,";
+            $sql .= " CASE WHEN `liquid_threshold`.is_deleted=0 THEN 'NO' WHEN `liquid_threshold`.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, `liquid_threshold`.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `liquid_threshold`.modified_at";
             $sql .= " FROM `liquid_threshold` ";

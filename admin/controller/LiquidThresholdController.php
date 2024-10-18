@@ -20,6 +20,7 @@ class LiquidThresholdController extends BaseController {
         $sql .= " FROM liquid_threshold";
         $sql .= " LEFT JOIN user c ON c.id=liquid_threshold.created_by";
         $sql .= " LEFT JOIN user m ON m.id=liquid_threshold.modified_by";
+        $sql .= " WHERE liquid_threshold.is_deleted=0";
         return $sql;
     }
 

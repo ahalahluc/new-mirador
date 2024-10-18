@@ -19,6 +19,7 @@ class DispenserModelController extends BaseController {
         $sql .= " FROM dispenser_model";
         $sql .= " LEFT JOIN user c ON c.id=dispenser_model.created_by";
         $sql .= " LEFT JOIN user m ON m.id=dispenser_model.modified_by";
+        $sql .= " WHERE dispenser_model.is_deleted=0";
         return $sql;
     }
 

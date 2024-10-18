@@ -7,7 +7,7 @@ class LiquidThreshold extends BaseModel {
     public static $tableName = '`liquid_threshold`';
     public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'dispenserType'=>'dispenser_type',
         'maxDipenseCount'=>'max_dipense_count', 'lowLiquidThreshold'=>'low_liquid_threshold', 'criticalLiquidThreshold'=>'critical_liquid_threshold',
-        'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
+        'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
 
     /**
     *@var $id
@@ -37,6 +37,10 @@ class LiquidThreshold extends BaseModel {
     *@var $criticalLiquidThreshold
     **/
     var $criticalLiquidThreshold;
+    /**
+    *@var $isDeleted
+    **/
+    var $isDeleted;
     /**
     *@var $createdBy
     **/
@@ -70,9 +74,9 @@ class LiquidThreshold extends BaseModel {
     }
 
     /**
-     *initializes an DispenserModel object
+     *initializes an LiquidThreshold object
      *validates that all necessary field values are provided
-     *@param $id integer the DispenserModel id; pass an id <0 to get an empty DispenserModel object
+     *@param $id integer the LiquidThreshold id; pass an id <0 to get an empty LiquidThreshold object
      *@param $values array if _every_ member variable is passed here by name, then we avoid a db call
      */
     public static function get($id, $values=null, $full=false) {
@@ -80,12 +84,12 @@ class LiquidThreshold extends BaseModel {
             if (isset($values['id'])
                 && isset($values['name'])
             ) {
-                $dispenserModel = new DispenserModel($values);
-                return $dispenserModel;
+                $liquidThreshold = new LiquidThreshold($values);
+                return $liquidThreshold;
             } //end if all required values are set
         } //end if $values is an array
         if (isset($id) && $id < 0) {
-            return new DispenserModel; //return an empty object
+            return new LiquidThreshold; //return an empty object
         }
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
@@ -93,6 +97,7 @@ class LiquidThreshold extends BaseModel {
             $sql = "SELECT `liquid_threshold`.id, `liquid_threshold`.name, `liquid_threshold`.description, `liquid_threshold`.max_dipense_count,";
             $sql .= " CASE WHEN `liquid_threshold`.dispenser_type=0 THEN 'Sanitizer' WHEN `liquid_threshold`.dispenser_type=1 THEN 'Soap' END AS dispenser_type,";
             $sql .= " `liquid_threshold`.low_liquid_threshold, `liquid_threshold`.critical_liquid_threshold,";
+            $sql .= " CASE WHEN hc.is_deleted=0 THEN 'NO' WHEN hc.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, `liquid_threshold`.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `liquid_threshold`.modified_at";
             $sql .= " FROM `liquid_threshold`";
@@ -104,7 +109,7 @@ class LiquidThreshold extends BaseModel {
         }
 
         $res = DbUtil::getSelectResult($conn, $sql);
-        $list = parent::renderResultSet($res, self::$fieldMap, new DispenserModel);
+        $list = parent::renderResultSet($res, self::$fieldMap, new LiquidThreshold);
         if ($list !== false && !empty($list)) {
             return $list[0];
         }
@@ -112,7 +117,7 @@ class LiquidThreshold extends BaseModel {
     }
 
     /**
-     *returns the dispenserModel
+     *returns the liquidThreshold
      */
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
@@ -120,6 +125,7 @@ class LiquidThreshold extends BaseModel {
             $sql = "SELECT `liquid_threshold`.id, `liquid_threshold`.name, `liquid_threshold`.description, `liquid_threshold`.max_dipense_count,";
             $sql .= " CASE WHEN `liquid_threshold`.dispenser_type=0 THEN 'Sanitizer' WHEN `liquid_threshold`.dispenser_type=1 THEN 'Soap' END AS dispenser_type,";
             $sql .= " `liquid_threshold`.low_liquid_threshold, `liquid_threshold`.critical_liquid_threshold,";
+            $sql .= " CASE WHEN hc.is_deleted=0 THEN 'NO' WHEN hc.is_deleted=1 THEN 'YES' END AS is_deleted,";
             $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, `liquid_threshold`.created_at,";
             $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `liquid_threshold`.modified_at";
             $sql .= " FROM `liquid_threshold` ";
@@ -130,7 +136,7 @@ class LiquidThreshold extends BaseModel {
             $sql = "SELECT * FROM `liquid_threshold` ORDER BY id DESC";
         }
         $res = DbUtil::getSelectResult($conn, $sql);
-        return parent::renderResultSet($res, self::$fieldMap, new DispenserModel);
+        return parent::renderResultSet($res, self::$fieldMap, new LiquidThreshold);
     }
 }
 ?>

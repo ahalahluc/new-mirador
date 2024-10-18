@@ -5,9 +5,8 @@ include_once DB_UTIL.'dbUtil.php';
 class DispenserModel extends BaseModel {
 
     public static $tableName = '`dispenser_model`';
-    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'dispenserType'=>'dispenser_type',
-        'maxDipenseCount'=>'max_dipense_count', 'lowLiquidThreshold'=>'low_liquid_threshold', 'criticalLiquidThreshold'=>'critical_liquid_threshold',
-        'lowBatteryThreshold'=>'low_battery_threshold', 'criticalBatteryThreshold'=>'critical_battery_threshold', 'createdBy'=>'created_by',
+    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'lowBatteryThreshold'=>'low_battery_threshold',
+        'criticalBatteryThreshold'=>'critical_battery_threshold', 'isDeleted'=>'is_deleted', 'createdBy'=>'created_by',
         'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
 
     /**
@@ -23,22 +22,6 @@ class DispenserModel extends BaseModel {
     **/
     var $description;
     /**
-    *@var $dispenserType
-    **/
-    var $dispenserType;
-    /**
-    *@var $maxDipenseCount
-    **/
-    var $maxDipenseCount;
-    /**
-    *@var $lowLiquidThreshold
-    **/
-    var $lowLiquidThreshold;
-    /**
-    *@var $criticalLiquidThreshold
-    **/
-    var $criticalLiquidThreshold;
-    /**
     *@var $lowBatteryThreshold
     **/
     var $lowBatteryThreshold;
@@ -46,6 +29,10 @@ class DispenserModel extends BaseModel {
     *@var $criticalBatteryThreshold
     **/
     var $criticalBatteryThreshold;
+    /**
+    *@var $isDeleted
+    **/
+    var $isDeleted;
     /**
     *@var $createdBy
     **/
@@ -99,11 +86,10 @@ class DispenserModel extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT `dispenser_model`.id, `dispenser_model`.name, `dispenser_model`.description, `dispenser_model`.max_dipense_count,";
-            $sql .= " CASE WHEN `dispenser_model`.dispenser_type=0 THEN 'Sanitizer' WHEN `dispenser_model`.dispenser_type=1 THEN 'Soap' END AS dispenser_type,";
-            $sql .= " `dispenser_model`.low_liquid_threshold, `dispenser_model`.critical_liquid_threshold, `dispenser_model`.low_battery_threshold,";
+            $sql = "SELECT `dispenser_model`.id, `dispenser_model`.name, `dispenser_model`.description, `dispenser_model`.low_battery_threshold,";
             $sql .= " `dispenser_model`.critical_battery_threshold, CONCAT(c.first_name, ' ', c.last_name) AS created_by, `dispenser_model`.created_at,";
-            $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `dispenser_model`.modified_at";
+            $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `dispenser_model`.modified_at,";
+            $sql .= " CASE WHEN `dispenser_model`.is_deleted=0 THEN 'NO' WHEN `dispenser_model`.is_deleted=1 THEN 'YES' END AS is_deleted";
             $sql .= " FROM `dispenser_model`";
             $sql .= " LEFT JOIN user c ON c.id = `dispenser_model`.created_by";
             $sql .= " LEFT JOIN user m ON m.id = `dispenser_model`.modified_by";
@@ -126,11 +112,10 @@ class DispenserModel extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT `dispenser_model`.id, `dispenser_model`.name, `dispenser_model`.description, `dispenser_model`.max_dipense_count,";
-            $sql .= " CASE WHEN `dispenser_model`.dispenser_type=0 THEN 'Sanitizer' WHEN `dispenser_model`.dispenser_type=1 THEN 'Soap' END AS dispenser_type,";
-            $sql .= " `dispenser_model`.low_liquid_threshold, `dispenser_model`.critical_liquid_threshold, `dispenser_model`.low_battery_threshold,";
+            $sql = "SELECT `dispenser_model`.id, `dispenser_model`.name, `dispenser_model`.description, `dispenser_model`.low_battery_threshold,";
             $sql .= " `dispenser_model`.critical_battery_threshold, CONCAT(c.first_name, ' ', c.last_name) AS created_by, `dispenser_model`.created_at,";
-            $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `dispenser_model`.modified_at";
+            $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, `dispenser_model`.modified_at,";
+            $sql .= " CASE WHEN `dispenser_model`.is_deleted=0 THEN 'NO' WHEN `dispenser_model`.is_deleted=1 THEN 'YES' END AS is_deleted";
             $sql .= " FROM `dispenser_model` ";
             $sql .= " LEFT JOIN user c ON c.id = `dispenser_model`.created_by ";
             $sql .= " LEFT JOIN user m ON m.id = `dispenser_model`.modified_by ";
@@ -145,8 +130,8 @@ class DispenserModel extends BaseModel {
     public static function getDispenserModelByDispenserId($dispenserId) {
         $dispenserModel = null;
         $conn = DbUtil::connect();
-        $sql = "SELECT * FROM dispenser_model";
-        $sql .= " where id in (SELECT dispenser_model_id from dispenser WHERE `id`='".$dispenserId."')";
+        $sql = "SELECT dispenser_model.* FROM dispenser_model LEFT JOIN dispenser ON dispenser.dispenser_model_id=dispenser_model.id ";
+        $sql .= "WHERE dispenser.id=".$dispenserId;
         $res = DbUtil::getSelectResult($conn, $sql);
         $list = parent::renderResultSet($res, self::$fieldMap, new DispenserModel);
         if ($list !== false && !empty($list)) {

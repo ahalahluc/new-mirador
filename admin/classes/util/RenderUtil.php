@@ -572,6 +572,24 @@ class RenderUtil {
         return $htmlCode;
     }
 
+    public static function getHardwareConfigurationOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionHardwareConfigurationForm" name="bulkActionHardwareConfigurationForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_hardware_configuration" id="update_hardware_configuration" class="mr-2 form-control searchableSelectClass" placeholdername="Hardware Configuration">';
+        $htmlCode .= '<option></option>';
+        $configurations = self::getOptionData($option['sql']);
+        foreach ($configurations as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionHardwareConfigurationForm\', \'updateHardwareConfiguration\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
     public static function getBulkActionSubmitButtonHtml($key, $option) {
         $htmlCode = '<form id="bulkActionSendEmailForm" name="bulkActionSendEmailForm">';
         $htmlCode .= '<div id="'.$key.'" style="display: none;">';
@@ -604,6 +622,24 @@ class RenderUtil {
         $htmlCode .= '</select>';
         $htmlCode .= '</div>';
         $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionDispenserModelForm\', \'updateDispenserModel\')">Submit</a></div>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '</form>';
+        return $htmlCode;
+    }
+
+    public static function getLiquidThresholdOptionHtml($key, $option) {
+        $htmlCode = '<form id="bulkActionLiquidThresholdForm" name="bulkActionLiquidThresholdForm">';
+        $htmlCode .= '<div id="'.$key.'" style="display: none;">';
+        $htmlCode .= '<div class="col-12 col-md-6 col-lg-3 p-0 py-2 py-md-0 float-left p-0">';
+        $htmlCode .= '<select name="update_liquid_threshold" id="update_liquid_threshold" class="mr-2 form-control searchableSelectClass" placeholdername="Liquid Threshold">';
+        $htmlCode .= '<option></option>';
+        $dispenserModels = self::getOptionData($option['sql']);
+        foreach ($dispenserModels as $key=>$value) {
+            $htmlCode .= '<option value="'.$key.'">'.$value.'</option>';
+        }
+        $htmlCode .= '</select>';
+        $htmlCode .= '</div>';
+        $htmlCode .= '<div class="col-2 p-0 float-left"><a class="btn btn-secondary ml-md-2" onclick="bulkUpdate(\'bulkActionLiquidThresholdForm\', \'updateLiquidThreshold\')">Submit</a></div>';
         $htmlCode .= '</div>';
         $htmlCode .= '</form>';
         return $htmlCode;
@@ -693,11 +729,11 @@ class RenderUtil {
                                     $sql .= " OR ";
                                 }
                                 if ($sanitizationCounter == 0) {
-                                    $sql .= $fieldName."<dispenser_model.critical_liquid_threshold ";
+                                    $sql .= $fieldName."<liquid_threshold.critical_liquid_threshold ";
                                 } else if ($sanitizationCounter == 1) {
-                                    $sql .= " (".$fieldName." between dispenser_model.critical_liquid_threshold AND dispenser_model.low_liquid_threshold) ";
+                                    $sql .= " (".$fieldName." between liquid_threshold.critical_liquid_threshold AND liquid_threshold.low_liquid_threshold) ";
                                 } else {
-                                    $sql .= $fieldName.">dispenser_model.low_liquid_threshold ";
+                                    $sql .= $fieldName.">liquid_threshold.low_liquid_threshold ";
                                 }
                                 $cnt++;
                             }

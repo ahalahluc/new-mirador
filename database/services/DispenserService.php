@@ -4,6 +4,7 @@ include_once DB_SERVICE.'DeviceService.php';
 include_once DB_MODEL.'DispenserConfigurationUpdateLog.php';
 include_once DB_MODEL.'Firmware.php';
 include_once DB_MODEL.'WifiSetting.php';
+include_once DB_MODEL.'HardwareConfiguration.php';
 
 class DispenserService extends DeviceService {
 
@@ -24,6 +25,10 @@ class DispenserService extends DeviceService {
 
     private function getWifiSettings($id) {
         return WifiSetting::get($id);
+    }
+
+    private function getHardwareConfiguration($id) {
+        return HardwareConfiguration::get($id);
     }
 
     private function logConfigurationUpdateHistory($dispenser, $oldConfigurationId, $newConfigurationId) {
@@ -83,6 +88,19 @@ class DispenserService extends DeviceService {
         return $wifiSetting;
     }
 
+    private function getHardwareConfigurationJson($hardwareConfiguration) {
+        $hardwareConfigurationDetail = array();
+        if ($hardwareConfiguration) {
+            $hardwareConfigurationDetail['wifi'] = ($hardwareConfiguration->wifiEnabled)?true:false;
+            $hardwareConfigurationDetail['ble'] = ($hardwareConfiguration->bleEnabled)?true:false;
+            $hardwareConfigurationDetail['motion'] = ($hardwareConfiguration->motionSensorEnabled)?true:false;
+            $hardwareConfigurationDetail['led'] = ($hardwareConfiguration->ledEnabled)?true:false;
+        } else {
+            $hardwareConfigurationDetail['message'] = 'Invalid Hardware Configuration set';
+        }
+        return $hardwareConfigurationDetail;
+    }
+
     public function configuration($id) {
         $response = array('code'=>200, 'message'=>'Success');
         $dispenser = $this->getDispenser($id);
@@ -131,6 +149,10 @@ class DispenserService extends DeviceService {
                     $wifiSettings = $this->getWifiSettings($dispenserDetail->wifiSettingUpdateId);
                     $response['data']['wifisettingupdate'] = $this->getWifiSettingsJson($wifiSettings, $dispenserDetail->wifiIsPrimary);
                 }
+                if ($dispenserDetail->hardwareConfigurationUpdateId) {
+                    $hardwareConfiguration = $this->getHardwareConfiguration($dispenserDetail->hardwareConfigurationUpdateId);
+                    $response['data']['hwconfig'] = $this->getHardwareConfigurationJson($hardwareConfiguration);
+                }
                 if (!empty($otaUpdate) || !empty($bleUpdate)) {
                     $response['data']['otaupdate'] = array_merge($otaUpdate, $bleUpdate);
                 }
@@ -155,6 +177,7 @@ class DispenserService extends DeviceService {
             $updateOtaFirmware = (empty($updates) || (!empty($updates) && ((in_array('ota', $updates)) || (in_array('rtos', $updates)))));
             $updateBleFirmware = (empty($updates) || (!empty($updates) && (in_array('ble', $updates))));
             $updateWifi = (empty($updates) || (!empty($updates) && (in_array('wifisetting', $updates))));
+            $updateHardwareConfiguration = (empty($updates) || (!empty($updates) && (in_array('hwconfig', $updates))));
             if ($updateConfiguration && $dispenser->configurationUpdateId) {
                 $oldConfigurationId = $dispenser->configurationId;
                 $newConfigurationId = $dispenser->configurationUpdateId;
@@ -178,6 +201,14 @@ class DispenserService extends DeviceService {
                     $dispenserDetail->wifiSettingUpdateId = 0;
                     $dispenserDetail->wifiActivationDate = null;
                     $dispenserDetail->wifiIsPrimary = 0;
+                    $dispenserDetail->save();
+                }
+            }
+            if ($updateHardwareConfiguration) {
+                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                if ($dispenserDetail->hardwareConfigurationUpdateId) {
+                    $dispenserDetail->hardwareConfigurationId = $dispenserDetail->hardwareConfigurationUpdateId;
+                    $dispenserDetail->hardwareConfigurationUpdateId = null;
                     $dispenserDetail->save();
                 }
             }

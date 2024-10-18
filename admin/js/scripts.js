@@ -540,9 +540,11 @@ function bulkUpdate(formId, updateAction) {
         'sendBulkEmail':'Email Sent Successfully.',
         'unassignTag':'Tag(s) Unassigned Successfully.',
         'updateDispenserModel':'Records Updated Successfully.',
+        'updateLiquidThreshold':'Records Updated Successfully.',
         'updateCompliantEvents':'Records Updated Successfully.',
         'updateUserRole':'Records Updated Successfully.',
-        'updateUserType':'Records Updated Successfully.'
+        'updateUserType':'Records Updated Successfully.',
+        'updateHardwareConfiguration':'Request for update submitted successfully. New Hardware Configuration will appear for each dispenser as they are updated.'
     };
     var formData = new FormData($("#"+formId)[0]);
 

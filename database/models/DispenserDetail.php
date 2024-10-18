@@ -10,7 +10,8 @@ class DispenserDetail extends BaseModel {
         'wifiSettingUpdateId'=>'wifi_setting_update_id', 'wifiActivationDate'=>'wifi_activation_date', 'wifiIsPrimary'=>'wifi_is_primary',
         'sanitizationBaseCounter'=>'sanitization_base_counter', 'batteryEmailNotification'=>'battery_email_notification',
         'liquidEmailNotification'=>'liquid_email_notification', 'offlineDispenserNotification'=>'offline_dispenser_notification',
-        'lastLiquidRefillDate'=>'last_liquid_refill_date');
+        'lastLiquidRefillDate'=>'last_liquid_refill_date', 'hardwareConfigurationId'=>'hardware_configuration_id',
+        'hardwareConfigurationUpdateId'=>'hardware_configuration_update_id');
 
     /**
     *@var $id
@@ -52,6 +53,14 @@ class DispenserDetail extends BaseModel {
     *@var $wifiIsPrimary
     **/
     var $wifiIsPrimary;
+    /**
+    *@var $hardwareConfigurationId
+    **/
+    var $hardwareConfigurationId;
+    /**
+    *@var $hardwareConfigurationUpdateId
+    **/
+    var $hardwareConfigurationUpdateId;
     /**
     *@var $sanitizationBaseCounter
     **/
@@ -112,7 +121,7 @@ class DispenserDetail extends BaseModel {
             $sql .= " CASE WHEN dispenser_detail.is_active=0 THEN 'Inactive' WHEN dispenser_detail.is_active=1 THEN 'Active' END AS is_active,";
             $sql .= " mac_address_sha, wifi_setting_id, wifi_setting_ssid, wifi_setting_update_id, wifi_activation_date,";
             $sql .= " CASE WHEN dispenser_detail.wifi_is_primary=0 THEN 'Secondary' WHEN dispenser_detail.wifi_is_primary=1 THEN 'Primary' END AS wifi_is_primary,";
-            $sql .= " sanitization_base_counter,";
+            $sql .= " sanitization_base_counter, hardware_configuration_id, hardware_configuration_update_id,";
             $sql .= " CASE WHEN dispenser_detail.battery_email_notification=0 THEN 'Good' WHEN dispenser_detail.battery_email_notification=1 THEN 'Good to Low'";
             $sql .= " WHEN dispenser_detail.battery_email_notification=2 THEN 'Low to Critical' END AS battery_email_notification,";
             $sql .= " CASE WHEN dispenser_detail.liquid_email_notification=0 THEN 'Good' WHEN dispenser_detail.liquid_email_notification=1 THEN 'Good to Low'";
@@ -144,7 +153,7 @@ class DispenserDetail extends BaseModel {
             $sql .= " CASE WHEN dispenser_detail.is_active=0 THEN 'Inactive' WHEN dispenser_detail.is_active=1 THEN 'Active' END AS is_active,";
             $sql .= " mac_address_sha, wifi_setting_id, wifi_setting_ssid, wifi_setting_update_id, wifi_activation_date,";
             $sql .= " CASE WHEN dispenser_detail.wifi_is_primary=0 THEN 'Secondary' WHEN dispenser_detail.wifi_is_primary=1 THEN 'Primary' END AS wifi_is_primary,";
-            $sql .= " sanitization_base_counter,";
+            $sql .= " sanitization_base_counter, hardware_configuration_id, hardware_configuration_update_id,";
             $sql .= " CASE WHEN dispenser_detail.battery_email_notification=0 THEN 'Good' WHEN dispenser_detail.battery_email_notification=1 THEN 'Good to Low'";
             $sql .= " WHEN dispenser_detail.battery_email_notification=2 THEN 'Low to Critical' END AS battery_email_notification,";
             $sql .= " CASE WHEN dispenser_detail.liquid_email_notification=0 THEN 'Good' WHEN dispenser_detail.liquid_email_notification=1 THEN 'Good to Low'";
@@ -177,7 +186,8 @@ class DispenserDetail extends BaseModel {
 
     public static function updateByField($listValues, $conditionalField, $updateFields) {
         $conn = DbUtil::connect();
-        $updateFieldMapping = array("update_wifi_setting"=>"wifi_setting_update_id", "update_switchnow"=>"wifi_is_primary", "update_wifi_datetime"=>"wifi_activation_date");
+        $updateFieldMapping = array("update_wifi_setting"=>"wifi_setting_update_id", "update_switchnow"=>"wifi_is_primary",
+            "update_wifi_datetime"=>"wifi_activation_date", "update_hardware_configuration"=>"hardware_configuration_update_id");
 
         $sql = "UPDATE ".self::$tableName." set ";
         foreach ($updateFields as $key=>$value) {

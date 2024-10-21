@@ -5,9 +5,9 @@ include_once DB_UTIL.'dbUtil.php';
 class HardwareConfiguration extends BaseModel {
 
     public static $tableName = '`hardware_configuration`';
-    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'dispenserModelId'=>'dispenser_model_id', 'wifiEnabled'=>'wifi_enabled',
-        'bleEnabled'=>'ble_enabled', 'motionSensorEnabled'=>'motion_sensor_enabled', 'ledEnabled'=>'led_enabled', 'isDeleted'=>'is_deleted',
-        'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
+    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'dispenserModelId'=>'dispenser_model_id',
+        'wifiEnabled'=>'wifi_enabled', 'bleEnabled'=>'ble_enabled', 'motionSensorEnabled'=>'motion_sensor_enabled', 'ledEnabled'=>'led_enabled',
+        'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
 
     /**
     *@var $id
@@ -17,6 +17,10 @@ class HardwareConfiguration extends BaseModel {
     *@var $name
     **/
     var $name;
+    /**
+    *@var $description
+    **/
+    var $description;
     /**
     *@var $dispenserModelId
     **/
@@ -100,7 +104,7 @@ class HardwareConfiguration extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT hc.id, hc.name, dispenser_model.name AS dispenser_model_id, ";
+            $sql = "SELECT hc.id, hc.name, hc.description, dispenser_model.name AS dispenser_model_id, ";
             $sql .= "CASE WHEN hc.wifi_enabled=0 THEN 'NO' WHEN hc.wifi_enabled=1 THEN 'YES' END AS wifi_enabled, ";
             $sql .= "CASE WHEN hc.ble_enabled=0 THEN 'NO' WHEN hc.ble_enabled=1 THEN 'YES' END AS ble_enabled, ";
             $sql .= "CASE WHEN hc.motion_sensor_enabled=0 THEN 'NO' WHEN hc.motion_sensor_enabled=1 THEN 'YES' END AS motion_sensor_enabled, ";
@@ -131,7 +135,7 @@ class HardwareConfiguration extends BaseModel {
     public static function getAll($full=false) {
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "SELECT hc.id, hc.name, dispenser_model.name AS dispenser_model_id, ";
+            $sql = "SELECT hc.id, hc.name, hc.description, dispenser_model.name AS dispenser_model_id, ";
             $sql .= "CASE WHEN hc.wifi_enabled=0 THEN 'NO' WHEN hc.wifi_enabled=1 THEN 'YES' END AS wifi_enabled, ";
             $sql .= "CASE WHEN hc.ble_enabled=0 THEN 'NO' WHEN hc.ble_enabled=1 THEN 'YES' END AS ble_enabled, ";
             $sql .= "CASE WHEN hc.motion_sensor_enabled=0 THEN 'NO' WHEN hc.motion_sensor_enabled=1 THEN 'YES' END AS motion_sensor_enabled, ";

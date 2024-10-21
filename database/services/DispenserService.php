@@ -251,7 +251,7 @@ class DispenserService extends DeviceService {
     public function resetConsumable($id, $consumableReset, $dispenserTime) {
         $response = array('code'=>401, 'message'=>'Success');
         $dispenser = $this->getDispenser($id);
-        $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+        $liquidThresholdDetails = $this->getLiquidThreshold($dispenser->liquidThresholdId);
         if ($dispenser->status != 'Approved') {
             $response['message'] = 'Device Approval Pending';
         } else {
@@ -259,7 +259,7 @@ class DispenserService extends DeviceService {
                 $response['code'] = 422;
                 $response['message'] = "Consumable Reset not provided";
             } else if ($consumableReset == 'sanitizer_liquid' || $consumableReset == 'liquid') {
-                $dispenser->sanitizationCounter = $dispenserModelDetails->maxDipenseCount;
+                $dispenser->sanitizationCounter = $liquidThresholdDetails->maxDipenseCount;
                 $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
                 $dispenserDetail->sanitizationBaseCounter = 0;
                 $dispenserDetail->liquidEmailNotification = 0;

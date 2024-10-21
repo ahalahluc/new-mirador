@@ -306,6 +306,8 @@ class Dispenser extends BaseModel {
         $dispenserDetail = DispenserDetail::getByDispenserId($this->id);
         if ($dispenserDetail->wifiSettingUpdateId && $dispenserDetail->wifiActivationDate && $dispenserDetail->wifiActivationDate <= $currentTime)
             return true;
+        if ($dispenserDetail->hardwareConfigurationUpdateId)
+            return true;
         return false;
     }
 

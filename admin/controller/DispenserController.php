@@ -240,7 +240,11 @@ class DispenserController extends BulkActionController {
                     $oldDetailEntity = unserialize(serialize($detailEntity));
                     $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
                 }
-                $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress, $params['hardwareConfigurationId']);
+                $hardwareConfigurationId = '';
+                if (!empty($params['hardwareConfigurationId'])) {
+                    $hardwareConfigurationId = $params['hardwareConfigurationId'];
+                }
+                $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress, $hardwareConfigurationId);
                 $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
 
                 $response->code = 0;
@@ -398,7 +402,7 @@ class DispenserController extends BulkActionController {
                                 $oldDetailEntity = unserialize(serialize($detailEntity));
                                 $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
                             }
-                            $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress, null);
+                            $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
                             $this->createAdminEntry($detailEntity->id, 'BULK_UPLOAD', $detailEntity::class, $oldDetailEntity, $detailEntity);
                         } else {
                             $errorMsg .= 'not found - line '.$lineNo.'<br>';
@@ -438,11 +442,13 @@ class DispenserController extends BulkActionController {
         return $detailEntity;
     }
 
-    private function createDispenserDetail($detailEntity, $id, $macAddress, $hardwareConfigurationId){
+    private function createDispenserDetail($detailEntity, $id, $macAddress, $hardwareConfigurationId=null) {
         $detailEntity->dispenserId = $id;
         $detailEntity->isActive = 1;
         $detailEntity->macAddressSha = sha1($macAddress);
-        $detailEntity->hardwareConfigurationId = $hardwareConfigurationId;
+        if (!empty($hardwareConfigurationId)) {
+            $detailEntity->hardwareConfigurationId = $hardwareConfigurationId;
+        }
         $detailEntity->save();
         return $detailEntity;
     }

@@ -836,17 +836,8 @@ class RenderUtil {
                         if (isset($row[$dbcolumn])) {
                             $columnValue = $row[$dbcolumn];
                             if (((isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] != 6) || (!isset($_SESSION['userRoleId']))) && !empty($spec['hyperlink']) && !empty($spec['hyperlink']['className']) && !empty($spec['hyperlink']['field']) && isset($row[$spec['hyperlink']['field']])) {
-                                $columnValue = '';
-                                $colValues = explode(",", $row[$dbcolumn]);
-                                $fieldValues = explode(",", $row[$spec['hyperlink']['field']]);
-                                foreach ($colValues as $key=>$value) {
-                                    $link = "";
-                                    if (isset($fieldValues[$key])) {
-                                        $link = 'href="'.BASE_ADMIN.$spec['hyperlink']['className'].'/'.$fieldValues[$key].'"';
-                                    }
-                                    $columnValue .= '<a '.$link.' recordId="'.$recordId.'">'.$value.'</a>, ';
-                                }
-                                $columnValue = rtrim($columnValue,", ");
+                                $link = 'href="'.BASE_ADMIN.$spec['hyperlink']['className'].'/'.$row[$spec['hyperlink']['field']].'"';
+                                $columnValue = '<a '.$link.' recordId="'.$recordId.'">'.$row[$dbcolumn].'</a>';
                             }
                         } else if ($dbcolumn == 'tag_id' && $type == 'User') {
                             $columnValue .= '<a recordId="'.$recordId.'"></a>';

@@ -13,6 +13,7 @@ include_once DB_MODEL.'Tag.php';
 include_once DB_MODEL.'TagHistory.php';
 include_once DB_MODEL.'Organization.php';
 include_once DB_MODEL.'SignoflifeUpdate.php';
+include_once DB_MODEL.'LiquidThreshold.php';
 
 class DeviceService extends BaseService {
 
@@ -56,6 +57,13 @@ class DeviceService extends BaseService {
             return false;
         }
         return DispenserModel::get($id);
+    }
+
+    protected function getLiquidThreshold($id) {
+        if (empty($id)) {
+            return false;
+        }
+        return LiquidThreshold::get($id);
     }
 
     protected function getActiveDispenserHistory($dispenserId, $dispenserTime) {
@@ -230,12 +238,12 @@ class DeviceService extends BaseService {
         return $newBatteryVoltage;
     }
 
-    protected function getLiquidLevelStatus($sanitizationCounter, $dispenserModelDetails) {
+    protected function getLiquidLevelStatus($sanitizationCounter, $liquidThresholdDetails) {
         $liquidLevelStatus = 'good';
-        if ($sanitizationCounter <= $dispenserModelDetails->lowLiquidThreshold) {
+        if ($sanitizationCounter <= $liquidThresholdDetails->lowLiquidThreshold) {
             $liquidLevelStatus = "low";
         }
-        if ($sanitizationCounter <= $dispenserModelDetails->criticalLiquidThreshold) {
+        if ($sanitizationCounter <= $liquidThresholdDetails->criticalLiquidThreshold) {
             $liquidLevelStatus = "critical";
         }
         return $liquidLevelStatus;

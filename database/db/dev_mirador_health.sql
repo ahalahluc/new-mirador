@@ -422,6 +422,7 @@ DROP TABLE IF EXISTS `hardware_configuration`;
 CREATE TABLE `hardware_configuration` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `name` varchar(128) NOT NULL,
+  `description` varchar(1024) DEFAULT NULL,
   `dispenser_model_id` bigint NOT NULL,
   `wifi_enabled` tinyint NOT NULL DEFAULT '0',
   `ble_enabled` tinyint NOT NULL DEFAULT '0',

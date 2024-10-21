@@ -9,7 +9,7 @@ class HardwareConfigurationController extends BaseController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT hc.id, hc.name, dispenser_model.name AS dispenser_model_id, ";
+        $sql = "SELECT hc.id, hc.name, hc.description, dispenser_model.name AS dispenser_model_id, ";
         $sql .= "CASE WHEN hc.wifi_enabled=0 THEN 'NO' WHEN hc.wifi_enabled=1 THEN 'YES' END AS wifi_enabled, ";
         $sql .= "CASE WHEN hc.ble_enabled=0 THEN 'NO' WHEN hc.ble_enabled=1 THEN 'YES' END AS ble_enabled, ";
         $sql .= "CASE WHEN hc.motion_sensor_enabled=0 THEN 'NO' WHEN hc.motion_sensor_enabled=1 THEN 'YES' END AS motion_sensor_enabled, ";
@@ -29,6 +29,7 @@ class HardwareConfigurationController extends BaseController {
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'name' => array('Label'=>'Name', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'HardwareConfiguration', 'field'=>'id')),
+            'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'dispenserModelId' => array('Label'=>'Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_model_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'wifiEnabled' => array('Label'=>'Wi-Fi Enabled', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'wifi_enabled', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'bleEnabled' => array('Label'=>'BLE Enabled', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'ble_enabled', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),

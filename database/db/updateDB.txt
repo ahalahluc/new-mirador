@@ -33,3 +33,5 @@ DROP COLUMN `dispenser_type`;
 TRUNCATE `dispenser_model`;
 INSERT INTO `dispenser_model` (`name`, `description`, `low_battery_threshold`, `critical_battery_threshold`, `is_deleted`, `created_by`, `created_at`) VALUES ('Guardian AP 750', 'Default setting for Guardian AP 750 dispensers (4 C-cell alkaline).', '5.3', '5', '0', '1', now());
 UPDATE `dispenser` set `dispenser_model_id`=1 where id>0;
+
+ALTER TABLE `hardware_configuration` ADD COLUMN `description` VARCHAR(1024) NULL AFTER `name`;

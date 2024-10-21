@@ -204,7 +204,7 @@ class DispenserController extends BulkActionController {
             $object = new $className();
             $entity = $object->get($id);
             $groupOldValue = $entity->dispenserGroupId;
-            $modelOldValue = $entity->dispenserModelId;
+            $liquidThresholdOldValue = $entity->liquidThresholdId;
             $oldValue = $entity->toJSON($entity);
             foreach ($params as $attribute=>$value) {
                 if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -218,12 +218,12 @@ class DispenserController extends BulkActionController {
             if ($id >= 1) {
                 $method = 'PUT';
             }
-            $newDispenserModel = DispenserModel::get($entity->dispenserModelId);
-            if ($method == 'PUT' && $modelOldValue != $entity->dispenserModelId) {
-                $oldDispenserModel = DispenserModel::get($modelOldValue);
-                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount - ($oldDispenserModel->maxDipenseCount - $entity->sanitizationCounter);
+            $newLiquidThreshold = LiquidThreshold::get($entity->liquidThresholdId);
+            if ($method == 'PUT' && $liquidThresholdOldValue != $entity->liquidThresholdId) {
+                $oldLiquidThreshold = LiquidThreshold::get($liquidThresholdOldValue);
+                $entity->sanitizationCounter = $newLiquidThreshold->maxDipenseCount - ($oldLiquidThreshold->maxDipenseCount - $entity->sanitizationCounter);
             } else if ($method == 'POST') {
-                $entity->sanitizationCounter = $newDispenserModel->maxDipenseCount;
+                $entity->sanitizationCounter = $newLiquidThreshold->maxDipenseCount;
             }
             $res = $entity->save();
             $response = new Response;
@@ -341,7 +341,7 @@ class DispenserController extends BulkActionController {
         $dispenserModels = array();
         foreach ($allDispenserModels as $model) {
             $dispenserModels[$model->id] = $model->name;
-            $dispenserModelMaxCount[$model->id] = $model->maxDipenseCount;
+            //$dispenserModelMaxCount[$model->id] = $model->maxDipenseCount;
         }
 
         $errorMsg = "";
@@ -386,7 +386,7 @@ class DispenserController extends BulkActionController {
                             $entity->dispenserGroupId = $dispenserGroup[0]->id;
                             $entity->configurationId = $params['uploadConfigurationId'];
                             $entity->status = 'Approval Pending';
-                            $entity->sanitizationCounter = $dispenserModelMaxCount[$dispenserModelId];
+                            //$entity->sanitizationCounter = $dispenserModelMaxCount[$dispenserModelId];
                             $entity->organizationId = $organizationId;
                             $entity->departmentId = $departmentId;
                             $entity = $this->updateEntityDates($entity);

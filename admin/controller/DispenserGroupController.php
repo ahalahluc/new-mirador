@@ -157,7 +157,7 @@ class DispenserGroupController extends BulkActionController {
 
     private function handleBulkUpload($params, $files) {
         $errorMsg = "";
-        $organizationId = "";
+        $organizationId = $params['uploadOrganizationId'];
         if ($files['uploadFile']['error'] == 0) {
             $tmpName = $files['uploadFile']['tmp_name'];
             if (($handle = fopen($tmpName, 'r')) !== FALSE) {
@@ -171,27 +171,20 @@ class DispenserGroupController extends BulkActionController {
                     if ($inc == 0) {
                         $header = $data;
                     } else {
-                        $organization = Organization::find(array('name'=>$data[1]), Organization::$tableName, Organization::$fieldMap);
-                        if (empty($data[1]) || (!empty($data[1]) && !$organization)) {
-                            $error = true;
-                            $errorMsg .= 'Organization ';
-                        } else if ($organization) {
-                            $organizationId = $organization[0]->id;
-                        }
-                        if (!empty($data[3])) {
-                            if (!in_array($data[3], BaseController::$COMPLIANTEVENTS)) {
+                        if (!empty($data[2])) {
+                            if (!in_array($data[2], BaseController::$COMPLIANTEVENTS)) {
                                 if ($error) {
                                     $errorMsg .= '& ';
                                 }
                                 $error = true;
                                 $errorMsg .= 'Compliant Event ';
                             } else {
-                                $compliantEvent = array_search($data[3], BaseController::$COMPLIANTEVENTS);
+                                $compliantEvent = array_search($data[2], BaseController::$COMPLIANTEVENTS);
                             }
                         }
                         if (!$error) {
                             $oldEntity = null;
-                            $entity = $this->getDispenserGroupObject($data[0]);
+                            $entity = $this->getDispenserGroupObject($data[0], $organizationId);
                             if ($entity->id > 0) {
                                 $oldEntity = unserialize(serialize($entity));
                                 if ($oldEntity->compliantEvents != $compliantEvent) {
@@ -201,7 +194,7 @@ class DispenserGroupController extends BulkActionController {
                             }
                             $entity->name = $data[0];
                             $entity->organizationId = $organizationId;
-                            $entity->description = $data[2];
+                            $entity->description = $data[1];
                             $entity->compliantEvents = $compliantEvent;
                             $entity = $this->updateEntityDates($entity);
                             $res = $entity->save();
@@ -228,9 +221,9 @@ class DispenserGroupController extends BulkActionController {
         echo json_encode($response);
     }
 
-    private function getDispenserGroupObject($name) {
+    private function getDispenserGroupObject($name, $organizationId) {
         $object = new DispenserGroup();
-        $entity = $object->find(array('name'=>$name), DispenserGroup::$tableName, DispenserGroup::$fieldMap);
+        $entity = $object->find(array('name'=>$name, 'organization_id'=>$organizationId), DispenserGroup::$tableName, DispenserGroup::$fieldMap);
         if (!$entity) {
             $entity = $object->get(-1);
             $entity->name = $name;

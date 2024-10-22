@@ -68,7 +68,7 @@ class DispenserController extends BulkActionController {
             'lastApiCallReceived' => array('Label'=>'Last Msg Time', 'Style'=>DATE, 'dbFieldName'=>'last_api_call_received', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES),
             'liquidStatus' => array('Label'=>'Liquid Status', 'Style'=>TEXTFIELD, 'dbFieldName'=>'liquid_status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES, 'valueClass'=>BaseController::$BATTERYSTATUS),
             'batteryStatus' => array('Label'=>'Battery Status', 'Style'=>OPTIONS, 'data'=>BaseController::$BATTERYSTATUS, 'dbFieldName'=>'battery_status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'colorClass'=>BaseController::$COLORCLASSES, 'valueClass'=>BaseController::$BATTERYSTATUS),
-            'dispenserModelId' => array('Label'=>'Dispenser Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_model_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'dispenserModelId' => array('Label'=>'Dispenser Model', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERMODELSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_model_id', 'onChange'=>'setHardwareConfiguration(\'dispenserModelId\', \'hardwareConfigurationId\')', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'liquidThresholdId' => array('Label'=>'Liquid Threshold', 'Style'=>OPTIONS, 'sql'=>BaseController::$LIQUIDTHRESHOLDSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'liquid_threshold_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'hardwareConfigurationId' => array('Label'=>'Hardware Configuration', 'Style'=>OPTIONS, 'sql'=>BaseController::$HARDWARECONFIGURATIONSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'hardware_configuration_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'status' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$DISPENSERSTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'status', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -340,12 +340,13 @@ class DispenserController extends BulkActionController {
     private function handleBulkUpload($params, $files) {
         $organizationId = $params['uploadOrganizationId'];
         $departmentId = $params['uploadDepartmentId'];
+        $dispenserModelId = $params['uploadDispenserModelId'];
+        $liquidThresholdId = $params['uploadLiquidThresholdId'];
+        $hardwareConfigurationId = $params['uploadHardwareConfigurationId'];
         $dispenserTypes = BaseController::$TYPEARRAY;
-        $allDispenserModels = DispenserModel::getAll();
-        $dispenserModels = array();
-        foreach ($allDispenserModels as $model) {
-            $dispenserModels[$model->id] = $model->name;
-            //$dispenserModelMaxCount[$model->id] = $model->maxDipenseCount;
+        $allLiquidThresholds = LiquidThreshold::getAll();
+        foreach ($allLiquidThresholds as $liquidThreshold) {
+            $liquidThresholdMaxCount[$liquidThreshold->id] = $liquidThreshold->maxDipenseCount;
         }
 
         $errorMsg = "";
@@ -360,21 +361,13 @@ class DispenserController extends BulkActionController {
                     if ($inc == 0) {
                         $header = $data;
                     } else {
-                        $dispenserGroup = DispenserGroup::find(array('name'=>$data[5]), DispenserGroup::$tableName, DispenserGroup::$fieldMap);
-                        if (empty($data[5]) || (!empty($data[5]) && !$dispenserGroup)) {
+                        $dispenserGroup = DispenserGroup::find(array('name'=>$data[3]), DispenserGroup::$tableName, DispenserGroup::$fieldMap);
+                        if (empty($data[3]) || (!empty($data[3]) && !$dispenserGroup)) {
                             $error = true;
                             $errorMsg .= 'Group ';
                         }
-                        if (empty($data[3]) || (!empty($data[3]) && !in_array($data[3], $dispenserModels))) {
-                            if ($error) {
-                                $errorMsg .= '& ';
-                            }
-                            $errorMsg .= 'Dispenser Model ';
-                            $error = true;
-                        }
                         if (!$error) {
                             $oldEntity = null;
-                            $dispenserModelId = array_search($data[3], $dispenserModels);
                             if (strlen($data[1]) > 17) {
                                 $data[1] = substr($data[1], -17);
                             }
@@ -386,11 +379,12 @@ class DispenserController extends BulkActionController {
                             $entity->name = $data[0];
                             $entity->serialNumber = $data[2];
                             $entity->dispenserModelId = $dispenserModelId;
+                            $entity->liquidThresholdId = $liquidThresholdId;
                             $entity->description = $data[4];
                             $entity->dispenserGroupId = $dispenserGroup[0]->id;
                             $entity->configurationId = $params['uploadConfigurationId'];
                             $entity->status = 'Approval Pending';
-                            //$entity->sanitizationCounter = $dispenserModelMaxCount[$dispenserModelId];
+                            $entity->sanitizationCounter = $liquidThresholdMaxCount[$liquidThresholdId];
                             $entity->organizationId = $organizationId;
                             $entity->departmentId = $departmentId;
                             $entity = $this->updateEntityDates($entity);
@@ -402,7 +396,7 @@ class DispenserController extends BulkActionController {
                                 $oldDetailEntity = unserialize(serialize($detailEntity));
                                 $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
                             }
-                            $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress);
+                            $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress, $hardwareConfigurationId);
                             $this->createAdminEntry($detailEntity->id, 'BULK_UPLOAD', $detailEntity::class, $oldDetailEntity, $detailEntity);
                         } else {
                             $errorMsg .= 'not found - line '.$lineNo.'<br>';

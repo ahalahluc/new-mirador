@@ -59,5 +59,21 @@ class HardwareConfigurationController extends BaseController {
     public function getTopFilters() {
         return array();
     }
+
+    public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
+        $this->hasEditPermission = $editPermission;
+        if (isset($params['dispenserModelId'])) {
+            $hardwareConfigurationOptions = array();
+            $organizationIdList = "";
+            if (!empty($params['dispenserModelId'])) {
+                $hardwareConfigurationOptions = HardwareConfiguration::getHardwareConfigurationByModel($params['dispenserModelId']);
+                $hardwareConfigurationOptions = array_flip($hardwareConfigurationOptions);
+            }
+            $response = array('success'=>1, 'data'=>$hardwareConfigurationOptions);
+            echo json_encode($response);
+        } else {
+            parent::showList($type, $editPermission, $deletePermission, $ajax, $params);
+        }
+    }
 }
 ?>

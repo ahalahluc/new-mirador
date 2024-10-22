@@ -48,7 +48,7 @@ class DispenserService extends DeviceService {
         $configurationUpdate = array();
         if ($dispenserConfiguration) {
             $configuration = array();
-            $configurationUpdate['name'] = $dispenserConfiguration->name;
+            //$configurationUpdate['name'] = $dispenserConfiguration->name;
             $configuration['wake_up_trigger'] = $dispenserConfiguration->wakeUpTrigger;
             $configuration['sleep_trigger'] = $dispenserConfiguration->sleepTrigger;
             $configuration['led_level'] = ($dispenserConfiguration->ledAlert == 1)?true:false;
@@ -104,14 +104,24 @@ class DispenserService extends DeviceService {
     public function configuration($id) {
         $response = array('code'=>200, 'message'=>'Success');
         $dispenser = $this->getDispenser($id);
+        $configurationFlag = false;
         if ($dispenser->status != 'Approved') {
             $response['code'] = 401;
             $response['message'] = 'Device Approval Pending';
         } else {
             $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
-            if ($dispenserConfiguration)
+            if ($dispenserConfiguration) {
+                $configurationFlag = true;
                 $response['data']['configurationupdate'] = $this->getConfigurationJson($dispenserConfiguration);
-            else {
+            }
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            if ($dispenserDetail->hardwareConfigurationId) {
+                $configurationFlag = true;
+                $hardwareConfiguration = $this->getHardwareConfiguration($dispenserDetail->hardwareConfigurationId);
+                $response['data']['configurationupdate']['hwconfig'] = $this->getHardwareConfigurationJson($hardwareConfiguration);
+            }
+
+            if (!$configurationFlag) {
                 $response['message'] = 'No configuration found for '.$dispenser->macAddress.' device';
             }
         }
@@ -151,7 +161,7 @@ class DispenserService extends DeviceService {
                 }
                 if ($dispenserDetail->hardwareConfigurationUpdateId) {
                     $hardwareConfiguration = $this->getHardwareConfiguration($dispenserDetail->hardwareConfigurationUpdateId);
-                    $response['data']['hwconfig'] = $this->getHardwareConfigurationJson($hardwareConfiguration);
+                    $response['data']['configurationupdate']['hwconfig'] = $this->getHardwareConfigurationJson($hardwareConfiguration);
                 }
                 if (!empty($otaUpdate) || !empty($bleUpdate)) {
                     $response['data']['otaupdate'] = array_merge($otaUpdate, $bleUpdate);

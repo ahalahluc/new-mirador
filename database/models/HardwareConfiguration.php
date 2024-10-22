@@ -154,5 +154,19 @@ class HardwareConfiguration extends BaseModel {
         $res = DbUtil::getSelectResult($conn, $sql);
         return parent::renderResultSet($res, self::$fieldMap, new HardwareConfiguration);
     }
+
+    public static function getHardwareConfigurationByModel($modelId) {
+        $hardwareConfigurationList = array();
+        $conn = DbUtil::connect();
+        $sql = "SELECT `id`, `name` FROM ".self::$tableName." WHERE is_deleted=0";
+        if (!empty($modelId)) {
+            $sql .= " AND dispenser_model_id in (".$modelId.")";
+        }
+        $res = DbUtil::getSelectResult($conn, $sql);
+        while ($rec = $res->fetch_assoc()) {
+            $hardwareConfigurationList[$rec['id']] = $rec['name'];
+        }
+        return $hardwareConfigurationList;
+    }
 }
 ?>

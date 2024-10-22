@@ -310,6 +310,38 @@ function setTag(organizationField, tagField, recordIdField) {
     });
 }
 
+function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField) {
+    let dispenserModelId = 0;
+    var hardwareConfigurationOptions = '<option value="">Select Hardware Configuration</option>';
+
+    if ($('#'+dispenserModelField).length) {
+        dispenserModelId = $('#'+dispenserModelField).val();
+    }
+
+    $('#'+hardwareConfigurationField).empty();
+
+    $.ajax({
+        url: BASE_ADMIN+'HardwareConfiguration/?ajax=true&dispenserModelId='+dispenserModelId,
+        data: {},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            if (jsonResponse.success == 1) {
+                var jsonData = jsonResponse.data;
+                jsonData = Object.entries(jsonData);
+                jsonData.sort((a, b) => a[0].localeCompare(b[0]));
+                jsonData = Object.fromEntries(jsonData);
+                for (var key in jsonData) {
+                    hardwareConfigurationOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                }
+                $('#'+hardwareConfigurationField).append(hardwareConfigurationOptions);
+            } else if (jsonResponse.success == -1) {
+                redirectPage(BASE_ADMIN);
+            }
+        }
+    });
+}
+
 function setOptions(configType) {
     var dispenserConfig = {
         "Default":{"wakeUpTrigger":"None", "sleepTrigger":"Never", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},

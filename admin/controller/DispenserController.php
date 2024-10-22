@@ -79,7 +79,7 @@ class DispenserController extends BulkActionController {
             'macAddress' => array('Label'=>'Device ID', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'mac_address', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'maxlength'=>17),
             'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'configurationId' => array('Label'=>'Room Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERCONFIGURATIONSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'configuration_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'configurationUpdateId' => array('Label'=>'Room Type Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'configuration_update_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
+            'configurationUpdateId' => array('Label'=>'Configuration Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'configuration_update_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
             'wifiSettingSsid' => array('Label'=>'Wi-Fi SSID', 'Style'=>DATE, 'dbFieldName'=>'wifi_setting_ssid', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'wifiSettingUpdateId' => array('Label'=>'Wi-Fi Update Pending', 'Style'=>LABEL, 'dbFieldName'=>'wifi_setting_update_id', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>true),
             'wifiActivationDate' => array('Label'=>'Wi-Fi Update Schedule', 'Style'=>DATE, 'dbFieldName'=>'wifi_activation_date', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -141,7 +141,7 @@ class DispenserController extends BulkActionController {
             'update_wifi_settings'=>array('Label'=>'Update Wi-Fi Settings', 'sql'=>BaseController::getFilteredSqlForOrganization('select id as value, ssid as name from wifi_setting where is_deleted=0', 'organization_id'), 'function'=>'getWifiSettingOptionHtml', 'checkRole'=>false),
             'update_model'=>array('Label'=>'Update Model', 'sql'=>BaseController::$DISPENSERMODELSQL, 'function'=>'getModelOptionHtml', 'checkRole'=>false),
             'update_liquid_threshold'=>array('Label'=>'Update Liquid Threshold', 'sql'=>BaseController::$LIQUIDTHRESHOLDSQL, 'function'=>'getLiquidThresholdOptionHtml', 'checkRole'=>false),
-            'update_hardware_configuration'=>array('Label'=>'Hardware Configuration Update', 'sql'=>BaseController::$HARDWARECONFIGURATIONSQL, 'function'=>'getHardwareConfigurationOptionHtml', 'checkRole'=>true)
+            'update_hardware_configuration'=>array('Label'=>'Update Hardware Configuration', 'sql'=>BaseController::$HARDWARECONFIGURATIONSQL, 'function'=>'getHardwareConfigurationOptionHtml', 'checkRole'=>true)
         );
     }
 

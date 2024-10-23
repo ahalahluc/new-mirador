@@ -174,6 +174,7 @@ class DispenserService extends DeviceService {
 
     public function postUpdate($id, $updateData) {
         $dispenser = $this->getDispenser($id);
+        $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
         $response = array('code'=>200, 'message'=>'Success');
         if ($dispenser->status != 'Approved') {
             $response['code'] = 401;
@@ -187,7 +188,7 @@ class DispenserService extends DeviceService {
             $updateOtaFirmware = (empty($updates) || (!empty($updates) && ((in_array('ota', $updates)) || (in_array('rtos', $updates)))));
             $updateBleFirmware = (empty($updates) || (!empty($updates) && (in_array('ble', $updates))));
             $updateWifi = (empty($updates) || (!empty($updates) && (in_array('wifisetting', $updates))));
-            $updateHardwareConfiguration = (empty($updates) || (!empty($updates) && (in_array('hwconfig', $updates))));
+
             if ($updateConfiguration && $dispenser->configurationUpdateId) {
                 $oldConfigurationId = $dispenser->configurationId;
                 $newConfigurationId = $dispenser->configurationUpdateId;
@@ -203,24 +204,18 @@ class DispenserService extends DeviceService {
                 $dispenser->bleFirmwareUpdateId = 0;
                 $dispenser->bleFirmwareActivationDate = null;
             }
-            if ($updateWifi) {
-                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-                if ($dispenserDetail->wifiSettingUpdateId) {
-                    $wifiSettings = $this->getWifiSettings($dispenserDetail->wifiSettingUpdateId);
-                    $dispenserDetail->wifiSettingSsid = $wifiSettings->ssid;
-                    $dispenserDetail->wifiSettingUpdateId = 0;
-                    $dispenserDetail->wifiActivationDate = null;
-                    $dispenserDetail->wifiIsPrimary = 0;
-                    $dispenserDetail->save();
-                }
+            if ($updateWifi && $dispenserDetail->wifiSettingUpdateId) {
+                $wifiSettings = $this->getWifiSettings($dispenserDetail->wifiSettingUpdateId);
+                $dispenserDetail->wifiSettingSsid = $wifiSettings->ssid;
+                $dispenserDetail->wifiSettingUpdateId = 0;
+                $dispenserDetail->wifiActivationDate = null;
+                $dispenserDetail->wifiIsPrimary = 0;
+                $dispenserDetail->save();
             }
-            if ($updateHardwareConfiguration) {
-                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-                if ($dispenserDetail->hardwareConfigurationUpdateId) {
-                    $dispenserDetail->hardwareConfigurationId = $dispenserDetail->hardwareConfigurationUpdateId;
-                    $dispenserDetail->hardwareConfigurationUpdateId = null;
-                    $dispenserDetail->save();
-                }
+            if ($updateConfiguration && $dispenserDetail->hardwareConfigurationUpdateId) {
+                $dispenserDetail->hardwareConfigurationId = $dispenserDetail->hardwareConfigurationUpdateId;
+                $dispenserDetail->hardwareConfigurationUpdateId = null;
+                $dispenserDetail->save();
             }
         }
         $this->updateLastApiCall($dispenser);

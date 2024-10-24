@@ -35,3 +35,5 @@ INSERT INTO `dispenser_model` (`name`, `description`, `low_battery_threshold`, `
 UPDATE `dispenser` set `dispenser_model_id`=1 where id>0;
 
 ALTER TABLE `hardware_configuration` ADD COLUMN `description` VARCHAR(1024) NULL AFTER `name`;
+
+ALTER TABLE `dispenser_configuration` DROP COLUMN `led_alert`;

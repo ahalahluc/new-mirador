@@ -48,10 +48,8 @@ class DispenserService extends DeviceService {
         $configurationUpdate = array();
         if ($dispenserConfiguration) {
             $configuration = array();
-            //$configurationUpdate['name'] = $dispenserConfiguration->name;
             $configuration['wake_up_trigger'] = $dispenserConfiguration->wakeUpTrigger;
             $configuration['sleep_trigger'] = $dispenserConfiguration->sleepTrigger;
-            $configuration['led_level'] = ($dispenserConfiguration->ledAlert == 1)?true:false;
             $configuration['t_scan'] = $dispenserConfiguration->interscanPeriod;
             $configuration['t_inactivity'] = $dispenserConfiguration->inactivityTimeout;
             $configurationUpdate['configuration'] = $configuration;

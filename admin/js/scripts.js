@@ -344,12 +344,12 @@ function setHardwareConfiguration(dispenserModelField, hardwareConfigurationFiel
 
 function setOptions(configType) {
     var dispenserConfig = {
-        "Default":{"wakeUpTrigger":"None", "sleepTrigger":"Never", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
-        "Motor | Timeout":{"wakeUpTrigger":"Motor", "sleepTrigger":"Timeout", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
-        "Motor | Immediate":{"wakeUpTrigger":"Motor", "sleepTrigger":"Immediate", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
-        "Persistent":{"wakeUpTrigger":"Both", "sleepTrigger":"Never", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":0, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
-        "Custom":{"wakeUpTrigger":"Both", "sleepTrigger":"Never", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
-        "Activity | Timeout":{"wakeUpTrigger":"Both", "sleepTrigger":"Timeout", "ledAlert":1, "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90}
+        "Default":{"wakeUpTrigger":"None", "sleepTrigger":"Never", "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Motor | Timeout":{"wakeUpTrigger":"Motor", "sleepTrigger":"Timeout", "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Motor | Immediate":{"wakeUpTrigger":"Motor", "sleepTrigger":"Immediate", "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Persistent":{"wakeUpTrigger":"Both", "sleepTrigger":"Never", "interscanPeriod":40, "inactivityTimeout":0, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Custom":{"wakeUpTrigger":"Both", "sleepTrigger":"Never", "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90},
+        "Activity | Timeout":{"wakeUpTrigger":"Both", "sleepTrigger":"Timeout", "interscanPeriod":40, "inactivityTimeout":200, "checkinThreshold":-90, "checkoutThreshold":-150, "hygieneThreshold":-90}
     };
 
     if (dispenserConfig.hasOwnProperty(configType)) {

@@ -207,7 +207,6 @@ CREATE TABLE `dispenser_configuration` (
   `type` varchar(32) NOT NULL,
   `wake_up_trigger` varchar(16) DEFAULT 'none',
   `sleep_trigger` varchar(16) DEFAULT 'never',
-  `led_alert` tinyint NOT NULL DEFAULT '0' COMMENT '0 = False, 1 = True',
   `interscan_period` smallint NOT NULL DEFAULT '40',
   `inactivity_timeout` smallint NOT NULL DEFAULT '200',
   `checkin_threshold` smallint NOT NULL DEFAULT '-90',

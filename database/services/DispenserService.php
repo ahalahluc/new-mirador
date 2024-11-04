@@ -4,6 +4,7 @@ include_once DB_SERVICE.'DeviceService.php';
 include_once DB_MODEL.'DispenserConfigurationUpdateLog.php';
 include_once DB_MODEL.'Firmware.php';
 include_once DB_MODEL.'WifiSetting.php';
+include_once DB_MODEL.'HardwareConfiguration.php';
 
 class DispenserService extends DeviceService {
 
@@ -26,6 +27,10 @@ class DispenserService extends DeviceService {
         return WifiSetting::get($id);
     }
 
+    private function getHardwareConfiguration($id) {
+        return HardwareConfiguration::get($id);
+    }
+
     private function logConfigurationUpdateHistory($dispenser, $oldConfigurationId, $newConfigurationId) {
         $oldConfiguration = $this->getDispenserConfiguration($oldConfigurationId);
         $newConfiguration = $this->getDispenserConfiguration($newConfigurationId);
@@ -43,10 +48,8 @@ class DispenserService extends DeviceService {
         $configurationUpdate = array();
         if ($dispenserConfiguration) {
             $configuration = array();
-            $configurationUpdate['name'] = $dispenserConfiguration->name;
             $configuration['wake_up_trigger'] = $dispenserConfiguration->wakeUpTrigger;
             $configuration['sleep_trigger'] = $dispenserConfiguration->sleepTrigger;
-            $configuration['led_level'] = ($dispenserConfiguration->ledAlert == 1)?true:false;
             $configuration['t_scan'] = $dispenserConfiguration->interscanPeriod;
             $configuration['t_inactivity'] = $dispenserConfiguration->inactivityTimeout;
             $configurationUpdate['configuration'] = $configuration;
@@ -83,17 +86,40 @@ class DispenserService extends DeviceService {
         return $wifiSetting;
     }
 
+    private function getHardwareConfigurationJson($hardwareConfiguration) {
+        $hardwareConfigurationDetail = array();
+        if ($hardwareConfiguration) {
+            $hardwareConfigurationDetail['wifi'] = ($hardwareConfiguration->wifiEnabled)?true:false;
+            $hardwareConfigurationDetail['ble'] = ($hardwareConfiguration->bleEnabled)?true:false;
+            $hardwareConfigurationDetail['motion'] = ($hardwareConfiguration->motionSensorEnabled)?true:false;
+            $hardwareConfigurationDetail['led'] = ($hardwareConfiguration->ledEnabled)?true:false;
+        } else {
+            $hardwareConfigurationDetail['message'] = 'Invalid Hardware Configuration set';
+        }
+        return $hardwareConfigurationDetail;
+    }
+
     public function configuration($id) {
         $response = array('code'=>200, 'message'=>'Success');
         $dispenser = $this->getDispenser($id);
+        $configurationFlag = false;
         if ($dispenser->status != 'Approved') {
             $response['code'] = 401;
             $response['message'] = 'Device Approval Pending';
         } else {
             $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
-            if ($dispenserConfiguration)
+            if ($dispenserConfiguration) {
+                $configurationFlag = true;
                 $response['data']['configurationupdate'] = $this->getConfigurationJson($dispenserConfiguration);
-            else {
+            }
+            $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+            if ($dispenserDetail->hardwareConfigurationId) {
+                $configurationFlag = true;
+                $hardwareConfiguration = $this->getHardwareConfiguration($dispenserDetail->hardwareConfigurationId);
+                $response['data']['configurationupdate']['hwconfig'] = $this->getHardwareConfigurationJson($hardwareConfiguration);
+            }
+
+            if (!$configurationFlag) {
                 $response['message'] = 'No configuration found for '.$dispenser->macAddress.' device';
             }
         }
@@ -131,6 +157,10 @@ class DispenserService extends DeviceService {
                     $wifiSettings = $this->getWifiSettings($dispenserDetail->wifiSettingUpdateId);
                     $response['data']['wifisettingupdate'] = $this->getWifiSettingsJson($wifiSettings, $dispenserDetail->wifiIsPrimary);
                 }
+                if ($dispenserDetail->hardwareConfigurationUpdateId) {
+                    $hardwareConfiguration = $this->getHardwareConfiguration($dispenserDetail->hardwareConfigurationUpdateId);
+                    $response['data']['configurationupdate']['hwconfig'] = $this->getHardwareConfigurationJson($hardwareConfiguration);
+                }
                 if (!empty($otaUpdate) || !empty($bleUpdate)) {
                     $response['data']['otaupdate'] = array_merge($otaUpdate, $bleUpdate);
                 }
@@ -142,6 +172,7 @@ class DispenserService extends DeviceService {
 
     public function postUpdate($id, $updateData) {
         $dispenser = $this->getDispenser($id);
+        $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
         $response = array('code'=>200, 'message'=>'Success');
         if ($dispenser->status != 'Approved') {
             $response['code'] = 401;
@@ -155,6 +186,7 @@ class DispenserService extends DeviceService {
             $updateOtaFirmware = (empty($updates) || (!empty($updates) && ((in_array('ota', $updates)) || (in_array('rtos', $updates)))));
             $updateBleFirmware = (empty($updates) || (!empty($updates) && (in_array('ble', $updates))));
             $updateWifi = (empty($updates) || (!empty($updates) && (in_array('wifisetting', $updates))));
+
             if ($updateConfiguration && $dispenser->configurationUpdateId) {
                 $oldConfigurationId = $dispenser->configurationId;
                 $newConfigurationId = $dispenser->configurationUpdateId;
@@ -170,16 +202,18 @@ class DispenserService extends DeviceService {
                 $dispenser->bleFirmwareUpdateId = 0;
                 $dispenser->bleFirmwareActivationDate = null;
             }
-            if ($updateWifi) {
-                $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-                if ($dispenserDetail->wifiSettingUpdateId) {
-                    $wifiSettings = $this->getWifiSettings($dispenserDetail->wifiSettingUpdateId);
-                    $dispenserDetail->wifiSettingSsid = $wifiSettings->ssid;
-                    $dispenserDetail->wifiSettingUpdateId = 0;
-                    $dispenserDetail->wifiActivationDate = null;
-                    $dispenserDetail->wifiIsPrimary = 0;
-                    $dispenserDetail->save();
-                }
+            if ($updateWifi && $dispenserDetail->wifiSettingUpdateId) {
+                $wifiSettings = $this->getWifiSettings($dispenserDetail->wifiSettingUpdateId);
+                $dispenserDetail->wifiSettingSsid = $wifiSettings->ssid;
+                $dispenserDetail->wifiSettingUpdateId = 0;
+                $dispenserDetail->wifiActivationDate = null;
+                $dispenserDetail->wifiIsPrimary = 0;
+                $dispenserDetail->save();
+            }
+            if ($updateConfiguration && $dispenserDetail->hardwareConfigurationUpdateId) {
+                $dispenserDetail->hardwareConfigurationId = $dispenserDetail->hardwareConfigurationUpdateId;
+                $dispenserDetail->hardwareConfigurationUpdateId = null;
+                $dispenserDetail->save();
             }
         }
         $this->updateLastApiCall($dispenser);
@@ -220,7 +254,7 @@ class DispenserService extends DeviceService {
     public function resetConsumable($id, $consumableReset, $dispenserTime) {
         $response = array('code'=>401, 'message'=>'Success');
         $dispenser = $this->getDispenser($id);
-        $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
+        $liquidThresholdDetails = $this->getLiquidThreshold($dispenser->liquidThresholdId);
         if ($dispenser->status != 'Approved') {
             $response['message'] = 'Device Approval Pending';
         } else {
@@ -228,7 +262,7 @@ class DispenserService extends DeviceService {
                 $response['code'] = 422;
                 $response['message'] = "Consumable Reset not provided";
             } else if ($consumableReset == 'sanitizer_liquid' || $consumableReset == 'liquid') {
-                $dispenser->sanitizationCounter = $dispenserModelDetails->maxDipenseCount;
+                $dispenser->sanitizationCounter = $liquidThresholdDetails->maxDipenseCount;
                 $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
                 $dispenserDetail->sanitizationBaseCounter = 0;
                 $dispenserDetail->liquidEmailNotification = 0;

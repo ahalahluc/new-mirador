@@ -1,6 +1,39 @@
-ALTER TABLE `prod_mirador_insights_new`.`organization` ADD COLUMN `country` VARCHAR(64) NULL DEFAULT NULL AFTER `zipcode`;
-ALTER TABLE `prod_mirador_insights_new`.`organization` CHANGE COLUMN `state` `state` VARCHAR(64) NULL DEFAULT NULL;
+CREATE TABLE `hardware_configuration` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `name` varchar(128) NOT NULL,
+  `dispenser_model_id` bigint NOT NULL,
+  `wifi_enabled` tinyint NOT NULL DEFAULT '0',
+  `ble_enabled` tinyint NOT NULL DEFAULT '0',
+  `motion_sensor_enabled` tinyint NOT NULL DEFAULT '0',
+  `led_enabled` tinyint NOT NULL DEFAULT '0',
+  `is_deleted` tinyint NOT NULL DEFAULT '0',
+  `created_by` bigint NOT NULL,
+  `created_at` datetime NOT NULL,
+  `modified_by` bigint DEFAULT NULL,
+  `modified_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-ALTER TABLE `dispenser` ADD COLUMN `ble_firmware_version` VARCHAR(32) NULL AFTER `firmware_activation_date`;
+ALTER TABLE `dispenser_detail` ADD COLUMN `hardware_configuration_id` BIGINT NULL AFTER `wifi_is_primary`,
+ADD COLUMN `hardware_configuration_update_id` BIGINT NULL AFTER `hardware_configuration_id`;
 
-ALTER TABLE `organization` ADD COLUMN `is_partner` TINYINT NOT NULL DEFAULT 0 AFTER `exit_compliant_duration`;
+ALTER TABLE `dispenser_model` ADD COLUMN `is_deleted` TINYINT NOT NULL DEFAULT 0 AFTER `critical_battery_threshold`;
+
+CREATE TABLE `liquid_threshold` LIKE `dispenser_model`;
+INSERT INTO `liquid_threshold` SELECT * FROM `dispenser_model`;
+
+ALTER TABLE `liquid_threshold` DROP COLUMN `critical_battery_threshold`, DROP COLUMN `low_battery_threshold`;
+
+ALTER TABLE `dispenser` ADD COLUMN `liquid_threshold_id` BIGINT NOT NULL AFTER `dispenser_model_id`;
+UPDATE `dispenser` SET liquid_threshold_id=dispenser_model_id WHERE id>0;
+
+ALTER TABLE `dispenser_model` DROP COLUMN `critical_liquid_threshold`, DROP COLUMN `low_liquid_threshold`, DROP COLUMN `max_dipense_count`,
+DROP COLUMN `dispenser_type`;
+
+TRUNCATE `dispenser_model`;
+INSERT INTO `dispenser_model` (`name`, `description`, `low_battery_threshold`, `critical_battery_threshold`, `is_deleted`, `created_by`, `created_at`) VALUES ('Guardian AP 750', 'Default setting for Guardian AP 750 dispensers (4 C-cell alkaline).', '5.3', '5', '0', '1', now());
+UPDATE `dispenser` set `dispenser_model_id`=1 where id>0;
+
+ALTER TABLE `hardware_configuration` ADD COLUMN `description` VARCHAR(1024) NULL AFTER `name`;
+
+ALTER TABLE `dispenser_configuration` DROP COLUMN `led_alert`;

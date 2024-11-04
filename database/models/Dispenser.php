@@ -7,7 +7,7 @@ class Dispenser extends BaseModel {
 
     public static $tableName = 'dispenser';
     public static $fieldMap = array('id'=>'id', 'macAddress'=>'mac_address', 'serialNumber'=>'serial_number', 'dispenserModelId'=>'dispenser_model_id',
-        'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
+        'liquidThresholdId'=>'liquid_threshold_id', 'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
         'departmentId'=>'department_id', 'dispenserGroupId'=>'dispenser_group_id', 'status'=>'status', 'configurationId'=>'configuration_id',
         'configurationUpdateId'=>'configuration_update_id', 'firmwareVersion'=>'firmware_version', 'firmwareUpdateId'=>'firmware_update_id',
         'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareVersion'=>'ble_firmware_version', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
@@ -32,6 +32,10 @@ class Dispenser extends BaseModel {
     *@var $dispenserModelId
     **/
     var $dispenserModelId;
+    /**
+    *@var $liquidThresholdId
+    **/
+    var $liquidThresholdId;
     /**
     *@var $dispenserType
     **/
@@ -173,7 +177,7 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
         if ($full) {
             $sql = "select d.id, d.mac_address, d.serial_number, dispenser_model.name AS dispenser_model_id,";
-            $sql .= " d.name, d.description, o.name as organization_id,";
+            $sql .= " liquid_threshold.name AS liquid_threshold_id, d.name, d.description, o.name as organization_id,";
             $sql .= " dept.name as department_id, dispenser_group.name AS dispenser_group_id, d.status, dc1.name as configuration_id, firmware_version,";
             $sql .= " CASE WHEN d.configuration_update_id is not null AND d.configuration_update_id>0 THEN 'Yes' ELSE 'No' END AS configuration_update_id,";
             $sql .= " CASE WHEN d.firmware_update_id is not null THEN CASE WHEN d.firmware_activation_date!=0 AND d.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
@@ -191,6 +195,7 @@ class Dispenser extends BaseModel {
             $sql .= " LEFT JOIN user m ON m.id=d.modified_by";
             $sql .= " LEFT JOIN dispenser_configuration dc1 ON dc1.id=d.configuration_id";
             $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=d.dispenser_model_id";
+            $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=d.liquid_threshold_id";
             $sql .= " WHERE d.id=".$id;
         } else {
             $sql = "SELECT * from ".self::$tableName." WHERE id=".$id;
@@ -211,7 +216,7 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
         if ($full) {
             $sql = "select d.id, d.mac_address, d.serial_number, dispenser_model.name AS dispenser_model_id,";
-            $sql .= " d.name, d.description, o.name as organization_id,";
+            $sql .= " liquid_threshold.name AS liquid_threshold_id, d.name, d.description, o.name as organization_id,";
             $sql .= " dept.name as department_id, dispenser_group.name AS dispenser_group_id, d.status, dc1.name as configuration_id, firmware_version,";
             $sql .= " CASE WHEN d.configuration_update_id is not null AND d.configuration_update_id>0 THEN 'Yes' ELSE 'No' END AS configuration_update_id,";
             $sql .= " CASE WHEN d.firmware_update_id is not null THEN CASE WHEN d.firmware_activation_date!=0 AND d.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
@@ -229,6 +234,7 @@ class Dispenser extends BaseModel {
             $sql .= " LEFT JOIN user m ON m.id=d.modified_by";
             $sql .= " LEFT JOIN dispenser_configuration dc1 ON dc1.id=d.configuration_id";
             $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=d.dispenser_model_id";
+            $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=d.liquid_threshold_id";
             $sql .= " ORDER BY d.id DESC";
         } else {
             $sql = "select * from ".self::$tableName." ORDER BY id DESC";
@@ -300,6 +306,8 @@ class Dispenser extends BaseModel {
         $dispenserDetail = DispenserDetail::getByDispenserId($this->id);
         if ($dispenserDetail->wifiSettingUpdateId && $dispenserDetail->wifiActivationDate && $dispenserDetail->wifiActivationDate <= $currentTime)
             return true;
+        if ($dispenserDetail->hardwareConfigurationUpdateId)
+            return true;
         return false;
     }
 
@@ -334,8 +342,8 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
 
         $sql = "SELECT COUNT(dispenser.id) AS low_liquid_level_count FROM dispenser";
-        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
-        $sql .= " WHERE dispenser.status!='Inactive' AND dispenser.is_deleted=0 AND dispenser.sanitization_counter<=dispenser_model.".$liquidLevel;
+        $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
+        $sql .= " WHERE dispenser.status!='Inactive' AND dispenser.is_deleted=0 AND dispenser.sanitization_counter<=liquid_threshold.".$liquidLevel;
         $sql .= " AND dispenser.organization_id IN (".$organizationIdsList.")";
 
         $res = DbUtil::getSelectResult($conn, $sql);
@@ -349,11 +357,11 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
         $departmentList = array();
 
-        $sql = "SELECT SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.".$liquidLevel." AND dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
-        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.".$liquidLevel." AND dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $sql = "SELECT SUM(CASE WHEN dispenser.sanitization_counter<=liquid_threshold.".$liquidLevel." AND liquid_threshold.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=liquid_threshold.".$liquidLevel." AND liquid_threshold.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
-        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
+        $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive'";
         $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
@@ -370,11 +378,11 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
         $departmentList = array();
 
-        $sql = "SELECT SUM(CASE WHEN dispenser_model.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
-        $sql .= " SUM(CASE WHEN dispenser_model.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $sql = "SELECT SUM(CASE WHEN liquid_threshold.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN liquid_threshold.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
-        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
+        $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.battery_status=0";
         $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
@@ -392,11 +400,11 @@ class Dispenser extends BaseModel {
         $departmentList = array();
 
         $sql = "SELECT SUM(CASE WHEN dispenser.battery_status=0 THEN 1 ELSE 0 END) AS criticalBatteryCount,";
-        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=dispenser_model.critical_liquid_threshold THEN 1 ELSE 0 END) AS criticalLiquidCount,";
+        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=liquid_threshold.critical_liquid_threshold THEN 1 ELSE 0 END) AS criticalLiquidCount,";
         $sql .= " SUM(CASE WHEN dispenser.last_api_call_received<='".date('Y-m-d H:i:s')."' - INTERVAL 2 HOUR OR last_api_call_received IS NULL THEN 1 ELSE 0 END) AS offlineDispenseCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
-        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
+        $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive'";
         $sql .= " GROUP BY dispenser.department_id ORDER BY name ASC";
 
@@ -493,14 +501,15 @@ class Dispenser extends BaseModel {
 
 class ExtendedDispenser extends Dispenser {
     public static $fieldMap = array('id'=>'id', 'macAddress'=>'mac_address', 'serialNumber'=>'serial_number', 'dispenserModelId'=>'dispenser_model_id',
-        'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
+        'liquidThresholdId'=>'liquid_threshold_id', 'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
         'departmentId'=>'department_id', 'dispenserGroupId'=>'dispenser_group_id', 'status'=>'status', 'configurationId'=>'configuration_id',
         'configurationUpdateId'=>'configuration_update_id', 'firmwareVersion'=>'firmware_version', 'firmwareUpdateId'=>'firmware_update_id',
         'firmwareActivationDate'=>'firmware_activation_date', 'bleFirmwareVersion'=>'ble_firmware_version', 'bleFirmwareUpdateId'=>'ble_firmware_update_id',
         'bleFirmwareActivationDate'=>'ble_firmware_activation_date', 'sanitizationCounter'=>'sanitization_counter', 'batteryVoltage'=>'battery_voltage',
         'batteryStatus'=>'battery_status', 'lastApiCallReceived'=>'last_api_call_received', 'isDeleted'=>'is_deleted', 'compliantEvents'=>'compliant_events',
         'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at', 'wifiSettingUpdateId'=>'wifi_setting_update_id',
-        'wifiActivationDate'=>'wifi_activation_date', 'wifiSettingSsid'=>'wifi_setting_ssid', 'lastLiquidRefillDate'=>'last_liquid_refill_date');
+        'wifiActivationDate'=>'wifi_activation_date', 'wifiSettingSsid'=>'wifi_setting_ssid', 'lastLiquidRefillDate'=>'last_liquid_refill_date',
+        'hardwareConfigurationId'=>'hardware_configuration_id', 'hardwareConfigurationUpdateId'=>'hardware_configuration_update_id');
 
     /**
     *@var $wifiSettingUpdateId
@@ -514,6 +523,14 @@ class ExtendedDispenser extends Dispenser {
     *@var $wifiSettingSsid
     **/
     var $wifiSettingSsid;
+    /**
+    *@var $hardwareConfigurationId
+    **/
+    var $hardwareConfigurationId;
+    /**
+    *@var $hardwareConfigurationUpdateId
+    **/
+    var $hardwareConfigurationUpdateId;
     /**
     *@var $lastLiquidRefillDate
     **/
@@ -538,12 +555,14 @@ class ExtendedDispenser extends Dispenser {
         // if we got a valid id (but weren't spoon-fed the member values),
         if ($full) {
             $sql = "select d.id, d.mac_address, d.serial_number, dispenser_model.name AS dispenser_model_id,";
-            $sql .= " d.name, d.description, o.name as organization_id,";
+            $sql .= " liquid_threshold.name AS liquid_threshold_id, d.name, d.description, o.name as organization_id,";
             $sql .= " dept.name as department_id, dispenser_group.name AS dispenser_group_id, d.status, dc1.name as configuration_id, firmware_version,";
             $sql .= " CASE WHEN d.configuration_update_id is not null AND d.configuration_update_id>0 THEN 'Yes' ELSE 'No' END AS configuration_update_id,";
             $sql .= " CASE WHEN d.firmware_update_id is not null AND d.firmware_update_id>0 THEN CASE WHEN d.firmware_activation_date!=0 AND d.firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS firmware_update_id,";
             $sql .= " CASE WHEN d.ble_firmware_update_id is not null THEN CASE WHEN d.ble_firmware_activation_date!=0 AND d.ble_firmware_activation_date>NOW() THEN CONCAT('Scheduled for ', d.ble_firmware_activation_date) ELSE 'Yes' END ELSE 'No' END AS ble_firmware_update_id,";
             $sql .= " CASE WHEN dd.wifi_setting_update_id is not null AND dd.wifi_setting_update_id>0 THEN CASE WHEN dd.wifi_activation_date!=0 AND dd.wifi_activation_date>NOW() THEN CONCAT('Scheduled for ', dd.wifi_activation_date) ELSE 'Yes' END ELSE 'No' END AS wifi_setting_update_id,";
+            $sql .= " CASE WHEN dd.hardware_configuration_id is not null AND dd.hardware_configuration_id>0 THEN hardware_configuration.name ELSE NULL END AS hardware_configuration_id,";
+            $sql .= " CASE WHEN dd.hardware_configuration_update_id is not null AND dd.hardware_configuration_update_id>0 THEN 'Yes' ELSE 'No' END AS hardware_configuration_update_id,";
             $sql .= " d.ble_firmware_version, d.firmware_activation_date, d.ble_firmware_activation_date, dd.wifi_activation_date, dd.wifi_setting_ssid, dd.last_liquid_refill_date,";
             $sql .= " CASE WHEN d.sanitization_counter<0 THEN 0 ELSE d.sanitization_counter END AS sanitization_counter, d.battery_voltage, d.last_api_call_received,";
             $sql .= " CASE WHEN d.battery_status=0 THEN 'CRITICAL' WHEN d.battery_status=1 THEN 'LOW' WHEN d.battery_status=2 THEN 'GOOD' END AS battery_status,";
@@ -558,6 +577,8 @@ class ExtendedDispenser extends Dispenser {
             $sql .= " LEFT JOIN user m ON m.id=d.modified_by";
             $sql .= " LEFT JOIN dispenser_configuration dc1 ON dc1.id=d.configuration_id";
             $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=d.dispenser_model_id";
+            $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=d.liquid_threshold_id";
+            $sql .= " LEFT JOIN hardware_configuration ON hardware_configuration.id=dd.hardware_configuration_id";
             $sql .= " WHERE d.id=".$id;
         } else {
             $sql = "SELECT * from ".self::$tableName." WHERE id=".$id;

@@ -145,8 +145,9 @@ CREATE TABLE `dispenser` (
   `mac_address` varchar(64) NOT NULL,
   `serial_number` varchar(64) DEFAULT NULL,
   `dispenser_model_id` bigint NOT NULL,
+  `liquid_threshold_id` bigint NOT NULL,
   `name` varchar(128) DEFAULT NULL,
-  `description` varchar(256) DEFAULT NULL,
+  `description` varchar(1024) DEFAULT NULL,
   `organization_id` bigint DEFAULT NULL,
   `department_id` bigint DEFAULT NULL,
   `dispenser_group_id` bigint NOT NULL DEFAULT '0',
@@ -156,6 +157,7 @@ CREATE TABLE `dispenser` (
   `firmware_version` varchar(32) DEFAULT NULL,
   `firmware_update_id` bigint DEFAULT NULL,
   `firmware_activation_date` datetime DEFAULT NULL,
+  `ble_firmware_version` varchar(32) DEFAULT NULL,
   `ble_firmware_update_id` bigint DEFAULT NULL,
   `ble_firmware_activation_date` datetime DEFAULT NULL,
   `sanitization_counter` int DEFAULT '0',
@@ -171,7 +173,7 @@ CREATE TABLE `dispenser` (
   `modified_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `UK_dispenser-mac_address` (`mac_address`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -205,7 +207,6 @@ CREATE TABLE `dispenser_configuration` (
   `type` varchar(32) NOT NULL,
   `wake_up_trigger` varchar(16) DEFAULT 'none',
   `sleep_trigger` varchar(16) DEFAULT 'never',
-  `led_alert` tinyint NOT NULL DEFAULT '0' COMMENT '0 = False, 1 = True',
   `interscan_period` smallint NOT NULL DEFAULT '40',
   `inactivity_timeout` smallint NOT NULL DEFAULT '200',
   `checkin_threshold` smallint NOT NULL DEFAULT '-90',
@@ -253,6 +254,8 @@ CREATE TABLE `dispenser_detail` (
   `wifi_setting_update_id` bigint DEFAULT NULL,
   `wifi_activation_date` datetime DEFAULT NULL,
   `wifi_is_primary` tinyint DEFAULT '0' COMMENT '0 = Secondary, 1 = Primary',
+  `hardware_configuration_id` bigint DEFAULT NULL,
+  `hardware_configuration_update_id` bigint DEFAULT NULL,
   `sanitization_base_counter` int DEFAULT '0',
   `battery_email_notification` tinyint DEFAULT '0' COMMENT '0 = Good, 1 = Good to Low, 2 = Low to Critical',
   `liquid_email_notification` tinyint DEFAULT '0' COMMENT '0 = Good, 1 = Good to Low, 2 = Low to Critical',
@@ -261,7 +264,7 @@ CREATE TABLE `dispenser_detail` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `UK_dispenser_detail_dispenser` (`dispenser_id`),
   CONSTRAINT `FK_dispenser_detail_dispenser` FOREIGN KEY (`dispenser_id`) REFERENCES `dispenser` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -295,13 +298,10 @@ CREATE TABLE `dispenser_group` (
 CREATE TABLE `dispenser_model` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `name` varchar(128) NOT NULL,
-  `description` varchar(512) DEFAULT NULL,
-  `dispenser_type` tinyint NOT NULL DEFAULT '0' COMMENT '0 = Sanitizer, 1 = Soap',
-  `max_dipense_count` int NOT NULL,
-  `low_liquid_threshold` int NOT NULL,
-  `critical_liquid_threshold` int NOT NULL,
+  `description` varchar(1024) DEFAULT NULL,
   `low_battery_threshold` float NOT NULL,
   `critical_battery_threshold` float NOT NULL,
+  `is_deleted` tinyint NOT NULL DEFAULT '0',
   `created_by` bigint NOT NULL,
   `created_at` datetime NOT NULL,
   `modified_by` bigint DEFAULT NULL,
@@ -410,6 +410,54 @@ CREATE TABLE `firmware` (
   UNIQUE KEY `UK_firmware-version` (`version`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `hardware_configuration`
+--
+
+DROP TABLE IF EXISTS `hardware_configuration`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `hardware_configuration` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `name` varchar(128) NOT NULL,
+  `description` varchar(1024) DEFAULT NULL,
+  `dispenser_model_id` bigint NOT NULL,
+  `wifi_enabled` tinyint NOT NULL DEFAULT '0',
+  `ble_enabled` tinyint NOT NULL DEFAULT '0',
+  `motion_sensor_enabled` tinyint NOT NULL DEFAULT '0',
+  `led_enabled` tinyint NOT NULL DEFAULT '0',
+  `is_deleted` tinyint NOT NULL DEFAULT '0',
+  `created_by` bigint NOT NULL,
+  `created_at` datetime NOT NULL,
+  `modified_by` bigint DEFAULT NULL,
+  `modified_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Table structure for table `liquid_threshold`
+--
+
+DROP TABLE IF EXISTS `liquid_threshold`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `liquid_threshold` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `name` varchar(128) NOT NULL,
+  `description` varchar(1024) DEFAULT NULL,
+  `dispenser_type` tinyint NOT NULL DEFAULT '0' COMMENT '0 = Sanitizer, 1 = Soap',
+  `max_dipense_count` int NOT NULL,
+  `low_liquid_threshold` int NOT NULL,
+  `critical_liquid_threshold` int NOT NULL,
+  `is_deleted` tinyint NOT NULL DEFAULT '0',
+  `created_by` bigint NOT NULL,
+  `created_at` datetime NOT NULL,
+  `modified_by` bigint DEFAULT NULL,
+  `modified_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name_UNIQUE` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Table structure for table `order`

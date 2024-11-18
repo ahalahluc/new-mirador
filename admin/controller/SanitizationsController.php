@@ -20,7 +20,7 @@ class SanitizationsController extends ReportController {
         $sql .= "CASE WHEN dispenser_tag_activity.user_id IS NOT NULL THEN CASE WHEN uod.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN concat(user.first_name, ' ', user.last_name) ELSE '' END ";
         $sql .= "ELSE CASE WHEN dispenser_tag_activity.tag_id IS NOT NULL THEN CASE WHEN tag.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN tag.mac_address ELSE '' END ELSE '' END END AS user_id, ";
         $sql .= "dispenser_tag_activity.sanitized_at AS sanitized_at, department.name AS department_id, dispenser_group.name AS dispenser_group_id, ";
-        $sql .= "CASE WHEN dispenser_model.dispenser_type=0 THEN 'Sanitizer' WHEN dispenser_model.dispenser_type=1 THEN 'Soap' END AS dispenser_type ";
+        $sql .= "CASE WHEN liquid_threshold.dispenser_type=0 THEN 'Sanitizer' WHEN liquid_threshold.dispenser_type=1 THEN 'Soap' END AS dispenser_type ";
         $sql .= "FROM `dispenser_tag_activity` ";
         $sql .= "LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.dispenser_id ";
         $sql .= "LEFT JOIN organization on organization.id=dispenser_tag_activity.organization_id ";
@@ -29,7 +29,7 @@ class SanitizationsController extends ReportController {
         $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
         $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id ";
-        $sql .= "LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id ";
+        $sql .= "LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id ";
         $sql .= "WHERE dispenser_tag_activity.sanitized_at is not null AND organization.is_active=1 AND organization.is_deleted=0 ";
         $sql .= "AND dispenser_tag_activity.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
         if ($this->getUserRole() == 6) {

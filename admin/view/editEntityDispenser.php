@@ -139,7 +139,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 </div>
                 <div class="modal-body form-group">
                     <div id="edit-configuration-error"></div>
-                    <label>Room Type Update Pending</label>
+                    <label>Configuration Update Pending</label>
                     <select id="configuration_update_id" name="configuration_update_id">
                         <option value="1" selected="selected">Yes</option>
                         <option value="0">No</option>

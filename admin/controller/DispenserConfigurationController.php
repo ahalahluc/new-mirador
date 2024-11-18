@@ -15,7 +15,6 @@ class DispenserConfigurationController extends BaseController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT `id`, `name`, `description`, `type`, `wake_up_trigger`, `sleep_trigger`,";
-        $sql .= " CASE WHEN led_alert=0 THEN 'FALSE' WHEN led_alert=1 THEN 'TRUE' END AS led_alert,";
         $sql .= " `interscan_period`, `inactivity_timeout`, `checkin_threshold`, `checkout_threshold`, `hygiene_threshold`, `is_deleted`";
         $sql .= " FROM dispenser_configuration WHERE is_deleted=0";
         return $sql;
@@ -29,7 +28,6 @@ class DispenserConfigurationController extends BaseController {
             'type' => array('Label'=>'Mode', 'Style'=>OPTIONS, 'data'=>DispenserConfigurationController::$CONFIGURATIONTYPE, 'Required'=>REQUIRED, 'dbFieldName'=>'type', 'onChange'=>'setOptions(this.value)', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'wakeUpTrigger' => array('Label'=>'Wake Up Trigger', 'Style'=>OPTIONS, 'data'=>DispenserConfigurationController::$WAKEUPTRIGGER, 'Required'=>REQUIRED, 'dbFieldName'=>'wake_up_trigger', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'sleepTrigger' => array('Label'=>'Sleep Trigger', 'Style'=>OPTIONS, 'data'=>DispenserConfigurationController::$SLEEPTRIGGER, 'Required'=>REQUIRED, 'dbFieldName'=>'sleep_trigger', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'ledAlert' => array('Label'=>'LED Light Alerts', 'Style'=>CHECKBOX, 'dbFieldName'=>'led_alert', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'interscanPeriod' => array('Label'=>'Inter-scan Period (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'interscan_period', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'inactivityTimeout' => array('Label'=>'Inactivity Timeout (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'inactivity_timeout', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'checkinThreshold' => array('Label'=>'Check-in Threshold (dBm)', 'Style'=>OPTIONS, 'Range'=>array(-150, -30), 'Required'=>REQUIRED, 'dbFieldName'=>'checkin_threshold', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -75,14 +73,9 @@ class DispenserConfigurationController extends BaseController {
             $entity = $object->get($id);
             $oldValue = $entity->toJSON($entity);
             $oldEntity = $object->get($id);
-            $entity->ledAlert = 0;
             foreach ($params as $attribute=>$value) {
                 if ($attribute != SAVE && property_exists($entity, $attribute)) {
-                    if ($attribute == 'ledAlert') {
-                        $entity->ledAlert = 1;
-                    } else {
-                        $entity->$attribute = $value;
-                    }
+                    $entity->$attribute = $value;
                 }
             }
             $response = new Response;

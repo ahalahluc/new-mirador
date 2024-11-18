@@ -788,9 +788,9 @@ class TagHistory extends BaseModel {
 
         $sql = "SELECT SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizationCount";
         $sql .= " FROM `tag_history` LEFT JOIN dispenser ON dispenser.id=tag_history.dispenser_id";
-        $sql .= " LEFT JOIN dispenser_model ON dispenser_model.id=dispenser.dispenser_model_id";
+        $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " LEFT JOIN tag ON tag.id=tag_history.tag_id";
-        $sql .= " WHERE dispenser_model.dispenser_type=0";
+        $sql .= " WHERE liquid_threshold.dispenser_type=0";
         $sql .= " AND DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."'";
 
         if (!empty($organizationIdsList)) {

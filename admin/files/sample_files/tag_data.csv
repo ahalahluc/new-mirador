@@ -1,3 +1,2 @@
-name,device_id,serial_number,description,major,minor,tag_activation_date,status,lifespan
-BLETAGS1,A1:B2:C3:D4:E5,1234567890,BLETAGS1,16,21,YYYY-MM-DD,Active,50
-BLETAGS2,B1:C2:D3:E4:F5,1234567891,BLETAGS2,8,78,YYYY-MM-DD,Inactive,52
+Name,Device_id,Serial_number,Notes,Major,Minor,Tag_activation_date,Status,Lifespan
+Example,99:99:99:99:99:99,Leave blank if not provided by vendor,Leave blank if not applicable ,Leave blank if not applicable,Leave blank if not applicable,Leave blank if not provided by vendor,"Active, Inactive",52

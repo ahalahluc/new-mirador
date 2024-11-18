@@ -25,7 +25,9 @@ abstract class BaseController {
     protected static $ROLESQL = 'select `id` as value, `role` as name from role where id in (##VALUES##)';
     protected static $PERMISSIONSQL = 'select `id` as value, CONCAT(`entity`, "=>", `operation`) as name from permission';
     protected static $PRODUCTSQL = 'select `id` as value, `name` as name from product where is_deleted=0';
-    protected static $DISPENSERMODELSQL = 'select `id` as value, `name` as name from dispenser_model';
+    protected static $DISPENSERMODELSQL = 'select `id` as value, `name` as name from dispenser_model where is_deleted=0';
+    protected static $LIQUIDTHRESHOLDSQL = 'select `id` as value, `name` as name from liquid_threshold where is_deleted=0';
+    protected static $HARDWARECONFIGURATIONSQL = 'select `id` as value, `name` as name from hardware_configuration where is_deleted=0';
 
     protected static $YESNOARRAY = array(0=>'NO', 1=>'YES');
     protected static $ACTIVESTATUS = array(1=>'Active', 0=>'Inactive');

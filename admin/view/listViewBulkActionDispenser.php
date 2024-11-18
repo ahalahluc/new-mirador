@@ -105,12 +105,14 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             ?>
                         </select>
                     </div>
+
                     <div class="input-group mb-3">
                         <label>Department</label>
                         <select id="uploadDepartmentId" name="uploadDepartmentId" class="searchableSelectClass">
                             <option value="">Select Department</option>
                         </select>
                     </div>
+
                     <div class="input-group mb-3">
                         <label>Room Type <span class="text-danger"> * </span></label>
                         <select id="uploadConfigurationId" name="uploadConfigurationId" class="searchableSelectClass required">
@@ -123,6 +125,46 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             ?>
                         </select>
                     </div>
+
+                    <div class="input-group mb-3">
+                        <label>Dispenser Model <span class="text-danger"> * </span></label>
+                        <select id="uploadDispenserModelId" name="uploadDispenserModelId" class="searchableSelectClass required" onChange="setHardwareConfiguration('uploadDispenserModelId', 'uploadHardwareConfigurationId')">
+                            <option value="">Select Dispenser Model</option>
+                            <?php
+                            $dispenserModelList = RenderUtil::getOptionData(BaseController::$DISPENSERMODELSQL);
+                            foreach ($dispenserModelList as $key=>$value) {
+                                echo '<option value="'.$key.'">'.$value.'</option>';
+                            }
+                            ?>
+                        </select>
+                    </div>
+
+                    <div class="input-group mb-3">
+                        <label>Liquid Threshold <span class="text-danger"> * </span></label>
+                        <select id="uploadLiquidThresholdId" name="uploadLiquidThresholdId" class="searchableSelectClass required">
+                            <option value="">Select Liquid Threshold</option>
+                            <?php
+                            $liquidThresholdList = RenderUtil::getOptionData(BaseController::$LIQUIDTHRESHOLDSQL);
+                            foreach ($liquidThresholdList as $key=>$value) {
+                                echo '<option value="'.$key.'">'.$value.'</option>';
+                            }
+                            ?>
+                        </select>
+                    </div>
+
+                    <div class="input-group mb-3">
+                        <label>Hardware Configuration <span class="text-danger"> * </span></label>
+                        <select id="uploadHardwareConfigurationId" name="uploadHardwareConfigurationId" class="searchableSelectClass required">
+                            <option value="">Select Hardware Configuration</option>
+                            <?php
+                            $hardwareConfigurationList = RenderUtil::getOptionData(BaseController::$HARDWARECONFIGURATIONSQL);
+                            foreach ($hardwareConfigurationList as $key=>$value) {
+                                echo '<option value="'.$key.'">'.$value.'</option>';
+                            }
+                            ?>
+                        </select>
+                    </div>
+
                     <div class="input-group mb-3">
                         <label class="w-25">Select File <span class="text-danger"> * </span></label>
                         <input type="file" id="uploadFile" name="uploadFile" class="form-control required" accept=".csv">

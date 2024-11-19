@@ -256,71 +256,79 @@ class UserController extends BulkActionController {
             } else if (!empty($params['bulkUpload'])) {
                 $this->handleBulkUpload($params, $files);
             } else {
+                $validation = new Validation();
+                $tableName = $this->getTableName();
                 $ignoreFields = array(SAVE, 'roleId', 'organizationId', 'departmentId');
                 $method = 'POST';
                 if ($id >= 1) {
                     $method = 'PUT';
                 }
                 $columns = $this->getColumnSpecs();
-                $className = $this->getModel();
-                $object = new $className();
-                $entity = $object->get($id);
-                $oldValue = $entity->toJSON($entity);
-                $userStatus = $entity->isActive;
+                $formValidation = $this->validateForm($params, $columns, $tableName);
+                $response = new Response;
+                if (!$formValidation['error']) {
+                    $className = $this->getModel();
+                    $object = new $className();
+                    $entity = $object->get($id);
+                    $oldValue = $entity->toJSON($entity);
+                    $userStatus = $entity->isActive;
 
-                foreach ($params as $attribute=>$value) {
-                    if (!in_array($attribute, $ignoreFields) && property_exists($entity, $attribute)) {
-                        $entity->$attribute = $value;
+                    foreach ($params as $attribute=>$value) {
+                        if (!in_array($attribute, $ignoreFields) && property_exists($entity, $attribute)) {
+                            $entity->$attribute = $value;
+                        }
                     }
-                }
-                if ($userStatus != $entity->isActive && $entity->isActive) {
-                    $entity->invalidLoginAttempts = 0;
-                }
-                if (empty($entity->userTypeId)) {
-                    $entity->userTypeId = 1;
-                }
-                $entity = $this->updateEntityDates($entity);
-                $res = $entity->save();
-                if (!empty($entity->id)) {
-                    if (!empty($params['organizationId'])) {
-                        $uodUpdateIds = array();
-                        $userOrganizationDepartmentIdList = array();
-                        $uodObject = new UserOrganizationDepartment();
-                        $entityList = $uodObject->find(array('user_id'=>$entity->id), UserOrganizationDepartment::$tableName, UserOrganizationDepartment::$fieldMap);
-                        if ($entityList) {
-                            foreach ($entityList as $uodEntity) {
-                                $userOrganizationDepartmentIdList[] = $uodEntity->id;
+                    if ($userStatus != $entity->isActive && $entity->isActive) {
+                        $entity->invalidLoginAttempts = 0;
+                    }
+                    if (empty($entity->userTypeId)) {
+                        $entity->userTypeId = 1;
+                    }
+                    $entity = $this->updateEntityDates($entity);
+                    $res = $entity->save();
+                    if (!empty($entity->id)) {
+                        if (!empty($params['organizationId'])) {
+                            $uodUpdateIds = array();
+                            $userOrganizationDepartmentIdList = array();
+                            $uodObject = new UserOrganizationDepartment();
+                            $entityList = $uodObject->find(array('user_id'=>$entity->id), UserOrganizationDepartment::$tableName, UserOrganizationDepartment::$fieldMap);
+                            if ($entityList) {
+                                foreach ($entityList as $uodEntity) {
+                                    $userOrganizationDepartmentIdList[] = $uodEntity->id;
+                                }
+                            }
+                            for ($i=0; $i<count($params['organizationId']); $i++) {
+                                $userOrganizationDepartmentId = $this->saveUserOrganizationDepartment($entity->id, array('organizationId'=>$params['organizationId'][$i], 'departmentId'=>$params['departmentId'][$i]));
+                                $uodUpdateIds[] = $userOrganizationDepartmentId;
+                                $this->saveUserRole($userOrganizationDepartmentId, $params['roleId']);
+                            }
+                            $arrayDiff = array_diff($userOrganizationDepartmentIdList, $uodUpdateIds);
+                            if (!empty($arrayDiff)) {
+                                $this->deleteUserOrganizationDepartmentRole($arrayDiff);
                             }
                         }
-                        for ($i=0; $i<count($params['organizationId']); $i++) {
-                            $userOrganizationDepartmentId = $this->saveUserOrganizationDepartment($entity->id, array('organizationId'=>$params['organizationId'][$i], 'departmentId'=>$params['departmentId'][$i]));
-                            $uodUpdateIds[] = $userOrganizationDepartmentId;
-                            $this->saveUserRole($userOrganizationDepartmentId, $params['roleId']);
-                        }
-                        $arrayDiff = array_diff($userOrganizationDepartmentIdList, $uodUpdateIds);
-                        if (!empty($arrayDiff)) {
-                            $this->deleteUserOrganizationDepartmentRole($arrayDiff);
+
+                        if (!empty($params['tagId'])) {
+                            $this->saveUserTag($entity->id, $params['tagId']);
+                        } else {
+                            $this->saveUserTag($entity->id, 0);
                         }
                     }
 
-                    if (!empty($params['tagId'])) {
-                        $this->saveUserTag($entity->id, $params['tagId']);
+                    if ($res === true) {
+                        $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
+                        if (!empty($params['sendEmail']) && !empty($entity->email)) {
+                            $this->sendWelcomeEmail($entity);
+                        }
+                        $response->code = 0;
+                        $response->message = "SUCCESS";
                     } else {
-                        $this->saveUserTag($entity->id, 0);
+                        $response->code = 1;
+                        $response->message = $res;
                     }
-                }
-
-                $response = new Response;
-                if ($res === true) {
-                    $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
-                    if (!empty($params['sendEmail']) && !empty($entity->email)) {
-                        $this->sendWelcomeEmail($entity);
-                    }
-                    $response->code = 0;
-                    $response->message = "SUCCESS";
                 } else {
                     $response->code = 1;
-                    $response->message = $res;
+                    $response->message = $formValidation['message'];
                 }
                 echo json_encode($response);
             }

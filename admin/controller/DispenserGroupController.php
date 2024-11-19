@@ -115,34 +115,42 @@ class DispenserGroupController extends BulkActionController {
             $this->handleBulkUpload($params, $files);
         } else {
             try {
+                $validation = new Validation();
+                $tableName = $this->getTableName();
                 $method = 'POST';
                 $columns = $this->getColumnSpecs();
-                $className = $this->getModel();
-                $object = new $className();
-                $entity = $object->get($id);
-                $oldEntityCompliantEventValue = $entity->compliantEvents;
-                $oldValue = $entity->toJSON($entity);
-                foreach ($params as $attribute=>$value) {
-                    if ($attribute != SAVE && property_exists($entity, $attribute)) {
-                        $entity->$attribute = $value;
-                    }
-                }
-                $entity = $this->updateEntityDates($entity);
-                if ($id >= 1) {
-                    $method = 'PUT';
-                }
-                $res = $entity->save();
+                $formValidation = $this->validateForm($params, $columns, $tableName);
                 $response = new Response;
-                if ($res === true) {
-                    if ($id >= 1 && $oldEntityCompliantEventValue != $entity->compliantEvents) {
-                        Dispenser::updateCompliantEvent($id, null, $entity->compliantEvents);
+                if (!$formValidation['error']) {
+                    $className = $this->getModel();
+                    $object = new $className();
+                    $entity = $object->get($id);
+                    $oldEntityCompliantEventValue = $entity->compliantEvents;
+                    $oldValue = $entity->toJSON($entity);
+                    foreach ($params as $attribute=>$value) {
+                        if ($attribute != SAVE && property_exists($entity, $attribute)) {
+                            $entity->$attribute = $value;
+                        }
                     }
-                    $this->createAdminEntry($entity->id, $method, $className, $oldValue, $entity);
-                    $response->code = 0;
-                    $response->message = "SUCCESS";
+                    $entity = $this->updateEntityDates($entity);
+                    if ($id >= 1) {
+                        $method = 'PUT';
+                    }
+                    $res = $entity->save();
+                    if ($res === true) {
+                        if ($id >= 1 && $oldEntityCompliantEventValue != $entity->compliantEvents) {
+                            Dispenser::updateCompliantEvent($id, null, $entity->compliantEvents);
+                        }
+                        $this->createAdminEntry($entity->id, $method, $className, $oldValue, $entity);
+                        $response->code = 0;
+                        $response->message = "SUCCESS";
+                    } else {
+                        $response->code = 1;
+                        $response->message = $res;
+                    }
                 } else {
                     $response->code = 1;
-                    $response->message = $res;
+                    $response->message = $formValidation['message'];
                 }
                 echo json_encode($response);
             } catch (Exception $e) {

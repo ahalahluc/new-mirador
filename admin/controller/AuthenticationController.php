@@ -2,6 +2,7 @@
 include_once ADMIN_UTIL.'Util.php';
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'ResetPassword.php');
+require_once (VIEW.'validation.php');
 
 class AuthenticationController extends BaseController {
 
@@ -26,6 +27,10 @@ class AuthenticationController extends BaseController {
 
     public function verifyLogin($email, $password, $redirectURL=null) {
         try {
+            $validation = new Validation();
+            if (empty($email) || empty($password) || !$validation->validateEmail($email)) {
+                throw new Exception("Please enter valid email address and password.");
+            }
             $user = User::getUserByEmail($email);
             if ($user instanceof User) {
                 if ($user->isActive == 0) {
@@ -90,17 +95,24 @@ class AuthenticationController extends BaseController {
 
     public function forgotPassword($params) {
         if (!empty($params['action']) && $params['action'] == 'forgotPassword') {
-            $user = User::getUserByEmail($params['email']);
-            if (!empty($user)) {
-                $sendForgotPasswordEmail = Util::sendForgotPasswordEmail($user);
-                if ($sendForgotPasswordEmail['code'] == 202) {
-                    $emailErr = 'Password Reset link has been sent to '.$params['email'].'. This link expires in one hour.';
-                    $class = 'valid-feedback';
+            $emailErr = '';
+            $validation = new Validation();
+            if (empty($params['email']) || !$validation->validateEmail($params['email'])) {
+                $emailErr = 'Please enter valid email address.';
+            }
+            if (empty($emailErr)) {
+                $user = User::getUserByEmail($params['email']);
+                if (!empty($user)) {
+                    $sendForgotPasswordEmail = Util::sendForgotPasswordEmail($user);
+                    if ($sendForgotPasswordEmail['code'] == 202) {
+                        $emailErr = 'Password Reset link has been sent to '.$params['email'].'. This link expires in one hour.';
+                        $class = 'valid-feedback';
+                    } else {
+                        $emailErr = 'Something went wrong. Please try again.';
+                    }
                 } else {
-                    $emailErr = 'Something went wrong. Please try again.';
+                    $emailErr = 'Email does not exist.';
                 }
-            } else {
-                $emailErr = 'Email does not exist.';
             }
         }
         include VIEW.'forgotPassword.php';

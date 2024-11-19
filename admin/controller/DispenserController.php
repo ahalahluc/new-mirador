@@ -198,60 +198,68 @@ class DispenserController extends BulkActionController {
 
     public function createDispenserAndDetail($id, $type, $params, $files) {
         try {
+            $validation = new Validation();
+            $tableName = $this->getTableName();
             $method = 'POST';
             $columns = $this->getColumnSpecs();
-            $className = $this->getModel();
-            $object = new $className();
-            $entity = $object->get($id);
-            $groupOldValue = $entity->dispenserGroupId;
-            $liquidThresholdOldValue = $entity->liquidThresholdId;
-            $oldValue = $entity->toJSON($entity);
-            foreach ($params as $attribute=>$value) {
-                if ($attribute != SAVE && property_exists($entity, $attribute)) {
-                    if ($attribute == 'configurationId' && $entity->$attribute != $value) {
-                        $entity->configurationUpdateId = $value;
-                    }
-                    $entity->$attribute = $value;
-                }
-            }
-            $entity = $this->updateEntityDates($entity);
-            if ($id >= 1) {
-                $method = 'PUT';
-            }
-            $newLiquidThreshold = LiquidThreshold::get($entity->liquidThresholdId);
-            if ($method == 'PUT' && $liquidThresholdOldValue != $entity->liquidThresholdId) {
-                $oldLiquidThreshold = LiquidThreshold::get($liquidThresholdOldValue);
-                $entity->sanitizationCounter = $newLiquidThreshold->maxDipenseCount - ($oldLiquidThreshold->maxDipenseCount - $entity->sanitizationCounter);
-            } else if ($method == 'POST') {
-                $entity->sanitizationCounter = $newLiquidThreshold->maxDipenseCount;
-            }
-            $res = $entity->save();
+            $formValidation = $this->validateForm($params, $columns, $tableName);
             $response = new Response;
-            if ($res === true) {
-                if ($groupOldValue != $entity->dispenserGroupId) {
-                    $dispenserGroup = DispenserGroup::get($entity->dispenserGroupId);
-                    Dispenser::updateCompliantEvent(null, $entity->id, $dispenserGroup->compliantEvents);
+            if (!$formValidation['error']) {
+                $className = $this->getModel();
+                $object = new $className();
+                $entity = $object->get($id);
+                $groupOldValue = $entity->dispenserGroupId;
+                $liquidThresholdOldValue = $entity->liquidThresholdId;
+                $oldValue = $entity->toJSON($entity);
+                foreach ($params as $attribute=>$value) {
+                    if ($attribute != SAVE && property_exists($entity, $attribute)) {
+                        if ($attribute == 'configurationId' && $entity->$attribute != $value) {
+                            $entity->configurationUpdateId = $value;
+                        }
+                        $entity->$attribute = $value;
+                    }
                 }
-                $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
+                $entity = $this->updateEntityDates($entity);
+                if ($id >= 1) {
+                    $method = 'PUT';
+                }
+                $newLiquidThreshold = LiquidThreshold::get($entity->liquidThresholdId);
+                if ($method == 'PUT' && $liquidThresholdOldValue != $entity->liquidThresholdId) {
+                    $oldLiquidThreshold = LiquidThreshold::get($liquidThresholdOldValue);
+                    $entity->sanitizationCounter = $newLiquidThreshold->maxDipenseCount - ($oldLiquidThreshold->maxDipenseCount - $entity->sanitizationCounter);
+                } else if ($method == 'POST') {
+                    $entity->sanitizationCounter = $newLiquidThreshold->maxDipenseCount;
+                }
+                $res = $entity->save();
+                if ($res === true) {
+                    if ($groupOldValue != $entity->dispenserGroupId) {
+                        $dispenserGroup = DispenserGroup::get($entity->dispenserGroupId);
+                        Dispenser::updateCompliantEvent(null, $entity->id, $dispenserGroup->compliantEvents);
+                    }
+                    $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
 
-                $oldDetailEntity = '';
-                $detailEntity = $this->getDispenserDetail($entity->id);
-                if ($detailEntity->id > 0) {
-                    $oldDetailEntity = unserialize(serialize($detailEntity));
-                    $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
-                }
-                $hardwareConfigurationId = '';
-                if (!empty($params['hardwareConfigurationId'])) {
-                    $hardwareConfigurationId = $params['hardwareConfigurationId'];
-                }
-                $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress, $hardwareConfigurationId);
-                $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
+                    $oldDetailEntity = '';
+                    $detailEntity = $this->getDispenserDetail($entity->id);
+                    if ($detailEntity->id > 0) {
+                        $oldDetailEntity = unserialize(serialize($detailEntity));
+                        $oldDetailEntity = $oldDetailEntity->toJSON($oldDetailEntity);
+                    }
+                    $hardwareConfigurationId = '';
+                    if (!empty($params['hardwareConfigurationId'])) {
+                        $hardwareConfigurationId = $params['hardwareConfigurationId'];
+                    }
+                    $detailEntity = $this->createDispenserDetail($detailEntity, $entity->id, $entity->macAddress, $hardwareConfigurationId);
+                    $this->createAdminEntry($detailEntity->id, $method, $detailEntity::class, $oldDetailEntity, $detailEntity);
 
-                $response->code = 0;
-                $response->message = "SUCCESS";
+                    $response->code = 0;
+                    $response->message = "SUCCESS";
+                } else {
+                    $response->code = 1;
+                    $response->message = $res;
+                }
             } else {
                 $response->code = 1;
-                $response->message = $res;
+                $response->message = $formValidation['message'];
             }
             echo json_encode($response);
         } catch (Exception $e) {

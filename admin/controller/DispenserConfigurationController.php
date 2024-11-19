@@ -66,33 +66,41 @@ class DispenserConfigurationController extends BaseController {
 
     public function saveEntity($id, $type, $params, $files) {
         try {
+            $validation = new Validation();
+            $tableName = $this->getTableName();
             $method = 'POST';
             $columns = $this->getColumnSpecs();
-            $className = $this->getModel();
-            $object = new $className();
-            $entity = $object->get($id);
-            $oldValue = $entity->toJSON($entity);
-            $oldEntity = $object->get($id);
-            foreach ($params as $attribute=>$value) {
-                if ($attribute != SAVE && property_exists($entity, $attribute)) {
-                    $entity->$attribute = $value;
-                }
-            }
+            $formValidation = $this->validateForm($params, $columns, $tableName);
             $response = new Response;
-            if ($oldEntity == $entity) {
-                $response->code = 1;
-                $response->message = "No change detected";
-            } else {
-                $res = $entity->save();
-                if ($res === true) {
-                    Dispenser::updateDispenserForConfigurationChange($entity->id);
-                    $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
-                    $response->code = 0;
-                    $response->message = "SUCCESS";
-                } else {
-                    $response->code = 1;
-                    $response->message = $res;
+            if (!$formValidation['error']) {
+                $className = $this->getModel();
+                $object = new $className();
+                $entity = $object->get($id);
+                $oldValue = $entity->toJSON($entity);
+                $oldEntity = $object->get($id);
+                foreach ($params as $attribute=>$value) {
+                    if ($attribute != SAVE && property_exists($entity, $attribute)) {
+                        $entity->$attribute = $value;
+                    }
                 }
+                if ($oldEntity == $entity) {
+                    $response->code = 1;
+                    $response->message = "No change detected";
+                } else {
+                    $res = $entity->save();
+                    if ($res === true) {
+                        Dispenser::updateDispenserForConfigurationChange($entity->id);
+                        $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
+                        $response->code = 0;
+                        $response->message = "SUCCESS";
+                    } else {
+                        $response->code = 1;
+                        $response->message = $res;
+                    }
+                }
+            } else {
+                $response->code = 1;
+                $response->message = $formValidation['message'];
             }
             echo json_encode($response);
         } catch (Exception $e) {

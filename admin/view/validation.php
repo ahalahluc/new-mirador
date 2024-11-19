@@ -72,27 +72,8 @@ class Validation {
     }
 
     public function validatePassword($str) {
-        $error = false;
-        if (strlen(trim($str)) < 8 || strlen(trim($str)) > 16) {
-            $error = true;
-        }
-        if (!preg_match("/\d/", $str)) {
-            $error = true;
-        }
-        if (!preg_match("/[A-Z]/", $str)) {
-            $error = true;
-        }
-        if (!preg_match("/[a-z]/", $str)) {
-            $error = true;
-        }
-        if (!preg_match("/[!@#$%^&*]/", $str)) {
-            $error = true;
-        }
-        if (preg_match("/\s/", $str)) {
-            $error = true;
-        }
-
-        if ($error) {
+        $pattern = "/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*]).{8,16}$/";
+        if (empty(trim($str)) || !preg_match($pattern, trim($str))) {
             return false;
         }
         return true;
@@ -107,9 +88,8 @@ class Validation {
     }
 
     public function validatePhoneNumber($str) {
-        if (empty($str) || !$this->validateNumber($str) || strlen(trim($str)) != 10) {
-            return false;
-        } else if (substr(trim($str),0,1) == '0' || substr(trim($str),0,1) == '1') {
+        $pattern = "/^[0-9]{10}$/";
+        if (empty(trim($str)) || !preg_match($pattern, trim($str))) {
             return false;
         }
         return true;
@@ -122,8 +102,36 @@ class Validation {
         return true;
     }
 
+    public function validateZipCode($str) {
+        if (empty($str) || !preg_match("/^[0-9a-zA-Z-]*$/", trim($str))) {
+            return false;
+        }
+        return true;
+    }
+
     public function validateDeviceId($str) {
-        if (empty($str) || !preg_match("/^[0-9A-F:]+$/", trim($str))) {
+        if (empty($str) || !preg_match("/^([0-9A-Fa-f:]){17}$/", trim($str))) {
+            return false;
+        }
+        return true;
+    }
+
+    public function isValidSSID($str) {
+        if (empty($str) || !preg_match("/^[\x20-\x7E]{1,32}$/", trim($str))) {
+            return false;
+        }
+        return true;
+    }
+
+    public function validateAlphaNumeric($str) {
+        if (empty($str) || !preg_match("/^[0-9a-zA-Z]*$/", trim($str))) {
+            return false;
+        }
+        return true;
+    }
+
+    public function validateAlphaNumericSpecial($str) {
+        if (empty($str) || !preg_match("/^[0-9a-zA-Z ._-]*$/", trim($str))) {
             return false;
         }
         return true;
@@ -155,7 +163,6 @@ class Validation {
         $messages['errorZipCode'] = 'Please enter valid zip.';
         $messages['errorPhoneNumber'] = 'Please enter valid phone number.';
         $messages['errorMessage'] = 'Please enter valid message.';
-        $messages['errorDeliveryNotAvaliable'] = 'Sorry, Delivery currently not available at your address';
 
         $messages['errorEmailNotExist'] = 'Email does not exist.';
         $messages['errorUapdateEmailExist'] = 'Email Already exists.';

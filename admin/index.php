@@ -183,6 +183,12 @@ if ($user instanceof User) {
             $requestEmail = (!empty($params['email']))?$params['email']:'';
             $sessionRedirectURL = (!empty($_SESSION['REDIRECT_URL']))?$_SESSION['REDIRECT_URL']:'';
             $authenticationController->login($requestEmail, $sessionRedirectURL);
+        } else {
+            if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {
+                $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+            }
+            header("Location: ".BASE_ADMIN."login");
+            exit;
         }
     } else {
         if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {

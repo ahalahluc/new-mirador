@@ -366,14 +366,27 @@ abstract class BaseController {
         $alphaNumericFields = ["serialNumber"=>"Serial Number", "bleBadge"=>"Serial Number"];
         $alphaNumericSpecialFields = ["version"=>"Version Number"];
         $floatFields = ["lowBatteryThreshold"=>"Low Battery Threshold", "criticalBatteryThreshold"=>"Critical Battery Threshold"];
+        $booleanFields = array('dispenserType', 'isActive', 'wifiEnabled', 'isPartner', 'wifiIsPrimary');
 
         foreach ($columns as $key=>$column) {
             if (isset($column['Required']) && $column['Required']) {
-                if (empty($params[$key])) {
+                if ((!in_array($key, $booleanFields) && empty($params[$key])) || (in_array($key, $booleanFields) && (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)))) {
                     $error = true;
                     $requiredFieldErr = true;
                     $errorMessage = 'Please enter or select values for all required fields.';
                 }
+
+                /*if (in_array($key, $booleanFields)) {
+                    if (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)) {
+                        $error = true;
+                        $requiredFieldErr = true;
+                        $errorMessage = 'Please enter or select values for all required fields.';
+                    }
+                } else if (empty($params[$key])) {
+                    $error = true;
+                    $requiredFieldErr = true;
+                    $errorMessage = 'Please enter or select values for all required fields.';
+                }*/
             }
 
             if (!$requiredFieldErr && !empty($params[$key])) {

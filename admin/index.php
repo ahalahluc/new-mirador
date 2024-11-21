@@ -58,6 +58,17 @@ if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "checkUse
     exit;
 }
 
+$params = null;
+if (!empty($_REQUEST)) {
+    foreach ($_REQUEST as $key=>$value) {
+        if (is_array($value)) {
+            $params[$key] = $value;
+        } else {
+            $params[$key] = htmlentities($value, ENT_QUOTES, 'UTF-8');
+        }
+    }
+}
+
 if ($user instanceof User) {
     $_SESSION['emailNotificationUnRead'] = EmailController::getUnreadNotificationNumber();
     $authenticationController->setUser($user);
@@ -69,18 +80,14 @@ if ($user instanceof User) {
         $type = (!empty($args[0])?$args[0]:"");
         $id = (!empty($args[1])?$args[1]:"");
         $operation = (!empty($args[2])?$args[2]:"GET");
-        if (isset($_REQUEST['id'])) {
-            $id = $_REQUEST['id'];
-        }
 
-        $params = null;
-        if (!empty($_REQUEST)) {
-            $params = $_REQUEST;
+        if (isset($params['id'])) {
+            $id = $params['id'];
         }
 
         $ajax = false;
-        if (isset($_REQUEST['ajax'])) {
-            $ajax = $_REQUEST['ajax'];
+        if (isset($params['ajax'])) {
+            $ajax = $params['ajax'];
         }
 
         if (!empty($type)) {
@@ -161,17 +168,22 @@ if ($user instanceof User) {
         }
     }
 } else {
-    if (@$_REQUEST['login'] == 'Login') {
-        $redirectURL = (!empty($_REQUEST['redirectURL']))?$_REQUEST['redirectURL']:'';
-        $authenticationController->verifyLogin($_REQUEST['email'], $_REQUEST['password'], $redirectURL);
-    } else if (@$_REQUEST['request'] == 'resetPassword') {
-        $authenticationController->resetPassword(@$_REQUEST['token']);
-    } else if (@$_REQUEST['request'] == 'reset' && @$_REQUEST['token'] != null) {
-        $authenticationController->resetPasswordProcess($_POST);
-    } else if (@$_REQUEST['request'] == 'forgotPassword') {
-        $authenticationController->forgotPassword($_POST);
-    } else if (@$_REQUEST['request'] == 'login') {
-        $authenticationController->login(@$_REQUEST['email'], @$_SESSION['REDIRECT_URL']);
+    if (!empty($params['login']) && $params['login'] == 'Login') {
+        $redirectURL = (!empty($params['redirectURL']))?$params['redirectURL']:'';
+        $authenticationController->verifyLogin($params['email'], $params['password'], $redirectURL);
+    } else if (!empty($params['request'])) {
+        if ($params['request'] == 'resetPassword') {
+            $requestToken = (!empty($params['token']))?$params['token']:'';
+            $authenticationController->resetPassword($requestToken);
+        } else if ($params['request'] == 'reset' && !empty($params['token'])) {
+            $authenticationController->resetPasswordProcess($_POST);
+        } else if ($params['request'] == 'forgotPassword') {
+            $authenticationController->forgotPassword($_POST);
+        } else if ($params['request'] == 'login') {
+            $requestEmail = (!empty($params['email']))?$params['email']:'';
+            $sessionRedirectURL = (!empty($_SESSION['REDIRECT_URL']))?$_SESSION['REDIRECT_URL']:'';
+            $authenticationController->login($requestEmail, $sessionRedirectURL);
+        }
     } else {
         if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {
             $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];

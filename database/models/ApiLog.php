@@ -141,7 +141,7 @@ class ApiLog extends BaseModel {
                 $sql .= " `battery_level`,";
             $sql .= " `requested_at`, `event_time`)\n";
             $sql .= "values ('".$this->dispenserId."', '".$this->url."',";
-            $sql .= " '". $this->header."', '".$this->requestBody."',";
+            $sql .= " '". $this->header."', '".htmlentities($this->requestBody, ENT_QUOTES, 'UTF-8')."',";
             $sql .= " '".$this->responseCode."', '".$this->response."',";
             if ($this->batteryLevel)
                 $sql .= " ".$this->batteryLevel.",";

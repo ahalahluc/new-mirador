@@ -28,7 +28,7 @@ class EventController extends BaseController {
                     || strpos(strtolower($this->request), 'drop') !== false || strpos(strtolower($this->request), 'sleep') !== false
                     || strpos(strtolower($this->request), 'kill') !== false || strpos(strtolower($this->request), 'union') !== false
                     || strpos(strtolower($this->request), 'script') !== false) {
-                        $this->request = "";
+                        $this->request = str_replace('script', 'script_tag', $this->request);
                         $result = array('code'=>422, 'message'=>'Invalid JSON Data');
                 } else {
                     $statusData = json_decode((!empty($this->request))?$this->request:'{}');

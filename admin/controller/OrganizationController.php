@@ -52,12 +52,12 @@ class OrganizationController extends BaseController {
             'logoImage' => array('Label'=>'Logo Image', 'Style'=>IMAGE, 'dbFieldName'=>'logo_image', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'entryCompliantDuration' => array('Label'=>'Entry Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'entry_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isPartner' => array('Label'=>'Partner', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_partner', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'configuration' => array('Label'=>'Configuration', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'configuration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'createdBy' => array('Label'=>'Created By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdBy' => array('Label'=>'Created By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'modifiedBy' => array('Label'=>'Modified By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'modified_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'modifiedAt' => array('Label'=>'Modified At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'modified_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false)
         );
@@ -156,57 +156,65 @@ class OrganizationController extends BaseController {
 
     public function saveEntity($id, $type, $params, $files) {
         try {
+            $validation = new Validation();
+            $tableName = $this->getTableName();
             $method = 'POST';
             $columns = $this->getColumnSpecs();
-            $className = $this->getModel();
-            $object = new $className();
-            $entity = $object->get($id);
-            $oldValue = $entity->toJSON($entity);
-            foreach ($params as $attribute=>$value) {
-                if ($attribute != SAVE && property_exists($entity, $attribute)) {
-                    $entity->$attribute = $value;
-                }
-            }
-            if ($id < 1) {
-                if (property_exists($entity, 'createdBy')) {
-                    $entity->createdBy = $this->getUser()->id;
-                }
-                if (property_exists($entity, 'createdAt')) {
-                    $entity->createdAt = gmdate('Y-m-d H:i:s');
-                }
-            } else {
-                $method = 'PUT';
-                if (property_exists($entity, 'modifiedBy')) {
-                    $entity->modifiedBy = $this->getUser()->id;
-                }
-                if (property_exists($entity, 'modifiedAt')) {
-                    $entity->modifiedAt = gmdate('Y-m-d H:i:s');
-                }
-            }
-            $res = $entity->save();
+            $formValidation = $this->validateForm($params, $columns, $tableName);
             $response = new Response;
-            if ($res === true) {
-                if (!empty($files)) {
-                    foreach ($files as $param=>$value) {
-                        if ($value['size'] > 0) {
-                            $tmpFile = $value['tmp_name'];
-                            $imgInfo = pathinfo($value['name']);
-                            $fileName = $entity->id.'.'.$imgInfo['extension'];
-                            $target = ORGANIZATION_IMAGES.$fileName;
-                            move_uploaded_file($tmpFile, $target);
-                            $entity->logoImage = $fileName;
-                            $entity->save();
-                        }
+            if (!$formValidation['error']) {
+                $className = $this->getModel();
+                $object = new $className();
+                $entity = $object->get($id);
+                $oldValue = $entity->toJSON($entity);
+                foreach ($params as $attribute=>$value) {
+                    if ($attribute != SAVE && property_exists($entity, $attribute)) {
+                        $entity->$attribute = $value;
                     }
                 }
-                $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
-                $_SESSION['loginUserOrganizationIdList'] = Organization::getOrganizationIdLists($_SESSION['loginUserOrganizationId'], array($_SESSION['loginUserOrganizationId']));
-                $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
-                $response->code = 0;
-                $response->message = "SUCCESS";
+                if ($id < 1) {
+                    if (property_exists($entity, 'createdBy')) {
+                        $entity->createdBy = $this->getUser()->id;
+                    }
+                    if (property_exists($entity, 'createdAt')) {
+                        $entity->createdAt = gmdate('Y-m-d H:i:s');
+                    }
+                } else {
+                    $method = 'PUT';
+                    if (property_exists($entity, 'modifiedBy')) {
+                        $entity->modifiedBy = $this->getUser()->id;
+                    }
+                    if (property_exists($entity, 'modifiedAt')) {
+                        $entity->modifiedAt = gmdate('Y-m-d H:i:s');
+                    }
+                }
+                $res = $entity->save();
+                if ($res === true) {
+                    if (!empty($files)) {
+                        foreach ($files as $param=>$value) {
+                            if ($value['size'] > 0) {
+                                $tmpFile = $value['tmp_name'];
+                                $imgInfo = pathinfo($value['name']);
+                                $fileName = $entity->id.'.'.$imgInfo['extension'];
+                                $target = ORGANIZATION_IMAGES.$fileName;
+                                move_uploaded_file($tmpFile, $target);
+                                $entity->logoImage = $fileName;
+                                $entity->save();
+                            }
+                        }
+                    }
+                    $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
+                    $_SESSION['loginUserOrganizationIdList'] = Organization::getOrganizationIdLists($_SESSION['loginUserOrganizationId'], array($_SESSION['loginUserOrganizationId']));
+                    $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
+                    $response->code = 0;
+                    $response->message = "SUCCESS";
+                } else {
+                    $response->code = 1;
+                    $response->message = $res;
+                }
             } else {
                 $response->code = 1;
-                $response->message = $res;
+                $response->message = $formValidation['message'];
             }
             echo json_encode($response);
         } catch (Exception $e) {

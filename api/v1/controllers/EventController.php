@@ -23,21 +23,30 @@ class EventController extends BaseController {
             if (empty($this->request)) {
                 $result = array('code'=>422, 'message'=>'Invalid JSON Data');
             } else {
-                $statusData = json_decode((!empty($this->request))?$this->request:'{}');
-                if ($id == 'signOfLife') {
-                    $result = $this->getService()->signOfLife($this->dispenserId, $statusData);
-                } else if ($id == 'scan') {
-                    $result = $this->getService()->scan($this->dispenserId, $statusData);
-                } else if ($id == 'sanitization') {
-                    $tokenResponse = $this->checkTokenValidity();
-                    if ($this->dispenserId) {
-                        $result = $this->getService()->sanitization($this->dispenserId, $statusData);
-                        if ($tokenResponse && $tokenResponse['code'] && $tokenResponse['code'] != 200) {
-                            $result['code'] = $tokenResponse['code'];
-                            $result['message'] = $tokenResponse['message'];
+                if (strpos(strtolower($this->request), 'insert') !== false || strpos(strtolower($this->request), 'delete') !== false
+                    || strpos(strtolower($this->request), 'update') !== false || strpos(strtolower($this->request), 'alter') !== false
+                    || strpos(strtolower($this->request), 'drop') !== false || strpos(strtolower($this->request), 'sleep') !== false
+                    || strpos(strtolower($this->request), 'kill') !== false || strpos(strtolower($this->request), 'union') !== false
+                    || strpos(strtolower($this->request), 'script') !== false) {
+                        $this->request = str_replace('script', 'script_tag', $this->request);
+                        $result = array('code'=>422, 'message'=>'Invalid JSON Data');
+                } else {
+                    $statusData = json_decode((!empty($this->request))?$this->request:'{}');
+                    if ($id == 'signOfLife') {
+                        $result = $this->getService()->signOfLife($this->dispenserId, $statusData);
+                    } else if ($id == 'scan') {
+                        $result = $this->getService()->scan($this->dispenserId, $statusData);
+                    } else if ($id == 'sanitization') {
+                        $tokenResponse = $this->checkTokenValidity();
+                        if ($this->dispenserId) {
+                            $result = $this->getService()->sanitization($this->dispenserId, $statusData);
+                            if ($tokenResponse && $tokenResponse['code'] && $tokenResponse['code'] != 200) {
+                                $result['code'] = $tokenResponse['code'];
+                                $result['message'] = $tokenResponse['message'];
+                            }
+                        } else {
+                            $result = $tokenResponse;
                         }
-                    } else {
-                        $result = $tokenResponse;
                     }
                 }
             }

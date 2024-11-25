@@ -369,8 +369,12 @@ abstract class BaseController {
         $booleanFields = array('dispenserType', 'isActive', 'wifiEnabled', 'isPartner', 'wifiIsPrimary');
 
         foreach ($columns as $key=>$column) {
-            if (isset($column['Required']) && $column['Required']) {
+            if (isset($column['Required']) && $column['Required'] && $column['Style'] != 'file') {
                 if ((!in_array($key, $booleanFields) && empty($params[$key])) || (in_array($key, $booleanFields) && (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)))) {
+                    $error = true;
+                    $requiredFieldErr = true;
+                    $errorMessage = 'Please enter or select values for all required fields.';
+                } else if (isset($column['Required']) && $column['Required'] && $column['Style'] == 'file' && empty($_FILES)) {
                     $error = true;
                     $requiredFieldErr = true;
                     $errorMessage = 'Please enter or select values for all required fields.';

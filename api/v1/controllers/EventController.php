@@ -23,11 +23,12 @@ class EventController extends BaseController {
             if (empty($this->request)) {
                 $result = array('code'=>422, 'message'=>'Invalid JSON Data');
             } else {
-                if (strpos(strtolower($this->request), 'insert') !== false || strpos(strtolower($this->request), 'delete') !== false
-                    || strpos(strtolower($this->request), 'update') !== false || strpos(strtolower($this->request), 'alter') !== false
-                    || strpos(strtolower($this->request), 'drop') !== false || strpos(strtolower($this->request), 'sleep') !== false
-                    || strpos(strtolower($this->request), 'kill') !== false || strpos(strtolower($this->request), 'union') !== false
-                    || strpos(strtolower($this->request), 'script') !== false) {
+                if (strpos(strtolower($this->request), 'insert ') !== false || strpos(strtolower($this->request), 'delete ') !== false
+                    || strpos(strtolower($this->request), 'update ') !== false || strpos(strtolower($this->request), 'alter ') !== false
+                    || strpos(strtolower($this->request), 'drop ') !== false || strpos(strtolower($this->request), 'sleep (') !== false
+                    || strpos(strtolower($this->request), 'kill ') !== false || strpos(strtolower($this->request), 'union ') !== false
+                    || strpos(strtolower($params[$key]), 'sleep(') !== false || strpos(strtolower($params[$key]), 'select ') !== false
+                    || strpos(strtolower($this->request), '<script') !== false) {
                         $this->request = str_replace('script', 'script_tag', $this->request);
                         $result = array('code'=>422, 'message'=>'Invalid JSON Data');
                 } else {

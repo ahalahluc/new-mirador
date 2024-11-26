@@ -382,10 +382,12 @@ abstract class BaseController {
             }
 
             if (!$requiredFieldErr && !empty($params[$key])) {
-                if (strpos(strtolower($params[$key]), 'insert') !== false || strpos(strtolower($params[$key]), 'delete') !== false
-                    || strpos(strtolower($params[$key]), 'update') !== false || strpos(strtolower($params[$key]), 'alter') !== false
-                    || strpos(strtolower($params[$key]), 'drop') !== false || strpos(strtolower($params[$key]), 'sleep') !== false
-                    || strpos(strtolower($params[$key]), 'kill') !== false || strpos(strtolower($params[$key]), 'union') !== false) {
+                if (strpos(strtolower($params[$key]), 'insert ') !== false || strpos(strtolower($params[$key]), 'delete ') !== false
+                    || strpos(strtolower($params[$key]), 'update ') !== false || strpos(strtolower($params[$key]), 'alter ') !== false
+                    || strpos(strtolower($params[$key]), 'drop ') !== false || strpos(strtolower($params[$key]), 'sleep (') !== false
+                    || strpos(strtolower($params[$key]), 'kill') !== false || strpos(strtolower($params[$key]), ' union ') !== false
+                    || strpos(strtolower($params[$key]), 'sleep(') !== false || strpos(strtolower($params[$key]), 'select ') !== false
+                    || strpos(strtolower($params[$key]), '<script') !== false) {
                     $errorMessage .= "<br>Invalid Operation";
                     $error = true;
                 } else if ($key == 'email' && !$validation->validateEmail($params[$key])) {

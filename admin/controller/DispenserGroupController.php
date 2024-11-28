@@ -34,9 +34,9 @@ class DispenserGroupController extends BulkActionController {
             'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'Required'=>REQUIRED, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'compliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>BaseController::$COMPLIANTEVENTS, 'Required'=>REQUIRED, 'dbFieldName'=>'compliant_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'modifiedBy' => array('Label'=>'Modified By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'modified_by', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'modifiedAt' => array('Label'=>'Modified At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'modified_at', 'onChange'=>'', 'Hidden'=>true, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false)
         );
@@ -115,34 +115,42 @@ class DispenserGroupController extends BulkActionController {
             $this->handleBulkUpload($params, $files);
         } else {
             try {
+                $validation = new Validation();
+                $tableName = $this->getTableName();
                 $method = 'POST';
                 $columns = $this->getColumnSpecs();
-                $className = $this->getModel();
-                $object = new $className();
-                $entity = $object->get($id);
-                $oldEntityCompliantEventValue = $entity->compliantEvents;
-                $oldValue = $entity->toJSON($entity);
-                foreach ($params as $attribute=>$value) {
-                    if ($attribute != SAVE && property_exists($entity, $attribute)) {
-                        $entity->$attribute = $value;
-                    }
-                }
-                $entity = $this->updateEntityDates($entity);
-                if ($id >= 1) {
-                    $method = 'PUT';
-                }
-                $res = $entity->save();
+                $formValidation = $this->validateForm($params, $columns, $tableName);
                 $response = new Response;
-                if ($res === true) {
-                    if ($id >= 1 && $oldEntityCompliantEventValue != $entity->compliantEvents) {
-                        Dispenser::updateCompliantEvent($id, null, $entity->compliantEvents);
+                if (!$formValidation['error']) {
+                    $className = $this->getModel();
+                    $object = new $className();
+                    $entity = $object->get($id);
+                    $oldEntityCompliantEventValue = $entity->compliantEvents;
+                    $oldValue = $entity->toJSON($entity);
+                    foreach ($params as $attribute=>$value) {
+                        if ($attribute != SAVE && property_exists($entity, $attribute)) {
+                            $entity->$attribute = $value;
+                        }
                     }
-                    $this->createAdminEntry($entity->id, $method, $className, $oldValue, $entity);
-                    $response->code = 0;
-                    $response->message = "SUCCESS";
+                    $entity = $this->updateEntityDates($entity);
+                    if ($id >= 1) {
+                        $method = 'PUT';
+                    }
+                    $res = $entity->save();
+                    if ($res === true) {
+                        if ($id >= 1 && $oldEntityCompliantEventValue != $entity->compliantEvents) {
+                            Dispenser::updateCompliantEvent($id, null, $entity->compliantEvents);
+                        }
+                        $this->createAdminEntry($entity->id, $method, $className, $oldValue, $entity);
+                        $response->code = 0;
+                        $response->message = "SUCCESS";
+                    } else {
+                        $response->code = 1;
+                        $response->message = $res;
+                    }
                 } else {
                     $response->code = 1;
-                    $response->message = $res;
+                    $response->message = $formValidation['message'];
                 }
                 echo json_encode($response);
             } catch (Exception $e) {

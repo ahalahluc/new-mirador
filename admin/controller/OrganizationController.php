@@ -22,13 +22,14 @@ class OrganizationController extends BaseController {
         $sql .= " CASE WHEN organization.is_partner=0 THEN 'NO' WHEN organization.is_partner=1 THEN 'YES' END AS is_partner,";
         $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
         $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) AS created_by,  organization.created_at,";
-        $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by,  organization.modified_at";
+        $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by,  organization.modified_at, module_access.name AS module_access_id";
         $sql .= " FROM organization";
         $sql .= " LEFT JOIN user u ON u.id=organization.organization_administrator_id";
         $sql .= " LEFT JOIN user c ON c.id=organization.created_by";
         $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
         $sql .= " LEFT JOIN organization po ON po.id = organization.parent_id";
         $sql .= " LEFT JOIN organization_type ot ON ot.id = organization.organization_type_id";
+        $sql .= " LEFT JOIN module_access ON module_access.id=organization.module_access_id";
         $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0 AND organization.id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
@@ -42,7 +43,7 @@ class OrganizationController extends BaseController {
             'organizationAdministratorId' => array('Label'=>'Primary Organization Administrator', 'sql'=>OrganizationController::$USERSQL, 'Style'=>OPTIONS, 'dbFieldName'=>'organization_administrator_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'phone' => array('Label'=>'Phone', 'Style'=>TEXTFIELD, 'dbFieldName'=>'phone', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'maxlength'=>10),
             'organizationTypeId' => array('Label'=>'Organization Type', 'Style'=>OPTIONS, 'sql'=>BaseController::$ORGANIZATIONTYPESQL, 'Required'=>REQUIRED, 'dbFieldName'=>'organization_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'parentId' => array('Label'=>'Parent Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'parent_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'parentId' => array('Label'=>'Parent Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'parent_id', 'onChange'=>'setModuleAccess(\'parentId\', \'moduleAccessId\');', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'grandParentId' => array('Label'=>'Grandparent Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'grand_parent_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'address' => array('Label'=>'Address', 'Style'=>TEXTFIELD, 'dbFieldName'=>'address', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'city' => array('Label'=>'City', 'Style'=>TEXTFIELD, 'dbFieldName'=>'city', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -52,9 +53,10 @@ class OrganizationController extends BaseController {
             'logoImage' => array('Label'=>'Logo Image', 'Style'=>IMAGE, 'dbFieldName'=>'logo_image', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'entryCompliantDuration' => array('Label'=>'Entry Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'entry_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isPartner' => array('Label'=>'Partner', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_partner', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'moduleAccessId' => array('Label'=>'Module Access', 'Style'=>OPTIONS, 'sql'=>BaseController::$MODULEACCESSSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'module_access_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'configuration' => array('Label'=>'Configuration', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'configuration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -106,21 +108,31 @@ class OrganizationController extends BaseController {
     }
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
-        $columns = $this->getColumnSpecs();
-        $columns = $this->updateColumns($columns);
-        $topFilters = $this->getTopFilters();
-        $topOptions = $this->getTopOptions();
-        if (method_exists($this, 'getDashboardFilterField')) {
-            $dashboardFilterField = $this->getDashboardFilterField($params);
-        }
-        if (method_exists($this, 'getAdditionalFilter')) {
-            $getAdditionalFilter = $this->getAdditionalFilter();
-        }
-        if ($this->ajax) {
-            $dbcolumns = $this->getDbFields();
-            include VIEW.'jsonDataList.php';
+        if (isset($params['organizationId'])) {
+            $organizations = Organization::find(array('id'=>$params['organizationId']), Organization::$tableName, Organization::$fieldMap);
+            $moduleAccessId = 0;
+            if ($organizations) {
+                $moduleAccessId = $organizations[0]->moduleAccessId;
+            }
+            $response = array('success'=>1, 'data'=>$moduleAccessId);
+            echo json_encode($response);
         } else {
-            include VIEW.'listView.php';
+            $columns = $this->getColumnSpecs();
+            $columns = $this->updateColumns($columns);
+            $topFilters = $this->getTopFilters();
+            $topOptions = $this->getTopOptions();
+            if (method_exists($this, 'getDashboardFilterField')) {
+                $dashboardFilterField = $this->getDashboardFilterField($params);
+            }
+            if (method_exists($this, 'getAdditionalFilter')) {
+                $getAdditionalFilter = $this->getAdditionalFilter();
+            }
+            if ($this->ajax) {
+                $dbcolumns = $this->getDbFields();
+                include VIEW.'jsonDataList.php';
+            } else {
+                include VIEW.'listView.php';
+            }
         }
     }
 
@@ -166,6 +178,7 @@ class OrganizationController extends BaseController {
                 $className = $this->getModel();
                 $object = new $className();
                 $entity = $object->get($id);
+                $orgModuleAccessId = $entity->moduleAccessId;
                 $oldValue = $entity->toJSON($entity);
                 foreach ($params as $attribute=>$value) {
                     if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -205,6 +218,9 @@ class OrganizationController extends BaseController {
                     }
                     $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
                     $_SESSION['loginUserOrganizationIdList'] = Organization::getOrganizationIdLists($_SESSION['loginUserOrganizationId'], array($_SESSION['loginUserOrganizationId']));
+                    if ($entity->id != 1 && $orgModuleAccessId != $entity->moduleAccessId) {
+                        Organization::updateModuleAccess($entity->id, $entity->moduleAccessId);
+                    }
                     $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
                     $response->code = 0;
                     $response->message = "SUCCESS";

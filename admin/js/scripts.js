@@ -310,6 +310,29 @@ function setTag(organizationField, tagField, recordIdField) {
     });
 }
 
+function setModuleAccess(parentOrganizationField, moduleAccessField) {
+    $('#'+moduleAccessField).prop("disabled", false);
+    let parentOrgId = $('#'+parentOrganizationField).val();
+    if (parentOrgId > 1) {
+        $.ajax({
+            url: BASE_ADMIN+'Organization/?ajax=true&organizationId='+parentOrgId,
+            data: {},
+            type: 'post',
+            success: function(response) {
+                var jsonResponse = JSON.parse(response);
+                if (jsonResponse.success == 1) {
+                    var jsonData = jsonResponse.data;
+                    $('#'+moduleAccessField).val(jsonData).change();
+                }
+            }
+        });
+        $('#'+moduleAccessField).prop("disabled", true);
+    } else if (parentOrgId == "") {
+        $('#'+moduleAccessField).val(0).change();
+        $('#'+moduleAccessField).prop("disabled", true);
+    }
+}
+
 function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField) {
     let dispenserModelId = 0;
     var hardwareConfigurationOptions = '<option value="">Select Hardware Configuration</option>';

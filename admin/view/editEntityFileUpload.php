@@ -50,6 +50,9 @@ include 'footer.php';
 ?>
 <script>
 $(document).ready( function() {
+    if (type == 'Organization') {
+        setModuleAccess('parentId', 'moduleAccessId');
+    }
     $('#submit').on('click', function(e) {
         e.preventDefault();
         var formSubmitResult = validateForm(type+"Form");

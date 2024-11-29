@@ -11,7 +11,8 @@ $sideBarMenuArray = array(
     'Util'=>array('Role'=>'Role', 'Permission'=>'Permission', 'RolePermission'=>'Role Permission', 'DispenserTagActivity'=>'Dispenser Tag Activity', 'DispenserDetail'=>'Dispenser Detail', 'DispenserHistory'=>'Dispenser History'),
     'MiradorAdmin'=>array('Firmware'=>'OTA Firmware', 'Organization'=>'Organizations', 'Department'=>'Departments', 'DispenserModel'=>'Hardware Models', 'LiquidThreshold'=>'Liquid Threshold',
     'OrganizationType'=>'Organization Types', 'UserType'=>'User Types', 'Product'=>'Product Types', 'DispenserConfiguration'=>'Room Type Configurations',
-    'HardwareConfiguration'=>'Hardware Configuration', 'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History', 'AdminLog'=>'Audit Trail')
+    'HardwareConfiguration'=>'Hardware Configuration', 'ModuleAccess'=>'Module Access', 'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History',
+    'AdminLog'=>'Audit Trail')
 );
 
 $hightlightMenu = array('Dispensers'=>'Dispensers', 'DispenserStatus'=>'Dispensers', 'BatteryHistory'=>'Dispensers', 'Sanitizations'=>'Dispensers',

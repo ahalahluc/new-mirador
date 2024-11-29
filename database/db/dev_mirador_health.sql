@@ -460,6 +460,22 @@ CREATE TABLE `liquid_threshold` (
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
+-- Table structure for table `module_access`
+--
+
+DROP TABLE IF EXISTS `module_access`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+
+CREATE TABLE `module_access` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `name` varchar(128) NOT NULL,
+  `description` varchar(1024) NOT NULL,
+  `packages` varchar(512) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
 -- Table structure for table `order`
 --
 
@@ -496,7 +512,6 @@ DROP TABLE IF EXISTS `organization`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `organization` (
   `id` bigint NOT NULL AUTO_INCREMENT,
-  `code` varchar(32) NOT NULL COMMENT 'All caps, Alphanumeric and _',
   `name` varchar(128) NOT NULL,
   `description` varchar(1024) DEFAULT NULL,
   `url` varchar(512) DEFAULT NULL,
@@ -511,19 +526,19 @@ CREATE TABLE `organization` (
   `logo_image` varchar(256) DEFAULT NULL,
   `parent_id` bigint NOT NULL DEFAULT '1',
   `organization_type_id` bigint DEFAULT NULL,
-  `is_deleted` tinyint NOT NULL DEFAULT '0' COMMENT '0 = Active, 1 = Deleted',
-  `is_active` tinyint DEFAULT '1' COMMENT '0 = Inactive, 1 = Active',
   `configuration` text,
   `timezone` varchar(64) DEFAULT NULL,
-  `entry_compliant_duration` tinyint NOT NULL DEFAULT '10',
-  `exit_compliant_duration` tinyint NOT NULL DEFAULT '10',
+  `entry_compliant_duration` tinyint NOT NULL DEFAULT '60',
+  `exit_compliant_duration` tinyint NOT NULL DEFAULT '60',
   `is_partner` tinyint NOT NULL DEFAULT '0',
+  `module_access_id` bigint NOT NULL,
+  `is_active` tinyint DEFAULT '1' COMMENT '0 = Inactive, 1 = Active',
+  `is_deleted` tinyint NOT NULL DEFAULT '0' COMMENT '0 = Active, 1 = Deleted',
   `created_by` bigint NOT NULL DEFAULT '1',
   `created_at` datetime NOT NULL,
   `modified_by` bigint DEFAULT NULL,
   `modified_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `UK_organization-code` (`code`)
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

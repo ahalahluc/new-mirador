@@ -29,6 +29,7 @@ abstract class BaseController {
     protected static $DISPENSERMODELSQL = 'select `id` as value, `name` as name from dispenser_model where is_deleted=0';
     protected static $LIQUIDTHRESHOLDSQL = 'select `id` as value, `name` as name from liquid_threshold where is_deleted=0';
     protected static $HARDWARECONFIGURATIONSQL = 'select `id` as value, `name` as name from hardware_configuration where is_deleted=0';
+    protected static $MODULEACCESSSQL = 'select `id` as value, `name` as name from module_access';
 
     protected static $YESNOARRAY = array(0=>'NO', 1=>'YES');
     protected static $ACTIVESTATUS = array(1=>'Active', 0=>'Inactive');
@@ -47,6 +48,7 @@ abstract class BaseController {
     protected static $EVENTARRAY = array('Sanitized'=>'Sanitized', 'Check In'=>'Check In', 'Check Out'=>'Check Out');
     protected static $COMPLIANTEVENTS = array(0=>'None', 1=>'Entry Compliant', 2=>'Exit Compliant', 3=>'Both');
     protected static $ROLEPERMISSIONARRAY = array(1=>'1,2,3,4,5,6,7', 2=>'2,3,4,5,6,7', 3=>'3,4,5,6', 4=>'4,5,6', 5=>'5,6', 6=>'6', 7=>'4,5,6,7');
+    protected static $ACCESSLEVELPACKAGES = array('Maintenance Monitoring'=>'Maintenance Monitoring', 'Untagged Hygiene Events'=>'Untagged Hygiene Events', 'Tagged Hygiene Event Identification'=>'Tagged Hygiene Event Identification', 'Entry & Exit Compliance'=>'Entry & Exit Compliance', 'End-User Logins'=>'End-User Logins');
 
     public function __construct($ajax, $user=null) {
         $this->ajax = $ajax;
@@ -231,8 +233,15 @@ abstract class BaseController {
                 $oldValue = $entity->toJSON($entity);
                 foreach ($params as $attribute=>$value) {
                     if ($attribute != SAVE && property_exists($entity, $attribute)) {
-                        $entity->$attribute = $value;
+                        if ($attribute == 'packages') {
+                            $entity->$attribute = implode(",", $value);
+                        } else {
+                            $entity->$attribute = $value;
+                        }
                     }
+                }
+                if ($type == 'ModuleAccess' && !array_key_exists('packages', $params)) {
+                    $entity->packages = '';
                 }
                 $entity = $this->updateEntityDates($entity);
                 if ($id >= 1) {
@@ -382,12 +391,12 @@ abstract class BaseController {
             }
 
             if (!$requiredFieldErr && !empty($params[$key])) {
-                if (strpos(strtolower($params[$key]), 'insert ') !== false || strpos(strtolower($params[$key]), 'delete ') !== false
+                if (!is_array($params[$key]) && (strpos(strtolower($params[$key]), 'insert ') !== false || strpos(strtolower($params[$key]), 'delete ') !== false
                     || strpos(strtolower($params[$key]), 'update ') !== false || strpos(strtolower($params[$key]), 'alter ') !== false
                     || strpos(strtolower($params[$key]), 'drop ') !== false || strpos(strtolower($params[$key]), 'sleep (') !== false
                     || strpos(strtolower($params[$key]), 'kill') !== false || strpos(strtolower($params[$key]), ' union ') !== false
                     || strpos(strtolower($params[$key]), 'sleep(') !== false || strpos(strtolower($params[$key]), 'select ') !== false
-                    || strpos(strtolower($params[$key]), '<script') !== false) {
+                    || strpos(strtolower($params[$key]), '<script') !== false)) {
                     $errorMessage .= "<br>Invalid Operation";
                     $error = true;
                 } else if ($key == 'email' && !$validation->validateEmail($params[$key])) {

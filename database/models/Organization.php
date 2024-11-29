@@ -10,7 +10,7 @@ class Organization extends BaseModel {
         'organizationAdministratorId'=>'organization_administrator_id', 'phone'=>'phone',
         'address'=>'address', 'city'=>'city', 'state'=>'state', 'zipcode'=>'zipcode', 'country'=>'country', 'logoImage'=>'logo_image', 'parentId'=>'parent_id',
         'organizationTypeId'=>'organization_type_id', 'isDeleted'=>'is_deleted', 'isActive'=>'is_active', 'configuration'=>'configuration',
-        'timezone'=>'timezone', 'entryCompliantDuration'=>'entry_compliant_duration', 'exitCompliantDuration'=>'exit_compliant_duration',
+        'timezone'=>'timezone', 'entryCompliantDuration'=>'entry_compliant_duration', 'exitCompliantDuration'=>'exit_compliant_duration', 'moduleAccessId'=>'module_access_id',
         'isPartner'=>'is_partner', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
     public static $searchFields = "`name`, `description`";
 
@@ -95,6 +95,10 @@ class Organization extends BaseModel {
     **/
     var $exitCompliantDuration;
     /**
+    *@var $moduleAccessId
+    **/
+    var $moduleAccessId;
+    /**
     *@var $isPartner
     **/
     var $isPartner;
@@ -160,12 +164,13 @@ class Organization extends BaseModel {
             $sql .= " CASE WHEN organization.is_partner=0 THEN 'NO' WHEN organization.is_partner=1 THEN 'YES' END AS is_partner,";
             $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
             $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) as created_by, organization.created_at,";
-            $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at";
+            $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at, module_access.name AS module_access_id";
             $sql .= " FROM ".self::$tableName;
             $sql .= " LEFT JOIN user u ON u.id=organization.organization_administrator_id";
             $sql .= " LEFT JOIN user c ON c.id=organization.created_by";
             $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
             $sql .= " LEFT JOIN organization po ON po.id=organization.parent_id";
+            $sql .= " LEFT JOIN module_access ON module_access.id=organization.module_access_id";
             $sql .= " LEFT JOIN organization_type ot ON ot.id=organization.organization_type_id WHERE organization.id=".$id;
         } else {
             $sql = "SELECT * FROM ".self::$tableName." WHERE id=".$id;
@@ -193,12 +198,13 @@ class Organization extends BaseModel {
             $sql .= " CASE WHEN organization.is_partner=0 THEN 'NO' WHEN organization.is_partner=1 THEN 'YES' END AS is_partner,";
             $sql .= " CASE WHEN organization.is_active=0 THEN 'Inactive' WHEN organization.is_active=1 THEN 'Active' END AS is_active,";
             $sql .= " organization.configuration, organization.timezone, CONCAT(c.first_name, ' ', c.last_name) as created_by, organization.created_at,";
-            $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at";
+            $sql .= " CONCAT(m.first_name, ' ', m.last_name) as modified_by, organization.modified_at, module_access.name AS module_access_id";
             $sql .= " FROM ".self::$tableName;
             $sql .= " LEFT JOIN user u ON u.id=organization.organization_administrator_id";
             $sql .= " LEFT JOIN user c ON c.id=organization.created_by";
             $sql .= " LEFT JOIN user m ON m.id=organization.modified_by";
             $sql .= " LEFT JOIN organization po ON po.id=organization.parent_id";
+            $sql .= " LEFT JOIN module_access ON module_access.id=organization.module_access_id";
             $sql .= " LEFT JOIN organization_type ot ON ot.id=organization.organization_type_id";
         } else {
             $sql = "SELECT * FROM ".self::$tableName." ORDER BY id DESC";
@@ -251,6 +257,16 @@ class Organization extends BaseModel {
             $organizationList[$rec['id']] = array("id"=>$rec['id'], "parent_id"=>$rec['parent_id'], "name"=>$rec['name'], "is_partner"=>$rec['is_partner']);
         }
         return $organizationList;
+    }
+
+    public static function updateModuleAccess($organizationId, $moduleAccessId) {
+        $conn = DbUtil::connect();
+        $organizationIdList = Organization::getOrganizationIdLists($organizationId, array($organizationId));
+        $sql = "UPDATE organization SET module_access_id=".$moduleAccessId." WHERE id IN (".implode(',', $organizationIdList).")";
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            return true;
+        }
+        return false;
     }
 }
 ?>

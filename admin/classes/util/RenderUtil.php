@@ -129,6 +129,27 @@ class RenderUtil {
                     $tag .= '<input class="form-control ml-3 checkbox '.$requiredClass.'" type="checkbox" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" '.$checked.' '.$disabled.'/>';
                     break;
 
+                case MULTIPLE:
+                    if (!empty($column['data'])) {
+                        $options = $column['data'];
+                    }
+                    $values = "";
+                    if (!empty($entity->$key)) {
+                        $values = explode(',', $entity->$key);
+                    }
+                    if (!empty($options)) {
+                        $i=0;
+                        foreach ($options as $value=>$name){
+                            $checked = "";
+                            if (!empty($values) && in_array($value, $values)) {
+                                $checked = "checked";
+                            }
+                            $tag .= '<div class="mb-2"><input class="form-control float-left mr-3 checkbox " type="checkbox" id="'.$key.$i.'" name="'.$key.'[]" value="'.$value.'" '.$checked.'/> <span>'.$name.'</span></div>';
+                            $i++;
+                        }
+                    }
+                    break;
+
                 case OPTIONS:
                     $options = array();
                     $multiple = '';
@@ -330,7 +351,7 @@ class RenderUtil {
                     }
 
                     $selectDropdown = '<div class="col-8 p-0">';
-                    $selectDropdown .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
+                    $selectDropdown .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         if (empty($multiple)) {
                             $selectDropdown .= '<option></option>';

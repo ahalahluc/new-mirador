@@ -1,39 +1,12 @@
-CREATE TABLE `hardware_configuration` (
+CREATE TABLE `module_access` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `name` varchar(128) NOT NULL,
-  `dispenser_model_id` bigint NOT NULL,
-  `wifi_enabled` tinyint NOT NULL DEFAULT '0',
-  `ble_enabled` tinyint NOT NULL DEFAULT '0',
-  `motion_sensor_enabled` tinyint NOT NULL DEFAULT '0',
-  `led_enabled` tinyint NOT NULL DEFAULT '0',
-  `is_deleted` tinyint NOT NULL DEFAULT '0',
-  `created_by` bigint NOT NULL,
-  `created_at` datetime NOT NULL,
-  `modified_by` bigint DEFAULT NULL,
-  `modified_at` datetime DEFAULT NULL,
+  `description` varchar(1024) NOT NULL,
+  `packages` varchar(512) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+);
 
-ALTER TABLE `dispenser_detail` ADD COLUMN `hardware_configuration_id` BIGINT NULL AFTER `wifi_is_primary`,
-ADD COLUMN `hardware_configuration_update_id` BIGINT NULL AFTER `hardware_configuration_id`;
+ALTER TABLE `organization` ADD COLUMN `module_access_id` BIGINT NOT NULL AFTER `is_partner`;
 
-ALTER TABLE `dispenser_model` ADD COLUMN `is_deleted` TINYINT NOT NULL DEFAULT 0 AFTER `critical_battery_threshold`;
-
-CREATE TABLE `liquid_threshold` LIKE `dispenser_model`;
-INSERT INTO `liquid_threshold` SELECT * FROM `dispenser_model`;
-
-ALTER TABLE `liquid_threshold` DROP COLUMN `critical_battery_threshold`, DROP COLUMN `low_battery_threshold`;
-
-ALTER TABLE `dispenser` ADD COLUMN `liquid_threshold_id` BIGINT NOT NULL AFTER `dispenser_model_id`;
-UPDATE `dispenser` SET liquid_threshold_id=dispenser_model_id WHERE id>0;
-
-ALTER TABLE `dispenser_model` DROP COLUMN `critical_liquid_threshold`, DROP COLUMN `low_liquid_threshold`, DROP COLUMN `max_dipense_count`,
-DROP COLUMN `dispenser_type`;
-
-TRUNCATE `dispenser_model`;
-INSERT INTO `dispenser_model` (`name`, `description`, `low_battery_threshold`, `critical_battery_threshold`, `is_deleted`, `created_by`, `created_at`) VALUES ('Guardian AP 750', 'Default setting for Guardian AP 750 dispensers (4 C-cell alkaline).', '5.3', '5', '0', '1', now());
-UPDATE `dispenser` set `dispenser_model_id`=1 where id>0;
-
-ALTER TABLE `hardware_configuration` ADD COLUMN `description` VARCHAR(1024) NULL AFTER `name`;
-
-ALTER TABLE `dispenser_configuration` DROP COLUMN `led_alert`;
+ALTER TABLE `organization` CHANGE COLUMN `is_active` `is_active` TINYINT NULL DEFAULT '1' COMMENT '0 = Inactive, 1 = Active' AFTER `module_access_id`,
+CHANGE COLUMN `is_deleted` `is_deleted` TINYINT NOT NULL DEFAULT '0' COMMENT '0 = Active, 1 = Deleted' AFTER `is_active`;

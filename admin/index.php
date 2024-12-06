@@ -185,14 +185,22 @@ if ($user instanceof User) {
             $authenticationController->login($requestEmail, $sessionRedirectURL);
         } else {
             if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {
-                $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+                if (!empty($_SERVER['REDIRECT_URL']) && preg_match("/^[0-9a-zA-Z _\-=]*$/", trim(str_replace('/', '', $_SERVER['REDIRECT_URL'])))) {
+                    $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+                } else {
+                    unset($_SESSION['REDIRECT_URL']);
+                }
             }
             header("Location: ".BASE_ADMIN."login");
             exit;
         }
     } else {
         if (!empty($_SERVER['REDIRECT_URL']) && strpos($_SERVER['REDIRECT_URL'], 'logout') === false && strpos($_SERVER['REDIRECT_URL'], 'login') === false) {
-            $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+            if (!empty($_SERVER['REDIRECT_URL']) && preg_match("/^[0-9a-zA-Z _\-=]*$/", trim(str_replace('/', '', $_SERVER['REDIRECT_URL'])))) {
+                $_SESSION['REDIRECT_URL'] = $_SERVER['REDIRECT_URL'];
+            } else {
+                unset($_SESSION['REDIRECT_URL']);
+            }
         }
         header("Location: ".BASE_ADMIN."login");
         exit;

@@ -28,12 +28,22 @@ class DispenserGroupController extends BulkActionController {
     }
 
     public function getColumnSpecs() {
+        $showCompliantEvents = true;
+        $enableCompliantEvents = true;
+        $requiredCompliantEvents = REQUIRED;
+        $compliantEventsData = BaseController::$COMPLIANTEVENTS;
+        if (count($_SESSION['moduleAccess']) == 1 && in_array('Maintenance Monitoring', $_SESSION['moduleAccess'])) {
+            $showCompliantEvents = false;
+            $enableCompliantEvents = false;
+            $requiredCompliantEvents = 'NO';
+            $compliantEventsData = array(0=>'None');
+        }
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'name' => array('Label'=>'Group', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'id')),
             'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'Required'=>REQUIRED, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
-            'compliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>BaseController::$COMPLIANTEVENTS, 'Required'=>REQUIRED, 'dbFieldName'=>'compliant_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'compliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>$compliantEventsData, 'Required'=>$requiredCompliantEvents, 'dbFieldName'=>'compliant_events', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>$enableCompliantEvents, 'visibleInList'=>$showCompliantEvents, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>$showCompliantEvents),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),

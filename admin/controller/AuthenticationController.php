@@ -52,6 +52,7 @@ class AuthenticationController extends BaseController {
                         $_SESSION['organizations'] = $organizations;
                         $_SESSION['organizationId'] = $organizations[0]->id;
                         $_SESSION['loginUserOrganizationId'] = $organizations[0]->id;
+                        $_SESSION['moduleAccess'] = $user->getModuleAccess($organizations[0]->moduleAccessId);
                         $_SESSION['departmentId'] = null;
                         if (!empty($_SESSION['roleId']) && $_SESSION['roleId'] == 6) {
                             $userOrganizationList = array();
@@ -172,6 +173,7 @@ class AuthenticationController extends BaseController {
             $_SESSION['organizationId'] = $organizations[0]->id;
             $_SESSION['departmentId'] = null;
             $_SESSION['organizationIdList'] = $user->getOrganizationIdLists($organizations[0]->id);
+            $_SESSION['moduleAccess'] = $user->getModuleAccess($organizations[0]->moduleAccessId);
         }
         $response = new Response();
         $response->code = 0;

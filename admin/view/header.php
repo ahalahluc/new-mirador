@@ -7,7 +7,9 @@ $superAdminMirroring = array(1, 2, 7);
 $userList = array();
 
 $sideBarMenuArray = array(
-    'Management'=>array('Dispenser'=>'Dispensers', 'DispenserGroup'=>'Dispenser Groups', 'Tag'=>'Tags', 'User'=>'Users', 'WifiSetting'=>'Wi-Fi Settings'),
+    'Management'=>array('Dispenser'=>array('label'=>'Dispensers', 'accesslevel'=>'Maintenance Monitoring'),
+        'DispenserGroup'=>array('label'=>'Dispenser Groups', 'accesslevel'=>'Maintenance Monitoring'), 'Tag'=>array('label'=>'Tags', 'accesslevel'=>'Tagged Hygiene Event Identification'),
+        'User'=>array('label'=>'Users', 'accesslevel'=>'Tagged Hygiene Event Identification'), 'WifiSetting'=>array('label'=>'Wi-Fi Settings', 'accesslevel'=>'Maintenance Monitoring')),
     'Util'=>array('Role'=>'Role', 'Permission'=>'Permission', 'RolePermission'=>'Role Permission', 'DispenserTagActivity'=>'Dispenser Tag Activity', 'DispenserDetail'=>'Dispenser Detail', 'DispenserHistory'=>'Dispenser History'),
     'MiradorAdmin'=>array('Firmware'=>'OTA Firmware', 'Organization'=>'Organizations', 'Department'=>'Departments', 'DispenserModel'=>'Hardware Models', 'LiquidThreshold'=>'Liquid Threshold',
     'OrganizationType'=>'Organization Types', 'UserType'=>'User Types', 'Product'=>'Product Types', 'DispenserConfiguration'=>'Room Type Configurations',
@@ -15,10 +17,10 @@ $sideBarMenuArray = array(
     'AdminLog'=>'Audit Trail')
 );
 
-$hightlightMenu = array('Dispensers'=>'Dispensers', 'DispenserStatus'=>'Dispensers', 'BatteryHistory'=>'Dispensers', 'Sanitizations'=>'Dispensers',
-    'DispenserRollup'=>'Dispensers', 'Events'=>'Events', 'TagHistory'=>'Events', 'CompliantEvents'=>'Events', 'MissedOpportunities'=>'Events',
-    'Staff'=>'Events', 'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents',
-    'UserEntryReport'=>'Organizations');
+$hightlightMenu = array('MaintenanceMonitoring'=>'MaintenanceMonitoring', 'DispenserStatus'=>'MaintenanceMonitoring', 'BatteryHistory'=>'MaintenanceMonitoring',
+    'DispenserActivity'=>'DispenserActivity', 'DispenserActivityHistory'=>'DispenserActivity', 'DispenserRollup'=>'DispenserActivity', 'StaffActivity'=>'StaffActivity',
+    'TagHistory'=>'StaffActivity', 'CompliantEvents'=>'StaffActivity', 'MissedOpportunities'=>'StaffActivity', 'Staff'=>'StaffActivity',
+    'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents', 'UserEntryReport'=>'Organizations');
 
 $userRole = $_SESSION['roleId'];
 $menuHighlight = 'Dashboard';

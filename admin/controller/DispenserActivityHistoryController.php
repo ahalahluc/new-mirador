@@ -6,7 +6,7 @@ require_once (DB_MODEL.'Tag.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'Organization.php');
 
-class SanitizationsController extends ReportController {
+class DispenserActivityHistoryController extends ReportController {
 
     protected static $CHECKEDIN = array(0=>'CHECKED IN', 1=>'CHECKED OUT');
 

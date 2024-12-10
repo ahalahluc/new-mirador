@@ -1,10 +1,10 @@
 <?php
     include_once 'header.php';
-    include_once CONTROLLER.'DispensersController.php';
+    include_once CONTROLLER.'MaintenanceMonitoringController.php';
     include_once CONTROLLER.'DashboardController.php';
     include_once VIEW.'chart.php';
 
-    $dispensersController = new DispensersController();
+    $maintenanceMonitoringController = new MaintenanceMonitoringController();
     $dashboardController = new DashboardController();
 ?>
 
@@ -18,7 +18,7 @@
                                 <div class="dispensers-dashboard-cards">
                                     <p class="m-0">Active Dispensers</p>
                                 </div>
-                                <h3 id="activeDispensers"><?=$dispensersController->getActiveDeviceCount(); ?></h3>
+                                <h3 id="activeDispensers"><?=$maintenanceMonitoringController->getActiveDeviceCount(); ?></h3>
                             </div>
                         </div>
                     </div>
@@ -64,7 +64,7 @@
                     </div>
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <div style="width: 250px;">
-                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="dispensersDashboardRefreshCharts('organizationId');" placeholdername="Organization">
+                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="maintenanceMonitoringDashboardRefreshCharts('organizationId');" placeholdername="Organization">
                                 <option></option>
                                 <?php
                                 $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
@@ -144,6 +144,6 @@
 <script>
 var charts=[];
 $(document).ready(function() {
-    dispensersDashboardRefreshCharts('organizationId');
+    maintenanceMonitoringDashboardRefreshCharts('organizationId');
 });
 </script>

@@ -4,7 +4,7 @@ require_once (DB_MODEL.'TagHistory.php');
 require_once (HELPER.'BaseHelper.php');
 include_once CONTROLLER.'DashboardController.php';
 
-class EventsController extends BaseController {
+class StaffActivityController extends BaseController {
 
     public function __construct() {}
 
@@ -44,7 +44,7 @@ class EventsController extends BaseController {
             $complianceAverageMTD = $baseHelper->getMonthToDateCompliance();
             $sanitizationCount = $baseHelper->getCompliantEventsCount('Month');
             $missedOpportunitiesCount = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
-            include VIEW.'eventsDashBoardView.php';
+            include VIEW.'staffActivityDashBoardView.php';
         }
     }
 }

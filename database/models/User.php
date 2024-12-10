@@ -5,6 +5,8 @@ include_once DB_MODEL.'BaseModel.php';
 include_once DB_MODEL.'Role.php';
 include_once DB_MODEL.'Permission.php';
 include_once DB_MODEL.'Organization.php';
+include_once DB_MODEL.'ModuleAccess.php';
+
 
 class User extends BaseModel {
 
@@ -908,6 +910,17 @@ class User extends BaseModel {
         }
         mysqli_close($conn);
         return $response;
+    }
+
+    public static function getModuleAccess($moduleAccessId) {
+        $packages = array('Maintenance Monitoring');
+        if (!empty($moduleAccessId)) {
+            $moduleAccess = ModuleAccess::find(array("id"=>$moduleAccessId), ModuleAccess::$tableName, ModuleAccess::$fieldMap);
+            if ($moduleAccess) {
+                $packages = explode(",", $moduleAccess[0]->packages);
+            }
+        }
+        return $packages;
     }
 }
 ?>

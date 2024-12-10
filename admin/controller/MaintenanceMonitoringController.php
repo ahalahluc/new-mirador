@@ -3,7 +3,7 @@ require_once (DB_MODEL.'DispenserTagActivity.php');
 require_once (DB_MODEL.'Dispenser.php');
 
 
-class DispensersController extends BaseController {
+class MaintenanceMonitoringController extends BaseController {
 
     public function __construct() {}
 
@@ -26,7 +26,7 @@ class DispensersController extends BaseController {
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             $organizationId = $this->getOrganizationId();
-            include VIEW.'dispensersDashBoardView.php';
+            include VIEW.'maintenanceMonitoringDashBoardView.php';
         }
     }
 

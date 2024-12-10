@@ -10,3 +10,7 @@ ALTER TABLE `organization` ADD COLUMN `module_access_id` BIGINT NOT NULL AFTER `
 
 ALTER TABLE `organization` CHANGE COLUMN `is_active` `is_active` TINYINT NULL DEFAULT '1' COMMENT '0 = Inactive, 1 = Active' AFTER `module_access_id`,
 CHANGE COLUMN `is_deleted` `is_deleted` TINYINT NOT NULL DEFAULT '0' COMMENT '0 = Active, 1 = Deleted' AFTER `is_active`;
+
+UPDATE `permission` SET `entity`='MAINTENANCEMONITORING' WHERE entity='DISPENSERS' and id>0;
+UPDATE `permission` SET `entity`='DISPENSERACTIVITYHISTORY' WHERE entity='SANITIZATIONS' and id>0;
+UPDATE `permission` SET `entity`='STAFFACTIVITY' WHERE entity='EVENTS' and id>0;

@@ -798,14 +798,14 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
     });
 }
 
-function dispensersDashboardRefreshCharts(orgField) {
+function maintenanceMonitoringDashboardRefreshCharts(orgField) {
     checkUserSession();
     let organizationId = $('#'+orgField).val();
     setCookie('dispenserDashboardOrgId', organizationId, 30);
 
     //if (organizationId) {
         $.ajax({
-            url: BASE_ADMIN+'Dispensers?ajax=true',
+            url: BASE_ADMIN+'MaintenanceMonitoring?ajax=true',
             data: {"organizationId":organizationId},
             type: 'post',
             success: function(response) {

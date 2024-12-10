@@ -180,7 +180,7 @@ function refreshEventsDashboard() {
     setCookie('eventsDashboardGroupId', dispenserGroupId, 30);
 
     $.ajax({
-        url: BASE_ADMIN+'Events?ajax=true',
+        url: BASE_ADMIN+'StaffActivity?ajax=true',
         data: {"organizationId":organizationId, "dispenserGroupId":dispenserGroupId},
         type: 'post',
         success: function(response) {

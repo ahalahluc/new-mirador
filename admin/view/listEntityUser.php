@@ -44,7 +44,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
                             <div class="form-group">
-                                <a class="ahref" href="<?=BASE_ADMIN.'Sanitizations?ref=relatedReport&userId='.$id?>" >Sanitization Report</a>
+                                <a class="ahref" href="<?=BASE_ADMIN.'DispenserActivityHistory?ref=relatedReport&userId='.$id?>" >Sanitization Report</a>
                             </div>
                             <hr>
                             <div class="form-group">

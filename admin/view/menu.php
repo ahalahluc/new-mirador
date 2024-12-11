@@ -21,7 +21,7 @@
                                 </div>
                             </li>
                         <?php } ?>
-                        <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
+                        <?php if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) { ?>
                             <li class="nav-item d-flex dropdown dropdown-hover">
                                 <a href="<?=BASE_ADMIN?>DispenserActivity" style="padding: 1rem; <?=($menuHighlight == 'DispenserActivity')?$activeLink:"";?>">Dispenser Activity</a>
                                 <div class="dropdown-menu dropdown-menu-lg" aria-labelledby="navbarDropdown" style="margin-top: -2px;">

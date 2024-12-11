@@ -25,7 +25,7 @@
                                                 </ul>
                                             </li>
                                         <?php } ?>
-                                        <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
+                                        <?php if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) { ?>
                                             <li class="mobile-menu-li">
                                                 <a class="dropdown-item" href="<?=BASE_ADMIN?>DispenserActivity" style="<?=($menuHighlight == 'DispenserActivity')?$activeLink:"";?>">Dispenser Activity</a>
                                                 <ul class="submenu dropdown-menu dropdown-menu-left">

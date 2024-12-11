@@ -51,7 +51,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                             <?php if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) { ?>
                                 <hr>
                                 <div class="form-group">
-                                    <a href="<?=BASE_ADMIN?>Sanitizations?ref=relatedReport&dispenserId=<?=$id?>&dateRange=Weekly">Weekly Sanitization Events</a>
+                                    <a href="<?=BASE_ADMIN?>DispenserActivityHistory?ref=relatedReport&dispenserId=<?=$id?>&dateRange=Weekly">Weekly Sanitization Events</a>
                                 </div>
                             <?php } ?>
                             <hr>

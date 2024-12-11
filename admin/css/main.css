@@ -168,7 +168,7 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
 .dropdown-menu .submenu {
     display: none;
     position: absolute;
-    left: -100%;
+    left: -70%;
     top: 20px;
 }
 

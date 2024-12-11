@@ -43,25 +43,32 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                         <div class="card-body">
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
-                            <div class="form-group">
-                                <a href="<?=BASE_ADMIN?>BatteryHistory?ref=relatedReport&dispenserId=<?=$id?>">Dispenser Battery History</a>
-                            </div>
-                            <hr>
-                            <div class="form-group">
-                                <a href="<?=BASE_ADMIN?>Sanitizations?ref=relatedReport&dispenserId=<?=$id?>&dateRange=Weekly">Weekly Sanitization Events</a>
-                            </div>
+                            <?php if (in_array('Maintenance Monitoring', $_SESSION['moduleAccess'])) { ?>
+                                <div class="form-group">
+                                    <a href="<?=BASE_ADMIN?>BatteryHistory?ref=relatedReport&dispenserId=<?=$id?>">Dispenser Battery History</a>
+                                </div>
+                            <?php } ?>
+                            <?php if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) { ?>
+                                <hr>
+                                <div class="form-group">
+                                    <a href="<?=BASE_ADMIN?>Sanitizations?ref=relatedReport&dispenserId=<?=$id?>&dateRange=Weekly">Weekly Sanitization Events</a>
+                                </div>
+                            <?php } ?>
                             <hr>
                             <div class="form-group">
                                 <label>Last Liquid Refill:&nbsp;&nbsp;</label><?=(!empty($entity->lastLiquidRefillDate)?$entity->lastLiquidRefillDate:'');?>
                             </div>
-                            <hr>
-                            <div class="form-group">
-                                <label>Last Tagged User Event:&nbsp;&nbsp;</label><?=(!empty($getLastTaggedUserEvent['last_updated_at'])?$getLastTaggedUserEvent['last_updated_at']:'');?>
-                            </div>
-                            <hr>
-                            <div class="form-group">
-                                <label>Last Sanitization Event:&nbsp;&nbsp;</label><?=(!empty($getLastDispenseEvent['sanitized_at'])?$getLastDispenseEvent['sanitized_at']:'');?>
-                            </div>
+                            <?php //if ((count($_SESSION['moduleAccess']) == 1 && !in_array('Maintenance Monitoring', $_SESSION['moduleAccess'])) || count($_SESSION['moduleAccess']) > 1) { ?>
+                            <?php if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) { ?>
+                                <hr>
+                                <div class="form-group">
+                                    <label>Last Tagged User Event:&nbsp;&nbsp;</label><?=(!empty($getLastTaggedUserEvent['last_updated_at'])?$getLastTaggedUserEvent['last_updated_at']:'');?>
+                                </div>
+                                <hr>
+                                <div class="form-group">
+                                    <label>Last Sanitization Event:&nbsp;&nbsp;</label><?=(!empty($getLastDispenseEvent['sanitized_at'])?$getLastDispenseEvent['sanitized_at']:'');?>
+                                </div>
+                            <?php } ?>
                         </div>
                     </div>
                 </div>

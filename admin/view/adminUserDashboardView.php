@@ -236,7 +236,7 @@
 
             <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory')">
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">

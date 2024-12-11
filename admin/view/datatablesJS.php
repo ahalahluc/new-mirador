@@ -42,11 +42,11 @@
     var useCookie = "<?=(!empty($_GET['ref'])?false:true)?>";
     var cookieName = type;
     var ajaxUrl = "<?=BASE_ADMIN.$type?>/?ajax=true";
-    var reverseConditionAdditionFilter = ['Sanitizations', 'MissedOpportunities', 'CompliantEvents'];
+    var reverseConditionAdditionFilter = ['DispenserActivityHistory', 'MissedOpportunities', 'CompliantEvents'];
     let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
     let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
     let setDateRangeFilters = {};
-    let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
+    let additionalFilterOption = {'DispenserActivityHistory':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
     let tempFilterOptions = {};
     let inlineEditing = "<?=(isset($topOptions['inlineEditing'])?$topOptions['inlineEditing']:false)?>";
     let fixedColumnNos = 0;

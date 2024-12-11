@@ -182,8 +182,12 @@ class DispenserController extends BulkActionController {
         $object = new ExtendedDispenser();
         $entity = $object->get($id, null, true);
         $topOptions = $this->getTopOptions();
-        $getLastDispenseEvent = DispenserTagActivity::getLastDispenseEvent(null, null, $id);
-        $getLastTaggedUserEvent = DispenserTagActivity::getLastTaggedUserEvent($id);
+        $getLastDispenseEvent = "";
+        $getLastTaggedUserEvent = "";
+        if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) {
+            $getLastDispenseEvent = DispenserTagActivity::getLastDispenseEvent(null, null, $id);
+            $getLastTaggedUserEvent = DispenserTagActivity::getLastTaggedUserEvent($id);
+        }
         include VIEW.'listEntityDispenser.php';
     }
 

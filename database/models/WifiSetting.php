@@ -4,7 +4,7 @@ include_once DB_UTIL.'dbUtil.php';
 
 class WifiSetting extends BaseModel {
 
-    public static $tableName = '`wifi_setting`';
+    public static $tableName = 'wifi_setting';
     public static $fieldMap = array('id'=>'id', 'organizationId'=>'organization_id', 'ssid'=>'ssid', 'password'=>'password', 'description'=>'description',
         'countryCode'=>'country_code', 'authMode'=>'auth_mode', 'encryption'=>'encryption', 'protectedManagementFrame'=>'protected_management_frame',
         'hidden'=>'hidden', 'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');

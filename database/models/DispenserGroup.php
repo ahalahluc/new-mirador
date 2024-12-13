@@ -4,7 +4,7 @@ include_once DB_UTIL.'dbUtil.php';
 
 class DispenserGroup extends BaseModel {
 
-    public static $tableName = '`dispenser_group`';
+    public static $tableName = 'dispenser_group';
     public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'organizationId'=>'organization_id',
         'compliantEvents'=>'compliant_events', 'isDeleted'=>'is_deleted', 'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by',
         'modifiedAt'=>'modified_at');

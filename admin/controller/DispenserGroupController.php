@@ -28,15 +28,15 @@ class DispenserGroupController extends BulkActionController {
     }
 
     public function getColumnSpecs() {
-        $showCompliantEvents = true;
-        $enableCompliantEvents = true;
-        $requiredCompliantEvents = REQUIRED;
-        $compliantEventsData = BaseController::$COMPLIANTEVENTS;
-        if (count($_SESSION['moduleAccess']) == 1 && in_array('Maintenance Monitoring', $_SESSION['moduleAccess'])) {
-            $showCompliantEvents = false;
-            $enableCompliantEvents = false;
-            $requiredCompliantEvents = 'NO';
-            $compliantEventsData = array(0=>'None');
+        $showCompliantEvents = false;
+        $enableCompliantEvents = false;
+        $requiredCompliantEvents = 'NO';
+        $compliantEventsData = array(0=>'None');
+        if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+            $showCompliantEvents = true;
+            $enableCompliantEvents = true;
+            $requiredCompliantEvents = REQUIRED;
+            $compliantEventsData = BaseController::$COMPLIANTEVENTS;
         }
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),

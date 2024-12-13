@@ -21,7 +21,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                 if(isset($column['visibleInDetail']) && $column['visibleInDetail']==false) {
                                     continue;
                                 }
-                                if ($key == 'compliantEvents' && count($_SESSION['moduleAccess']) == 1 && in_array('Maintenance Monitoring', $_SESSION['moduleAccess'])) {
+                                if ($key == 'compliantEvents' && !in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
                                     $entity->$key = 'None';
                                 }
                             ?>

@@ -39,13 +39,17 @@ class DispenserEventHistoryController extends ReportController {
     }
 
     public function getColumnSpecs() {
+        $showInListView = false;
+        if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+            $showInListView = true;
+        }
         return array(
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
             'dispenserGroupId' => array('Label'=>'Group', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'disp_group_id')),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'department_id')),
-            'totalEvents' => array('Label'=>'Total Count', 'Style'=>OPTIONS, 'dbFieldName'=>'total_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'registeredUser' => array('Label'=>'Tagged Dispense Events', 'Style'=>OPTIONS, 'dbFieldName'=>'registered_user', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'totalEvents' => array('Label'=>'Total Count', 'Style'=>OPTIONS, 'dbFieldName'=>'total_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$showInListView, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'registeredUser' => array('Label'=>'Tagged Dispense Events', 'Style'=>OPTIONS, 'dbFieldName'=>'registered_user', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$showInListView, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'unregisteredUser' => array('Label'=>'Untagged Dispense Events', 'Style'=>OPTIONS, 'dbFieldName'=>'unregistered_user', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'lastEvent' => array('Label'=>'Last Event', 'Style'=>DATE, 'dbFieldName'=>'last_event', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );

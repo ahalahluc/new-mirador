@@ -46,7 +46,7 @@
             <div id="sanitizationChartDiv" class="col-12 col-sm-12">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Tagged vs. Untagged Dispense Counts</h3>
+                        <h3 class="card-title">Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 <?=(in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])?'col-xl-6':'col-xl-12')?>">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
                         <h3 class="card-title">Top Ten Dispensers Last 30 Days</h3>
@@ -75,21 +75,23 @@
                 </div>
             </div>
 
-            <div id="monthDispenseCountChartDiv" class="col-12 col-sm-12 col-xl-6">
-                <div class="card card-gray">
-                    <div class="card-header bg-color">
-                        <h3 class="card-title">Total Dispense Count Last 30 Days</h3>
-                    </div>
-                    <div class="card-body chart-body">
-                        <div class="chart">
-                            <canvas id="monthDispenseCountChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="monthDispenseCountChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
-                                <b>No Data Available</b>
+            <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
+                <div id="monthDispenseCountChartDiv" class="col-12 col-sm-12 col-xl-6">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color">
+                            <h3 class="card-title">Total Dispense Count Last 30 Days</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <canvas id="monthDispenseCountChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                <div id="monthDispenseCountChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                    <b>No Data Available</b>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            <?php } ?>
 
             <div id="sanitizationChartByDispensersGroupDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">

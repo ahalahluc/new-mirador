@@ -302,6 +302,7 @@ class RenderUtil {
         $label = '';
         $prefix = '';
         $disabled = '';
+        $filterHidden = '';
         if (is_array($column) && !empty($column)) {
             if (isset($column["Label"]) && !empty($column["Label"])) {
                 $label = $column["Label"];
@@ -312,12 +313,15 @@ class RenderUtil {
             if (isset($column['Enabled']) && $column['Enabled']==false) {
                 $disabled = 'disabled';
             }
+            if (isset($column['Hidden']) && $column['Hidden']==true) {
+                $filterHidden = 'd-none';
+            }
             switch($column['Style']) {
                 case NONE:
                     break;
 
                 case DATEFILTER:
-                    $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
+                    $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start '.$filterHidden.'">';
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
                     $tag .= '<div class="col-8 p-0" style="float:left;">';
@@ -339,7 +343,7 @@ class RenderUtil {
                         $options = self::getOptionData($column['sql']);
                     }
                     $elementId = self::getElementId($label);
-                    $tag = '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
+                    $tag = '<div class="form-group form-inline row justify-content-center justify-content-md-start '.$filterHidden.'">';
                     $tag .= '<div id="'.$elementId.'_filter_container" class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label class="col-4 justify-content-start">'.$label.$prefix.' </label>';
                     $searchableSelectClass = "";

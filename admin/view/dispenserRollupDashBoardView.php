@@ -225,6 +225,16 @@ function refreshDispenserRollupDashboard(dateFilter) {
                     }
                 }
             });
+
+            /*if (getCookie('screenWidth') >= 1200) {
+                if ($('#sanitizationChartByDispensersDiv .card').height() > $('#sanitizationChartDiv .card').height()) {
+                    $('#sanitizationChartDiv .card').css('height', $('#sanitizationChartByDispensersDiv .card').height());
+                    $('#sanitizationChartByDispensersDiv .card').css('height', '');
+                } else {
+                    $('#sanitizationChartDiv .card').css('height', '');
+                    $('#sanitizationChartByDispensersDiv .card').css('height', $('#sanitizationChartDiv .card').height());
+                }
+            }*/
         }
     });
 }

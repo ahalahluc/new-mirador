@@ -133,6 +133,38 @@
                             </div>
                         </div>
                     </div>
+
+                    <div id="lowRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
+                        <div class="card card-gray">
+                            <div class="card-header bg-color">
+                                <h3 class="card-title pl-0">Low Refill Alerts By Department</h3>
+                            </div>
+                            <div class="card-body chart-body">
+                                <div class="chart">
+                                    <canvas id="lowRefileAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="lowRefileAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                        <b>No Data Available for Selected Organization</b>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="lowBatteryAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 pr-0">
+                        <div class="card card-gray">
+                            <div class="card-header bg-color">
+                                <h3 class="card-title pl-0">Low Battery Alerts By Department</h3>
+                            </div>
+                            <div class="card-body chart-body">
+                                <div class="chart">
+                                    <canvas id="lowBatteryAlertsChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                    <div id="lowBatteryAlertsChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                        <b>No Data Available for Selected Organization</b>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -146,4 +178,80 @@ var charts=[];
 $(document).ready(function() {
     maintenanceMonitoringDashboardRefreshCharts('organizationId');
 });
+
+function maintenanceMonitoringDashboardRefreshCharts(orgField) {
+    checkUserSession();
+    let organizationId = $('#'+orgField).val();
+    setCookie('dispenserDashboardOrgId', organizationId, 30);
+
+    $.ajax({
+        url: BASE_ADMIN+'MaintenanceMonitoring?ajax=true',
+        data: {"organizationId":organizationId},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            var jsonData = jsonResponse.data;
+            $.each(jsonData,function(index, value) {
+                if (index == "maintenanceDepartmentAlerts") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#maintenanceDepartmentChart').css('display', 'block');
+                        $('#maintenanceDepartmentChartNoData').css('display', 'none');
+                        horizontalBarChart(value['name'], value['data'], 'maintenanceDepartmentChart', false);
+                    } else {
+                        $('#maintenanceDepartmentChart').css('display', 'none');
+                        $('#maintenanceDepartmentChartNoData').css('display', 'block');
+                    }
+                }
+                if (index == "criticalRefileAlerts") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#criticalRefileAlertsChart').css('display', 'block');
+                        $('#criticalRefileAlertsGraphDataLegend').css('display', 'flex');
+                        $('#criticalRefileAlertsChartNoData').css('display', 'none');
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'criticalRefileAlertsChart', true);
+                    } else {
+                        $('#criticalRefileAlertsChart').css('display', 'none');
+                        $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
+                        $('#criticalRefileAlertsChartNoData').css('display', 'block');
+                    }
+                }
+                if (index == "criticalBatteryAlerts") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#criticalBatteryAlertsChart').css('display', 'block');
+                        $('#criticalBatteryAlertsGraphDataLegend').css('display', 'flex');
+                        $('#criticalBatteryAlertsChartNoData').css('display', 'none');
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'criticalBatteryAlertsChart', true);
+                    } else {
+                        $('#criticalBatteryAlertsChart').css('display', 'none');
+                        $('#criticalBatteryAlertsGraphDataLegend').css('display', 'none');
+                        $('#criticalBatteryAlertsChartNoData').css('display', 'block');
+                    }
+                }
+                if (index == "lowRefileAlerts") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#lowRefileAlertsChart').css('display', 'block');
+                        $('#lowRefileAlertsGraphDataLegend').css('display', 'flex');
+                        $('#lowRefileAlertsChartNoData').css('display', 'none');
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'lowRefileAlertsChart', true);
+                    } else {
+                        $('#lowRefileAlertsChart').css('display', 'none');
+                        $('#lowRefileAlertsGraphDataLegend').css('display', 'none');
+                        $('#lowRefileAlertsChartNoData').css('display', 'block');
+                    }
+                }
+                if (index == "lowBatteryAlerts") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#lowBatteryAlertsChart').css('display', 'block');
+                        $('#lowBatteryAlertsGraphDataLegend').css('display', 'flex');
+                        $('#lowBatteryAlertsChartNoData').css('display', 'none');
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'lowBatteryAlertsChart', true);
+                    } else {
+                        $('#lowBatteryAlertsChart').css('display', 'none');
+                        $('#lowBatteryAlertsGraphDataLegend').css('display', 'none');
+                        $('#lowBatteryAlertsChartNoData').css('display', 'block');
+                    }
+                }
+            });
+        }
+    });
+}
 </script>

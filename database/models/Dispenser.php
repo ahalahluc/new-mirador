@@ -374,7 +374,7 @@ class Dispenser extends BaseModel {
         return $departmentList;
     }
 
-    public static function getCriticalBatteryCountByDepartment($organizationId) {
+    public static function getCriticalBatteryCountByDepartment($organizationId, $batteryLevel) {
         $conn = DbUtil::connect();
         $departmentList = array();
 
@@ -383,7 +383,7 @@ class Dispenser extends BaseModel {
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
-        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.battery_status=0";
+        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.battery_status=".$batteryLevel;
         $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {

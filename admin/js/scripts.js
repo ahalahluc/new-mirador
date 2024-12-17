@@ -798,60 +798,6 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
     });
 }
 
-function maintenanceMonitoringDashboardRefreshCharts(orgField) {
-    checkUserSession();
-    let organizationId = $('#'+orgField).val();
-    setCookie('dispenserDashboardOrgId', organizationId, 30);
-
-    //if (organizationId) {
-        $.ajax({
-            url: BASE_ADMIN+'MaintenanceMonitoring?ajax=true',
-            data: {"organizationId":organizationId},
-            type: 'post',
-            success: function(response) {
-                var jsonResponse = JSON.parse(response);
-                var jsonData = jsonResponse.data;
-                $.each(jsonData,function(index, value) {
-                    if (index == "maintenanceDepartmentAlerts") {
-                        if (!jQuery.isEmptyObject(value)) {
-                            $('#maintenanceDepartmentChart').css('display', 'block');
-                            $('#maintenanceDepartmentChartNoData').css('display', 'none');
-                            horizontalBarChart(value['name'], value['data'], 'maintenanceDepartmentChart', false);
-                        } else {
-                            $('#maintenanceDepartmentChart').css('display', 'none');
-                            $('#maintenanceDepartmentChartNoData').css('display', 'block');
-                        }
-                    }
-                    if (index == "criticalRefileAlerts") {
-                        if (!jQuery.isEmptyObject(value)) {
-                            $('#criticalRefileAlertsChart').css('display', 'block');
-                            $('#criticalRefileAlertsGraphDataLegend').css('display', 'flex');
-                            $('#criticalRefileAlertsChartNoData').css('display', 'none');
-                            barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'criticalRefileAlertsChart', true);
-                        } else {
-                            $('#criticalRefileAlertsChart').css('display', 'none');
-                            $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
-                            $('#criticalRefileAlertsChartNoData').css('display', 'block');
-                        }
-                    }
-                    if (index == "criticalBatteryAlerts") {
-                        if (!jQuery.isEmptyObject(value)) {
-                            $('#criticalBatteryAlertsChart').css('display', 'block');
-                            $('#criticalBatteryAlertsGraphDataLegend').css('display', 'flex');
-                            $('#criticalBatteryAlertsChartNoData').css('display', 'none');
-                            barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'criticalBatteryAlertsChart', true);
-                        } else {
-                            $('#criticalBatteryAlertsChart').css('display', 'none');
-                            $('#criticalBatteryAlertsGraphDataLegend').css('display', 'none');
-                            $('#criticalBatteryAlertsChartNoData').css('display', 'block');
-                        }
-                    }
-                });
-            }
-        });
-    //}
-}
-
 function changeUserRole(organizationUserField) {
     let userId = $('#'+organizationUserField).val();
     if (userId) {

@@ -19,8 +19,10 @@ class MaintenanceMonitoringController extends BaseController {
         if ($ajax) {
             $response = array('criticalRefileAlerts'=>'', 'criticalBatteryAlerts'=>'', 'maintenanceDepartmentAlerts'=>'');
             if (!empty($params['organizationId'])) {
-                $response['criticalRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
-                $response['criticalBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
+                $response['criticalRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()), 'critical_liquid_threshold');
+                $response['criticalBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()), 0);
+                $response['lowRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()), 'low_liquid_threshold');
+                $response['lowBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()), 1);
                 $response['maintenanceDepartmentAlerts'] = $this->getDispenserMaintenanceByDepartmentData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()));
             }
             echo json_encode(array('success'=>1, 'data'=>$response));
@@ -34,12 +36,12 @@ class MaintenanceMonitoringController extends BaseController {
         return Dispenser::getActiveDeviceCount(implode(',', $_SESSION['organizationIdList']));
     }
 
-    public function getCriticalRefileAlertsGraphData($organizationId) {
-        return Dispenser::getCriticalLiquidCountByDepartment($organizationId, 'critical_liquid_threshold');
+    public function getCriticalRefileAlertsGraphData($organizationId, $thresholdLevel) {
+        return Dispenser::getCriticalLiquidCountByDepartment($organizationId, $thresholdLevel);
     }
 
-    public function getCriticalBatteryAlertsGraphData($organizationId) {
-        return Dispenser::getCriticalBatteryCountByDepartment($organizationId);
+    public function getCriticalBatteryAlertsGraphData($organizationId, $batteryLevel=0) {
+        return Dispenser::getCriticalBatteryCountByDepartment($organizationId, $batteryLevel);
     }
 
     public function getDispenserMaintenanceByDepartmentData($organizationId) {

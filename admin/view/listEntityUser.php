@@ -43,7 +43,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                         <div class="card-body">
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
-                            <?php if (in_array('Entry & Exit Compliance', $moduleAccessPackages)) { ?>
+                            <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
                                 <div class="form-group">
                                     <a class="ahref" href="<?=BASE_ADMIN.'UserSnapshot?ref=relatedReport&userId='.$id?>" >User Snapshot</a>
                                 </div>

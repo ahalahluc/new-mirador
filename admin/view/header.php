@@ -13,7 +13,7 @@ $sideBarMenuArray = array(
     'Util'=>array('Role'=>'Role', 'Permission'=>'Permission', 'RolePermission'=>'Role Permission', 'DispenserTagActivity'=>'Dispenser Tag Activity', 'DispenserDetail'=>'Dispenser Detail', 'DispenserHistory'=>'Dispenser History'),
     'MiradorAdmin'=>array('Firmware'=>'OTA Firmware', 'Organization'=>'Organizations', 'Department'=>'Departments', 'DispenserModel'=>'Hardware Models', 'LiquidThreshold'=>'Liquid Threshold',
     'OrganizationType'=>'Organization Types', 'UserType'=>'User Types', 'Product'=>'Product Types', 'DispenserConfiguration'=>'Room Type Configurations',
-    'HardwareConfiguration'=>'Hardware Configuration', 'ModuleAccess'=>'Module Access', 'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History',
+    'HardwareConfiguration'=>'Hardware Configuration', 'ModuleAccess'=>'Access Levels', 'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History',
     'AdminLog'=>'Audit Trail')
 );
 
@@ -30,7 +30,7 @@ if (array_key_exists($type, $hightlightMenu)) {
     if ($userRole == 6) {
         $menuHighlight = 'Snapshot';
     } else {
-        $menuHighlight = 'Events';
+        $menuHighlight = 'StaffActivity';
     }
 }
 $menuBackgroundColor = 'background-color: #E9F8F9;';

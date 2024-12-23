@@ -15,6 +15,17 @@ if (!empty($_GET['request'])) {
     $args = explode('/', rtrim($_GET['request'], '/'));
 }
 
+if (strpos($_SERVER['REQUEST_URI'], 'chart.umd.js.map') === false && strpos($_SERVER['REQUEST_URI'], 'bootstrap.bundle.min.js.map') === false
+    && strpos($_SERVER['REQUEST_URI'], 'pdfmake.min.js.map') === false && strpos($_SERVER['REQUEST_URI'], 'adminlte.js.map') === false
+    && strpos($_SERVER['REQUEST_URI'], 'adminlte.min.css.map') === false) {
+    $clientIPAddress = getenv('HTTP_CLIENT_IP')?:getenv('HTTP_X_FORWARDED_FOR')?:getenv('HTTP_X_FORWARDED')?:getenv('HTTP_FORWARDED_FOR')?:getenv('HTTP_FORWARDED')?:getenv('REMOTE_ADDR');
+    $logMsg = "https://".$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'].$_SERVER['QUERY_STRING'].PHP_EOL;
+    $logMsg .= "IP: ".$clientIPAddress.PHP_EOL;
+    $logMsg .= json_encode($_REQUEST).PHP_EOL;
+    $logMsg .= "----------------------------------------------------------------------------------------------------------------------------------------------------------------".PHP_EOL;
+    file_put_contents(FILES."admin_logs/log-".date('Y-m-d').".txt", $logMsg, FILE_APPEND);
+}
+
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 

@@ -263,7 +263,7 @@ class DeviceService extends BaseService {
         $dispenserHistory->save();
     }
 
-    protected function checkoutTag($dispenserTagActivity, $tagRssi, $organizationId, $logHistory=true, $moduleAccessPackages) {
+    protected function checkoutTag($dispenserTagActivity, $tagRssi, $organizationId, $logHistory=true, $moduleAccessPackages=array()) {
         $eventTime = $dispenserTagActivity->lastUpdatedAt;
         if (!empty($dispenserTagActivity->lastSeenRssi)) {
             $tagRssi = $dispenserTagActivity->lastSeenRssi;

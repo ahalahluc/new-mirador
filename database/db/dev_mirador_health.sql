@@ -472,6 +472,7 @@ CREATE TABLE `module_access` (
   `name` varchar(128) NOT NULL,
   `description` varchar(1024) NOT NULL,
   `packages` varchar(512) DEFAULT NULL,
+  `access_level` tinyint DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

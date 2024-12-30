@@ -104,6 +104,10 @@ class OrganizationController extends BaseController {
             $columns['isActive']['visibleInDetail'] = false;
             $columns['isActive']['visibleInCreate'] = false;
             $columns['isActive']['visibleInEdit'] = false;
+            $columns['moduleAccessId']['visibleInList'] = false;
+            $columns['moduleAccessId']['visibleInDetail'] = false;
+            $columns['moduleAccessId']['visibleInCreate'] = false;
+            $columns['moduleAccessId']['visibleInEdit'] = false;
         }
         return $columns;
     }

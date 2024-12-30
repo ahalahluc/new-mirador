@@ -2,6 +2,7 @@
 require_once (DB_MODEL.'Organization.php');
 require_once (DB_MODEL.'OrganizationType.php');
 require_once (DB_MODEL.'User.php');
+require_once (DB_MODEL.'ModuleAccess.php');
 
 class OrganizationController extends BaseController {
 
@@ -54,7 +55,7 @@ class OrganizationController extends BaseController {
             'entryCompliantDuration' => array('Label'=>'Entry Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'entry_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'exitCompliantDuration' => array('Label'=>'Exit Compliant Duration (sec)', 'Style'=>NUMBER, 'Required'=>REQUIRED, 'dbFieldName'=>'exit_compliant_duration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isPartner' => array('Label'=>'Partner', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'is_partner', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'moduleAccessId' => array('Label'=>'Module Access', 'Style'=>OPTIONS, 'sql'=>BaseController::$MODULEACCESSSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'module_access_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'moduleAccessId' => array('Label'=>'Access Level', 'Style'=>OPTIONS, 'sql'=>BaseController::$MODULEACCESSSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'module_access_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isActive' => array('Label'=>'Status', 'Style'=>OPTIONS, 'data'=>BaseController::$ACTIVESTATUS, 'Required'=>REQUIRED, 'dbFieldName'=>'is_active', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'configuration' => array('Label'=>'Configuration', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'dbFieldName'=>'configuration', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -109,12 +110,13 @@ class OrganizationController extends BaseController {
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         if (isset($params['organizationId'])) {
+            $moduleAccessList = array();
             $organizations = Organization::find(array('id'=>$params['organizationId']), Organization::$tableName, Organization::$fieldMap);
-            $moduleAccessId = 0;
             if ($organizations) {
                 $moduleAccessId = $organizations[0]->moduleAccessId;
+                $moduleAccessList = ModuleAccess::getLowLevelModuleAccess($moduleAccessId);
             }
-            $response = array('success'=>1, 'data'=>$moduleAccessId);
+            $response = array('success'=>1, 'data'=>$moduleAccessList);
             echo json_encode($response);
         } else {
             $columns = $this->getColumnSpecs();
@@ -178,7 +180,6 @@ class OrganizationController extends BaseController {
                 $className = $this->getModel();
                 $object = new $className();
                 $entity = $object->get($id);
-                $orgModuleAccessId = $entity->moduleAccessId;
                 $oldValue = $entity->toJSON($entity);
                 foreach ($params as $attribute=>$value) {
                     if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -218,9 +219,6 @@ class OrganizationController extends BaseController {
                     }
                     $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
                     $_SESSION['loginUserOrganizationIdList'] = Organization::getOrganizationIdLists($_SESSION['loginUserOrganizationId'], array($_SESSION['loginUserOrganizationId']));
-                    if ($entity->id != 1 && $orgModuleAccessId != $entity->moduleAccessId) {
-                        Organization::updateModuleAccess($entity->id, $entity->moduleAccessId);
-                    }
                     $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
                     $response->code = 0;
                     $response->message = "SUCCESS";

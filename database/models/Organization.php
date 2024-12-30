@@ -2,6 +2,7 @@
 include_once dirname(dirname(__FILE__)).'/conf/config.php';
 include_once DB_UTIL.'dbUtil.php';
 include_once DB_MODEL.'Department.php';
+include_once DB_MODEL.'ModuleAccess.php';
 
 class Organization extends BaseModel {
 
@@ -259,14 +260,15 @@ class Organization extends BaseModel {
         return $organizationList;
     }
 
-    public static function updateModuleAccess($organizationId, $moduleAccessId) {
+    public static function getModuleAccessByOrganizationId($organizationId) {
         $conn = DbUtil::connect();
-        $organizationIdList = Organization::getOrganizationIdLists($organizationId, array($organizationId));
-        $sql = "UPDATE organization SET module_access_id=".$moduleAccessId." WHERE id IN (".implode(',', $organizationIdList).")";
-        if ($res = DbUtil::getSelectResult($conn, $sql)) {
-            return true;
+        $moduleAccessPackage = array();
+        $organization = $this->get($id);
+        if ($organization->moduleAccessId > 0) {
+            $moduleAccess = ModuleAccess::get($organization->moduleAccessId);
+            $moduleAccessPackage = explode(',', $moduleAccess->packages);
         }
-        return false;
+        return $moduleAccessPackage;
     }
 }
 ?>

@@ -6,7 +6,7 @@ include_once DB_MODEL.'BaseModel.php';
 class ModuleAccess extends BaseModel {
 
     public static $tableName = 'module_access';
-    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'packages'=>'packages');
+    public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'packages'=>'packages', 'accessLevel'=>'access_level');
 
     /**
      *@var $id integer
@@ -24,6 +24,10 @@ class ModuleAccess extends BaseModel {
      *@var $packages string
      */
     var $packages;
+    /**
+     *@var $accessLevel integer
+     */
+    var $accessLevel;
 
     public function __construct($values = array()) {
         foreach ($values as $k => $v) {
@@ -84,6 +88,18 @@ class ModuleAccess extends BaseModel {
         }
         $res = DbUtil::getSelectResult($conn, $sql);
         return parent::renderResultSet($res, self::$fieldMap, new ModuleAccess);
+    }
+
+    public static function getLowLevelModuleAccess($moduleAccessId) {
+        $moduleAccessList = array();
+        $conn = DbUtil::connect();
+        $sql = "select `id`, `name` from ".self::$tableName." WHERE access_level<=(select access_level from ".self::$tableName." where id=".$moduleAccessId.") ORDER BY access_level ASC";
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $moduleAccessList[$rec['id']] = $rec['name'];
+            }
+        }
+        return $moduleAccessList;
     }
 }
 ?>

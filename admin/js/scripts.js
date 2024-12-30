@@ -311,9 +311,11 @@ function setTag(organizationField, tagField, recordIdField) {
 }
 
 function setModuleAccess(parentOrganizationField, moduleAccessField) {
-    $('#'+moduleAccessField).prop("disabled", false);
     let parentOrgId = $('#'+parentOrganizationField).val();
-    if (parentOrgId > 1) {
+    var moduleAccessOptions = '<option value="">Select Access Level</option>';
+    $('#'+moduleAccessField).empty();
+
+    if (parentOrgId) {
         $.ajax({
             url: BASE_ADMIN+'Organization/?ajax=true&organizationId='+parentOrgId,
             data: {},
@@ -322,14 +324,17 @@ function setModuleAccess(parentOrganizationField, moduleAccessField) {
                 var jsonResponse = JSON.parse(response);
                 if (jsonResponse.success == 1) {
                     var jsonData = jsonResponse.data;
-                    $('#'+moduleAccessField).val(jsonData).change();
+                    for (var key in jsonData) {
+                        moduleAccessOptions += '<option value="'+key+'">'+jsonData[key]+'</option>';
+                    }
+                    $('#'+moduleAccessField).append(moduleAccessOptions);
+                } else if (jsonResponse.success == -1) {
+                    redirectPage(BASE_ADMIN);
                 }
             }
         });
-        $('#'+moduleAccessField).prop("disabled", true);
-    } else if (parentOrgId == "") {
-        $('#'+moduleAccessField).val(0).change();
-        $('#'+moduleAccessField).prop("disabled", true);
+    } else {
+        $('#'+moduleAccessField).append(moduleAccessOptions);
     }
 }
 

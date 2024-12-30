@@ -263,7 +263,7 @@ class Organization extends BaseModel {
     public static function getModuleAccessByOrganizationId($organizationId) {
         $conn = DbUtil::connect();
         $moduleAccessPackage = array();
-        $organization = $this->get($id);
+        $organization = Organization::get($organizationId);
         if ($organization->moduleAccessId > 0) {
             $moduleAccess = ModuleAccess::get($organization->moduleAccessId);
             $moduleAccessPackage = explode(',', $moduleAccess->packages);

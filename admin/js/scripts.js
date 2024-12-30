@@ -312,6 +312,7 @@ function setTag(organizationField, tagField, recordIdField) {
 
 function setModuleAccess(parentOrganizationField, moduleAccessField) {
     let parentOrgId = $('#'+parentOrganizationField).val();
+    let moduleAccessId = $('#'+moduleAccessField).val();
     var moduleAccessOptions = '<option value="">Select Access Level</option>';
     $('#'+moduleAccessField).empty();
 
@@ -325,7 +326,11 @@ function setModuleAccess(parentOrganizationField, moduleAccessField) {
                 if (jsonResponse.success == 1) {
                     var jsonData = jsonResponse.data;
                     for (var key in jsonData) {
-                        moduleAccessOptions += '<option value="'+key+'">'+jsonData[key]+'</option>';
+                        let selected = "";
+                        if (moduleAccessId == key) {
+                            selected = "selected";
+                        }
+                        moduleAccessOptions += '<option value="'+key+'" '+selected+'>'+jsonData[key]+'</option>';
                     }
                     $('#'+moduleAccessField).append(moduleAccessOptions);
                 } else if (jsonResponse.success == -1) {

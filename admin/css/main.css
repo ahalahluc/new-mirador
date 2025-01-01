@@ -613,6 +613,10 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboardFilterSection .select2-container--default {
         width: 200px !important;
     }
+    .staffActivityBox {
+        flex: 0 0 20%;
+        max-width: 20%;
+    }
 }
 
 @media screen and (min-width: 992px) {
@@ -750,8 +754,18 @@ body:not(.layout-fixed) .main-sidebar {
         height: 77px;
     }
 }
+@media screen and (max-width: 1540px) {
+    .staffActivityBox .events-dashboard-cards {
+        height: 53px;
+    }
+}
+@media screen and (max-width: 1050px) {
+    .staffActivityBox .events-dashboard-cards {
+        height: 70px;
+    }
+}
 @media screen and (max-width: 991px) {
-    .dashboard-cards, .dispensers-dashboard-cards, .events-dashboard-cards {
+    .dashboard-cards, .dispensers-dashboard-cards {
         height: 53px;
     }
 }
@@ -769,7 +783,7 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboard-cards {
         height: 41px;
     }
-    .dispensers-dashboard-cards, .events-dashboard-cards, .staff-dashboard-cards {
+    .dispensers-dashboard-cards, .staffActivityBox .events-dashboard-cards, .staff-dashboard-cards {
         height: 23px;
     }
 }
@@ -779,7 +793,7 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 @media screen and (max-width: 576px) {
-    .dashboard-cards, .events-dashboard-cards {
+    .dashboard-cards, .staffActivityBox .events-dashboard-cards {
         height: 41px;
     }
 }
@@ -794,7 +808,7 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 @media screen and (max-width: 361px) {
-    .events-dashboard-cards {
+    .staffActivityBox .events-dashboard-cards {
         height: 59px;
     }
 }

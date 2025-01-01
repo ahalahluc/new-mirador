@@ -375,11 +375,11 @@ class DashboardController extends BaseController {
         return $response;
     }
 
-    public function getMonthlySanitizations($duration, $organizationIdsList, $userTagged=null) {
+    public function getMonthlySanitizations($duration, $organizationIdsList, $userTagged=null, $dispenserGroupIdsList=null) {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getMonthlySanitizations($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, null, $userTagged);
+        $data = DispenserTagActivity::getMonthlySanitizations($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, null, $userTagged, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['date'][] = $row->activityDate;
@@ -424,13 +424,26 @@ class DashboardController extends BaseController {
         return $response;
     }
 
-    public function getTotalEventsByUsers($duration, $organizationIdsList, $departmentIdList) {
+    public function getTotalEventsByUsers($duration, $organizationIdsList, $departmentIdList, $dispenserGroupIdsList=null) {
         $responseData = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getTotalEventsByUsers($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $departmentIdList);
+        $data = DispenserTagActivity::getTotalEventsByUsers($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $departmentIdList, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['users'][] = $row->name;
+                $responseData['events'][] = $row->sanitizations;
+            }
+        }
+        return $responseData;
+    }
+
+    public function getTotalEventsByUserTypes($duration, $organizationIdsList, $dispenserGroupIdsList) {
+        $responseData = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $data = DispenserTagActivity::getTotalEventsByUserTypes($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $dispenserGroupIdsList);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['userTypes'][] = $row->name;
                 $responseData['events'][] = $row->sanitizations;
             }
         }

@@ -31,19 +31,44 @@ class StaffActivityController extends BaseController {
             $dispenserGroupId = $params['dispenserGroupId'];
             $dispenserGroupIdsList = array($dispenserGroupId);
         }
-        $missedOpportunitiesVSSanitizationChart = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData('Monthly', null, $organizationIdsList, $dispenserGroupIdsList);
-        $complianceTrendData = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $organizationIdsList);
-        $sanitizationsByDispenserGroup = $dashboardController->getSanitizationsByDispenserGroup('Month', $organizationIdsList);
         if ($ajax) {
-            $response['missedOpportunitiesVSSanitizationChart'] = $missedOpportunitiesVSSanitizationChart;
-            $response['complianceTrend'] = $complianceTrendData;
-            $response['sanitizationsByDispenserGroup'] = $sanitizationsByDispenserGroup;
+            if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+                $response['missedOpportunitiesVSSanitizationChart'] = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData('Monthly', null, $organizationIdsList, $dispenserGroupIdsList);
+                $response['complianceTrend'] = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $organizationIdsList);
+                $response['sanitizationsByDispenserGroup'] = $dashboardController->getSanitizationsByDispenserGroup('Month', $organizationIdsList);
+            }
             $response['activeTagsWithNoUser'] = $dashboardController->getTotalEventsByTags('Week', $organizationIdsList, $dispenserGroupIdsList, false);
+
+            $totalSanitizationCount = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, null, $dispenserGroupIdsList);
+            $taggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'tagged', $dispenserGroupIdsList);
+            $unTaggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'untagged', $dispenserGroupIdsList);
+            $dateRangeArr = array();
+            if (!empty($totalSanitizationCount['date'])) {
+                $dateRangeArr = $totalSanitizationCount['date'];
+            } else if (!empty($taggedSanitizationChart['date'])) {
+                $dateRangeArr = $taggedSanitizationChart['date'];
+            } else if (!empty($unTaggedSanitizationChart['date'])) {
+                $dateRangeArr = $unTaggedSanitizationChart['date'];
+            }
+            $totalDispenseEvents = (!empty($totalSanitizationCount['sanitizations']['Dispense Events']))?$totalSanitizationCount['sanitizations']['Dispense Events']:array();
+            $taggedDispenseEvents = (!empty($taggedSanitizationChart['sanitizations']['Tagged Dispense Events']))?$taggedSanitizationChart['sanitizations']['Tagged Dispense Events']:array();
+            $untaggedDispenseEvents = (!empty($unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']))?$unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']:array();
+            $taggedVSuntaggedSanitizationChart = array();
+            if (!empty($dateRangeArr)) {
+                $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
+                                                'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Tagged Dispense Events'=>$taggedDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+            }
+
+            $response['sanitizationCountChart'] = $taggedVSuntaggedSanitizationChart;
+            $response['totalEventsByUserTypes'] = $dashboardController->getTotalEventsByUserTypes('Month', $organizationIdsList, $dispenserGroupIdsList);
+            $response['totalEventsByUsers'] = $dashboardController->getTotalEventsByUsers('Month', $organizationIdsList, null, $dispenserGroupIdsList);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
-            $complianceAverageMTD = $baseHelper->getMonthToDateCompliance();
-            $sanitizationCount = $baseHelper->getCompliantEventsCount('Month');
-            $missedOpportunitiesCount = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+            if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+                $complianceAverageMTD = $baseHelper->getMonthToDateCompliance();
+                $sanitizationCount = $baseHelper->getCompliantEventsCount('Month');
+                $missedOpportunitiesCount = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+            }
             include VIEW.'staffActivityDashBoardView.php';
         }
     }

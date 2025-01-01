@@ -589,7 +589,7 @@ class DispenserTagActivity extends BaseModel {
         return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
     }
 
-    public static function getMonthlySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null) {
+    public static function getMonthlySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null, $dispenserGroupIdsList=null) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, sanitizations ";
@@ -613,6 +613,9 @@ class DispenserTagActivity extends BaseModel {
             } else if ($userTagged == 'untagged') {
                 $sql .= "AND (dta.user_id IS NULL OR (dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList)."))) ";
             }
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dispenser_tag_activity.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
         }
         $sql .= "GROUP BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at) ORDER BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at)) AS complianceData ";
         $sql .= "LIMIT 12 ";
@@ -702,7 +705,7 @@ class DispenserTagActivity extends BaseModel {
         return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
     }
 
-    public static function getTotalEventsByUsers($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null) {
+    public static function getTotalEventsByUsers($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null, $dispenserGroupIdsList=null) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT CONCAT(user.first_name, ' ', user.last_name) AS name, ";
@@ -718,7 +721,33 @@ class DispenserTagActivity extends BaseModel {
         if (!empty($departmentIdList)) {
             $sql .= " AND dispenser.department_id IN (".implode(",", $departmentIdList).") ";
         }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dispenser_tag_activity.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
         $sql .= "GROUP BY dispenser_tag_activity.user_id ORDER BY sanitizations DESC ";
+        $sql .= "LIMIT 10";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
+    }
+
+    public static function getTotalEventsByUserTypes($startDate, $endDate, $organizationIdsList=null, $dispenserGroupIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT user_type.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity LEFT JOIN user on user.id=dispenser_tag_activity.user_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id LEFT JOIN user_type ON user_type.id=user.user_type_id ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
+        $sql .= "AND dispenser_tag_activity.user_id IS NOT NULL ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
+            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dispenser_tag_activity.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        $sql .= "GROUP BY user.user_type_id ORDER BY sanitizations DESC ";
         $sql .= "LIMIT 10";
 
         $res = DbUtil::getSelectResult($conn, $sql);

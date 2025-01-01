@@ -615,7 +615,7 @@ class DispenserTagActivity extends BaseModel {
             }
         }
         if (!empty($dispenserGroupIdsList)) {
-            $sql .= " AND dispenser_tag_activity.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+            $sql .= " AND dta.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
         }
         $sql .= "GROUP BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at) ORDER BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at)) AS complianceData ";
         $sql .= "LIMIT 12 ";

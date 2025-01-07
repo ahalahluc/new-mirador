@@ -355,7 +355,7 @@ class RenderUtil {
                     }
 
                     $selectDropdown = '<div class="col-8 p-0">';
-                    $selectDropdown .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
+                    $selectDropdown .= '<select id="'.$key.'" name="'.$key.'" class="form-control input-sm col-sm-6 justify-content-start '.$multiple.' '.$searchableSelectClass.'" '.$multiple.' '.$onChange.' '.$disabled.' placeholdername="'.self::getFieldLabelName($column).'">';
                     if (!empty($options)) {
                         if (empty($multiple)) {
                             $selectDropdown .= '<option></option>';

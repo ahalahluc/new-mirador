@@ -41,23 +41,17 @@ class DashboardController extends BaseController {
     public static function getStartEndDate($duration) {
         if ($duration == 'Monthly') {
             return array('startDate'=>date("Y-m-01", strtotime("-11 months")), 'endDate'=>date("Y-m-t"));
-        }
-        if ($duration == 'Month') {
+        } else if ($duration == 'Month') {
             return array('startDate'=>date("Y-m-d", strtotime("-1 months")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == 'BiWeekly') {
+        } else if ($duration == 'BiWeekly') {
             return array('startDate'=>date("Y-m-d", strtotime("-19 weeks")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == 'Weekly') {
+        } else if ($duration == 'Weekly') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 weeks")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == 'Week') {
+        } else if ($duration == 'Week') {
             return array('startDate'=>date("Y-m-d", strtotime("-7 days")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == 'Daily') {
+        } else if ($duration == 'Daily') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == '30days') {
+        } else if ($duration == '30days') {
             return array('startDate'=>date("Y-m-d", strtotime("-29 days")), 'endDate'=>date("Y-m-d"));
         }
         return array();
@@ -320,35 +314,61 @@ class DashboardController extends BaseController {
         $complianceTrendFunction = 'get'.$duration.'Agreegates';
 
         if ($dashboardType == 'adminUser') {
-            $complianceTrendData = $userSnapshotHelper->getComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList);
-            $response['complianceTrend'] = $complianceTrendData;
+            if ($_SESSION['moduleAccessLevel'] == 4) {
+                $complianceTrendData = $userSnapshotHelper->getComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList);
+                $response['complianceTrend'] = $complianceTrendData;
 
-            $dispenseEventsByEntryExitChartFunction = 'get'.$duration.'ComplianceByEntryExit';
-            $dispenseEventsByEntryExitChart = $this->getComplianceByEntryExitData($dispenseEventsByEntryExitChartFunction, $duration, $organizationIdsList, $userIdsList);
-            $response['dispenseEventsByEntryExitChart'] = $dispenseEventsByEntryExitChart;
+                $dispenseEventsByEntryExitChartFunction = 'get'.$duration.'ComplianceByEntryExit';
+                $dispenseEventsByEntryExitChart = $this->getComplianceByEntryExitData($dispenseEventsByEntryExitChartFunction, $duration, $organizationIdsList, $userIdsList);
+                $response['dispenseEventsByEntryExitChart'] = $dispenseEventsByEntryExitChart;
+
+                $missedOpportunitiesByUser = $this->getMissedOpportunitiesByUser($duration, $organizationIdsList, $userIdsList);
+                $missedOpportunitiesByUserHtml = "";
+                if (!empty($missedOpportunitiesByUser)) {
+                    foreach ($missedOpportunitiesByUser as $row) {
+                        $missedOpportunitiesByUserHtml .= $this->getMissedOpportunitiesByUserHtml($row);
+                    }
+                }
+                $response['missedOpportunitiesByUser'] = $missedOpportunitiesByUserHtml;
+            }
+
+            $totalSanitizationCount = $this->getSanitizationsCounts($duration, $organizationIdsList, null, null, $userIdsList);
+            $taggedSanitizationChart = $this->getSanitizationsCounts($duration, $organizationIdsList, 'tagged', null, $userIdsList);
+            $unTaggedSanitizationChart = $this->getSanitizationsCounts($duration, $organizationIdsList, 'untagged', null, $userIdsList);
+            $dateRangeArr = array();
+            if (!empty($totalSanitizationCount['date'])) {
+                $dateRangeArr = $totalSanitizationCount['date'];
+            } else if (!empty($taggedSanitizationChart['date'])) {
+                $dateRangeArr = $taggedSanitizationChart['date'];
+            } else if (!empty($unTaggedSanitizationChart['date'])) {
+                $dateRangeArr = $unTaggedSanitizationChart['date'];
+            }
+            $totalDispenseEvents = (!empty($totalSanitizationCount['sanitizations']['Dispense Events']))?$totalSanitizationCount['sanitizations']['Dispense Events']:array();
+            $taggedDispenseEvents = (!empty($taggedSanitizationChart['sanitizations']['Tagged Dispense Events']))?$taggedSanitizationChart['sanitizations']['Tagged Dispense Events']:array();
+            $untaggedDispenseEvents = (!empty($unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']))?$unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']:array();
+            $taggedVSuntaggedSanitizationChart = array();
+            if (!empty($dateRangeArr)) {
+                $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr, 'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Tagged Dispense Events'=>$taggedDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+            }
+            $response['sanitizationCountChart'] = $taggedVSuntaggedSanitizationChart;
 
             $dispenseEventsByTypeFunction = 'get'.$duration.'DispenseEventsByType';
             $dispenseEventsByType = $this->getDispenseEventsByType($dispenseEventsByTypeFunction, $duration, $organizationIdsList, $userIdsList);
             $response['dispenseEventsByType'] = $dispenseEventsByType;
-
-            $missedOpportunitiesByUser = $this->getMissedOpportunitiesByUser($duration, $organizationIdsList, $userIdsList);
-            $missedOpportunitiesByUserHtml = "";
-            if (!empty($missedOpportunitiesByUser)) {
-                foreach ($missedOpportunitiesByUser as $row) {
-                    $missedOpportunitiesByUserHtml .= $this->getMissedOpportunitiesByUserHtml($row);
-                }
-            }
-            $response['missedOpportunitiesByUser'] = $missedOpportunitiesByUserHtml;
         } else if ($dashboardType == 'staffUser') {
-            $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList, $params['typeId']);
-            $response['complianceTrend'] = $complianceTrendData;
+            if ($_SESSION['moduleAccessLevel'] == 4) {
+                $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($complianceTrendFunction, $duration, $organizationIdsList, $userIdsList, $params['typeId']);
+                $response['complianceTrend'] = $complianceTrendData;
+            }
 
             $dateRange = $this->getStartEndDate($duration);
             $dispenseEventsByDepartment = $this->getDispenseEventsByDepartment($duration, $userIdsList);
             $response['dispenseEventsByDepartment'] = $dispenseEventsByDepartment;
 
-            $missedOpportunitiesVSSanitizationChart = $this->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
-            $response['missedOpportunitiesVSSanitizationChart'] = $missedOpportunitiesVSSanitizationChart;
+            if ($_SESSION['moduleAccessLevel'] == 4) {
+                $missedOpportunitiesVSSanitizationChart = $this->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
+                $response['missedOpportunitiesVSSanitizationChart'] = $missedOpportunitiesVSSanitizationChart;
+            }
         }
 
         echo json_encode(array('success'=>1, 'data'=>$response));
@@ -371,6 +391,32 @@ class DashboardController extends BaseController {
                     }
                 }
             }
+        }
+        return $response;
+    }
+
+    public function getSanitizationsCounts($duration, $organizationIdsList, $userTagged=null, $dispenserGroupIdsList=null, $userIdsList=null) {
+        $responseData = array();
+        $response = array();
+        $startEndDate = $this->getStartEndDate($duration);
+        $functionName = 'get'.$duration.'Sanitizations';
+        $data = DispenserTagActivity::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $userTagged, $dispenserGroupIdsList);
+        if (!empty($data)) {
+            foreach ($data as $row) {
+                $responseData['date'][] = $row->activityDate;
+                $responseData['sanitizations'][] = $row->sanitizations;
+            }
+            $responseData = $this->fillMissingData($responseData, $startEndDate, $duration);
+        }
+        if (!empty($responseData['date'])) {
+            $response['date'] = $responseData['date'];
+        }
+        $labelName = "Dispense Events";
+        if (!empty($userTagged)) {
+            $labelName = ucfirst($userTagged)." ".$labelName;
+        }
+        if (!empty($responseData['sanitizations'])) {
+            $response['sanitizations'][$labelName] = $responseData['sanitizations'];
         }
         return $response;
     }

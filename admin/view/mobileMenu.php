@@ -8,9 +8,11 @@
                             </li>
                             <li style="z-index: 100;">
                                 <ul class="p-0 dropdown-menu dropdown-menu-right" style="list-style-type: none;">
-                                    <li>
-                                        <a class="dropdown-item" href="<?=BASE_ADMIN?>" style="<?=($menuHighlight == 'Dashboard')?$activeLink:"";?>">Dashboard</a>
-                                    <li>
+                                    <?php if ($_SESSION['moduleAccessLevel'] > 2) { ?>
+                                        <li>
+                                            <a class="dropdown-item" href="<?=BASE_ADMIN?>" style="<?=($menuHighlight == 'Dashboard')?$activeLink:"";?>">Dashboard</a>
+                                        <li>
+                                    <?php } ?>
                                     <?php if ($userRole == 6) { /* ?>
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>UserTotalEvents" style="<?=($menuHighlight == 'UserTotalEvents')?$activeLink:"";?>">Event History</a>

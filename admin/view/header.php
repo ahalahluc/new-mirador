@@ -43,6 +43,10 @@ if ($userRole != 6) {
         }
     }
 }
+$logoRedirect = BASE_ADMIN;
+if ($_SESSION['moduleAccessLevel'] <= 2 && $userRole != 6) {
+    $logoRedirect = BASE_ADMIN.'MaintenanceMonitoring';
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -52,7 +56,7 @@ if ($userRole != 6) {
             <nav class="main-header navbar">
                 <!-- Left navbar links -->
                 <div class="col-9 col-sm-9 col-md-9 col-lg-9 col-xl-3 p-0 d-flex">
-                    <a href="<?=BASE_ADMIN?>">
+                    <a href="<?=$logoRedirect?>">
                         <img src="<?=$logoUrl?>" alt="Mirador Logo" class="brand-image" style="margin: 0; height: 40px;">
                     </a>
                     <span class="d-flex">

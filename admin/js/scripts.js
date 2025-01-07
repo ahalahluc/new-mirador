@@ -1,4 +1,4 @@
-function changeTheme(theme){
+function changeTheme(theme) {
     var d = new Date();
     d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
     var expires = "expires=" + d.toUTCString();
@@ -694,6 +694,17 @@ function dashboardRefreshCharts() {
                         $('#dispenseEventsByEntryExitChart').css('display', 'none');
                         $('#dispenseEventsByEntryExitChartLegend').css('display', 'none');
                         $('#dispenseEventsByEntryExitChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "sanitizationCountChart") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#sanitizationChart').css('display', 'block');
+                        $('#sanitizationChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['sanitizations'], 'sanitizationChart', false);
+                    } else {
+                        $('#sanitizationChart').css('display', 'none');
+                        $('#sanitizationChartNoData').css('display', 'block');
                     }
                 }
 

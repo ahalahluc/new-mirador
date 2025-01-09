@@ -6,18 +6,20 @@ class BaseHelper {
     private function getStartEndDate($duration) {
         if ($duration == 'Monthly') {
             return array('startDate'=>date("Y-m-01", strtotime("-11 months")), 'endDate'=>date("Y-m-t"));
-        }
-        if ($duration == 'Month') {
+        } else if ($duration == 'Month') {
             return array('startDate'=>date("Y-m-d", strtotime("-1 months")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == 'BiWeekly') {
+        } else if ($duration == 'BiWeekly') {
             return array('startDate'=>date("Y-m-d", strtotime("-19 weeks")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == 'Weekly') {
+        } else if ($duration == 'Weekly') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 weeks")), 'endDate'=>date("Y-m-d"));
-        }
-        if ($duration == 'Daily') {
+        } else if ($duration == 'Daily') {
             return array('startDate'=>date("Y-m-d", strtotime("-9 days")), 'endDate'=>date("Y-m-d"));
+        } else if ($duration == '30days') {
+            return array('startDate'=>date("Y-m-d", strtotime("-30 days")), 'endDate'=>date("Y-m-d"));
+        } else if ($duration == '60days') {
+            return array('startDate'=>date("Y-m-d", strtotime("-60 days")), 'endDate'=>date("Y-m-d"));
+        } else if ($duration == '90days') {
+            return array('startDate'=>date("Y-m-d", strtotime("-90 days")), 'endDate'=>date("Y-m-d"));
         }
         return array();
     }
@@ -189,12 +191,12 @@ class BaseHelper {
         return $response;
     }
 
-    public function getUserVSOrganizationComplianceTrendData($functionName, $duration, $organizationIdsList=array(), $userIdsList=array(), $userTypeId=null) {
+    public function getUserVSOrganizationComplianceTrendData($functionName, $duration, $organizationIdsList=array(), $userId=array(), $userIdsList=array(), $userTypeId=null) {
         $responseData = array();
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
 
-        $userData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], array(), null, $userIdsList);
+        $userData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], array(), null, $userId);
         if (!empty($userData)) {
             if ($duration == 'BiWeekly') {
                 $compliceData = $this->fillMissingData($userData, $startEndDate, $duration);
@@ -250,9 +252,12 @@ class BaseHelper {
         }
 
         if (!empty($userTypeId)) {
-            $userId = $userIdsList[0];
-            $userListIds = User::getUserIdsByType($userTypeId, $organizationIdsList);
-            unset($userListIds[array_search($userId, $userListIds)]);
+            //$userId = $userIdsList[0];
+            $userListIds = $userIdsList;
+            if (empty($userListIds)) {
+                $userListIds = User::getUserIdsByType($userTypeId, $organizationIdsList);
+            }
+            unset($userListIds[array_search($userId[0], $userListIds)]);
             $typeData = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userListIds);
             $userType = UserType::get($userTypeId);
             if (!empty($typeData)) {
@@ -289,13 +294,18 @@ class BaseHelper {
         return TagHistory::getMonthToDateCompliance(implode(',', $_SESSION['organizationIdList']), null, $userIdsList);
     }
 
-    public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null) {
-        $startEndDate = $this->getStartEndDate('Month');
+    public function getMonthlyMissedOpportunitiesCount($organizationIdsList=null, $userIdsList=null, $duration='Month') {
+        $startEndDate = $this->getStartEndDate($duration);
         return TagHistory::getMonthlyMissedOpportunitiesCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
     }
 
     public function getCompliantEventsCount($duration) {
         $startEndDate = $this->getStartEndDate($duration);
         return TagHistory::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate']);
+    }
+
+    public function getTotalEventsCount($duration, $userIdsList) {
+        $startEndDate = $this->getStartEndDate($duration);
+        return TagHistory::getTotalEventsCount($startEndDate['startDate'], $startEndDate['endDate'], $userIdsList);
     }
 }

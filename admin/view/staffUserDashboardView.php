@@ -4,22 +4,59 @@
         $lastDispenserUsed = DispenserTagActivity::getLastDispenserUsedByUser($user->id);
         $lastDispenseEvent = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), array($user->id));
         $userTotalEventsController = new UserTotalEventsController(false);
+        $widgetBoxClass = 'col-md-3';
+        if ($_SESSION['moduleAccessLevel'] == 4) {
+            $widgetBoxClass = 'col-md-2';
+        }
         ?>
         <section class="content px-3 pt-4">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-4">
+                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                        <div class="col-6 col-sm-6 <?=$widgetBoxClass?>">
+                            <div class="small-box bg-color text-center">
+                                <div class="inner">
+                                    <div class="staff-dashboard-cards">
+                                        <p class="m-0">Compliance Average Last 30 Days</p>
+                                    </div>
+                                    <h3 id="monthToDateCompliance" class="m-0"><?=$baseHelper->getMonthToDateCompliance(array($user->id));?>%</h3>
+                                </div>
+                            </div>
+                        </div>
+                    <?php } ?>
+
+                    <div class="col-6 col-sm-6 <?=$widgetBoxClass?>">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
-                                    <p class="m-0">Compliance Average Last 30 Days</p>
+                                    <p class="m-0">Total Events Last 30 Days</p>
                                 </div>
-                                <h3 id="monthToDateCompliance" class="m-0"><?=$baseHelper->getMonthToDateCompliance(array($user->id));?>%</h3>
+                                <h3 id="totalSanitization" class="m-0"><?=$userSnapshotHelper->getTotalEventsCount('30days', array($user->id));?></h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-6 <?=$widgetBoxClass?>">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Total Events Last 60 Days</p>
+                                </div>
+                                <h3 id="totalSanitization" class="m-0"><?=$userSnapshotHelper->getTotalEventsCount('60days', array($user->id));?></h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-6 <?=$widgetBoxClass?>">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="m-0">Total Events Last 90 Days</p>
+                                </div>
+                                <h3 id="totalSanitization" class="m-0"><?=$userSnapshotHelper->getTotalEventsCount('90days', array($user->id));?></h3>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-4">
+                    <div class="col-6 col-sm-6 <?=$widgetBoxClass?>">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
@@ -30,16 +67,18 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-4">
-                        <div class="small-box bg-color text-center">
-                            <div class="inner">
-                                <div class="staff-dashboard-cards">
-                                    <p class="m-0">Missed Opportunities Last 30 Days</p>
+                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                        <div class="col-6 col-sm-6 <?=$widgetBoxClass?>">
+                            <div class="small-box bg-color text-center">
+                                <div class="inner">
+                                    <div class="staff-dashboard-cards">
+                                        <p class="m-0">Missed Opportunities Last 30 Days</p>
+                                    </div>
+                                    <h3 id="totalMissedOpportunities" class="m-0"><?=$baseHelper->getMonthlyMissedOpportunitiesCount(implode(",", $_SESSION['organizationIdList']), array($user->id));?></h3>
                                 </div>
-                                <h3 id="totalMissedOpportunities" class="m-0"><?=$baseHelper->getMonthlyMissedOpportunitiesCount(implode(",", $_SESSION['organizationIdList']), array($user->id));?></h3>
                             </div>
                         </div>
-                    </div>
+                    <?php } ?>
                 </div>
             </div>
         </section>
@@ -90,15 +129,49 @@
         </section>
 
         <div class="row content m-0">
-            <div id="complianceTrendChartDiv" class="col-12 col-sm-12">
+            <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-6">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color">
+                            <h3 class="card-title">Compliance Trends</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                <div id="complianceTrendChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
+                                    <b>No Data Available</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color">
+                            <h3 class="card-title">Missed Opportunities vs. Compliant Events</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                    <b>No Data Available</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php } ?>
+
+            <div id="dispenseCountTrendChartDiv" class="col-12 col-sm-12">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Compliance Trends</h3>
+                        <h3 class="card-title">Dispense Count Trends</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
-                            <canvas id="complianceTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="complianceTrendChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
+                            <canvas id="dispenseCountTrendChart" style="max-height: 100%; max-width: 100%;" width="850" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseCountTrendChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -122,15 +195,15 @@
                 </div>
             </div>
 
-            <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="dispenseEventsByGroupChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Missed Opportunities vs. Compliant Events</h3>
+                        <h3 class="card-title">Dispense Events By Group</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
-                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                            <canvas id="dispenseEventsByGroupChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseEventsByGroupChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>

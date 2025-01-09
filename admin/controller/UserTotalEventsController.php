@@ -35,6 +35,10 @@ class UserTotalEventsController extends ReportController {
     }
 
     public function getColumnSpecs() {
+        $showColumn = true;
+        if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6 && $_SESSION['moduleAccessLevel'] == 3) {
+            $showColumn = false;
+        }
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'event' => array('Label'=>'Event', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'event', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -44,12 +48,16 @@ class UserTotalEventsController extends ReportController {
             'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
             'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::$TAGSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'tag_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
             'tagRssi' => array('Label'=>'Tag RSSI (dBm)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_rssi', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$showColumn, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );
     }
 
     public function getTopOptions() {
+        $orderByIndex = 8;
+        if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6 && $_SESSION['moduleAccessLevel'] == 3) {
+            $orderByIndex = 7;
+        }
         return array(
             'name'=>'Event History',
             'showInNav'=>true,
@@ -57,7 +65,7 @@ class UserTotalEventsController extends ReportController {
             'uploadOption'=>false,
             'showDeleted'=>false,
             'showFilterIcon'=>true,
-            'orderByIndex'=>8,
+            'orderByIndex'=>$orderByIndex,
             'orderByColumn'=>'created_at',
             'order'=>'desc'
         );
@@ -65,10 +73,14 @@ class UserTotalEventsController extends ReportController {
 
     public function getTopFilters() {
         if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6) {
+            $hideFilter = "true";
+            if ($_SESSION['moduleAccessLevel'] == 3) {
+                $hideFilter = "false";
+            }
             return array(
                 'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
-                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
-                'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
+                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'Hidden'=>$hideFilter, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
+                'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'Hidden'=>$hideFilter, 'data'=>BaseController::$YESNOARRAY),
                 'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
             );
         } else {

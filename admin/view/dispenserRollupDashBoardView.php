@@ -141,9 +141,9 @@
 <?php include_once 'footer.php'; ?>
 <script>
 var charts=[];
-$(document).ready(function() {
+//$(document).ready(function() {
     refreshDispenserRollupDashboard(true);
-});
+//});
 
 function refreshDispenserRollupDashboard(dateFilter) {
     checkUserSession();
@@ -188,6 +188,8 @@ function refreshDispenserRollupDashboard(dateFilter) {
 
                 if (index == "monthDispenseCountChart") {
                     if (!jQuery.isEmptyObject(value)) {
+                        $('#monthDispenseCountChart').remove();
+                        $('<canvas id="monthDispenseCountChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#monthDispenseCountChartNoData');
                         $('#monthDispenseCountChart').css('display', 'block');
                         $('#monthDispenseCountChartNoData').css('display', 'none');
                         doughnutChart(value['labels'], value['counts'], 'monthDispenseCountChart');

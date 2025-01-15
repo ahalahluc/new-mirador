@@ -73,16 +73,19 @@ class UserTotalEventsController extends ReportController {
 
     public function getTopFilters() {
         if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6) {
-            $hideFilter = "true";
-            if ($_SESSION['moduleAccessLevel'] == 3) {
-                $hideFilter = "false";
+            $filterOptionsArray = array('dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')));
+            if ($_SESSION['moduleAccessLevel'] == 4) {
+                $filterOptionsArray['event'] = array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true);
+                $filterOptionsArray['is_compliant'] = array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY);
             }
-            return array(
+            $filterOptionsArray['created_at'] = array('Label'=>'Date Range', 'Style'=>DATEFILTER);
+            return $filterOptionsArray;
+            /*return array(
                 'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
-                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'Hidden'=>$hideFilter, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
-                'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'Hidden'=>$hideFilter, 'data'=>BaseController::$YESNOARRAY),
+                'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
+                'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
                 'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
-            );
+            );*/
         } else {
             return array(
                 'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),

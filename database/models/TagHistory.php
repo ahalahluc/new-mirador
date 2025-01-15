@@ -841,5 +841,134 @@ class TagHistory extends BaseModel {
         $res = DbUtil::getSelectResult($conn, $sql);
         return UserAggregates::renderResultSet($res, UserAggregates::$fieldMap, new UserAggregates);
     }
+
+    public static function getTotalEventsCount($startDate, $endDate, $userIdsList) {
+        $conn = DbUtil::connect();
+        $totalEventsCount = 0;
+        $sql = "SELECT COUNT(id) as totalEventsCount FROM tag_history WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' AND event!='Sanitized'";
+        if (!empty($userIdsList)) {
+            $sql .= " AND user_id IN (".implode(",", $userIdsList).") ";
+        }
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            $rec = $res->fetch_assoc();
+            if (!empty($rec['totalEventsCount'])) {
+                $totalEventsCount = $rec['totalEventsCount'];
+            }
+        }
+        return $totalEventsCount;
+    }
+
+    public static function getDailyTotalEvents($startDate, $endDate, $organizationIdsList, $userIdsList) {
+        $conn = DbUtil::connect();
+        $response = array();
+
+        $sql = "SELECT DATE(created_at) AS activityDate, COUNT(id) as totalEvents";
+        $sql .= "FROM tag_history WHERE event='Sanitized' AND DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= "AND user_id IN (".implode(",", $userIdsList).") ";
+        }
+        $sql .= "GROUP BY DATE(created_at) ORDER BY created_at ";
+        $sql .= "LIMIT 10 ";
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $response['activityDate'][] = $rec['activityDate'];
+                $response['totalEvents'][] = $rec['totalEvents'];
+            }
+        }
+        return $response;
+    }
+
+    public static function getWeeklyTotalEvents($startDate, $endDate, $organizationIdsList, $userIdsList, $limit=10) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, totalEventsCount AS totalEvents ";
+        $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, COUNT(id) as totalEventsCount ";
+        $sql .= "FROM tag_history WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' AND event='Sanitized' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= "AND user_id IN (".implode(",", $userIdsList).") ";
+        }
+        $sql .= "GROUP BY YEAR(created_at), WEEK(created_at, 1) ORDER BY YEAR(created_at), WEEK(created_at, 1)) AS totalEventsData LIMIT ".$limit;
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $response['activityDate'][] = $rec['activityDate'];
+                $response['totalEvents'][] = $rec['totalEvents'];
+            }
+        }
+        return $response;
+    }
+
+    public static function getBiWeeklyTotalEvents($startDate, $endDate, $organizationIdsList, $userIdsList) {
+        return self::getWeeklyTotalEvents($startDate, $endDate, $organizationIdsList, $userIdsList, 20);
+    }
+
+    public static function getMonthlyTotalEvents($startDate, $endDate, $organizationIdsList, $userIdsList) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, totalEventsCount AS totalEvents ";
+        $sql .= "FROM (SELECT MONTH(created_at) AS month_number, YEAR(created_at) AS year_number, COUNT(id) as totalEventsCount ";
+        $sql .= "FROM tag_history ";
+        $sql .= "WHERE DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' AND event='Sanitized' ";
+
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= "AND user_id IN (".implode(",", $userIdsList).") ";
+        }
+        $sql .= "GROUP BY YEAR(created_at), MONTH(created_at) ORDER BY YEAR(created_at), MONTH(created_at)) AS complianceData LIMIT 12";
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $response['date'][] = $rec['activityDate'];
+                $response['totalEvents'][] = $rec['totalEvents'];
+            }
+        }
+        return $response;
+    }
+
+    public static function getDispenseEventsByGroup($startDate, $endDate, $userIdsList) {
+        $conn = DbUtil::connect();
+        $responseData = array();
+        $sql = "SELECT COUNT(tag_history.id) as dispenseEvents, dispenser_group.name FROM tag_history LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id";
+        $sql .= " WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' AND tag_history.event='Sanitized'";
+        if (!empty($userIdsList)) {
+            $sql .= " AND tag_history.user_id IN (".implode(",", $userIdsList).") ";
+        }
+        $sql .= " GROUP BY tag_history.dispenser_group_id";
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $responseData['dispenseEvents'][] = $rec['dispenseEvents'];
+                $responseData['dispenserGroup'][] = $rec['name'];
+            }
+        }
+        return $responseData;
+    }
+
+    public static function getDispenseEventsByDept($startDate, $endDate, $userIdsList) {
+        $conn = DbUtil::connect();
+        $responseData = array();
+        $sql = "SELECT COUNT(tag_history.id) as dispenseEvents, department.name FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id";
+        $sql .= " LEFT JOIN department ON department.id=dispenser.department_id ";
+        $sql .= " WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' AND tag_history.event='Sanitized'";
+        if (!empty($userIdsList)) {
+            $sql .= " AND tag_history.user_id IN (".implode(",", $userIdsList).") ";
+        }
+        $sql .= " GROUP BY department.id";
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $responseData['dispenseEvents'][] = $rec['dispenseEvents'];
+                $responseData['department'][] = $rec['name'];
+            }
+        }
+        return $responseData;
+    }
 }
 ?>

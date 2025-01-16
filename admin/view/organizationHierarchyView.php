@@ -123,7 +123,7 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
                             <div>
                                 <?php if (in_array('Maintenance Monitoring', $_SESSION['moduleAccess'])) { ?>
                                     <div class="form-group">
-                                        <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>DispenserStatus')">Device Status Report</a>
+                                        <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>DispenserStatus')">Dispenser Status Report</a>
                                     </div>
                                 <?php } ?>
                                 <?php if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) { ?>

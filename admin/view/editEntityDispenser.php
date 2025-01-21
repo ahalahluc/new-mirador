@@ -186,7 +186,7 @@ function saveFirmwareUpdate() {
     if (firmwareUpdate == 1) {
         $('#updateFirmware').modal('hide');
     } else {
-        var formData = {'firmwareUpdateId':null, 'firmwareActivationDate': null, 'Save':'Save'};
+        var formData = {'firmwareUpdateId':null, 'firmwareActivationDate': null, 'updateCancellation': 1, 'Save':'Save'};
         var url = window.location.href;
 
         $.ajax({
@@ -213,7 +213,7 @@ function saveBleFirmwareUpdate() {
     if (firmwareUpdate == 1) {
         $('#updateBleFirmware').modal('hide');
     } else {
-        var formData = {'bleFirmwareUpdateId':null, 'bleFirmwareActivationDate': null, 'Save':'Save'};
+        var formData = {'bleFirmwareUpdateId':null, 'bleFirmwareActivationDate': null, 'updateCancellation': 1, 'Save':'Save'};
         var url = window.location.href;
 
         $.ajax({
@@ -240,7 +240,7 @@ function saveWifiSettingUpdate() {
     if (firmwareUpdate == 1) {
         $('#updateWifiSetting').modal('hide');
     } else {
-        var formData = {'wifiSettingUpdateId':null, 'wifiActivationDate': null, 'Save':'Save'};
+        var formData = {'wifiSettingUpdateId':null, 'wifiActivationDate': null, 'updateCancellation': 1, 'Save':'Save'};
         var url = "<?=BASE_ADMIN?>DispenserDetail/<?=(!empty($dispenserDetailEntity->id)?$dispenserDetailEntity->id:-1)?>/PUT";
 
         $.ajax({
@@ -267,7 +267,7 @@ function saveConfigurationUpdate() {
     if (configurationUpdate == 1) {
         $('#updateConfiguration').modal('hide');
     } else {
-        var formData = {'configurationUpdateId':null, 'Save':'Save'};
+        var formData = {'configurationUpdateId':null, 'updateCancellation': 1, 'Save':'Save'};
         var url = window.location.href;
 
         $.ajax({

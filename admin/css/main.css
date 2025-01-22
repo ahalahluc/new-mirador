@@ -613,7 +613,7 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboardFilterSection .select2-container--default {
         width: 200px !important;
     }
-    .staffActivityBox {
+    .staffActivityBox, .staffUserDashboardBox {
         flex: 0 0 20%;
         max-width: 20%;
     }

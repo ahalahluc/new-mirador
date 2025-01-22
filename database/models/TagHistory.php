@@ -937,7 +937,11 @@ class TagHistory extends BaseModel {
     public static function getDispenseEventsByGroup($startDate, $endDate, $userIdsList) {
         $conn = DbUtil::connect();
         $responseData = array();
-        $sql = "SELECT COUNT(tag_history.id) as dispenseEvents, dispenser_group.name FROM tag_history LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id";
+        $sql = "SELECT SUM(CASE WHEN liquid_threshold.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN liquid_threshold.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $sql .= " dispenser_group.name FROM tag_history LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id";
+        $sql .= " LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id";
+        $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' AND tag_history.event='Sanitized'";
         if (!empty($userIdsList)) {
             $sql .= " AND tag_history.user_id IN (".implode(",", $userIdsList).") ";
@@ -945,8 +949,9 @@ class TagHistory extends BaseModel {
         $sql .= " GROUP BY tag_history.dispenser_group_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $responseData['dispenseEvents'][] = $rec['dispenseEvents'];
-                $responseData['dispenserGroup'][] = $rec['name'];
+                $responseData['name'][] = $rec['name'];
+                $responseData['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
+                $responseData['soapDispenserCount'][] = $rec['soapDispenserCount'];
             }
         }
         return $responseData;
@@ -955,8 +960,12 @@ class TagHistory extends BaseModel {
     public static function getDispenseEventsByDept($startDate, $endDate, $userIdsList) {
         $conn = DbUtil::connect();
         $responseData = array();
-        $sql = "SELECT COUNT(tag_history.id) as dispenseEvents, department.name FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id";
+        $sql = "SELECT SUM(CASE WHEN liquid_threshold.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN liquid_threshold.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM tag_history";
+        $sql .= " LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id ";
+        $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' AND tag_history.event='Sanitized'";
         if (!empty($userIdsList)) {
             $sql .= " AND tag_history.user_id IN (".implode(",", $userIdsList).") ";
@@ -964,8 +973,9 @@ class TagHistory extends BaseModel {
         $sql .= " GROUP BY department.id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $responseData['dispenseEvents'][] = $rec['dispenseEvents'];
-                $responseData['department'][] = $rec['name'];
+                $responseData['name'][] = $rec['name'];
+                $responseData['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
+                $responseData['soapDispenserCount'][] = $rec['soapDispenserCount'];
             }
         }
         return $responseData;

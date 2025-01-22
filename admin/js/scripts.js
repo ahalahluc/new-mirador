@@ -784,8 +784,9 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
-                        barChartSingle(value['department'], value['dispenseEvents'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
+                        //barChartSingle(value['department'], value['dispenseEvents'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
                         //barChartMultiple(value['date'], value['deptments'], 'dispenseEventsByDepartmentChart', true);
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'dispenseEventsByDepartmentChart', true);
                     } else {
                         $('#dispenseEventsByDepartmentChart').css('display', 'none');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'block');
@@ -796,7 +797,8 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByGroupChart').css('display', 'block');
                         $('#dispenseEventsByGroupChartNoData').css('display', 'none');
-                        barChartSingle(value['dispenserGroup'], value['dispenseEvents'], 'Dispense Events', 'dispenseEventsByGroupChart');
+                        //barChartSingle(value['dispenserGroup'], value['dispenseEvents'], 'Dispense Events', 'dispenseEventsByGroupChart');
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'dispenseEventsByGroupChart', true);
                     } else {
                         $('#dispenseEventsByGroupChart').css('display', 'none');
                         $('#dispenseEventsByGroupChartNoData').css('display', 'block');

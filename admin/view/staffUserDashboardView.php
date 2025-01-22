@@ -4,9 +4,9 @@
         $lastDispenserUsed = DispenserTagActivity::getLastDispenserUsedByUser($user->id);
         $lastDispenseEvent = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), array($user->id));
         $userTotalEventsController = new UserTotalEventsController(false);
-        $widgetBoxClass = 'col-md-3';
+        $widgetBoxClass = 'col-md-4';
         if ($_SESSION['moduleAccessLevel'] == 4) {
-            $widgetBoxClass = 'col-md-2';
+            $widgetBoxClass = 'staffUserDashboardBox';
         }
         ?>
         <section class="content px-3 pt-4">
@@ -52,17 +52,6 @@
                                     <p class="m-0">Total Events Last 90 Days</p>
                                 </div>
                                 <h3 id="totalSanitization" class="m-0"><?=$userSnapshotHelper->getTotalEventsCount('90days', array($user->id));?></h3>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-sm-6 <?=$widgetBoxClass?>">
-                        <div class="small-box bg-color text-center">
-                            <div class="inner">
-                                <div class="staff-dashboard-cards">
-                                    <p class="m-0">Dispense Events Last 30 Days</p>
-                                </div>
-                                <h3 id="totalSanitization" class="m-0"><?=$userSnapshotHelper->getMonthlySanitizationCount(array($user->id));?></h3>
                             </div>
                         </div>
                     </div>

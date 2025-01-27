@@ -15,3 +15,18 @@ CHANGE COLUMN `is_deleted` `is_deleted` TINYINT NOT NULL DEFAULT '0' COMMENT '0 
 UPDATE `permission` SET `entity`='MAINTENANCEMONITORING' WHERE entity='DISPENSERS' and id>0;
 UPDATE `permission` SET `entity`='DISPENSERACTIVITYHISTORY' WHERE entity='SANITIZATIONS' and id>0;
 UPDATE `permission` SET `entity`='STAFFACTIVITY' WHERE entity='EVENTS' and id>0;
+
+CREATE TABLE `total_events_aggregates` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `dispenser_id` bigint NOT NULL,
+  `dispenser_name` varchar(128) NOT NULL,
+  `dispenser_group_id` bigint NOT NULL,
+  `dispenser_group_name` varchar(128) NOT NULL,
+  `organization_id` bigint NOT NULL,
+  `organization_name` varchar(128) NOT NULL,
+  `month_last_date` date NOT NULL,
+  `dispenser_type` varchar(16) NOT NULL,
+  `total_events` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_UNIQUE` (`id`)
+);

@@ -740,6 +740,28 @@ CREATE TABLE `tag_history` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `total_events_aggregates`
+--
+
+DROP TABLE IF EXISTS `total_events_aggregates`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `total_events_aggregates` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `dispenser_id` bigint NOT NULL,
+  `dispenser_name` varchar(128) NOT NULL,
+  `dispenser_group_id` bigint NOT NULL,
+  `dispenser_group_name` varchar(128) NOT NULL,
+  `organization_id` bigint NOT NULL,
+  `organization_name` varchar(128) NOT NULL,
+  `month_last_date` date NOT NULL,
+  `dispenser_type` varchar(16) NOT NULL,
+  `total_events` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_UNIQUE` (`id`)
+);
+
+--
 -- Table structure for table `user`
 --
 

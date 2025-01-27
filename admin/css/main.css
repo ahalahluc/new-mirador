@@ -574,6 +574,12 @@ body:not(.layout-fixed) .main-sidebar {
     cursor: pointer;
 }
 
+#dispenserActivityListDiv td {
+    padding: 0.4rem;
+    border: none;
+    vertical-align: unset;
+}
+
 @media screen and (min-width: 577px) {
     .sidebarMenu {
         display: none;

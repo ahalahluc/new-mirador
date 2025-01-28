@@ -285,7 +285,7 @@ function setTag(organizationField, tagField, recordIdField) {
     if ($('#'+organizationField).length) {
         organizationId = $('#'+organizationField).val();
     }
-
+    let tagId = $('#'+tagField).val();
     $('#'+tagField).empty();
 
     $.ajax({
@@ -296,11 +296,16 @@ function setTag(organizationField, tagField, recordIdField) {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 var jsonData = jsonResponse.data;
+                var selected = "";
                 jsonData = Object.entries(jsonData);
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));
                 jsonData = Object.fromEntries(jsonData);
                 for (var key in jsonData) {
-                    tagOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                    selected = "";
+                    if (tagId !== '' && tagId == jsonData[key]) {
+                        selected = "selected";
+                    }
+                    tagOptions += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                 }
                 $('#'+tagField).append(tagOptions);
             } else if (jsonResponse.success == -1) {

@@ -75,6 +75,7 @@ include 'footer.php';
 <script>
 var orgDeptCount = 1;
 $(document).ready( function() {
+    setTag('organizationId0', 'tagId', 'recordId');
     let setUserRoleId = '<?=(!empty($setUserRoleId)?$setUserRoleId:"")?>';
     if (setUserRoleId) {
         $('#roleId').val(setUserRoleId);

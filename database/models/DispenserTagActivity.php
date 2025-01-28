@@ -704,16 +704,19 @@ class DispenserTagActivity extends BaseModel {
 
     public static function getTotalEventsByUsers($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null) {
         $conn = DbUtil::connect();
+        $organizationListIds = implode(",", $organizationIdsList);
 
         $sql = "SELECT CONCAT(user.first_name, ' ', user.last_name) AS name, ";
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN user on user.id=dispenser_tag_activity.user_id ";
+        $sql .= "LEFT JOIN user_organization_department uod ON uod.user_id=user.id ";
         $sql .= "LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.sanitized_by LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
         $sql .= "AND dispenser_tag_activity.user_id IS NOT NULL ";
         if (!empty($organizationIdsList)) {
-            $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
-            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
+            $sql .= "AND dispenser_tag_activity.organization_id IN (".$organizationListIds.") ";
+            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".$organizationListIds."))) ";
+            $sql .= "AND uod.organization_id IN (".$organizationListIds.") ";
         }
         if (!empty($departmentIdList)) {
             $sql .= " AND dispenser.department_id IN (".implode(",", $departmentIdList).") ";

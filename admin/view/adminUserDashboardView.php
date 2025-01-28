@@ -5,7 +5,7 @@
 
         $dashboardWidgetClass = 'dashboardBox';
         if ($_SESSION['moduleAccessLevel'] == 3) {
-            $dashboardWidgetClass = 'col-6 col-sm-4 col-md-4 col-lg-2 text-center';
+            $dashboardWidgetClass = 'col-6 col-sm-6 col-md-4 dashboardBox-lg text-center';
         }
         ?>
         <section class="content px-3 pt-4">
@@ -73,16 +73,18 @@
                         </div>
                     </div>
 
-                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=dashboard')">
-                        <div class="small-box bg-color">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Unresponsive Users</p>
+                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=dashboard')">
+                            <div class="small-box bg-color">
+                                <div class="inner">
+                                    <div class="dashboard-cards">
+                                        <p class="mb-0">Unresponsive Users</p>
+                                    </div>
+                                    <h3 id="unresponsiveUsersCount" class="mb-0"><?=$dashboardController->getWeeklyUnresponsiveUsersCount();?></h3>
                                 </div>
-                                <h3 id="unresponsiveUsersCount" class="mb-0"><?=$dashboardController->getWeeklyUnresponsiveUsersCount();?></h3>
                             </div>
                         </div>
-                    </div>
+                    <?php } ?>
 
                     <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=offline')">
                         <div class="small-box bg-color">

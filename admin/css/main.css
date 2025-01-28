@@ -619,7 +619,7 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboardFilterSection .select2-container--default {
         width: 200px !important;
     }
-    .staffActivityBox, .staffUserDashboardBox {
+    .staffActivityBox, .staffUserDashboardBox, .dashboardBox-lg {
         flex: 0 0 20%;
         max-width: 20%;
     }
@@ -756,7 +756,7 @@ body:not(.layout-fixed) .main-sidebar {
     height: 29px;
 }
 @media screen and (max-width: 1830px) {
-    .dashboard-cards {
+    .dashboardBox .dashboard-cards {
         height: 77px;
     }
 }

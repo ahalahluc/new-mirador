@@ -5,16 +5,18 @@
     include_once CONTROLLER.'StaffController.php';
     $staffController = new StaffController();
     $tagHistoryController = new TagHistoryController(false);
-    $staffActivityBoxClass = "col-md-6";
+    $staffActivityBoxClass = "col-12 col-sm-12 col-md-12";
+    if ($_SESSION['moduleAccessLevel'] == 4) {
+        $staffActivityBoxClass = "col-6 col-sm-6 staffActivityBox";
+    }
 ?>
 
     <div id="eventDashboardView" class="content-wrapper bg-color py-4 px-3 " style="min-height: 588px;">
         <section class="content p-0">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
-                        $staffActivityBoxClass = "staffActivityBox"; ?>
-                        <div class="col-6 col-sm-6 <?=$staffActivityBoxClass;?>">
+                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                        <div class="<?=$staffActivityBoxClass;?>">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -25,7 +27,7 @@
                             </div>
                         </div>
 
-                        <div class="col-6 col-sm-6 <?=$staffActivityBoxClass;?>">
+                        <div class="<?=$staffActivityBoxClass;?>">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -36,7 +38,7 @@
                             </div>
                         </div>
 
-                        <div class="col-6 col-sm-6 <?=$staffActivityBoxClass;?>">
+                        <div class="<?=$staffActivityBoxClass;?>">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -48,7 +50,7 @@
                         </div>
                     <?php } ?>
 
-                    <div class="col-6 col-sm-6 <?=$staffActivityBoxClass;?>">
+                    <div class="<?=$staffActivityBoxClass;?>">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
@@ -59,16 +61,18 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 <?=$staffActivityBoxClass;?>">
-                        <div class="small-box bg-color text-center">
-                            <div class="inner">
-                                <div class="events-dashboard-cards">
-                                    <p class="m-0">Unresponsive Users</p>
+                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                        <div class="<?=$staffActivityBoxClass;?>">
+                            <div class="small-box bg-color text-center">
+                                <div class="inner">
+                                    <div class="events-dashboard-cards">
+                                        <p class="m-0">Unresponsive Users</p>
+                                    </div>
+                                    <h3 id="unresponsiveUsers" class="m-0"><?=$staffController->getWeeklyUnresponsiveUsersCount()?></h3>
                                 </div>
-                                <h3 id="unresponsiveUsers" class="m-0"><?=$staffController->getWeeklyUnresponsiveUsersCount()?></h3>
                             </div>
                         </div>
-                    </div>
+                    <?php } ?>
                 </div>
             </div>
         </section>

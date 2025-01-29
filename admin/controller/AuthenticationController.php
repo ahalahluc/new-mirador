@@ -198,6 +198,10 @@ class AuthenticationController extends BaseController {
         $response = new Response();
         $response->code = 0;
         $response->message = "SUCCESS";
+        $response->url = BASE_ADMIN;
+        if ($_SESSION['moduleAccessLevel'] <= 2 && $_SESSION['roleId'] != 6) {
+            $response->url .= 'MaintenanceMonitoring';
+        }
         echo json_encode($response);
     }
 

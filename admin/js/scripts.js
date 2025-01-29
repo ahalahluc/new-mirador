@@ -861,7 +861,7 @@ function changeUserRole(organizationUserField) {
             contentType: false,
             success : function( response ) {
                 if (response.code == 0) {
-                    redirectPage(BASE_ADMIN);
+                    redirectPage(response.url);
                 }
             },
         });

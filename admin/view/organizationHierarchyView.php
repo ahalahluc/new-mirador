@@ -149,15 +149,15 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
                                 <hr style="background-color: #666;">
                                 <div>
                                     <div class="form-group">
+                                        <label>Registered User Events:&nbsp;&nbsp;</label><span id="registeredUsers"></span>
+                                    </div>
+                                    <hr>
+                                    <div class="form-group">
+                                        <label>Unregistered User Events:&nbsp;&nbsp;</label><span id="unregisteredUsers"></span>
+                                    </div>
+                                    <hr>
+                                    <div class="form-group">
                                         <label>Total Events:&nbsp;&nbsp;</label><span id="totalEvents"></span>
-                                    </div>
-                                    <hr>
-                                    <div class="form-group">
-                                        <label>Registered Users:&nbsp;&nbsp;</label><span id="registeredUsers"></span>
-                                    </div>
-                                    <hr>
-                                    <div class="form-group">
-                                        <label>Unregistered Users:&nbsp;&nbsp;</label><span id="unregisteredUsers"></span>
                                     </div>
                                 </div>
                             </div>

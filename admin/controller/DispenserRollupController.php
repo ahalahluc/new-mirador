@@ -17,11 +17,15 @@ class DispenserRollupController extends BaseController {
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         $dashboardController = new DashboardController();
         $dispenserRollupHelper = new DispenserRollupHelper();
+        $dateRange = "";
         $organizationId = null;
         $organizationIdsList = $_SESSION['organizationIdList'];
         if (!empty($params['organizationId'])) {
             $organizationId = $params['organizationId'];
             $organizationIdsList = array($organizationId);
+        }
+        if (isset($params['dateFilter']) && $params['dateFilter']) {
+            $dateRange = gmdate('Y-m-d', strtotime("-1 month")).' - '.gmdate('Y-m-d');
         }
         if ($ajax) {
             $totalSanitizationCount = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList);

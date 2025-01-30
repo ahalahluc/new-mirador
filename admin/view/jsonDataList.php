@@ -43,7 +43,7 @@ if (!empty($requestData['filter'])) {
     $sql .= $filterSql;
     if (($type == 'TagHistory' || $type == 'CompliantEvents' || $type == 'MissedOpportunities' || $type == 'UserEntryReport') && strpos($filterSql, 'organization_id') !== false) {
         $sql .= " AND t.organization_id=".$requestData['organization_id']." ";
-    } else if (($type == 'DispenserActivityHistory' || $type == 'StaffPerformance') && strpos($filterSql, 'organization_id') !== false) {
+    } else if (($type == 'DispenserActivityHistory' || $type == 'DispenserEventHistory' || $type == 'StaffPerformance') && strpos($filterSql, 'organization_id') !== false) {
         $sql .= " AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id=".$requestData['organization_id'].")) ";
     }
 }

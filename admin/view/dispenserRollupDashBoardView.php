@@ -23,7 +23,7 @@
                     </div>
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <div style="width: 250px;">
-                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard(<?=$chartHeight?>);" placeholdername="Organization">
+                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="refreshDispenserRollupDashboard();" placeholdername="Organization">
                                 <option></option>
                                 <?php
                                 $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
@@ -137,3 +137,105 @@
                 <?php $dispenserEventHistoryController->renderReport('DispenserEventHistory', false); ?>
             </div>
 </div>
+
+<?php include_once 'footer.php'; ?>
+<script>
+var charts=[];
+$(document).ready(function() {
+    refreshDispenserRollupDashboard(true);
+});
+
+function refreshDispenserRollupDashboard(dateFilter) {
+    checkUserSession();
+    if (typeof(dateFilter) === 'undefined') {
+        dateFilter = false;
+    }
+    var organizationId = $('#organizationId').val();
+    setCookie('dispenserRollupOrgId', organizationId, 30);
+
+    $.ajax({
+        url: BASE_ADMIN+'DispenserRollup?ajax=true',
+        data: {"organizationId":organizationId, 'dateFilter':dateFilter},
+        type: 'post',
+        success: function(response) {
+            var jsonResponse = JSON.parse(response);
+            var jsonData = jsonResponse.data;
+            $.each(jsonData,function(index, value) {
+                if (index == "sanitizationCountChart") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#sanitizationChart').css('display', 'block');
+                        $('#sanitizationChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['sanitizations'], 'sanitizationChart', false);
+                    } else {
+                        $('#sanitizationChart').css('display', 'none');
+                        $('#sanitizationChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "sanitizationsByDispenser") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#sanitizationChartByDispensers').remove();
+                        $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
+                        $('#sanitizationChartByDispensers').css('display', 'block');
+                        $('#sanitizationChartByDispensersNoData').css('display', 'none');
+                        barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
+                    } else {
+                        $('#sanitizationChartByDispensers').remove();
+                        $('#sanitizationChartByDispensers').css('display', 'none');
+                        $('#sanitizationChartByDispensersNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "monthDispenseCountChart") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#monthDispenseCountChart').css('display', 'block');
+                        $('#monthDispenseCountChartNoData').css('display', 'none');
+                        doughnutChart(value['labels'], value['counts'], 'monthDispenseCountChart');
+                    } else {
+                        $('#monthDispenseCountChart').css('display', 'none');
+                        $('#monthDispenseCountChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "taggedUntaggedSanitizationsByDispenserGroup") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#sanitizationChartByDispensersGroup').remove();
+                        $('<canvas id="sanitizationChartByDispensersGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersGroupNoData');
+                        $('#sanitizationChartByDispensersGroup').css('display', 'block');
+                        $('#sanitizationChartByDispensersGroupNoData').css('display', 'none');
+                        barChart(value['dispenserGroups'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensersGroup', true);
+                    } else {
+                        $('#sanitizationChartByDispensersGroup').remove();
+                        $('#sanitizationChartByDispensersGroup').css('display', 'none');
+                        $('#sanitizationChartByDispensersGroupNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "taggedUntaggedSanitizationsByDepartment") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#sanitizationChartByDepartment').remove();
+                        $('<canvas id="sanitizationChartByDepartment" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDepartmentNoData');
+                        $('#sanitizationChartByDepartment').css('display', 'block');
+                        $('#sanitizationChartByDepartmentNoData').css('display', 'none');
+                        barChart(value['departments'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDepartment', true);
+                    } else {
+                        $('#sanitizationChartByDepartment').remove();
+                        $('#sanitizationChartByDepartment').css('display', 'none');
+                        $('#sanitizationChartByDepartmentNoData').css('display', 'block');
+                    }
+                }
+            });
+
+            /*if (getCookie('screenWidth') >= 1200) {
+                if ($('#sanitizationChartByDispensersDiv .card').height() > $('#sanitizationChartDiv .card').height()) {
+                    $('#sanitizationChartDiv .card').css('height', $('#sanitizationChartByDispensersDiv .card').height());
+                    $('#sanitizationChartByDispensersDiv .card').css('height', '');
+                } else {
+                    $('#sanitizationChartDiv .card').css('height', '');
+                    $('#sanitizationChartByDispensersDiv .card').css('height', $('#sanitizationChartDiv .card').height());
+                }
+            }*/
+        }
+    });
+}
+</script>

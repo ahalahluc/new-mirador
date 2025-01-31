@@ -574,6 +574,9 @@ body:not(.layout-fixed) .main-sidebar {
     cursor: pointer;
 }
 
+.dispenser_activity_report th, .dispenser_activity_report td {
+    border: 1px solid #dee2e6;
+}
 #dispenserActivityListDiv td {
     padding: 0.4rem;
     border: none;

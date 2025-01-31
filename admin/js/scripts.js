@@ -1009,6 +1009,49 @@ $("#printbutton").on('click', function () {
     $(".content-wrapper").css('background-color', '');
 });
 
+$("#downloadCsv").click(function() {
+    let xhr = new XMLHttpRequest();
+    let organizationId = $('#organizationId').val();
+
+    xhr.open("POST", BASE_ADMIN+"DispenserActivity?ajax=true&downloadCSV=true&organizationId="+organizationId, true);
+    xhr.responseType = "blob"; // Expect a binary response
+
+    xhr.onload = function () {
+        if (xhr.status === 200) {
+            // Extract filename from Content-Disposition header
+            let filename = "download.csv";
+            let disposition = xhr.getResponseHeader("Content-Disposition");
+            if (disposition && disposition.indexOf("filename=") !== -1) {
+                let matches = disposition.match(/filename="?([^"]+)"?/);
+                if (matches && matches[1]) {
+                    filename = matches[1];
+                }
+            }
+
+            // Create a Blob from the response
+            let blob = new Blob([xhr.response], { type: "text/csv" });
+            let link = document.createElement("a");
+            let url = window.URL.createObjectURL(blob);
+            link.href = url;
+            link.download = filename;
+
+            // Append to body, trigger download, then cleanup
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } else {
+            alert("Failed to download CSV.");
+        }
+    };
+
+    xhr.onerror = function () {
+        alert("Error generating CSV.");
+    };
+
+    xhr.send(); // Send request
+});
+
 function mobileMenu() {
     $("#mobile-menu .mobile-menu-li .submenu").each(function() {
         $(this).css("display", "none");

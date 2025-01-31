@@ -63,6 +63,7 @@
                 <div class="row mb-3 mx-0 report-header rounded-edges" style="padding: .75rem 1.25rem;">
                     <div class="float-left col-12 col-sm-4 p-0">
                         <a class="btn" id="printbutton">Print</a>
+                        <a class="btn pl-0" id="downloadCsv">CSV</a>
                     </div>
                     <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
                         <div style="width: 250px;">
@@ -85,48 +86,49 @@
             </div>
         </section>
 
-        <div class="row content m-0">
-            <div id="dispenserActivityListDiv" class="col-12 col-sm-12">
-                <table class="table">
-                    <tr class="font-weight-bold">
-                        <td>&nbsp;</td>
-                        <td class="text-center">Sanitizer</td>
-                        <td>Sanitizer Total</td>
-                        <td class="text-center">Soap</td>
-                        <td>Soap Total</td>
-                        <td>Grand Total</td>
+        <div class="dataTables_scroll dispenser_activity_report" >
+            <table id="yearlyTotalEventCounts" class="table dataTable no-footer" style="margin-top: 0px !important; margin-left: 0px; table-layout: fixed;" role="grid">
+                <thead>
+                    <tr role="row" class="text-center" style="vertical-align: middle;">
+                        <th style="width: 15%; padding-right: 0.75rem;">&nbsp;</th>
+                        <th colspan="12" style="width: 35%; padding-right: 0.75rem;">Sanitizer</th>
+                        <th style="width: 5%; padding-right: 0.75rem;">Sanitizer Total</th>
+                        <th colspan="12" style="width: 35%; padding-right: 0.75rem;">Soap</th>
+                        <th style="width: 5%; padding-right: 0.75rem;">Soap Total</th>
+                        <th style="width: 5%; padding-right: 0.75rem;">Grand Total</th>
                     </tr>
-                    <tr id="data-list" class="font-weight-bold">
-                        <td>Row Labels</td>
-                        <td>
-                            <table class="table m-0">
-                                <tr>
-                                    <?php
-                                    for ($i=0; $i<12; $i++) {
-                                        echo '<td>'.date("M", strtotime("-".$i." months")).'</td>';
-                                    } ?>
-                                </tr>
-                            </table>
-                        </td>
-                        <td>&nbsp;</td>
-                        <td>
-                            <table class="table m-0">
-                                <tr>
-                                    <?php
-                                    for ($i=0; $i<12; $i++) {
-                                        echo '<td>'.date("M", strtotime("-".$i." months")).'</td>';
-                                    } ?>
-                                </tr>
-                            </table>
-                        </td>
-                        <td>&nbsp;</td>
-                        <td>&nbsp;</td>
+                </thead>
+
+                <tbody>
+                    <tr id="data-list" class="font-weight-bold" role="row">
+                        <td style="padding-right: 0.75rem;">Row Labels</td>
+                        <?php
+                        $monthNamesShort = BaseController::$MONTHNAMESSHORT;
+                        $monthNumber = ltrim(date('m'), '0');
+                        for ($i=0; $i<12; $i++) {
+                            echo '<td>'.$monthNamesShort[$monthNumber].'</td>';
+                            $monthNumber -= 1;
+                            if ($monthNumber == 0) {
+                                $monthNumber = 12;
+                            }
+                        } ?>
+                        <td style="padding-right: 0.75rem;">&nbsp;</td>
+                        <?php
+                        for ($i=0; $i<12; $i++) {
+                            echo '<td>'.$monthNamesShort[$monthNumber].'</td>';
+                            $monthNumber -= 1;
+                            if ($monthNumber == 0) {
+                                $monthNumber = 12;
+                            }
+                        } ?>
+                        <td style="padding-right: 0.75rem;">&nbsp;</td>
+                        <td style="padding-right: 0.75rem;">&nbsp;</td>
                     </tr>
-                </table>
-            </div>
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
+
 
 <?php include_once 'footer.php'; ?>
 <script>
@@ -146,9 +148,7 @@ function dispenserActivityDashboardRefreshCharts(orgField) {
         type: 'post',
         success: function(response) {
             var jsonResponse = JSON.parse(response);
-            console.log(jsonResponse);
             var jsonData = jsonResponse.data;
-            console.log(jsonData);
             $('#data-list').after(jsonData);
         }
     });

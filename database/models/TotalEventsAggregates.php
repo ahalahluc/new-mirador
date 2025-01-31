@@ -115,7 +115,7 @@ class TotalEventsAggregates extends BaseModel {
     public static function getTotalEventsAggregatesData($organizationId) {
         $conn = DbUtil::connect();
         $responseData = array();
-        $startDate = date('Y-m-01', strtotime('-11 months'));
+        $startDate = date('Y-m-01', strtotime('-12 months'));
         $sql = "SELECT * FROM total_events_aggregates WHERE organization_id=".$organizationId." AND month_last_date>'".$startDate."' ORDER BY dispenser_id asc, month_last_date desc";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {

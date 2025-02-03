@@ -17,7 +17,7 @@ class MaintenanceMonitoringController extends BaseController {
 
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         if ($ajax) {
-            $response = array('criticalRefileAlerts'=>'', 'criticalBatteryAlerts'=>'', 'maintenanceDepartmentAlerts'=>'');
+            $response = array('criticalRefileAlerts'=>'', 'criticalBatteryAlerts'=>'', 'lowRefileAlerts'=>'', 'lowBatteryAlerts'=>'', 'maintenanceDepartmentAlerts'=>'');
             if (!empty($params['organizationId'])) {
                 $response['criticalRefileAlerts'] = $this->getCriticalRefileAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()), 'critical_liquid_threshold');
                 $response['criticalBatteryAlerts'] = $this->getCriticalBatteryAlertsGraphData((!empty($params['organizationId'])?$params['organizationId']:$this->getOrganizationId()), 0);

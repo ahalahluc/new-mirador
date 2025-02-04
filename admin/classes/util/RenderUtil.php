@@ -754,9 +754,9 @@ class RenderUtil {
                                     $sql .= " OR ";
                                 }
                                 if ($sanitizationCounter == 0) {
-                                    $sql .= $fieldName."<liquid_threshold.critical_liquid_threshold ";
+                                    $sql .= $fieldName."<=liquid_threshold.critical_liquid_threshold ";
                                 } else if ($sanitizationCounter == 1) {
-                                    $sql .= " (".$fieldName." between liquid_threshold.critical_liquid_threshold AND liquid_threshold.low_liquid_threshold) ";
+                                    $sql .= " (".$fieldName.">liquid_threshold.critical_liquid_threshold AND ".$fieldName."<=liquid_threshold.low_liquid_threshold) ";
                                 } else {
                                     $sql .= $fieldName.">liquid_threshold.low_liquid_threshold ";
                                 }

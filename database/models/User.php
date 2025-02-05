@@ -728,10 +728,11 @@ class User extends BaseModel {
         $conn = DbUtil::connect();
         $utcDateBeforeWeek = gmdate('Y-m-d H:i:s', strtotime('-1 weeks'));
 
-        $sql = "SELECT COUNT(*) as weeklyUnresponsiveUsersCount FROM (SELECT COUNT(*) FROM user ";
-        $sql .= "LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id ";
-        $sql .= "LEFT JOIN tag ON tag.user_id=user.id WHERE (tag.last_api_call_received IS NULL OR tag.last_api_call_received<='".$utcDateBeforeWeek."') ";
-        $sql .= "AND user_organization_department.organization_id IN (".$organizationIdsList.") AND user.is_active=1 AND user.is_deleted=0 GROUP BY user.id) AS userCount";
+        $sql = "SELECT COUNT(DISTINCT(user.id)) as weeklyUnresponsiveUsersCount FROM user ";
+        $sql .= "LEFT JOIN user_organization_department uod ON uod.user_id=user.id LEFT JOIN tag_history ON tag_history.user_id=user.id ";
+        $sql .= "WHERE user.id NOT IN (SELECT DISTINCT(tag_history.user_id) FROM tag_history LEFT JOIN user_organization_department uodt ON uodt.user_id=tag_history.user_id ";
+        $sql .= "WHERE tag_history.created_at>='".$utcDateBeforeWeek."' AND uodt.organization_id IN (".$organizationIdsList.")) ";
+        $sql .= "AND uod.organization_id IN (".$organizationIdsList.") AND user.is_active=1 AND user.is_deleted=0";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $weeklyUnresponsiveUsersCountRec = $res->fetch_assoc()) {

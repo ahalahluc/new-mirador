@@ -22,16 +22,17 @@ class UnresponsiveUsersController extends ReportController {
         $sql .= " LEFT JOIN user_role ON user_role.user_organization_department_id=user_organization_department.id";
         $sql .= " LEFT JOIN `role` ON `role`.id=user_role.role_id";
         $sql .= " LEFT JOIN user_type ON user_type.id=user.user_type_id";
-        $sql .= " WHERE `user`.id NOT IN(SELECT DISTINCT dispenser_tag_activity.user_id FROM dispenser_tag_activity";
-        $sql .= " WHERE (dispenser_tag_activity.created_at BETWEEN '".$utcCurrentDate."' - INTERVAL 1 WEEK AND '".$utcCurrentDate."')";
-        $sql .= " AND user_id IS NOT NULL)";
+        $sql .= " WHERE `user`.id NOT IN (SELECT DISTINCT dispenser_tag_activity.user_id FROM dispenser_tag_activity";
+        $sql .= " LEFT JOIN user_organization_department ON user_organization_department.user_id=dispenser_tag_activity.user_id";
+        $sql .= " WHERE (dispenser_tag_activity.created_at>=now() - INTERVAL 1 WEEK) AND dispenser_tag_activity.user_id IS NOT NULL";
+        $sql .= " AND user_organization_department.organization_id IN (".implode(',', $_SESSION['organizationIdList'])."))";
         $sql .= " AND user.is_active=1 and user.is_deleted=0";
         $sql .= " AND user_organization_department.organization_id IN (".implode(',', $_SESSION['organizationIdList']).")";
         return $sql;
     }
 
     public function getGroupBySqlForTable() {
-        $sql = " GROUP BY usr_id, user_role.role_id, user_organization_department.department_id ";
+        $sql = " GROUP BY usr_id ";
         return $sql;
     }
 

@@ -350,10 +350,8 @@ class EventService extends DeviceService {
                     $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
                     $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
                 }
-                if (in_array('Untagged Hygiene Events', $moduleAccessPackages)) {
-                    $activations = $this->getStatusParam($statusData, 'activations');
-                    $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activations, $liquidThresholdDetails);
-                }
+                $activations = $this->getStatusParam($statusData, 'activations');
+                $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activations, $liquidThresholdDetails);
                 if (in_array('Maintenance Monitoring', $moduleAccessPackages)) {
                     $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $liquidThresholdDetails);
                     $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);

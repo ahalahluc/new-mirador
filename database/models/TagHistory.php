@@ -862,7 +862,7 @@ class TagHistory extends BaseModel {
         $conn = DbUtil::connect();
         $response = array();
 
-        $sql = "SELECT DATE(created_at) AS activityDate, COUNT(id) as totalEvents";
+        $sql = "SELECT DATE(created_at) AS activityDate, COUNT(id) as totalEvents ";
         $sql .= "FROM tag_history WHERE event='Sanitized' AND DATE(created_at)>='".$startDate."' AND DATE(created_at)<='".$endDate."' ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND organization_id IN (".implode(",", $organizationIdsList).") ";

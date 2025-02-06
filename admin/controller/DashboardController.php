@@ -590,11 +590,17 @@ class DashboardController extends BaseController {
         $startEndDate = $this->getStartEndDate($duration);
         $functionName = "get".$duration."TotalEvents";
         $totalEventsByUser = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], null, $userId);
-        $totalEventsByUser = $this->fillMissingData($totalEventsByUser, $startEndDate, $duration);
+        if (!empty($totalEventsByUser)) {
+            $totalEventsByUser = $this->fillMissingData($totalEventsByUser, $startEndDate, $duration);
+        }
         $totalEventsByOrganization = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null);
-        $totalEventsByOrganization = $this->fillMissingData($totalEventsByOrganization, $startEndDate, $duration);
+        if (!empty($totalEventsByOrganization)) {
+            $totalEventsByOrganization = $this->fillMissingData($totalEventsByOrganization, $startEndDate, $duration);
+        }
         $totalEventsByUserType = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
-        $totalEventsByUserType = $this->fillMissingData($totalEventsByUserType, $startEndDate, $duration);
+        if (!empty($totalEventsByUserType)) {
+            $totalEventsByUserType = $this->fillMissingData($totalEventsByUserType, $startEndDate, $duration);
+        }
 
         $dateRangeArr = array();
         if (!empty($totalEventsByUser['date'])) {

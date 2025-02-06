@@ -884,6 +884,7 @@ class TagHistory extends BaseModel {
 
     public static function getWeeklyTotalEvents($startDate, $endDate, $organizationIdsList, $userIdsList, $limit=10) {
         $conn = DbUtil::connect();
+        $response = array();
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, totalEventsCount AS totalEvents ";
         $sql .= "FROM (SELECT WEEK(created_at, 1) AS week_number, YEAR(created_at) AS year_number, COUNT(id) as totalEventsCount ";
@@ -911,6 +912,7 @@ class TagHistory extends BaseModel {
 
     public static function getMonthlyTotalEvents($startDate, $endDate, $organizationIdsList, $userIdsList) {
         $conn = DbUtil::connect();
+        $response = array();
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, totalEventsCount AS totalEvents ";
         $sql .= "FROM (SELECT MONTH(created_at) AS month_number, YEAR(created_at) AS year_number, COUNT(id) as totalEventsCount ";

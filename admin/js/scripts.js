@@ -760,6 +760,7 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
     setCookie('staffDashboardOrganization', organizationId, 30);
     let dateRange = $('#staffDashboardDuration').val();
     setCookie('staffDashboardDateRange', dateRange, 30);
+    var cardTitles = {"Monthly":"Last 365 Days","BiWeekly":"Last 140 Days", "Weekly":"Last 70 Days", "Daily":"Last 10 Days"};
 
     $.ajax({
         url: BASE_ADMIN+'Dashboard',
@@ -781,6 +782,7 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
                 }
 
                 if (index == 'dispenseEventsByDepartment') {
+                    $('#department-card-title').html(cardTitles[dateRange]);
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
@@ -794,6 +796,7 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
                 }
 
                 if (index == 'dispenseEventsByGroup') {
+                    $('#group-card-title').html(cardTitles[dateRange]);
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByGroupChart').css('display', 'block');
                         $('#dispenseEventsByGroupChartNoData').css('display', 'none');

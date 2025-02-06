@@ -171,7 +171,7 @@
             <div id="dispenseEventsByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Dispense Events By Department</h3>
+                        <h3 class="card-title">Dispense Events By Department - <span id="department-card-title"></span></h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
@@ -187,7 +187,7 @@
             <div id="dispenseEventsByGroupChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
                     <div class="card-header bg-color">
-                        <h3 class="card-title">Dispense Events By Group</h3>
+                        <h3 class="card-title">Dispense Events By Group - <span id="group-card-title"></span></h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">

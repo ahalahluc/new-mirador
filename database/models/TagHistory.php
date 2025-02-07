@@ -598,7 +598,7 @@ class TagHistory extends BaseModel {
         $sql .= "SUM(CASE WHEN tag_history.is_compliant=0 AND ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events in (1, 3)) OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events in (2, 3))) THEN 1 ELSE 0 END) AS missedOpportunities ";
         $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
         $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
-        $sql .= "WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' AND tag_history.event!='Sanitized' ";
+        $sql .= "WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' AND tag_history.event!='Sanitized' AND tag_history.user_id IS NOT NULL ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND tag_history.organization_id IN (".implode(",", $organizationIdsList).") ";
             $sql .= "AND tag.organization_id IN (".implode(",", $organizationIdsList).") ";

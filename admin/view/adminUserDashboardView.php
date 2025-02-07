@@ -12,7 +12,7 @@
             <div class="container-fluid p-0">
                 <div class="row">
                     <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
-                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Events?ref=dashboard&range=MTD')">
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
                             <div class="small-box bg-color">
                                 <div class="inner">
                                     <div class="dashboard-cards">
@@ -187,7 +187,7 @@
             <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
                 <div id="complianceChartDiv" class="col-12 col-sm-12">
                     <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>StaffActivity')">
                             <h3 class="card-title">Compliance Trend</h3>
                         </div>
                         <div class="card-body chart-body">
@@ -203,7 +203,7 @@
 
                 <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                     <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
+                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>StaffActivity')">
                             <h3 class="card-title">Compliance by Room Entry & Exit</h3>
                         </div>
                         <div class="card-body chart-body">

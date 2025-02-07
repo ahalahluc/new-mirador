@@ -11,18 +11,18 @@ class StaffPerformanceController extends ReportController {
     public function getSqlForTable($type) {
         $sql = "SELECT user.id AS usr_id, organization.id AS org_id, department.id AS dept_id, ";
         $sql .= "user.first_name, user.last_name, organization.name AS organization_id, department.name AS department_id, user_type.name AS user_type_id, ";
-        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=1 AND dispenser_tag_activity.dispenser_compliant_events IN (1,3) THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=1 AND dispenser_tag_activity.dispenser_compliant_events IN (2,3) AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS events, ";
-        $sql .= "(SUM(CASE WHEN dispenser_tag_activity.entry_compliant=0 AND dispenser_tag_activity.dispenser_compliant_events IN (1,3) THEN 1 ELSE 0 END) + ";
-        $sql .= "SUM(CASE WHEN dispenser_tag_activity.exit_compliant=0 AND dispenser_tag_activity.dispenser_compliant_events IN (2,3) AND dispenser_tag_activity.modified_at IS NOT NULL THEN 1 ELSE 0 END)) AS opportunities ";
-        $sql .= "FROM dispenser_tag_activity JOIN `user` ON `user`.id=dispenser_tag_activity.user_id ";
+        $sql .= "SUM(CASE WHEN tag_history.is_compliant=1 AND ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events in (1, 3)) OR ";
+        $sql .= "(tag_history.event='Check Out' AND tag_history.dispenser_compliant_events in (2, 3))) THEN 1 ELSE 0 END) AS events, ";
+        $sql .= "SUM(CASE WHEN tag_history.is_compliant=0 AND ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events in (1, 3)) OR ";
+        $sql .= "(tag_history.event='Check Out' AND tag_history.dispenser_compliant_events in (2, 3))) THEN 1 ELSE 0 END) AS opportunities ";
+        $sql .= "FROM tag_history LEFT JOIN `user` ON `user`.id=tag_history.user_id ";
         $sql .= "LEFT JOIN user_type ON user_type.id=user.user_type_id ";
         $sql .= "LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id ";
         $sql .= "LEFT JOIN department ON department.id=user_organization_department.department_id ";
         $sql .= "LEFT JOIN `organization` ON organization.id=user_organization_department.organization_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
-        $sql .= "WHERE user.is_deleted=0 AND user_organization_department.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
-        $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $_SESSION['organizationIdList'])."))) ";
+        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+        $sql .= "WHERE user.is_deleted=0 AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).") ";
+        $sql .= "AND tag.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") ";
         return $sql;
     }
 
@@ -35,7 +35,7 @@ class StaffPerformanceController extends ReportController {
     }
 
     public function getGroupBySqlForTable() {
-        $sql = " GROUP BY org_id, dept_id, dispenser_tag_activity.user_id ";
+        $sql = " GROUP BY org_id, dept_id, tag_history.user_id ";
         return $sql;
     }
 
@@ -80,7 +80,7 @@ class StaffPerformanceController extends ReportController {
             'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id'), 'Enabled'=>false),
             'user_type_id'=>array('Label'=>'Type', 'Style'=>OPTIONS, 'dbFieldName'=>'user.user_type_id', 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user.id', 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'organization_id')),
-            'activity_date'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER, 'dbFieldName'=>'dispenser_tag_activity.created_at')
+            'activity_date'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER, 'dbFieldName'=>'tag_history.created_at')
         );
     }
 

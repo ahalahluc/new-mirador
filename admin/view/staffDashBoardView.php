@@ -170,11 +170,11 @@
 <?php include_once 'footer.php'; ?>
 <script>
 var charts=[];
-$(document).ready(function() {
+/*$(document).ready(function() {
     setTimeout(() => {
         saffDashboardRefreshCharts(true);
     }, 200);
-});
+});*/
 
 function saffDashboardRefreshCharts(dateFilter) {
     checkUserSession();
@@ -244,4 +244,6 @@ function saffDashboardRefreshCharts(dateFilter) {
         }
     });
 }
+
+saffDashboardRefreshCharts(true);
 </script>

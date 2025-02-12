@@ -875,7 +875,7 @@ class TagHistory extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
+                $response['date'][] = $rec['activityDate'];
                 $response['totalEvents'][] = $rec['totalEvents'];
             }
         }
@@ -899,7 +899,7 @@ class TagHistory extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $response['activityDate'][] = $rec['activityDate'];
+                $response['date'][] = $rec['activityDate'];
                 $response['totalEvents'][] = $rec['totalEvents'];
             }
         }

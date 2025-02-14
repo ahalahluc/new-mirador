@@ -17,7 +17,8 @@ class DispenserActivityController extends BaseController {
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         if ($ajax) {
             $responseData = '';
-            $fileOutputData = array();
+            $fileOutputData = $monthArray = array();
+            $totalMonthsColumn = 0;
             $monthNamesShort = BaseController::$MONTHNAMESSHORT;
             if (array_key_exists('downloadCSV', $params) && $params['downloadCSV']) {
                 $filename = "DispenserActivityReport.csv";
@@ -29,15 +30,23 @@ class DispenserActivityController extends BaseController {
                 header("Expires: 0");
             }
             if (!empty($params['organizationId'])) {
-                $response = TotalEventsAggregates::getTotalEventsAggregatesData($params['organizationId']);
-                $monthNumber = ltrim(date('m'), '0');
+                $response = TotalEventsAggregates::getTotalEventsAggregatesData($params['organizationId'], $params['dispenserActivityDuration']);
+                $monthsHeader = "<td>Dispenser</td>";
+                $sanitizerHeader = $soadHeader = "";
+                $startDate = $response['startDate'];
                 for ($i=0; $i<12; $i++) {
+                    $totalMonthsColumn++;
+                    $monthNumber = ltrim(date('m', strtotime($startDate)), '0');
                     $monthArray[$monthNumber] = $monthNamesShort[$monthNumber];
-                    $monthNumber -= 1;
-                    if ($monthNumber == 0) {
-                        $monthNumber = 12;
+                    $sanitizerHeader .= "<td>".$monthNamesShort[$monthNumber]."</td>";
+                    $soadHeader .= "<td>".$monthNamesShort[$monthNumber]."</td>";
+                    $startDate = date('Y-m-d', strtotime('+1 months', strtotime($startDate)));
+                    if ($startDate > $response['endDate']) {
+                        break;
                     }
                 }
+                $monthsHeader .= $sanitizerHeader.'<td class="gray-background">&nbsp;</td>'.$soadHeader.'<td class="gray-background">&nbsp;</td><td>&nbsp;</td>';
+
                 if (array_key_exists('total_events', $response)) {
                     foreach ($response['total_events'] as $groupId=>$data) {
                         $sanitizationOutputData = $soapOutputData = $groupOutputData = array();
@@ -63,17 +72,21 @@ class DispenserActivityController extends BaseController {
                                 }
                                 foreach ($monthArray as $key=>$value) {
                                     if (array_key_exists($key, $dispenserTotalData)) {
-                                        $groupData .= '<td class="col-1 text-center border-right-0">'.$dispenserTotalData[$key].'</td>';
+                                        $groupData .= '<td class="text-center">'.$dispenserTotalData[$key].'</td>';
                                         $td[] = $dispenserTotalData[$key];
                                     } else {
-                                        $groupData .= '<td class="col-1 border-right-0">&nbsp;</td>';
+                                        $groupData .= '<td>&nbsp;</td>';
                                         $td[] = '';
                                     }
                                 }
-                                $groupData .= '<td class="text-center">'.$dispenserRowTotal.'</td>';
+                                $groupData .= '<td class="text-center gray-background">'.$dispenserRowTotal.'</td>';
                                 $td[] = $dispenserRowTotal;
                                 for ($i=0; $i<13; $i++) {
-                                    $groupData .= '<td>&nbsp;</td>';
+                                    if ($i==12) {
+                                        $groupData .= '<td class="gray-background">&nbsp;</td>';
+                                    } else {
+                                        $groupData .= '<td>&nbsp;</td>';
+                                    }
                                     $td[] = '';
                                 }
                                 $groupData .= '<td class="text-center">'.$dispenserRowTotal.'</td></tr>';
@@ -106,14 +119,14 @@ class DispenserActivityController extends BaseController {
                                 }
                                 foreach ($monthArray as $key=>$value) {
                                     if (array_key_exists($key, $dispenserTotalData)) {
-                                        $groupData .= '<td class="col-1 text-center border-right-0">'.$dispenserTotalData[$key].'</td>';
+                                        $groupData .= '<td class="text-center">'.$dispenserTotalData[$key].'</td>';
                                         $td[] = $dispenserTotalData[$key];
                                     } else {
-                                        $groupData .= '<td class="col-1 border-right-0">&nbsp;</td>';
+                                        $groupData .= '<td>&nbsp;</td>';
                                         $td[] = '';
                                     }
                                 }
-                                $groupData .= '<td class="text-center">'.$dispenserRowTotal.'</td><td class="text-center">'.$dispenserRowTotal.'</td></tr>';
+                                $groupData .= '<td class="text-center gray-background">'.$dispenserRowTotal.'</td><td class="text-center">'.$dispenserRowTotal.'</td></tr>';
                                 $td[] = $dispenserRowTotal;
                                 $td[] = $dispenserRowTotal;
                                 if (array_key_exists('downloadCSV', $params) && $params['downloadCSV']) {
@@ -125,35 +138,35 @@ class DispenserActivityController extends BaseController {
                         $groupOutputData[] = $response['dispenser_groups'][$groupId];
                         foreach ($monthArray as $key=>$value) {
                             if (array_key_exists($key, $dispenserSanitizerGroupTotalData)) {
-                                $responseData .= '<td class="col-1 text-center border-right-0">'.$dispenserSanitizerGroupTotalData[$key].'</td>';
+                                $responseData .= '<td class="text-center">'.$dispenserSanitizerGroupTotalData[$key].'</td>';
                                 $groupOutputData[] = $dispenserSanitizerGroupTotalData[$key];
                             } else {
-                                $responseData .= '<td class="col-1 border-right-0">&nbsp;</td>';
+                                $responseData .= '<td>&nbsp;</td>';
                                 $groupOutputData[] = '';
                             }
                         }
                         if ($dispenserSanitizerGroupTotal > 0) {
-                            $responseData .= '<td class="text-center">'.$dispenserSanitizerGroupTotal.'</td>';
+                            $responseData .= '<td class="text-center gray-background">'.$dispenserSanitizerGroupTotal.'</td>';
                             $groupOutputData[] = $dispenserSanitizerGroupTotal;
                         } else {
-                            $responseData .= '<td class="text-center"></td>';
+                            $responseData .= '<td class="text-center gray-background"></td>';
                             $groupOutputData[] = '';
                         }
 
                         foreach ($monthArray as $key=>$value) {
                             if (array_key_exists($key, $dispenserSoapGroupTotalData)) {
-                                $responseData .= '<td class="col-1 text-center border-right-0">'.$dispenserSoapGroupTotalData[$key].'</td>';
+                                $responseData .= '<td class="text-center">'.$dispenserSoapGroupTotalData[$key].'</td>';
                                 $groupOutputData[] = $dispenserSoapGroupTotalData[$key];
                             } else {
-                                $responseData .= '<td class="col-1 border-right-0">&nbsp;</td>';
+                                $responseData .= '<td>&nbsp;</td>';
                                 $groupOutputData[] = '';
                             }
                         }
                         if ($dispenserSoapGroupTotal > 0) {
-                            $responseData .= '<td class="text-center border-right-0">'.$dispenserSoapGroupTotal.'</td>';
+                            $responseData .= '<td class="text-center gray-background">'.$dispenserSoapGroupTotal.'</td>';
                             $groupOutputData[] = $dispenserSoapGroupTotal;
                         } else {
-                            $responseData .= '<td class="text-center border-right-0"></td>';
+                            $responseData .= '<td class="text-center gray-background"></td>';
                             $groupOutputData[] = '';
                         }
 
@@ -169,11 +182,18 @@ class DispenserActivityController extends BaseController {
                         }
                     }
                 } else {
-                    $responseData = '<tr class="text-center font-weight-bold"><td colspan=28>No Data Available</td></tr>';
+                    $responseData = '<tr class="font-weight-bold"><td class="text-center" colspan="'.(($totalMonthsColumn*2)+4).'">No Data Available</td></tr>';
                 }
             }
             if (array_key_exists('downloadCSV', $params) && $params['downloadCSV']) {
-                $csvHeaders = array("", "", "", "", "", "", "Sanitizer", "", "", "", "", "", "", "Sanitizer Total", "", "", "", "", "", "Soap", "", "", "", "", "", "", "Soap Total", "Grand Total");
+                //$csvHeaders = array("", "", "", "", "", "", "Sanitizer", "", "", "", "", "", "", "Sanitizer Total", "", "", "", "", "", "Soap", "", "", "", "", "", "", "Soap Total", "Grand Total");
+                $csvHeaders1 = array("", "Sanitizer");
+                $csvHeaders2 = array("Sanitizer Total", "Soap");
+                $csvHeaders3 = array("Soap Total", "Grand Total");
+                for ($i=0;$i<$totalMonthsColumn-1; $i++) {
+                    $csvMonthsHeaders[] = "";
+                }
+                $csvHeaders = array_merge($csvHeaders1, $csvMonthsHeaders, $csvHeaders2, $csvMonthsHeaders, $csvHeaders3);
                 fputcsv($fp, $csvHeaders);
                 $csvHeaders = array("Row Labels");
                 foreach ($monthArray as $key=>$value) {
@@ -192,7 +212,7 @@ class DispenserActivityController extends BaseController {
                 fclose($fp);
                 exit;
             } else {
-                echo json_encode(array('success'=>1, 'data'=>$responseData));
+                echo json_encode(array('success'=>1, 'data'=>array('totalMonthsColumn'=>$totalMonthsColumn, 'monthsHeader'=>$monthsHeader, 'tableData'=>$responseData)));
             }
         } else {
             $organizationId = $this->getOrganizationId();

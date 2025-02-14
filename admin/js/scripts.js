@@ -1019,9 +1019,10 @@ $("#printbutton").on('click', function () {
 
 $("#downloadCsv").click(function() {
     let xhr = new XMLHttpRequest();
-    let organizationId = $('#organizationId').val();
+    let organizationId = $('#dispenserActivityOrganizationId').val();
+    let dispenserActivityDuration = $('#dispenserActivityDuration').val();
 
-    xhr.open("POST", BASE_ADMIN+"DispenserActivity?ajax=true&downloadCSV=true&organizationId="+organizationId, true);
+    xhr.open("POST", BASE_ADMIN+"DispenserActivity?ajax=true&downloadCSV=true&organizationId="+organizationId+"&dispenserActivityDuration="+dispenserActivityDuration, true);
     xhr.responseType = "blob"; // Expect a binary response
 
     xhr.onload = function () {
@@ -1115,9 +1116,13 @@ $(document).ready(function() {
     allDropdowns.each(function(){
         if (this.id) {
             searchableSelectDropDowns.push(this.id);
+            let allowClear = true;
+            if (this.id == 'dispenserActivityOrganizationId') {
+                allowClear = false;
+            }
             $("select#"+this.id).select2({
                 placeholder: "Select "+$(this).attr('placeholdername'),
-                allowClear: true
+                allowClear: allowClear
             });
             if (this.id.indexOf("dashboardOrganizationFilter") !== -1 || this.id.indexOf("dashboardUserRoleFilter") !== -1 || this.id.indexOf("dashboardDuration") !== -1) {
                 $("select#"+this.id).next("span").css("min-width", "12rem");
@@ -1133,7 +1138,7 @@ $(document).ready(function() {
     dropdowns.each(function() {
         if (this.id && searchableSelectDropDowns.indexOf(this.id) === -1) {
             let allowClear = true;
-            if (this.id == 'dashboardDuration' || this.id == 'snapshotDuration' || this.id == 'staffDashboardDuration') {
+            if (this.id == 'dashboardDuration' || this.id == 'snapshotDuration' || this.id == 'staffDashboardDuration' || this.id == 'dispenserActivityDuration') {
                 allowClear = false;
             }
             $("select#"+this.id).select2({

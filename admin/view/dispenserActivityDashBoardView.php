@@ -65,9 +65,9 @@
                         <a class="btn" id="printbutton">Print</a>
                         <a class="btn pl-0" id="downloadCsv">CSV</a>
                     </div>
-                    <div class="d-flex form-inline" style="margin-left: auto; margin-right: 0;">
+                    <div class="d-flex form-inline mr-0 ml-auto">
                         <div style="width: 250px;">
-                            <select id="organizationId" name="organizationId" class="searchableSelectClass" onchange="dispenserActivityDashboardRefreshCharts('organizationId');" placeholdername="Organization">
+                            <select id="dispenserActivityOrganizationId" name="dispenserActivityOrganizationId" class="searchableSelectClass" onchange="dispenserActivityDashboardRefreshCharts();" placeholdername="Organization">
                                 <option></option>
                                 <?php
                                 $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
@@ -82,48 +82,35 @@
                             </select>
                         </div>
                     </div>
+                    <div class="d-flex mr-0 ml-2">
+                        <div style="width: 250px;">
+                            <select id="dispenserActivityDuration" name="dispenserActivityDuration" class="col-12 col-sm-3" onchange="dispenserActivityDashboardRefreshCharts();" placeholdername="Duration">
+                                <option value="Last12Months" <?=(empty($_COOKIE['dispenserActivityDateRange']) || (!empty($_COOKIE['dispenserActivityDateRange']) && $_COOKIE['dispenserActivityDateRange'] == 'Last12Months'))?'selected=""':''?>>Last 12 Months</option>
+                                <option value="CurrentCalendarYear" <?=(!empty($_COOKIE['dispenserActivityDateRange']) && $_COOKIE['dispenserActivityDateRange'] == 'CurrentCalendarYear')?'selected=""':''?>>Current Calendar Year</option>
+                                <option value="LastCalendarYear" <?=(!empty($_COOKIE['dispenserActivityDateRange']) && $_COOKIE['dispenserActivityDateRange'] == 'LastCalendarYear')?'selected=""':''?>>Last Calendar Year</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <div class="dataTables_scroll dispenser_activity_report" >
-            <table id="yearlyTotalEventCounts" class="table dataTable no-footer" style="margin-top: 0px !important; margin-left: 0px; table-layout: fixed;" role="grid">
+        <div class="dispenser-activity-report" >
+            <table class="no-footer">
                 <thead>
-                    <tr role="row" class="text-center" style="vertical-align: middle;">
-                        <th style="width: 15%; padding-right: 0.75rem;">&nbsp;</th>
-                        <th colspan="12" style="width: 35%; padding-right: 0.75rem;">Sanitizer</th>
-                        <th style="width: 5%; padding-right: 0.75rem;">Sanitizer Total</th>
-                        <th colspan="12" style="width: 35%; padding-right: 0.75rem;">Soap</th>
-                        <th style="width: 5%; padding-right: 0.75rem;">Soap Total</th>
-                        <th style="width: 5%; padding-right: 0.75rem;">Grand Total</th>
+                    <tr class="text-center" style="vertical-align: middle;">
+                        <th style="width: 150px;">&nbsp;</th>
+                        <th id="sanitizer-columns" colspan="12" style="width: 720px;">Sanitizer</th>
+                        <th class="gray-background" style="width: 100px;">Sanitizer Total</th>
+                        <th id="soap-columns" colspan="12" style="width: 720px;">Soap</th>
+                        <th class="gray-background" style="width: 100px;">Soap Total</th>
+                        <th style="width: 100px;">Grand Total</th>
+                    </tr>
+                    <tr id="months-column-header" class="font-weight-bold">
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr id="data-list" class="font-weight-bold" role="row">
-                        <td style="padding-right: 0.75rem;">Row Labels</td>
-                        <?php
-                        $monthNamesShort = BaseController::$MONTHNAMESSHORT;
-                        $monthNumber = ltrim(date('m'), '0');
-                        for ($i=0; $i<12; $i++) {
-                            echo '<td>'.$monthNamesShort[$monthNumber].'</td>';
-                            $monthNumber -= 1;
-                            if ($monthNumber == 0) {
-                                $monthNumber = 12;
-                            }
-                        } ?>
-                        <td style="padding-right: 0.75rem;">&nbsp;</td>
-                        <?php
-                        for ($i=0; $i<12; $i++) {
-                            echo '<td>'.$monthNamesShort[$monthNumber].'</td>';
-                            $monthNumber -= 1;
-                            if ($monthNumber == 0) {
-                                $monthNumber = 12;
-                            }
-                        } ?>
-                        <td style="padding-right: 0.75rem;">&nbsp;</td>
-                        <td style="padding-right: 0.75rem;">&nbsp;</td>
-                    </tr>
+                <tbody id="data-list">
                 </tbody>
             </table>
         </div>
@@ -133,23 +120,30 @@
 <?php include_once 'footer.php'; ?>
 <script>
 $(document).ready(function() {
-    dispenserActivityDashboardRefreshCharts('organizationId');
+    dispenserActivityDashboardRefreshCharts();
 });
 
-function dispenserActivityDashboardRefreshCharts(orgField) {
+function dispenserActivityDashboardRefreshCharts() {
     checkUserSession();
-    let organizationId = $('#'+orgField).val();
+    let organizationId = $('#dispenserActivityOrganizationId').val();
     setCookie('dispenserActivityDashboardOrgId', organizationId, 30);
-    $('#data-list').nextAll().remove();
+    let dispenserActivityDuration = $('#dispenserActivityDuration').val();
+    setCookie('dispenserActivityDateRange', dispenserActivityDuration, 30);
 
     $.ajax({
         url: BASE_ADMIN+'DispenserActivity?ajax=true',
-        data: {"organizationId":organizationId},
+        data: {"organizationId":organizationId, "dispenserActivityDuration":dispenserActivityDuration},
         type: 'post',
         success: function(response) {
             var jsonResponse = JSON.parse(response);
             var jsonData = jsonResponse.data;
-            $('#data-list').after(jsonData);
+            let totalMonthsColumn = jsonData['totalMonthsColumn'];
+            $('#sanitizer-columns').attr('colspan', totalMonthsColumn);
+            $('#sanitizer-columns').css('width', 60*totalMonthsColumn);
+            $('#soap-columns').attr('colspan', totalMonthsColumn);
+            $('#soap-columns').css('width', 60*totalMonthsColumn);
+            $('#months-column-header').html(jsonData['monthsHeader'])
+            $('#data-list').html(jsonData['tableData']);
         }
     });
 }

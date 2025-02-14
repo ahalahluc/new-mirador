@@ -81,8 +81,8 @@ class DispenserActivityController extends BaseController {
                                 }
                                 $groupData .= '<td class="text-center gray-background">'.$dispenserRowTotal.'</td>';
                                 $td[] = $dispenserRowTotal;
-                                for ($i=0; $i<13; $i++) {
-                                    if ($i==12) {
+                                for ($i=0; $i<$totalMonthsColumn+1; $i++) {
+                                    if ($i == $totalMonthsColumn) {
                                         $groupData .= '<td class="gray-background">&nbsp;</td>';
                                     } else {
                                         $groupData .= '<td>&nbsp;</td>';
@@ -113,7 +113,7 @@ class DispenserActivityController extends BaseController {
                                     $dispenserRowTotal += $value;
                                     $dispenserSoapGroupTotal += $value;
                                 }
-                                for ($i=0; $i<13; $i++) {
+                                for ($i=0; $i<$totalMonthsColumn+1; $i++) {
                                     $groupData .= '<td>&nbsp;</td>';
                                     $td[] = '';
                                 }

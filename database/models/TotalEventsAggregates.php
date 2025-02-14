@@ -112,11 +112,24 @@ class TotalEventsAggregates extends BaseModel {
         return parent::renderResultSet($res, self::$fieldMap, new TotalEventsAggregates);
     }
 
-    public static function getTotalEventsAggregatesData($organizationId) {
+    public static function getTotalEventsAggregatesData($organizationId, $dispenserActivityDuration) {
         $conn = DbUtil::connect();
         $responseData = array();
-        $startDate = date('Y-m-01', strtotime('-11 months'));
-        $sql = "SELECT * FROM total_events_aggregates WHERE organization_id=".$organizationId." AND month_last_date>'".$startDate."' ORDER BY dispenser_id asc, month_last_date desc";
+        $endDate = date('Y-m-t');
+        if ($dispenserActivityDuration == 'Last12Months' || empty($dispenserActivityDuration)) {
+            $startDate = date('Y-m-01', strtotime('-11 months'));
+        } else if ($dispenserActivityDuration == 'CurrentCalendarYear') {
+            $startDate = date('Y-01-01');
+        } else if ($dispenserActivityDuration == 'LastCalendarYear') {
+            $lastYear = date('Y', strtotime('-1 years'));
+            $startDate = $lastYear.'-01-01';
+            $endDate = $lastYear.'-12-31';
+        }
+        $responseData['startDate'] = $startDate;
+        $responseData['endDate'] = $endDate;
+
+        $sql = "SELECT * FROM total_events_aggregates WHERE organization_id=".$organizationId." AND month_last_date>='".$startDate."' ";
+        $sql .= "AND month_last_date<='".$endDate."' ORDER BY dispenser_group_name asc, dispenser_name asc, month_last_date asc";
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {

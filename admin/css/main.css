@@ -574,14 +574,49 @@ body:not(.layout-fixed) .main-sidebar {
     cursor: pointer;
 }
 
-.dispenser_activity_report th, .dispenser_activity_report td {
-    border: 1px solid #dee2e6;
+.dispenser-activity-report table {
+    width: 100%;
+    table-layout: fixed;
+    margin-top: 0px !important;
+    margin-bottom: 0px !important;
+    border-collapse: separate !important;
+    border-spacing: 0;
 }
-#dispenserActivityListDiv td {
-    padding: 0.4rem;
-    border: none;
-    vertical-align: unset;
+.dispenser-activity-report th, .dispenser-activity-report td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+    background: white;
+    width: 60px;
 }
+.dispenser-activity-report thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.dispenser-activity-report th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+.dispenser-activity-report th, .dispenser-activity-report thead td {
+    text-align: center;
+}
+.dispenser-activity-report td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+.dispenser-activity-report {
+    width: 100%;
+    max-height: 600px;
+    overflow: auto;
+    border: 1px solid #ddd;
+}
+.dispenser-activity-report .gray-background {
+    background-color: #f2f2f2;
+}
+
 
 @media screen and (min-width: 577px) {
     .sidebarMenu {

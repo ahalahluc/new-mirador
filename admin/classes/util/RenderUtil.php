@@ -360,6 +360,9 @@ class RenderUtil {
                         if (empty($multiple)) {
                             $selectDropdown .= '<option></option>';
                         }
+                        if (!empty($column['pageTitle']) && $column['pageTitle'] == 'DispenserActivityHistory') {
+                            $selectDropdown .= '<option value="untagged" >No User</option>';
+                        }
                         foreach ($options as $value=>$name){
                             $selectDropdown .= '<option value="'.$value.'" >'.$name.'</option>';
                         }
@@ -783,6 +786,9 @@ class RenderUtil {
                             if ($requestData[$key] != 'null') {
                                 $sql .= " AND ".$fieldName." in ('".str_replace(',', '\',\'', $requestData[$key])."')";
                             }
+                            continue;
+                        } else if ($tableName == '`dispenser_tag_activity`' && $key == 'user_id' && $requestData[$key] == 'untagged') {
+                            $sql .= " AND ".$fieldName." IS NULL";
                             continue;
                         }
                         $sql.= " AND ".$fieldName."='".$requestData[$key]."' ";

@@ -222,6 +222,9 @@
                     $('.dataTables_scrollHead th').removeClass('tableEditable d-flex');
                     $(".dataTable").css("table-layout", "fixed");
                 }
+                if (type == 'DispenserActivityHistory') {
+                    setDispenserActivityUser();
+                }
             },
             stateLoadParams: function (settings, data) {
                 let refreshPageLength = sessionStorage.getItem('refreshPageLength');

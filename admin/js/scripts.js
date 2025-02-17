@@ -231,6 +231,9 @@ function setDispenserAndUser(organizationField, dispenserField, userField) {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 var jsonData = jsonResponse.data;
+                if (type == 'DispenserActivityHistory') {
+                    userOptions += '<option value="untagged">No User</option>';
+                }
                 jsonData = Object.entries(jsonData);
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));
                 jsonData = Object.fromEntries(jsonData);
@@ -989,6 +992,14 @@ function changeNotificationShort() {
         $('#notificationShort').val('ASC');
     }
     refreshNotification();
+}
+
+function setDispenserActivityUser() {
+    if ($('#user_id').val() == 'untagged') {
+        $('#additionalFilter').css('display', 'none');
+    } else {
+        $('#additionalFilter').css('display', 'inline-block');
+    }
 }
 
 $(document).click(function(e) {

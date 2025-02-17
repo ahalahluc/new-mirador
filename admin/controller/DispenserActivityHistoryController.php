@@ -94,7 +94,7 @@ class DispenserActivityHistoryController extends ReportController {
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\')'),
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
-            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'Hidden'=>$showUserFilter, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'Hidden'=>$showUserFilter, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'), 'onChange'=>'setDispenserActivityUser()', 'pageTitle'=>'DispenserActivityHistory'),
             'sanitized_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
     }

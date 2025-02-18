@@ -49,7 +49,7 @@
                         </div>
                     <?php } ?>
 
-                    <div class="<?=$dashboardWidgetClass?>" onclick="">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory', '1')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -61,7 +61,7 @@
                         </div>
                     </div>
 
-                    <div class="<?=$dashboardWidgetClass?>" onclick="">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -97,7 +97,7 @@
                         </div>
                     </div>
 
-                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowbattery')">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalbattery')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -108,7 +108,7 @@
                         </div>
                     </div>
 
-                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowliquid')">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalliquid')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -247,7 +247,7 @@
 
             <div id="sanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory')">
                         <h3 class="card-title">Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">

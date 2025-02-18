@@ -9,8 +9,16 @@ $applyFilter = 0;
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($dashboardFilterField)) {
     $applyFilter = 1;
     $startDate = gmdate('Y-m-d');
-    if (!empty($params['range']) && $params['range'] == 'MTD') {
-        $startDate = gmdate('Y-m-d', strtotime("-1 month"));
+    if (!empty($params['range'])) {
+        if ($params['range'] == 'MTD') {
+            $startDate = gmdate('Y-m-d', strtotime("-1 month"));
+        } else if ($params['range'] == '30Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-30 days"));
+        } else if ($params['range'] == '60Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-60 days"));
+        } else if ($params['range'] == '90Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-90 days"));
+        }
     }
     if (!empty($params['dateRange'])) {
         if ($params['dateRange'] == 'Monthly') {
@@ -26,6 +34,9 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && 
     $endDate = gmdate('Y-m-d');
     if (!empty($params['organizationId'])) {
         $filterOrganizationId = $params['organizationId'];
+    }
+    if (!empty($params['untagged'])) {
+        $userId = 'untagged';
     }
 }
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport' && !empty($dashboardFilterField)) {
@@ -55,13 +66,25 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport'
     }
     $endDate = gmdate('Y-m-d');
 }
-if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowbattery') {
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'criticalbattery') {
     $applyFilter = 1;
     $filterBatteryStatus = 0;
 }
-if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowliquid') {
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowbattery') {
+    $applyFilter = 1;
+    $filterBatteryStatus = 1;
+}
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'criticalliquid') {
     $applyFilter = 1;
     $filterLiquidLevel = 0;
+}
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowliquid') {
+    $applyFilter = 1;
+    $filterLiquidLevel = 1;
+}
+if ($type == 'DispenserStatus' && !empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['organizationId'])) {
+    $applyFilter = 1;
+    $filterOrganizationId = $params['organizationId'];
 }
 
 if (!isset($columns) || empty($columns)) {

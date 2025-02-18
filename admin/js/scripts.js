@@ -882,7 +882,10 @@ function showPassword(inputId, spanId) {
     }
 }
 
-function dashboardRedirect(url) {
+function dashboardRedirect(url, untaggedEvents) {
+    if (typeof untaggedEvents === "undefined") {
+        untaggedEvents = 0;
+    }
     let organizationId = $('#dashboardOrganizationFilter').val();
     let userTypeId = $('#dashboardUserRoleFilter').val();
     let dateRange = $('#dashboardDuration').val();
@@ -896,7 +899,15 @@ function dashboardRedirect(url) {
     if (!jQuery.isEmptyObject(dateRange)) {
         url += "&dateRange="+dateRange;
     }
+    if (!jQuery.isEmptyObject(untaggedEvents)) {
+        url += "&untagged=true";
+    }
     window.location = url;
+}
+
+function redirectPageWithParameters(url, fieldId, filterFieldId) {
+    let fieldIdValue = $('#'+fieldId).val();
+    redirectPage(url+"&"+fieldId+"="+fieldIdValue);
 }
 
 function organizationHierarchyRedirect(url) {

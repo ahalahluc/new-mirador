@@ -36,6 +36,10 @@ if (session_status() == PHP_SESSION_NONE) {
     }
 }
 
+if (empty($_REQUEST['request']) && $_SESSION['moduleAccessLevel'] <= 2 && $userRole != 6) {
+    header("Location: ".BASE_ADMIN."MaintenanceMonitoring");
+}
+
 if (isset($args) && isset($args[0]) && !empty($args[0]) && $args[0] == "download") {
     include VIEW.'download.php';
     exit;

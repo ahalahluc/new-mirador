@@ -16,7 +16,7 @@
             <div class="container-fluid p-0">
                 <div class="row">
                     <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
-                        <div class="<?=$staffActivityBoxClass;?>">
+                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -27,7 +27,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$staffActivityBoxClass;?>">
+                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>CompliantEvents?ref=dashboard&dateRange=Monthly')">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -38,7 +38,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$staffActivityBoxClass;?>">
+                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard&dateRange=Monthly')">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -50,7 +50,7 @@
                         </div>
                     <?php } ?>
 
-                    <div class="<?=$staffActivityBoxClass;?>">
+                    <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
@@ -62,7 +62,7 @@
                     </div>
 
                     <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
-                        <div class="<?=$staffActivityBoxClass;?>">
+                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers')">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -126,7 +126,7 @@
             <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
                 <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-8 px-0">
                     <div class="card card-gray">
-                        <div class="card-header bg-color">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&event=Check In,Check Out', 'organizationId', 'dispenserRoomId')">
                             <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
                         </div>
                         <div class="card-body chart-body">
@@ -142,7 +142,7 @@
             <?php } else { ?>
                 <div id="sanitizationChartDiv" class="col-12 col-sm-12 col-xl-8 px-0">
                     <div class="card card-gray">
-                        <div class="card-header bg-color">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=Year', 'organizationId')">
                             <h3 class="card-title">Dispense Counts</h3>
                         </div>
                         <div class="card-body chart-body">
@@ -201,7 +201,7 @@
 
                 <div id="sanitizationChartByDispenserGroupDiv" class="col-12 col-sm-12 col-xl-6 p-0 pl-xl-2">
                     <div class="card card-gray">
-                        <div class="card-header bg-color">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=30Days', 'organizationId')">
                             <h3 class="card-title">Top Ten Groups Last 30 Days</h3>
                         </div>
                         <div class="card-body chart-body">
@@ -217,7 +217,7 @@
 
                 <div id="sanitizationChartDiv" class="col-12 col-sm-12">
                     <div class="card card-gray">
-                        <div class="card-header bg-color">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=Year', 'organizationId')">
                             <h3 class="card-title">Dispense Counts</h3>
                         </div>
                         <div class="card-body chart-body">
@@ -234,7 +234,7 @@
 
             <div id="totalEventsByUserTypesDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten User Types Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -250,7 +250,7 @@
 
             <div id="totalEventsByUsersDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Users Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">

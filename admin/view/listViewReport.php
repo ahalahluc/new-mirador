@@ -124,6 +124,9 @@ if (!empty($params) && !empty($params['ref']) && ($params['ref']=='staff' || $pa
     if (!empty($params['event'])) {
         $filterEvent = $params['event'];
     }
+    if (!empty($params['dispenserRoomId'])) {
+        $filterDispenserGroupId = $params['dispenserRoomId'];
+    }
 }
 
 if (!isset($columns) || empty($columns)) {

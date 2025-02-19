@@ -12,7 +12,7 @@
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-3">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=online')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
@@ -22,7 +22,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-3">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=offline')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
@@ -32,7 +32,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-3">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalbattery')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
@@ -42,7 +42,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-3">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalliquid')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="dispensers-dashboard-cards">
@@ -88,7 +88,7 @@
                 <div class="row">
                     <div id="maintenanceDepartmentDiv" class="col-12 col-sm-12 p-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color">
+                            <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard', 'organizationId')">
                                 <h3 class="card-title pl-0">Maintenance Needs by Department</h3>
                             </div>
                             <div class="card-body chart-body">
@@ -104,7 +104,7 @@
 
                     <div id="criticalRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color">
+                            <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalliquid', 'organizationId')">
                                 <h3 class="card-title pl-0">Critical Refill Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
@@ -120,7 +120,7 @@
 
                     <div id="criticalBatteryAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 pr-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color">
+                            <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalbattery', 'organizationId')">
                                 <h3 class="card-title pl-0">Critical Battery Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
@@ -136,7 +136,7 @@
 
                     <div id="lowRefileAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color">
+                            <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowliquid', 'organizationId')">
                                 <h3 class="card-title pl-0">Low Refill Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
@@ -152,7 +152,7 @@
 
                     <div id="lowBatteryAlertsGraphDataDiv" class="col-12 col-sm-12 col-xl-6 pr-0">
                         <div class="card card-gray">
-                            <div class="card-header bg-color">
+                            <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowbattery', 'organizationId')">
                                 <h3 class="card-title pl-0">Low Battery Alerts By Department</h3>
                             </div>
                             <div class="card-body chart-body">

@@ -24,7 +24,7 @@
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-4">
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div>
@@ -34,7 +34,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-4">
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=60Days')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div>
@@ -44,7 +44,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-4">
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=90Days')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div>

@@ -9,12 +9,20 @@ $applyFilter = 0;
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($dashboardFilterField)) {
     $applyFilter = 1;
     $startDate = gmdate('Y-m-d');
-    if (!empty($params['range']) && $params['range'] == 'MTD') {
-        $startDate = gmdate('Y-m-d', strtotime("-1 month"));
+    if (!empty($params['range'])) {
+        if ($params['range'] == 'MTD') {
+            $startDate = gmdate('Y-m-d', strtotime("-1 months"));
+        } else if ($params['range'] == '30Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-30 days"));
+        } else if ($params['range'] == '60Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-60 days"));
+        } else if ($params['range'] == '90Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-90 days"));
+        }
     }
     if (!empty($params['dateRange'])) {
         if ($params['dateRange'] == 'Monthly') {
-            $startDate = gmdate('Y-m-d', strtotime("-1 month"));
+            $startDate = gmdate('Y-m-d', strtotime("-1 months"));
         } else if ($params['dateRange'] == 'BiWeekly') {
             $startDate = gmdate('Y-m-d', strtotime("-15 days"));
         } else if ($params['dateRange'] == 'Weekly') {
@@ -26,6 +34,9 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && 
     $endDate = gmdate('Y-m-d');
     if (!empty($params['organizationId'])) {
         $filterOrganizationId = $params['organizationId'];
+    }
+    if (!empty($params['untagged'])) {
+        $userId = 'untagged';
     }
 }
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport' && !empty($dashboardFilterField)) {
@@ -52,16 +63,67 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport'
     $applyFilter = 1;
     if ($params['dateRange'] == 'Weekly') {
         $startDate = gmdate('Y-m-d', strtotime("-7 days"));
+    } else if ($params['dateRange'] == 'Year') {
+        $startDate = gmdate('Y-m-d', strtotime("-11 months"));
     }
     $endDate = gmdate('Y-m-d');
 }
-if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowbattery') {
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'criticalbattery') {
     $applyFilter = 1;
     $filterBatteryStatus = 0;
 }
-if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowliquid') {
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowbattery') {
+    $applyFilter = 1;
+    $filterBatteryStatus = 1;
+}
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'criticalliquid') {
     $applyFilter = 1;
     $filterLiquidLevel = 0;
+}
+if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['type']) && $params['type'] == 'lowliquid') {
+    $applyFilter = 1;
+    $filterLiquidLevel = 1;
+}
+if ($type == 'DispenserStatus' && !empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && !empty($params['organizationId'])) {
+    $applyFilter = 1;
+    $filterOrganizationId = $params['organizationId'];
+}
+if (!empty($params) && !empty($params['ref']) && ($params['ref']=='staff' || $params['ref']=='userSnapshot')) {
+    $applyFilter = 1;
+    if (array_key_exists('is_compliant', $params)) {
+        $filterIsCompliant = 0;
+    }
+    if (!empty($params['organizationId'])) {
+        $filterOrganizationId = $params['organizationId'];
+    }
+    if (!empty($params['dateRange'])) {
+        if ($params['dateRange'] == 'Year') {
+            $startDate = gmdate('Y-m-d', strtotime("-11 months"));
+        } else if ($params['dateRange'] == 'Monthly') {
+            $startDate = gmdate('Y-m-d', strtotime("-1 months"));
+        } else if ($params['dateRange'] == '30Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-30 days"));
+        }
+        $endDate = gmdate('Y-m-d');
+    }
+    if (!empty($params['snapshotDuration'])) {
+        if ($params['snapshotDuration'] == 'Monthly') {
+            $startDate = gmdate("Y-m-01", strtotime("-11 months"));
+        } else if ($params['snapshotDuration'] == 'BiWeekly') {
+            $startDate = gmdate("Y-m-d", strtotime("-19 weeks"));
+        } else if ($params['snapshotDuration'] == 'Weekly') {
+            $startDate = gmdate("Y-m-d", strtotime("-9 weeks"));
+        } else if ($params['snapshotDuration'] == 'Week') {
+            $startDate = gmdate("Y-m-d", strtotime("-7 days"));
+        }
+        $endDate = gmdate('Y-m-d');
+    }
+    if (!empty($params['userId'])) {
+        $userId = $params['userId'];
+    }
+    if (!empty($params['event'])) {
+        $filterEvent = $params['event'];
+    }
 }
 
 if (!isset($columns) || empty($columns)) {

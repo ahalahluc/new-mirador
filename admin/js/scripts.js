@@ -887,7 +887,10 @@ function showPassword(inputId, spanId) {
     }
 }
 
-function dashboardRedirect(url) {
+function dashboardRedirect(url, untaggedEvents) {
+    if (typeof untaggedEvents === "undefined") {
+        untaggedEvents = 0;
+    }
     let organizationId = $('#dashboardOrganizationFilter').val();
     let userTypeId = $('#dashboardUserRoleFilter').val();
     let dateRange = $('#dashboardDuration').val();
@@ -901,7 +904,25 @@ function dashboardRedirect(url) {
     if (!jQuery.isEmptyObject(dateRange)) {
         url += "&dateRange="+dateRange;
     }
+    if (!jQuery.isEmptyObject(untaggedEvents)) {
+        url += "&untagged=true";
+    }
     window.location = url;
+}
+
+function redirectPageWithParameters(url, fieldId1, fieldId2) {
+    let fieldId1Value = $('#'+fieldId1).val();
+    let fieldId2Value = "";
+    if (typeof fieldId2 !== 'undefined') {
+        fieldId2Value = $('#'+fieldId2).val();
+    }
+    if (!jQuery.isEmptyObject(fieldId1Value)) {
+        url += "&"+fieldId1+"="+fieldId1Value;
+    }
+    if (!jQuery.isEmptyObject(fieldId2Value)) {
+        url += "&"+fieldId2+"="+fieldId2Value;
+    }
+    redirectPage(url);
 }
 
 function organizationHierarchyRedirect(url) {

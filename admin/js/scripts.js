@@ -905,9 +905,19 @@ function dashboardRedirect(url, untaggedEvents) {
     window.location = url;
 }
 
-function redirectPageWithParameters(url, fieldId, filterFieldId) {
-    let fieldIdValue = $('#'+fieldId).val();
-    redirectPage(url+"&"+fieldId+"="+fieldIdValue);
+function redirectPageWithParameters(url, fieldId1, fieldId2) {
+    let fieldId1Value = $('#'+fieldId1).val();
+    let fieldId2Value = "";
+    if (typeof fieldId2 !== 'undefined') {
+        fieldId2Value = $('#'+fieldId2).val();
+    }
+    if (!jQuery.isEmptyObject(fieldId1Value)) {
+        url += "&"+fieldId1+"="+fieldId1Value;
+    }
+    if (!jQuery.isEmptyObject(fieldId2Value)) {
+        url += "&"+fieldId2+"="+fieldId2Value;
+    }
+    redirectPage(url);
 }
 
 function organizationHierarchyRedirect(url) {

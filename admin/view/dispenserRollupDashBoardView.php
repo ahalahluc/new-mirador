@@ -45,7 +45,7 @@
         <div class="row content m-0">
             <div id="sanitizationChartDiv" class="col-12 col-sm-12">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=relatedReport&dateRange=Year', 'organizationId')">
                         <h3 class="card-title">Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -61,7 +61,7 @@
 
             <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 <?=(in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])?'col-xl-6':'col-xl-12')?>">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Dispensers Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -78,7 +78,7 @@
             <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
                 <div id="monthDispenseCountChartDiv" class="col-12 col-sm-12 col-xl-6">
                     <div class="card card-gray">
-                        <div class="card-header bg-color">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                             <h3 class="card-title">Total Dispense Count Last 30 Days</h3>
                         </div>
                         <div class="card-body chart-body">
@@ -95,7 +95,7 @@
 
             <div id="sanitizationChartByDispensersGroupDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Groups Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -111,7 +111,7 @@
 
             <div id="sanitizationChartByDepartmentDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Departments Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">

@@ -88,6 +88,10 @@ class TagHistoryController extends ReportController {
         );
     }
 
+    public function getDashboardFilterField($params) {
+        return 'created_at';
+    }
+
     public function renderReport($type, $ajax=false, $params=null) {
         $this->ajax = $ajax;
         $columns = $this->getColumnSpecs();

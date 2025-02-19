@@ -24,7 +24,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>CompliantEvents?ref=dashboard&dateRange=Monthly')">
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=Monthly&is_compliant=1')">
                             <div class="small-box bg-color">
                                 <div class="inner">
                                     <div class="dashboard-cards">
@@ -36,7 +36,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard&dateRange=Monthly')">
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=Monthly&is_compliant=0')">
                             <div class="small-box bg-color">
                                 <div class="inner">
                                     <div class="dashboard-cards">

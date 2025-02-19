@@ -100,7 +100,7 @@ class DispenserActivityHistoryController extends ReportController {
     }
 
     public function getDashboardFilterField($params) {
-        if (!empty($params['ref']) && ($params['ref']=='dashboard' || $params['ref']=='userSnapshot')) {
+        if (!empty($params['ref']) && ($params['ref']=='dashboard' || $params['ref']=='userSnapshot' || $params['ref']=='staff')) {
             return 'sanitized_at';
         } else if (!empty($params['ref']) && $params['ref']=='relatedReport' && !empty($params['userId'])) {
             return 'user_id';

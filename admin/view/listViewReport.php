@@ -38,6 +38,9 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && 
     if (!empty($params['untagged'])) {
         $userId = 'untagged';
     }
+    if (array_key_exists('is_compliant', $params)) {
+        $filterIsCompliant = $params['is_compliant'];
+    }
 }
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport' && !empty($dashboardFilterField)) {
     $applyFilter = 1;
@@ -91,7 +94,7 @@ if ($type == 'DispenserStatus' && !empty($params) && !empty($params['ref']) && $
 if (!empty($params) && !empty($params['ref']) && ($params['ref']=='staff' || $params['ref']=='userSnapshot')) {
     $applyFilter = 1;
     if (array_key_exists('is_compliant', $params)) {
-        $filterIsCompliant = 0;
+        $filterIsCompliant = $params['is_compliant'];
     }
     if (!empty($params['organizationId'])) {
         $filterOrganizationId = $params['organizationId'];

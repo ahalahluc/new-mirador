@@ -19,7 +19,7 @@ $sideBarMenuArray = array(
 
 $hightlightMenu = array('MaintenanceMonitoring'=>'MaintenanceMonitoring', 'DispenserStatus'=>'MaintenanceMonitoring', 'BatteryHistory'=>'MaintenanceMonitoring',
     'DispenserActivity'=>'DispenserActivity', 'DispenserActivityHistory'=>'DispenserActivity', 'DispenserRollup'=>'DispenserActivity', 'StaffActivity'=>'StaffActivity',
-    'TagHistory'=>'StaffActivity', 'CompliantEvents'=>'StaffActivity', 'MissedOpportunities'=>'StaffActivity', 'Staff'=>'StaffActivity',
+    'TagHistory'=>'StaffActivity', 'Staff'=>'StaffActivity',
     'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents', 'UserEntryReport'=>'Organizations');
 
 $userRole = $_SESSION['roleId'];

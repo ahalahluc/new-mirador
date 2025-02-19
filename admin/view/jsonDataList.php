@@ -41,7 +41,7 @@ if (!empty($requestData['search']['value'])) { // if there is a search parameter
 if (!empty($requestData['filter'])) {
     $filterSql = BaseController::getSqlConditionalOperator($sql).RenderUtil::getFilteredSql($topFilters, $requestData, $tableName);
     $sql .= $filterSql;
-    if (($type == 'TagHistory' || $type == 'CompliantEvents' || $type == 'MissedOpportunities' || $type == 'UserEntryReport') && strpos($filterSql, 'organization_id') !== false) {
+    if (($type == 'TagHistory' || $type == 'UserEntryReport') && strpos($filterSql, 'organization_id') !== false) {
         $sql .= " AND t.organization_id=".$requestData['organization_id']." ";
     } else if (($type == 'DispenserActivityHistory' || $type == 'StaffPerformance') && strpos($filterSql, 'organization_id') !== false) {
         $sql .= " AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id=".$requestData['organization_id'].")) ";
@@ -79,7 +79,7 @@ if (!empty($requestData['order'])) {
     $sql .= " ORDER BY `".$topOptions['orderByColumn']."` ".$topOptions['order']." ";
 }
 
-if ($type == 'TagHistory' || $type == 'UserTotalEvents' || $type == 'CompliantEvents' || $type == 'MissedOpportunities') {
+if ($type == 'TagHistory' || $type == 'UserTotalEvents') {
     if (strpos($sql, 'ORDER BY') === false) {
         $sql .= " ORDER BY ";
     } else {

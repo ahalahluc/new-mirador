@@ -1,7 +1,7 @@
         <?php
-        $monthlyCompliantEvents = $baseHelper->getCompliantEventsCount('Month');
+        $monthlyCompliantEvents = $baseHelper->getCompliantEventsCount('30days');
         $monthlyMissedOpportunities = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
-        $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));
+        $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('30days', implode(',', $_SESSION['organizationIdList']));
 
         $dashboardWidgetClass = 'dashboardBox';
         if ($_SESSION['moduleAccessLevel'] == 3) {
@@ -24,7 +24,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=Monthly&is_compliant=1')">
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=1')">
                             <div class="small-box bg-color">
                                 <div class="inner">
                                     <div class="dashboard-cards">
@@ -36,7 +36,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=Monthly&is_compliant=0')">
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=0')">
                             <div class="small-box bg-color">
                                 <div class="inner">
                                     <div class="dashboard-cards">
@@ -49,7 +49,7 @@
                         </div>
                     <?php } ?>
 
-                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory', '1')">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&dateRange=30days&untagged=true')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -61,7 +61,7 @@
                         </div>
                     </div>
 
-                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory')">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&dateRange=30days')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -203,7 +203,7 @@
 
                 <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                     <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>StaffActivity')">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard')">
                             <h3 class="card-title">Compliance by Room Entry & Exit</h3>
                         </div>
                         <div class="card-body chart-body">
@@ -219,7 +219,7 @@
 
                 <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
                     <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Staff?ref=dashboard')">
                             <h3 class="card-title">Highest Missed Opportunities</h3>
                         </div>
                         <div class="card-body chart-body">

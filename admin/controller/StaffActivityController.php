@@ -66,7 +66,7 @@ class StaffActivityController extends BaseController {
         } else {
             if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
                 $complianceAverageMTD = $baseHelper->getMonthToDateCompliance();
-                $sanitizationCount = $baseHelper->getCompliantEventsCount('Month');
+                $sanitizationCount = $baseHelper->getCompliantEventsCount('30days');
                 $missedOpportunitiesCount = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
             }
             include VIEW.'staffActivityDashBoardView.php';

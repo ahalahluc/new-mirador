@@ -187,7 +187,7 @@
             <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
                 <div id="complianceChartDiv" class="col-12 col-sm-12">
                     <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>StaffActivity')">
+                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>TagHistory')">
                             <h3 class="card-title">Compliance Trend</h3>
                         </div>
                         <div class="card-body chart-body">

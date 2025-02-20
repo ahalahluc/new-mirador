@@ -159,7 +159,7 @@
 
             <div id="activeTagsWithNoUser" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&untagged=true&dateRange=Week', 'organizationId', 'dispenserRoomId')">
                         <h3 class="card-title pl-0">Active Tags With No User Last 7 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -185,7 +185,7 @@
             <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
                 <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6 px-0">
                     <div class="card card-gray">
-                        <div class="card-header bg-color">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&dateRange=Year', 'organizationId', 'dispenserRoomId')">
                             <h3 class="card-title">Compliance Trend</h3>
                         </div>
                         <div class="card-body chart-body">

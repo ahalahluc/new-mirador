@@ -106,6 +106,8 @@ if (!empty($params) && !empty($params['ref']) && ($params['ref']=='staff' || $pa
             $startDate = gmdate('Y-m-d', strtotime("-1 months"));
         } else if ($params['dateRange'] == '30Days') {
             $startDate = gmdate('Y-m-d', strtotime("-30 days"));
+        } else if ($params['dateRange'] == 'Week') {
+            $startDate = gmdate('Y-m-d', strtotime("-7 days"));
         }
         $endDate = gmdate('Y-m-d');
     }
@@ -123,6 +125,9 @@ if (!empty($params) && !empty($params['ref']) && ($params['ref']=='staff' || $pa
     }
     if (!empty($params['userId'])) {
         $userId = $params['userId'];
+    }
+    if (!empty($params['untagged'])) {
+        $userId = 'untagged';
     }
     if (!empty($params['event'])) {
         $filterEvent = $params['event'];

@@ -125,7 +125,7 @@
                 <div class="row m-0">
                     <div id="complianceTrendChartDiv" class="col-12 col-sm-12 col-xl-12 p-0">
                       <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>StaffActivity')">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot', 'userId', 'snapshotDuration')">
                             <h1 class="card-title">Compliance Trend</h1>
                         </div>
                         <div class="card-body chart-body">

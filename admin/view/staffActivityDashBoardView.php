@@ -27,7 +27,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=Monthly&is_compliant=1')">
+                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=1')">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">
@@ -38,7 +38,7 @@
                             </div>
                         </div>
 
-                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=Monthly&is_compliant=0')">
+                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=0')">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">

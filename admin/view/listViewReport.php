@@ -22,13 +22,15 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && 
     }
     if (!empty($params['dateRange'])) {
         if ($params['dateRange'] == 'Monthly') {
-            $startDate = gmdate('Y-m-d', strtotime("-1 months"));
+            $startDate = gmdate('Y-m-d', strtotime("-11 months"));
         } else if ($params['dateRange'] == 'BiWeekly') {
-            $startDate = gmdate('Y-m-d', strtotime("-15 days"));
+            $startDate = gmdate('Y-m-d', strtotime("-19 weeks"));
         } else if ($params['dateRange'] == 'Weekly') {
-            $startDate = gmdate('Y-m-d', strtotime("-7 days"));
+            $startDate = gmdate('Y-m-d', strtotime("-9 weeks"));
         } else if ($params['dateRange'] == 'Daily') {
-            $startDate = gmdate('Y-m-d', strtotime("-1 days"));
+            $startDate = gmdate('Y-m-d', strtotime("-9 days"));
+        } else if ($params['dateRange'] == '30days' || $params['dateRange'] == '30Days') {
+            $startDate = gmdate('Y-m-d', strtotime("-30 days"));
         }
     }
     $endDate = gmdate('Y-m-d');

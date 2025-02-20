@@ -231,7 +231,7 @@ function setDispenserAndUser(organizationField, dispenserField, userField) {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 var jsonData = jsonResponse.data;
-                if (type == 'DispenserActivityHistory') {
+                if (type == 'DispenserActivityHistory' || type == 'TagHistory') {
                     userOptions += '<option value="untagged">No User</option>';
                 }
                 jsonData = Object.entries(jsonData);

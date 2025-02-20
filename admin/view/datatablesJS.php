@@ -124,8 +124,13 @@
                 baseUrl += "&organization_id="+filterOrganizationId;
             }
             if (userId) {
-                if (type == 'DispenserActivityHistory' || type == 'TagHistory') {
+                if (type == 'DispenserActivityHistory') {
                     $('#user_id').val(userId).trigger('change');
+                    baseUrl += "&user_id="+userId;
+                } else if (type == 'TagHistory') {
+                    setTimeout(function(){
+                        $('#user_id').val(userId).trigger('change');
+                    }, 500);
                     baseUrl += "&user_id="+userId;
                 } else {
                     $('#'+filterField).val(userId).trigger('change');

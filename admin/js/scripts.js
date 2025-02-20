@@ -882,10 +882,7 @@ function showPassword(inputId, spanId) {
     }
 }
 
-function dashboardRedirect(url, untaggedEvents) {
-    if (typeof untaggedEvents === "undefined") {
-        untaggedEvents = 0;
-    }
+function dashboardRedirect(url) {
     let organizationId = $('#dashboardOrganizationFilter').val();
     let userTypeId = $('#dashboardUserRoleFilter').val();
     let dateRange = $('#dashboardDuration').val();
@@ -898,9 +895,6 @@ function dashboardRedirect(url, untaggedEvents) {
     }
     if (!jQuery.isEmptyObject(dateRange)) {
         url += "&dateRange="+dateRange;
-    }
-    if (!jQuery.isEmptyObject(untaggedEvents)) {
-        url += "&untagged=true";
     }
     window.location = url;
 }

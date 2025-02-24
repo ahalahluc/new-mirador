@@ -862,6 +862,8 @@ class RenderUtil {
                         $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
                     } else if ($dbcolumn == 'liquid_status' && isset($row[$dbcolumn])) {
                         $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                    } else if ($dbcolumn == 'delta' && isset($row[$dbcolumn])) {
+                        $nestedData[$dbcolumn] = html_entity_decode(stripslashes($row[$dbcolumn]));
                     } else {
                         $columnValue = '';
                         if (isset($row[$dbcolumn])) {

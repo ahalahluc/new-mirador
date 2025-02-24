@@ -239,7 +239,7 @@ class Tag extends BaseModel {
         if (!empty($userId)) {
             $sql .= " AND (activation_date IS NULL OR DATEDIFF(DATE_ADD(activation_date, INTERVAL lifespan WEEK), CURDATE())>0)";
             $sql .= " AND (user_id IS NULL OR user_id=0)";
-            $sql .= " UNION SELECT `id` AS value, `name` AS name FROM tag WHERE user_id=".$userId." AND is_active=1";
+            $sql .= " UNION SELECT `id` AS value, `name` AS name FROM tag WHERE user_id=".$userId." AND is_active=1 AND organization_id in (".$organizationIdsList.")";
         }
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {

@@ -16,26 +16,24 @@ class DispenserEventHistoryController extends ReportController {
     }
 
     public function getSqlForTable($type) {
-        $sql = "SELECT organization.id AS org_id, IFNULL(NULL, organization.name) AS organization_id,";
-        $sql .= " department.id AS department_id, IFNULL(NULL, department.name) AS department_name,";
-        $sql .= " dispenser.id AS disp_id, IFNULL(NULL, dispenser.name) AS dispenser_id,";
-        $sql .= " dispenser_group.id AS disp_group_id, dispenser_group.name AS dispenser_group_id,";
-        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS total_events,";
-        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_tag_activity.user_id!=0 AND uod.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN 1 ELSE 0 END) AS registered_user,";
-        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL AND (dispenser_tag_activity.user_id=0 OR dispenser_tag_activity.user_id IS NULL OR (dispenser_tag_activity.user_id!=0 AND uod.organization_id NOT IN (".implode(",", $_SESSION['organizationIdList'])."))) THEN 1 ELSE 0 END) AS unregistered_user,";
+        $sql = "SELECT organization.id AS org_id, organization.name AS organization_id, department.id AS department_id, department.name AS department_name,";
+        $sql .= " dispenser.id AS disp_id, dispenser.name AS dispenser_id, dispenser_group.id AS disp_group_id, dispenser_group.name AS dispenser_group_id,";
+        $sql .= " COUNT(dispenser_tag_activity.id) AS total_events,";
+        $sql .= " SUM(CASE WHEN dispenser_tag_activity.user_id!=0 AND uod.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN 1 ELSE 0 END) AS registered_user,";
+        $sql .= " SUM(CASE WHEN (dispenser_tag_activity.user_id=0 OR dispenser_tag_activity.user_id IS NULL OR (dispenser_tag_activity.user_id!=0 AND uod.organization_id NOT IN (".implode(",", $_SESSION['organizationIdList'])."))) THEN 1 ELSE 0 END) AS unregistered_user,";
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_event FROM `dispenser_tag_activity`";
-        $sql .= " LEFT JOIN `organization` ON organization.id=dispenser_tag_activity.organization_id";
+        $sql .= " LEFT JOIN organization ON organization.id=dispenser_tag_activity.organization_id";
         $sql .= " LEFT JOIN dispenser ON dispenser.id=dispenser_tag_activity.dispenser_id";
-        $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id";
+        $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=dispenser_tag_activity.dispenser_group_id";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN user_organization_department AS uod ON uod.user_id=dispenser_tag_activity.user_id";
-        $sql .= " WHERE organization.is_active=1 AND organization.is_deleted=0";
-        $sql .= " AND dispenser_tag_activity.organization_id IN (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " WHERE dispenser_tag_activity.sanitized_at IS NOT NULL AND dispenser_tag_activity.organization_id IN (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " AND organization.is_active=1 AND organization.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.is_deleted=0";
         return $sql;
     }
 
     public function getGroupBySqlForTable() {
-        $sql = " GROUP BY dispenser_tag_activity.dispenser_id, organization.name, department.name, dispenser.name";
+        $sql = " GROUP BY dispenser_tag_activity.dispenser_id, organization.name, department.name";
         return $sql;
     }
 

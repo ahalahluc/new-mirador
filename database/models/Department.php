@@ -4,7 +4,7 @@ include_once DB_UTIL.'dbUtil.php';
 
 class Department extends BaseModel {
 
-    public static $tableName = '`department`';
+    public static $tableName = 'department';
     public static $fieldMap = array('id'=>'id', 'organizationId'=>'organization_id', 'name'=>'name', 'description'=>'description', 'isDeleted'=>'is_deleted',
         'createdBy'=>'created_by', 'createdAt'=>'created_at', 'modifiedBy'=>'modified_by', 'modifiedAt'=>'modified_at');
     public static $searchFields = "`name`";

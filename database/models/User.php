@@ -5,6 +5,8 @@ include_once DB_MODEL.'BaseModel.php';
 include_once DB_MODEL.'Role.php';
 include_once DB_MODEL.'Permission.php';
 include_once DB_MODEL.'Organization.php';
+include_once DB_MODEL.'ModuleAccess.php';
+
 
 class User extends BaseModel {
 
@@ -724,17 +726,13 @@ class User extends BaseModel {
 
     public static function getWeeklyUnresponsiveUsersCount($organizationIdsList) {
         $conn = DbUtil::connect();
-        $utcCurrentDate = gmdate('Y-m-d H:i:s');
+        $utcDateBeforeWeek = gmdate('Y-m-d H:i:s', strtotime('-1 weeks'));
 
-        $sql = "SELECT COUNT(*) as weeklyUnresponsiveUsersCount FROM (SELECT COUNT(*) FROM `user` ";
-        $sql .= " JOIN user_organization_department ON user_organization_department.user_id=user.id ";
-        $sql .= " AND  user.id NOT IN( ";
-        $sql .= "   SELECT DISTINCT user_id FROM dispenser_tag_activity ";
-        $sql .= "   WHERE (dispenser_tag_activity.created_at BETWEEN '".$utcCurrentDate."' - INTERVAL 1 WEEK AND '".$utcCurrentDate."') ";
-        $sql .= "   AND user_id IS NOT NULL)";
-        $sql .= " AND user.is_active=1 and user.is_deleted=0";
-        $sql .= " AND user_organization_department.organization_id IN (".$organizationIdsList.")";
-        $sql .= " GROUP BY user_organization_department.user_id) AS userCount";
+        $sql = "SELECT COUNT(DISTINCT(user.id)) as weeklyUnresponsiveUsersCount FROM user ";
+        $sql .= "LEFT JOIN user_organization_department uod ON uod.user_id=user.id LEFT JOIN tag_history ON tag_history.user_id=user.id ";
+        $sql .= "WHERE user.id NOT IN (SELECT DISTINCT(tag_history.user_id) FROM tag_history LEFT JOIN user_organization_department uodt ON uodt.user_id=tag_history.user_id ";
+        $sql .= "WHERE tag_history.created_at>='".$utcDateBeforeWeek."' AND uodt.organization_id IN (".$organizationIdsList.")) ";
+        $sql .= "AND uod.organization_id IN (".$organizationIdsList.") AND user.is_active=1 AND user.is_deleted=0";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $weeklyUnresponsiveUsersCountRec = $res->fetch_assoc()) {
@@ -749,10 +747,10 @@ class User extends BaseModel {
     public static function getActiveUsersCount($organizationIdsList) {
         $conn = DbUtil::connect();
 
-        $sql = "SELECT COUNT(*) AS active_users_count FROM (SELECT COUNT(*) FROM `user` ";
-        $sql .= " JOIN user_organization_department ON user_organization_department.user_id=user.id ";
-        $sql .= " AND user_organization_department.organization_id IN (".$organizationIdsList.") ";
-        $sql .= " WHERE is_deleted=0 AND is_active=1 GROUP BY user_organization_department.user_id) AS userCount";
+        $sql = "SELECT COUNT(*) AS active_users_count FROM (SELECT DISTINCT(user.id) FROM `user`";
+        $sql .= " JOIN user_organization_department ON user_organization_department.user_id=user.id";
+        $sql .= " WHERE user_organization_department.organization_id IN (".$organizationIdsList.")";
+        $sql .= " AND is_deleted=0 AND is_active=1 GROUP BY user_organization_department.user_id) AS userCount";
 
         $res = DbUtil::getSelectResult($conn, $sql);
         if ($res && $activeUsersCountRec = $res->fetch_assoc()) {
@@ -908,6 +906,17 @@ class User extends BaseModel {
         }
         mysqli_close($conn);
         return $response;
+    }
+
+    public static function getModuleAccess($moduleAccessId) {
+        $packages = array('Maintenance Monitoring');
+        if (!empty($moduleAccessId)) {
+            $moduleAccess = ModuleAccess::find(array("id"=>$moduleAccessId), ModuleAccess::$tableName, ModuleAccess::$fieldMap);
+            if ($moduleAccess) {
+                $packages = explode(",", $moduleAccess[0]->packages);
+            }
+        }
+        return $packages;
     }
 }
 ?>

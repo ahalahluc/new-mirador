@@ -21,6 +21,9 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                 if(isset($column['visibleInDetail']) && $column['visibleInDetail']==false) {
                                     continue;
                                 }
+                                if ($key == 'compliantEvents' && !in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+                                    $entity->$key = 'None';
+                                }
                             ?>
                                 <div class="form-group">
                                     <label><?=RenderUtil::getColumnName($column)?>:&nbsp;&nbsp;</label><?=(property_exists($entity, $key)?RenderUtil::getColumnValue($column['Style'], $entity->$key):"")?>

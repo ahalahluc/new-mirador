@@ -43,18 +43,12 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                         <div class="card-body">
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
-                            <div class="form-group">
-                                <a class="ahref" href="<?=BASE_ADMIN.'Sanitizations?ref=relatedReport&userId='.$id?>" >Sanitization Report</a>
-                            </div>
-                            <hr>
-                            <div class="form-group">
-                                <a class="ahref" href="<?=BASE_ADMIN.'MissedOpportunities?ref=relatedReport&userId='.$id?>" >Missed Opportunities Report</a>
-                            </div>
-                            <hr>
-                            <div class="form-group">
-                                <a class="ahref" href="<?=BASE_ADMIN.'UserSnapshot?ref=relatedReport&userId='.$id?>" >User Snapshot</a>
-                            </div>
-                            <hr>
+                            <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
+                                <div class="form-group">
+                                    <a class="ahref" href="<?=BASE_ADMIN.'UserSnapshot?ref=relatedReport&userId='.$id?>" >User Snapshot</a>
+                                </div>
+                                <hr>
+                            <?php } ?>
                             <div class="form-group">
                                 <label>Last Dispenser Used:&nbsp;&nbsp;</label><?=(!empty($lastDispenserUsed)?$lastDispenserUsed['name']." | ".$lastDispenserUsed['sanitized_at']:"");?>
                             </div>

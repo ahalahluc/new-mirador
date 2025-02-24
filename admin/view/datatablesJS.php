@@ -22,6 +22,8 @@
     var filterBatteryStatus = "<?=(isset($filterBatteryStatus)?$filterBatteryStatus:null)?>";
     var filterLiquidLevel = "<?=(isset($filterLiquidLevel)?$filterLiquidLevel:null)?>";
     var filterField = "<?=!empty($dashboardFilterField)?$dashboardFilterField:null?>";
+    var filterIsCompliant = "<?=(isset($filterIsCompliant)?$filterIsCompliant:null)?>";
+    var filterEvent = "<?=(isset($filterEvent)?$filterEvent:null)?>";
     var bInfo = "<?=(isset($bInfo)?$bInfo:true)?>";
     var showFilterOptions = "<?=(isset($showFilters)?true:false)?>";
     var columnsList = [];
@@ -42,11 +44,11 @@
     var useCookie = "<?=(!empty($_GET['ref'])?false:true)?>";
     var cookieName = type;
     var ajaxUrl = "<?=BASE_ADMIN.$type?>/?ajax=true";
-    var reverseConditionAdditionFilter = ['Sanitizations', 'MissedOpportunities', 'CompliantEvents'];
+    var reverseConditionAdditionFilter = ['DispenserActivityHistory', 'MissedOpportunities', 'CompliantEvents'];
     let additionalFilterText = '<?=(!empty($getAdditionalFilter['title'])?$getAdditionalFilter['title']:"")?>';
     let dateRangeFilters = ['created_at', 'changed_at', 'requested_at', 'updated_at', 'wifi_activation_date', 'last_liquid_refill_date', 'sanitized_at', 'last_updated_at', 'activity_date', 'modified_at'];
     let setDateRangeFilters = {};
-    let additionalFilterOption = {'Sanitizations':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
+    let additionalFilterOption = {'DispenserActivityHistory':'false', 'StaffPerformance':'true', 'Dispenser':'true', 'Tag':'true', 'User':'true', 'CompliantEvents':'false', 'MissedOpportunities':'false'};
     let tempFilterOptions = {};
     let inlineEditing = "<?=(isset($topOptions['inlineEditing'])?$topOptions['inlineEditing']:false)?>";
     let fixedColumnNos = 0;
@@ -122,8 +124,18 @@
                 baseUrl += "&organization_id="+filterOrganizationId;
             }
             if (userId) {
-                $('#'+filterField).val(userId).trigger('change');
-                baseUrl += "&"+filterField+"="+userId;
+                if (type == 'DispenserActivityHistory') {
+                    $('#user_id').val(userId).trigger('change');
+                    baseUrl += "&user_id="+userId;
+                } else if (type == 'TagHistory') {
+                    setTimeout(function(){
+                        $('#user_id').val(userId).trigger('change');
+                    }, 500);
+                    baseUrl += "&user_id="+userId;
+                } else {
+                    $('#'+filterField).val(userId).trigger('change');
+                    baseUrl += "&"+filterField+"="+userId;
+                }
             }
             if (filterUserTypeId) {
                 $('#role_id').val(filterUserTypeId).trigger('change');
@@ -150,6 +162,17 @@
             if (filterLiquidLevel) {
                 $('#sanitization_counter').val(filterLiquidLevel).trigger('change');
                 baseUrl += "&sanitization_counter="+filterLiquidLevel;
+            }
+            if (filterIsCompliant) {
+                $('#is_compliant').val(filterIsCompliant).trigger('change');
+                baseUrl += "&is_compliant="+filterIsCompliant;
+            }
+            if (filterEvent) {
+                $.each(filterEvent.split(","), function(i,e){
+                    $("#event option[value='"+e+"']").prop("selected", true);
+                });
+                $("#event").trigger('change');
+                baseUrl += "&event="+filterEvent;
             }
             if ($('#additionalFilter').length && type != 'DispenserStatus') {
                 if ($('#applyAdditionalFilter').is(":checked")) {
@@ -221,6 +244,9 @@
                 if (inlineEditing) {
                     $('.dataTables_scrollHead th').removeClass('tableEditable d-flex');
                     $(".dataTable").css("table-layout", "fixed");
+                }
+                if (type == 'DispenserActivityHistory') {
+                    setDispenserActivityUser();
                 }
             },
             stateLoadParams: function (settings, data) {

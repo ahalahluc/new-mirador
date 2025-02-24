@@ -78,6 +78,10 @@ class DeviceService extends BaseService {
         return Tag::getTagStatus($tagId);
     }
 
+    protected function getModuleAccessByOrganizationId($organizationId) {
+        return Organization::getModuleAccessByOrganizationId($organizationId);
+    }
+
     protected function getActiveDispenserTagActivitiesByMac($macAddress, $checkedIn=-1) {
         return DispenserTagActivity::getActiveDispenserTagActivitiesByMac($macAddress, $checkedIn);
     }
@@ -259,7 +263,7 @@ class DeviceService extends BaseService {
         $dispenserHistory->save();
     }
 
-    protected function checkoutTag($dispenserTagActivity, $tagRssi, $organizationId, $logHistory=true) {
+    protected function checkoutTag($dispenserTagActivity, $tagRssi, $organizationId, $logHistory=true, $moduleAccessPackages=array()) {
         $eventTime = $dispenserTagActivity->lastUpdatedAt;
         if (!empty($dispenserTagActivity->lastSeenRssi)) {
             $tagRssi = $dispenserTagActivity->lastSeenRssi;
@@ -268,7 +272,7 @@ class DeviceService extends BaseService {
         $exitCompliant = $this->getIsCompliantEvent($dispenserTagActivity->tagId, $eventTime, $exitCompliantDuration);
         $dispenserTagActivity->exitCompliant = $exitCompliant;
         $dispenserTagActivity->modifiedAt = $eventTime;
-        if ($logHistory)
+        if ($logHistory && in_array('Entry & Exit Compliance', $moduleAccessPackages))
             $this->createTagHistory('Check Out', null, $dispenserTagActivity->tagId, $dispenserTagActivity->userId, $tagRssi, $eventTime, $dispenserTagActivity->dispenserId, $exitCompliant);
         return $dispenserTagActivity;
     }
@@ -310,7 +314,7 @@ class DeviceService extends BaseService {
         return;
     }
 
-    protected function updateSignoflife($dispenser, $dispenserTime) {
+    protected function updateSignoflife($dispenser, $dispenserTime, $moduleAccessPackages) {
         $dispenserId = $dispenser->id;
         $dispenserGroupId = $dispenser->dispenserGroupId;
         $signoflifeUpate = SignoflifeUpdate::find(array('dispenser_id'=>$dispenserId, 'dispenser_group_id'=>$dispenserGroupId), SignoflifeUpdate::$tableName, SignoflifeUpdate::$fieldMap);
@@ -331,7 +335,9 @@ class DeviceService extends BaseService {
             $activeTagsActivity = $this->getActiveDispenserTagActivitiesByDispenserGroup($dispenserGroupId);
             if (!empty($activeTagsActivity)) {
                 foreach ($activeTagsActivity as $dispenserTagActivity) {
-                    $dispenserTagActivity = $this->checkoutTag($dispenserTagActivity, null, $dispenser->organizationId);
+                    if (in_array('Tagged Hygiene Event Identification', $moduleAccessPackages) && in_array('Untagged Hygiene Events', $moduleAccessPackages)) {
+                        $dispenserTagActivity = $this->checkoutTag($dispenserTagActivity, null, $dispenser->organizationId, true, $moduleAccessPackages);
+                    }
                     $dispenserTagActivity->save();
                 }
             }

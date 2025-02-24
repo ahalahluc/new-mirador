@@ -43,7 +43,9 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                     <div class="col-6 p-0">
                                         <div><input type="checkbox" name="offlineDispenserNotification" id="offlineDispenserNotification" value="1" class="mr-2" <?=($entity->offlineDispenserNotification)?'checked':''?> />Offline Dispensers</div>
                                         <div><input type="checkbox" name="liquidBatteryNotification" id="liquidBatteryNotification" value="1" class="mr-2" <?=($entity->liquidBatteryNotification)?'checked':''?> />Liquid & Battery Alerts</div>
-                                        <div><input type="checkbox" name="tagExpiryNotification" id="tagExpiryNotification" value="1" class="mr-2" <?=($entity->tagExpiryNotification)?'checked':''?> />Tag Expiry</div>
+                                        <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
+                                            <div><input type="checkbox" name="tagExpiryNotification" id="tagExpiryNotification" value="1" class="mr-2" <?=($entity->tagExpiryNotification)?'checked':''?> />Tag Expiry</div>
+                                        <?php } ?>
                                     </div>
                                 </div>
                             <?php } ?>

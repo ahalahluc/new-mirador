@@ -357,13 +357,18 @@ class Dispenser extends BaseModel {
         $conn = DbUtil::connect();
         $departmentList = array();
 
-        $sql = "SELECT SUM(CASE WHEN dispenser.sanitization_counter<=liquid_threshold.".$liquidLevel." AND liquid_threshold.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
-        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=liquid_threshold.".$liquidLevel." AND liquid_threshold.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
+        $additionalCondition = '';
+        if ($liquidLevel == 'low_liquid_threshold') {
+            $additionalCondition = " AND dispenser.sanitization_counter>liquid_threshold.critical_liquid_threshold";
+        }
+        $sql = "SELECT SUM(CASE WHEN dispenser.sanitization_counter<=liquid_threshold.".$liquidLevel.$additionalCondition." AND liquid_threshold.dispenser_type=0 THEN 1 ELSE 0 END) AS sanitizeDispenserCount,";
+        $sql .= " SUM(CASE WHEN dispenser.sanitization_counter<=liquid_threshold.".$liquidLevel.$additionalCondition." AND liquid_threshold.dispenser_type=1 THEN 1 ELSE 0 END) AS soapDispenserCount,";
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive'";
         $sql .= " GROUP BY dispenser.department_id";
+
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
                 $departmentList['name'][] = $rec['name'];
@@ -374,7 +379,7 @@ class Dispenser extends BaseModel {
         return $departmentList;
     }
 
-    public static function getCriticalBatteryCountByDepartment($organizationId) {
+    public static function getCriticalBatteryCountByDepartment($organizationId, $batteryLevel) {
         $conn = DbUtil::connect();
         $departmentList = array();
 
@@ -383,7 +388,7 @@ class Dispenser extends BaseModel {
         $sql .= " (CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name FROM dispenser";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";
         $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
-        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.battery_status=0";
+        $sql .= " WHERE dispenser.organization_id=".$organizationId." AND dispenser.is_deleted=0 AND dispenser.status!='Inactive' AND dispenser.battery_status=".$batteryLevel;
         $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {

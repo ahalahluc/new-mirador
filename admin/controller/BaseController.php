@@ -378,58 +378,60 @@ abstract class BaseController {
         $floatFields = ["lowBatteryThreshold"=>"Low Battery Threshold", "criticalBatteryThreshold"=>"Critical Battery Threshold"];
         $booleanFields = array('dispenserType', 'isActive', 'wifiEnabled', 'isPartner', 'wifiIsPrimary');
 
-        foreach ($columns as $key=>$column) {
-            if (isset($column['Required']) && $column['Required'] == REQUIRED && $column['Style'] != 'file') {
-                if ((!in_array($key, $booleanFields) && empty($params[$key])) || (in_array($key, $booleanFields) && (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)))) {
+        if (!array_key_exists('updateCancellation', $params)) {
+            foreach ($columns as $key=>$column) {
+                if (isset($column['Required']) && $column['Required'] == REQUIRED && $column['Style'] != 'file') {
+                    if ((!in_array($key, $booleanFields) && empty($params[$key])) || (in_array($key, $booleanFields) && (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)))) {
+                        $error = true;
+                        $requiredFieldErr = true;
+                        $errorMessage = 'Please enter or select values for all required fields.';
+                    }
+                } else if (isset($column['Required']) && $column['Required'] == REQUIRED && $column['Style'] == 'file' && empty($_FILES)) {
                     $error = true;
                     $requiredFieldErr = true;
                     $errorMessage = 'Please enter or select values for all required fields.';
                 }
-            } else if (isset($column['Required']) && $column['Required'] == REQUIRED && $column['Style'] == 'file' && empty($_FILES)) {
-                $error = true;
-                $requiredFieldErr = true;
-                $errorMessage = 'Please enter or select values for all required fields.';
-            }
 
-            if (!$requiredFieldErr && !empty($params[$key])) {
-                if (!is_array($params[$key]) && (strpos(strtolower($params[$key]), 'insert ') !== false || strpos(strtolower($params[$key]), 'delete ') !== false
-                    || strpos(strtolower($params[$key]), 'update ') !== false || strpos(strtolower($params[$key]), 'alter ') !== false
-                    || strpos(strtolower($params[$key]), 'drop ') !== false || strpos(strtolower($params[$key]), 'sleep (') !== false
-                    || strpos(strtolower($params[$key]), 'kill') !== false || strpos(strtolower($params[$key]), ' union ') !== false
-                    || strpos(strtolower($params[$key]), 'sleep(') !== false || strpos(strtolower($params[$key]), 'select ') !== false
-                    || strpos(strtolower($params[$key]), '<script') !== false)) {
-                    $errorMessage .= "<br>Invalid Operation";
-                    $error = true;
-                } else if ($key == 'email' && !$validation->validateEmail($params[$key])) {
-                    $errorMessage .= "<br>Enter Valid Email Address";
-                    $error = true;
-                } else if ($column['Style'] == 'password' && $tableName == 'admin_user' && !$validation->validatePassword($params[$key])) {
-                    $errorMessage .= "<br>Password must be between 8 to 16 characters that include at least 1 lowercase character, 1 uppercase character, 1 number and special character in (!@#$%^&*)";
-                    $error = true;
-                } else if ($key == 'phone' && !$validation->validatePhoneNumber($params[$key])) {
-                    $errorMessage .= "<br>Phone Number must include only numbers";
-                    $error = true;
-                } else if ($column['Style'] == 'number' && !$validation->validateNumber($params[$key])) {
-                    $errorMessage .= "<br>".ucfirst($key)." must include only numbers";
-                    $error = true;
-                } else if ($key == 'macAddress' && !$validation->validateDeviceId($params[$key])) {
-                    $errorMessage .= "<br>Device ID must include Alphanumeric (A-F, 0-9) & : only";
-                    $error = true;
-                } else if ($key == 'zipcode' && !$validation->validateZipCode($params[$key])) {
-                    $errorMessage .= "<br>Zip/Postal Code must include Alphanumeric, -";
-                    $error = true;
-                } else if ($key == 'ssid' && !$validation->isValidSSID($params[$key])) {
-                    $errorMessage .= "<br>Enter Valid SSID";
-                    $error = true;
-                } else if (in_array($key, $alphaNumericFields) && !$validation->validateAlphaNumeric($params[$key])) {
-                    $errorMessage .= "<br>".$alphaNumericFields[$key]." must include Alphanumeric";
-                    $error = true;
-                } else if (in_array($key, $alphaNumericSpecialFields) && !$validation->validateAlphaNumericSpecial($params[$key])) {
-                    $errorMessage .= "<br>".$alphaNumericSpecialFields[$key]." must include Alphanumeric, Space, ., -, _";
-                    $error = true;
-                } else if (in_array($key, $floatFields) && !$validation->validateFloatNumber($params[$key])) {
-                    $errorMessage .= "<br>".$floatFields[$key]." must include only float numbers";
-                    $error = true;
+                if (!$requiredFieldErr && !empty($params[$key])) {
+                    if (!is_array($params[$key]) && (strpos(strtolower($params[$key]), 'insert ') !== false || strpos(strtolower($params[$key]), 'delete ') !== false
+                        || strpos(strtolower($params[$key]), 'update ') !== false || strpos(strtolower($params[$key]), 'alter ') !== false
+                        || strpos(strtolower($params[$key]), 'drop ') !== false || strpos(strtolower($params[$key]), 'sleep (') !== false
+                        || strpos(strtolower($params[$key]), 'kill') !== false || strpos(strtolower($params[$key]), ' union ') !== false
+                        || strpos(strtolower($params[$key]), 'sleep(') !== false || strpos(strtolower($params[$key]), 'select ') !== false
+                        || strpos(strtolower($params[$key]), '<script') !== false)) {
+                        $errorMessage .= "<br>Invalid Operation";
+                        $error = true;
+                    } else if ($key == 'email' && !$validation->validateEmail($params[$key])) {
+                        $errorMessage .= "<br>Enter Valid Email Address";
+                        $error = true;
+                    } else if ($column['Style'] == 'password' && $tableName == 'admin_user' && !$validation->validatePassword($params[$key])) {
+                        $errorMessage .= "<br>Password must be between 8 to 16 characters that include at least 1 lowercase character, 1 uppercase character, 1 number and special character in (!@#$%^&*)";
+                        $error = true;
+                    } else if ($key == 'phone' && !$validation->validatePhoneNumber($params[$key])) {
+                        $errorMessage .= "<br>Phone Number must include only numbers";
+                        $error = true;
+                    } else if ($column['Style'] == 'number' && !$validation->validateNumber($params[$key])) {
+                        $errorMessage .= "<br>".ucfirst($key)." must include only numbers";
+                        $error = true;
+                    } else if ($key == 'macAddress' && !$validation->validateDeviceId($params[$key])) {
+                        $errorMessage .= "<br>Device ID must include Alphanumeric (A-F, 0-9) & : only";
+                        $error = true;
+                    } else if ($key == 'zipcode' && !$validation->validateZipCode($params[$key])) {
+                        $errorMessage .= "<br>Zip/Postal Code must include Alphanumeric, -";
+                        $error = true;
+                    } else if ($key == 'ssid' && !$validation->isValidSSID($params[$key])) {
+                        $errorMessage .= "<br>Enter Valid SSID";
+                        $error = true;
+                    } else if (in_array($key, $alphaNumericFields) && !$validation->validateAlphaNumeric($params[$key])) {
+                        $errorMessage .= "<br>".$alphaNumericFields[$key]." must include Alphanumeric";
+                        $error = true;
+                    } else if (in_array($key, $alphaNumericSpecialFields) && !$validation->validateAlphaNumericSpecial($params[$key])) {
+                        $errorMessage .= "<br>".$alphaNumericSpecialFields[$key]." must include Alphanumeric, Space, ., -, _";
+                        $error = true;
+                    } else if (in_array($key, $floatFields) && !$validation->validateFloatNumber($params[$key])) {
+                        $errorMessage .= "<br>".$floatFields[$key]." must include only float numbers";
+                        $error = true;
+                    }
                 }
             }
         }

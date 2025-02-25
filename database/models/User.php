@@ -809,6 +809,9 @@ class User extends BaseModel {
         foreach ($updateFields as $key=>$value) {
             if (array_key_exists($key, $updateFieldMapping)) {
                 $sql .= $updateFieldMapping[$key]."='".$value."', ";
+                if ($key == 'update_status' && $value) {
+                    $sql .= " invalid_login_attempts=0, ";
+                }
             } else {
                 $sql .= $key."='".$value."', ";
             }

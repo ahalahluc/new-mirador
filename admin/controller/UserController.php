@@ -443,7 +443,15 @@ class UserController extends BulkActionController {
                 $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id')." ORDER BY name ASC";
             }
             $tagList = RenderUtil::getOptionData($tagListSql);
-            $response = array('success'=>1, 'data'=>$tagList);
+            $optionsHtml = '<option value=""></option>';
+            foreach ($tagList as $key=>$value) {
+                $selected = "";
+                if ($key == $params['tagId']) {
+                    $selected = "selected";
+                }
+                $optionsHtml .= '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
+            }
+            $response = array('success'=>1, 'data'=>$optionsHtml);
             echo json_encode($response);
         } else if (isset($params['changesUserTag']) && $params['changesUserTag']) {
             $this->saveUserTag($params['userId'], $params['tagId']);

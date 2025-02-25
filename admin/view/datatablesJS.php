@@ -320,14 +320,14 @@
                 var tagList = [];
                 var options = '<option value=""></option>';
                 $.ajax({
-                    url: BASE_ADMIN+'User/?ajax=true&inlineEdit=true&userId='+recordId,
+                    url: BASE_ADMIN+'User/?ajax=true&inlineEdit=true&userId='+recordId+'&tagId='+tagId,
                     data: {},
                     type: 'post',
                     success: function(response) {
                         var jsonResponse = JSON.parse(response);
                         if (jsonResponse.success == 1) {
                             var jsonData = jsonResponse.data;
-                            tagList = jsonData;
+                            /*tagList = jsonData;
                             jsonData = Object.entries(jsonData);
                             jsonData.sort((a, b) => a[0].localeCompare(b[0]));
                             jsonData = Object.fromEntries(jsonData);
@@ -337,8 +337,8 @@
                                     selected = 'selected';
                                 }
                                 options += '<option value="'+key+'" '+selected+'>'+jsonData[key]+'</option>';
-                            }
-                            $(element).html($('<select class="changeValue w-100" onchange="changeUserTag('+recordId+')"></select>').append(options));
+                            }*/
+                            $(element).html($('<select class="changeValue w-100" onchange="changeUserTag('+recordId+')"></select>').append(jsonData));
                             $(element).append(cellData);
                             $(element).find('a').addClass('d-none');
                         }

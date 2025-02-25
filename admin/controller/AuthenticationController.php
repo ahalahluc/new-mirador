@@ -2,6 +2,7 @@
 include_once ADMIN_UTIL.'Util.php';
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'ResetPassword.php');
+require_once (DB_MODEL.'ModuleAccess.php');
 require_once (VIEW.'validation.php');
 
 class AuthenticationController extends BaseController {
@@ -43,6 +44,11 @@ class AuthenticationController extends BaseController {
                         throw new Exception("Unknown or Invalid organization associated with user.");
                     } else {
                         $this->cachePermissions($user, $organizations[0]->id, null);
+                        $moduleAccessPackages = $user->getModuleAccess($organizations[0]->moduleAccessId);
+                        if ($_SESSION['roleId'] == 6 && !in_array('End-User Logins', $moduleAccessPackages)) {
+                            unset($_SESSION['user']);
+                            throw new Exception("Access Denied.");
+                        }
                         $_SESSION['user'] = $user;
                         $_SESSION['userId'] = $user->id;
                         $user->lastLogin = gmdate('Y-m-d H:i:s');
@@ -52,6 +58,9 @@ class AuthenticationController extends BaseController {
                         $_SESSION['organizations'] = $organizations;
                         $_SESSION['organizationId'] = $organizations[0]->id;
                         $_SESSION['loginUserOrganizationId'] = $organizations[0]->id;
+                        $_SESSION['moduleAccess'] = $moduleAccessPackages;
+                        $moduleAccess = ModuleAccess::get($organizations[0]->moduleAccessId);
+                        $_SESSION['moduleAccessLevel'] = $moduleAccess->accessLevel;
                         $_SESSION['departmentId'] = null;
                         if (!empty($_SESSION['roleId']) && $_SESSION['roleId'] == 6) {
                             $userOrganizationList = array();
@@ -68,6 +77,9 @@ class AuthenticationController extends BaseController {
                             $_SESSION['userRoleId'] = $_SESSION['roleId'];
                         }
                         $url = BASE_ADMIN;
+                        if ($_SESSION['moduleAccessLevel'] <= 2 && $_SESSION['roleId'] != 6) {
+                            $url = BASE_ADMIN.'MaintenanceMonitoring';
+                        }
                         if (!empty($redirectURL) && strpos($redirectURL, 'Dashboard') === false && strpos($redirectURL, '.css') === false) {
                             $url = $_SERVER['REQUEST_SCHEME']."://".$_SERVER['HTTP_HOST'].$redirectURL;
                         }
@@ -172,10 +184,24 @@ class AuthenticationController extends BaseController {
             $_SESSION['organizationId'] = $organizations[0]->id;
             $_SESSION['departmentId'] = null;
             $_SESSION['organizationIdList'] = $user->getOrganizationIdLists($organizations[0]->id);
+            $_SESSION['moduleAccess'] = $user->getModuleAccess($organizations[0]->moduleAccessId);
+            $moduleAccess = ModuleAccess::get($organizations[0]->moduleAccessId);
+            $_SESSION['moduleAccessLevel'] = $moduleAccess->accessLevel;
+            $cookieNotToClearArray = array('PHPSESSID', 'screenWidth');
+            foreach ($_COOKIE as $key=>$value) {
+                if (!in_array($key, $cookieNotToClearArray)) {
+                    unset($_COOKIE[$key]);
+                    setcookie($key, '', -1, '/');
+                }
+            }
         }
         $response = new Response();
         $response->code = 0;
         $response->message = "SUCCESS";
+        $response->url = BASE_ADMIN;
+        if ($_SESSION['moduleAccessLevel'] <= 2 && $_SESSION['roleId'] != 6) {
+            $response->url .= 'MaintenanceMonitoring';
+        }
         echo json_encode($response);
     }
 

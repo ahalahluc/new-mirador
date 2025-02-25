@@ -7,17 +7,20 @@ $superAdminMirroring = array(1, 2, 7);
 $userList = array();
 
 $sideBarMenuArray = array(
-    'Management'=>array('Dispenser'=>'Dispensers', 'DispenserGroup'=>'Dispenser Groups', 'Tag'=>'Tags', 'User'=>'Users', 'WifiSetting'=>'Wi-Fi Settings'),
+    'Management'=>array('Dispenser'=>array('label'=>'Dispensers', 'accesslevel'=>'Maintenance Monitoring'),
+        'DispenserGroup'=>array('label'=>'Dispenser Groups', 'accesslevel'=>'Maintenance Monitoring'), 'Tag'=>array('label'=>'Tags', 'accesslevel'=>'Tagged Hygiene Event Identification'),
+        'User'=>array('label'=>'Users', 'accesslevel'=>'Maintenance Monitoring'), 'WifiSetting'=>array('label'=>'Wi-Fi Settings', 'accesslevel'=>'Maintenance Monitoring')),
     'Util'=>array('Role'=>'Role', 'Permission'=>'Permission', 'RolePermission'=>'Role Permission', 'DispenserTagActivity'=>'Dispenser Tag Activity', 'DispenserDetail'=>'Dispenser Detail', 'DispenserHistory'=>'Dispenser History'),
     'MiradorAdmin'=>array('Firmware'=>'OTA Firmware', 'Organization'=>'Organizations', 'Department'=>'Departments', 'DispenserModel'=>'Hardware Models', 'LiquidThreshold'=>'Liquid Threshold',
     'OrganizationType'=>'Organization Types', 'UserType'=>'User Types', 'Product'=>'Product Types', 'DispenserConfiguration'=>'Room Type Configurations',
-    'HardwareConfiguration'=>'Hardware Configuration', 'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History', 'AdminLog'=>'Audit Trail')
+    'HardwareConfiguration'=>'Hardware Configuration', 'ModuleAccess'=>'Access Levels', 'ApiLog'=>'API Logs', 'DispenserOfflineHistory'=>'Dispenser Offline History',
+    'AdminLog'=>'Audit Trail')
 );
 
-$hightlightMenu = array('Dispensers'=>'Dispensers', 'DispenserStatus'=>'Dispensers', 'BatteryHistory'=>'Dispensers', 'Sanitizations'=>'Dispensers',
-    'DispenserRollup'=>'Dispensers', 'Events'=>'Events', 'TagHistory'=>'Events', 'CompliantEvents'=>'Events', 'MissedOpportunities'=>'Events',
-    'Staff'=>'Events', 'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents',
-    'UserEntryReport'=>'Organizations');
+$hightlightMenu = array('MaintenanceMonitoring'=>'MaintenanceMonitoring', 'DispenserStatus'=>'MaintenanceMonitoring', 'BatteryHistory'=>'MaintenanceMonitoring',
+    'DispenserActivity'=>'DispenserActivity', 'DispenserActivityHistory'=>'DispenserActivity', 'DispenserRollup'=>'DispenserActivity', 'StaffActivity'=>'StaffActivity',
+    'TagHistory'=>'StaffActivity', 'Staff'=>'StaffActivity',
+    'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents', 'UserEntryReport'=>'Organizations');
 
 $userRole = $_SESSION['roleId'];
 $menuHighlight = 'Dashboard';
@@ -27,7 +30,7 @@ if (array_key_exists($type, $hightlightMenu)) {
     if ($userRole == 6) {
         $menuHighlight = 'Snapshot';
     } else {
-        $menuHighlight = 'Events';
+        $menuHighlight = 'StaffActivity';
     }
 }
 $menuBackgroundColor = 'background-color: #E9F8F9;';
@@ -40,6 +43,10 @@ if ($userRole != 6) {
         }
     }
 }
+$logoRedirect = BASE_ADMIN;
+if ($_SESSION['moduleAccessLevel'] <= 2 && $userRole != 6) {
+    $logoRedirect = BASE_ADMIN.'MaintenanceMonitoring';
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -49,7 +56,7 @@ if ($userRole != 6) {
             <nav class="main-header navbar">
                 <!-- Left navbar links -->
                 <div class="col-9 col-sm-9 col-md-9 col-lg-9 col-xl-3 p-0 d-flex">
-                    <a href="<?=BASE_ADMIN?>">
+                    <a href="<?=$logoRedirect?>">
                         <img src="<?=$logoUrl?>" alt="Mirador Logo" class="brand-image" style="margin: 0; height: 40px;">
                     </a>
                     <span class="d-flex">

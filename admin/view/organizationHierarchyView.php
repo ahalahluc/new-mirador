@@ -121,44 +121,48 @@ $organizationList = organizationTreeStructure($subOrganizationList, $organizatio
                             <h5 class="m-0" style="text-align: center;">Related Records</h5>
                             <hr style="background-color: #666;">
                             <div>
-                                <div class="form-group">
-                                    <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>DispenserStatus')">Device Status Report</a>
-                                </div>
-                                <hr>
-                                <div class="form-group">
-                                    <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>Sanitizations')">Sanitization Report</a>
-                                </div>
-                                <hr>
-                                <div class="form-group">
-                                    <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>MissedOpportunities')">Missed Opportunities Report</a>
-                                </div>
-                                <hr>
-                                <div class="form-group">
-                                    <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>TagHistory')">Event History Report</a>
-                                </div>
+                                <?php if (in_array('Maintenance Monitoring', $_SESSION['moduleAccess'])) { ?>
+                                    <div class="form-group">
+                                        <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>DispenserStatus')">Dispenser Status Report</a>
+                                    </div>
+                                <?php } ?>
+                                <?php if (in_array('Untagged Hygiene Events', $_SESSION['moduleAccess'])) { ?>
+                                    <hr>
+                                    <div class="form-group">
+                                        <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>DispenserActivityHistory')">Sanitization Report</a>
+                                    </div>
+                                <?php } ?>
+                                <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
+                                    <hr>
+                                    <div class="form-group">
+                                        <a class="ahref" onclick="organizationHierarchyRedirect('<?=BASE_ADMIN?>TagHistory')">Tag History</a>
+                                    </div>
+                                <?php } ?>
                             </div>
                         </div>
                     </div>
 
-                    <div class="card card-gray container-lg" style="box-shadow: none;">
-                        <div class="card-body">
-                            <h5 class="m-0" style="text-align: center;">Daily Summary</h5>
-                            <hr style="background-color: #666;">
-                            <div>
-                                <div class="form-group">
-                                    <label>Total Events:&nbsp;&nbsp;</label><span id="totalEvents"></span>
-                                </div>
-                                <hr>
-                                <div class="form-group">
-                                    <label>Registered Users:&nbsp;&nbsp;</label><span id="registeredUsers"></span>
-                                </div>
-                                <hr>
-                                <div class="form-group">
-                                    <label>Unregistered Users:&nbsp;&nbsp;</label><span id="unregisteredUsers"></span>
+                    <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
+                        <div class="card card-gray container-lg" style="box-shadow: none;">
+                            <div class="card-body">
+                                <h5 class="m-0" style="text-align: center;">Daily Summary</h5>
+                                <hr style="background-color: #666;">
+                                <div>
+                                    <div class="form-group">
+                                        <label>Registered User Events:&nbsp;&nbsp;</label><span id="registeredUsers"></span>
+                                    </div>
+                                    <hr>
+                                    <div class="form-group">
+                                        <label>Unregistered User Events:&nbsp;&nbsp;</label><span id="unregisteredUsers"></span>
+                                    </div>
+                                    <hr>
+                                    <div class="form-group">
+                                        <label>Total Events:&nbsp;&nbsp;</label><span id="totalEvents"></span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    <?php } ?>
                 </div>
 
             </div>

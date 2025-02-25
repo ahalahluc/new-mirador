@@ -129,6 +129,27 @@ class RenderUtil {
                     $tag .= '<input class="form-control ml-3 checkbox '.$requiredClass.'" type="checkbox" id="'.$key.'" name="'.$key.'" value="'.$entity->$key.'" '.$checked.' '.$disabled.'/>';
                     break;
 
+                case MULTIPLE:
+                    if (!empty($column['data'])) {
+                        $options = $column['data'];
+                    }
+                    $values = "";
+                    if (!empty($entity->$key)) {
+                        $values = explode(',', $entity->$key);
+                    }
+                    if (!empty($options)) {
+                        $i=0;
+                        foreach ($options as $value=>$name){
+                            $checked = "";
+                            if (!empty($values) && in_array($value, $values)) {
+                                $checked = "checked";
+                            }
+                            $tag .= '<div class="mb-2"><input class="form-control float-left mr-3 checkbox " type="checkbox" id="'.$key.$i.'" name="'.$key.'[]" value="'.$value.'" '.$checked.'/> <span>'.$name.'</span></div>';
+                            $i++;
+                        }
+                    }
+                    break;
+
                 case OPTIONS:
                     $options = array();
                     $multiple = '';
@@ -281,6 +302,7 @@ class RenderUtil {
         $label = '';
         $prefix = '';
         $disabled = '';
+        $filterHidden = '';
         if (is_array($column) && !empty($column)) {
             if (isset($column["Label"]) && !empty($column["Label"])) {
                 $label = $column["Label"];
@@ -291,12 +313,15 @@ class RenderUtil {
             if (isset($column['Enabled']) && $column['Enabled']==false) {
                 $disabled = 'disabled';
             }
+            if (isset($column['Hidden']) && $column['Hidden']==true) {
+                $filterHidden = 'd-none';
+            }
             switch($column['Style']) {
                 case NONE:
                     break;
 
                 case DATEFILTER:
-                    $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
+                    $tag .= '<div class="form-group form-inline row justify-content-center justify-content-md-start '.$filterHidden.'">';
                     $tag .= '<div class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label for="'.$label.'" class="col-sm-4" style="justify-content:left">'.$label.$prefix.' </label>';
                     $tag .= '<div class="col-8 p-0" style="float:left;">';
@@ -318,7 +343,7 @@ class RenderUtil {
                         $options = self::getOptionData($column['sql']);
                     }
                     $elementId = self::getElementId($label);
-                    $tag = '<div class="form-group form-inline row justify-content-center justify-content-md-start">';
+                    $tag = '<div class="form-group form-inline row justify-content-center justify-content-md-start '.$filterHidden.'">';
                     $tag .= '<div id="'.$elementId.'_filter_container" class="col-12 col-sm-8 col-md-6 col-xl-4 d-flex">';
                     $tag .= '<label class="col-4 justify-content-start">'.$label.$prefix.' </label>';
                     $searchableSelectClass = "";
@@ -334,6 +359,9 @@ class RenderUtil {
                     if (!empty($options)) {
                         if (empty($multiple)) {
                             $selectDropdown .= '<option></option>';
+                        }
+                        if (!empty($column['pageTitle']) && ($column['pageTitle'] == 'DispenserActivityHistory' || $column['pageTitle'] == 'TagHistory')) {
+                            $selectDropdown .= '<option value="untagged" >No User</option>';
                         }
                         foreach ($options as $value=>$name){
                             $selectDropdown .= '<option value="'.$value.'" >'.$name.'</option>';
@@ -729,9 +757,9 @@ class RenderUtil {
                                     $sql .= " OR ";
                                 }
                                 if ($sanitizationCounter == 0) {
-                                    $sql .= $fieldName."<liquid_threshold.critical_liquid_threshold ";
+                                    $sql .= $fieldName."<=liquid_threshold.critical_liquid_threshold ";
                                 } else if ($sanitizationCounter == 1) {
-                                    $sql .= " (".$fieldName." between liquid_threshold.critical_liquid_threshold AND liquid_threshold.low_liquid_threshold) ";
+                                    $sql .= " (".$fieldName.">liquid_threshold.critical_liquid_threshold AND ".$fieldName."<=liquid_threshold.low_liquid_threshold) ";
                                 } else {
                                     $sql .= $fieldName.">liquid_threshold.low_liquid_threshold ";
                                 }
@@ -758,6 +786,9 @@ class RenderUtil {
                             if ($requestData[$key] != 'null') {
                                 $sql .= " AND ".$fieldName." in ('".str_replace(',', '\',\'', $requestData[$key])."')";
                             }
+                            continue;
+                        } else if ($key == 'user_id' && $requestData[$key] == 'untagged') {
+                            $sql .= " AND ".$fieldName." IS NULL";
                             continue;
                         }
                         $sql.= " AND ".$fieldName."='".$requestData[$key]."' ";
@@ -831,6 +862,8 @@ class RenderUtil {
                         $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
                     } else if ($dbcolumn == 'liquid_status' && isset($row[$dbcolumn])) {
                         $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                    } else if ($dbcolumn == 'delta' && isset($row[$dbcolumn])) {
+                        $nestedData[$dbcolumn] = html_entity_decode(stripslashes($row[$dbcolumn]));
                     } else {
                         $columnValue = '';
                         if (isset($row[$dbcolumn])) {

@@ -24,17 +24,12 @@ class TagController extends BulkActionController {
         $sql .= " CASE WHEN tag.is_deleted=0 THEN 'NO' WHEN tag.is_deleted=1 THEN 'YES' END AS is_deleted,";
         $sql .= " CASE WHEN tag.email_notification=0 THEN 'Active' WHEN tag.email_notification=1 THEN '30 days expiry mail sent' WHEN tag.email_notification=2 THEN 'Expired, mail sent' END AS email_notification,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, tag.created_at,";
-        $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, tag.modified_at, da.check_in, da.check_out, da.dispenser_id, da.dispenser_name";
+        $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, tag.modified_at";
         $sql .= " FROM tag";
         $sql .= " LEFT JOIN organization o ON o.id=tag.organization_id";
         $sql .= " LEFT JOIN user u ON u.id=tag.user_id";
         $sql .= " LEFT JOIN user c ON c.id=tag.created_by";
         $sql .= " LEFT JOIN user m ON m.id=tag.modified_by";
-        $sql .= " LEFT JOIN (SELECT dta.created_at AS check_in,";
-        $sql .= " dta.modified_at AS check_out, dta.tag_id, d.id AS dispenser_id, d.name AS dispenser_name";
-        $sql .= " FROM dispenser_tag_activity dta, dispenser d,";
-        $sql .= " (SELECT max(id) AS max_id FROM dispenser_tag_activity GROUP BY tag_id) max_tag WHERE d.id=dta.dispenser_id AND";
-        $sql .= " max_tag.max_id=dta.id) da ON da.tag_id=tag.id";
         $sql .= " WHERE tag.is_deleted=0 AND tag.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         return $sql;
     }
@@ -56,9 +51,6 @@ class TagController extends BulkActionController {
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'bleBadge' => array('Label'=>'Serial Number', 'Style'=>TEXTFIELD, 'dbFieldName'=>'ble_badge', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'userName' => array('Label'=>'Assigned User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'user_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'User', 'field'=>'user_id')),
-            'checkIn' => array('Label'=>'Check In', 'Style'=>OPTIONS, 'dbFieldName'=>'check_in', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'checkOut' => array('Label'=>'Check Out', 'Style'=>OPTIONS, 'dbFieldName'=>'check_out', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'Dispenser' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser_name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'dispenser_id')),
             'major' => array('Label'=>'Major', 'Style'=>NUMBER, 'dbFieldName'=>'major', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'minor' => array('Label'=>'Minor', 'Style'=>NUMBER, 'dbFieldName'=>'minor', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'activationDate' => array('Label'=>'Activation Date', 'Style'=>DATE, 'dbFieldName'=>'activation_date', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),

@@ -23,14 +23,22 @@ class TagHistoryController extends ReportController {
         $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id";
         $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
         $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
-        $sql .= " WHERE ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3))";
-        $sql .= " OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events IN (2,3)) OR (tag_history.event='Sanitized'))";
-        $sql .= " AND tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        $sql .= " WHERE tag_history.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
         $sql .= " AND t.organization_id in (".implode(",", $_SESSION['organizationIdList']).")";
+        if (!in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+            $sql .= " AND tag_history.event='Sanitized'";
+        } else {
+            $sql .= " AND ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3))";
+            $sql .= " OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events IN (2,3)) OR (tag_history.event='Sanitized'))";
+        }
         return $sql;
     }
 
     public function getColumnSpecs() {
+        $enableColumn = true;
+        if (!in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+            $enableColumn = false;
+        }
         return array(
             'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'event' => array('Label'=>'Event', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'event', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
@@ -40,36 +48,48 @@ class TagHistoryController extends ReportController {
             'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::$USERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
             'tagRssi' => array('Label'=>'Tag RSSI (dBm)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_rssi', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
+            'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$enableColumn, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'dispenserCompliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>BaseController::$COMPLIANTEVENTS, 'dbFieldName'=>'dispenser_compliant_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );
     }
 
     public function getTopOptions() {
+        $orderByIndex = 8;
+        if (!in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+            $orderByIndex = 7;
+        }
         return array(
             'name'=>'Tag History',
             'showInNav'=>true,
             'bulkAction'=>false,
             'uploadOption'=>false,
             'showDeleted'=>false,
-            'orderByIndex'=>8,
+            'orderByIndex'=>$orderByIndex,
             'orderByColumn'=>'created_at',
             'order'=>'desc'
         );
     }
 
     public function getTopFilters() {
+        $hideFilter = false;
+        if (!in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+            $hideFilter = true;
+        }
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\'); setDispenserGroup(\'organization_id\', \'dispenser_group_id\'); setTag(\'organization_id\', \'tag_id\', \'\');'),
             'tag_id'=>array('Label'=>'Tag', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$TAGSQL, 'organization_id')),
-            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'), 'pageTitle'=>'TagHistory'),
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
             'dispenser_group_id'=>array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id')),
-            'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
-            'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY),
+            'event' => array('Label'=>'Event', 'Style'=>OPTIONS, 'Hidden'=>$hideFilter, 'data'=>BaseController::$EVENTARRAY, 'Multiple'=>true),
+            'is_compliant' => array('Label'=>'Compliance', 'Style'=>OPTIONS, 'Hidden'=>$hideFilter, 'data'=>BaseController::$YESNOARRAY),
             'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
+    }
+
+    public function getDashboardFilterField($params) {
+        return 'created_at';
     }
 
     public function renderReport($type, $ajax=false, $params=null) {

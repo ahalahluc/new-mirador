@@ -168,7 +168,7 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
 .dropdown-menu .submenu {
     display: none;
     position: absolute;
-    left: -100%;
+    left: -70%;
     top: 20px;
 }
 
@@ -574,6 +574,50 @@ body:not(.layout-fixed) .main-sidebar {
     cursor: pointer;
 }
 
+.dispenser-activity-report table {
+    width: 100%;
+    table-layout: fixed;
+    margin-top: 0px !important;
+    margin-bottom: 0px !important;
+    border-collapse: separate !important;
+    border-spacing: 0;
+}
+.dispenser-activity-report th, .dispenser-activity-report td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+    background: white;
+    width: 60px;
+}
+.dispenser-activity-report thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.dispenser-activity-report th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+.dispenser-activity-report th, .dispenser-activity-report thead td {
+    text-align: center;
+}
+.dispenser-activity-report td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+.dispenser-activity-report {
+    width: 100%;
+    max-height: 600px;
+    overflow: auto;
+    border: 1px solid #ddd;
+}
+.dispenser-activity-report .gray-background {
+    background-color: #f2f2f2;
+}
+
+
 @media screen and (min-width: 577px) {
     .sidebarMenu {
         display: none;
@@ -612,6 +656,10 @@ body:not(.layout-fixed) .main-sidebar {
     }
     .dashboardFilterSection .select2-container--default {
         width: 200px !important;
+    }
+    .staffActivityBox, .staffUserDashboardBox, .dashboardBox-lg {
+        flex: 0 0 20%;
+        max-width: 20%;
     }
 }
 
@@ -746,12 +794,22 @@ body:not(.layout-fixed) .main-sidebar {
     height: 29px;
 }
 @media screen and (max-width: 1830px) {
-    .dashboard-cards {
+    .dashboardBox .dashboard-cards {
         height: 77px;
     }
 }
+@media screen and (max-width: 1540px) {
+    .staffActivityBox .events-dashboard-cards {
+        height: 53px;
+    }
+}
+@media screen and (max-width: 1050px) {
+    .staffActivityBox .events-dashboard-cards {
+        height: 70px;
+    }
+}
 @media screen and (max-width: 991px) {
-    .dashboard-cards, .dispensers-dashboard-cards, .events-dashboard-cards {
+    .dashboard-cards, .dispensers-dashboard-cards {
         height: 53px;
     }
 }
@@ -769,7 +827,7 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboard-cards {
         height: 41px;
     }
-    .dispensers-dashboard-cards, .events-dashboard-cards, .staff-dashboard-cards {
+    .dispensers-dashboard-cards, .staffActivityBox .events-dashboard-cards, .staff-dashboard-cards {
         height: 23px;
     }
 }
@@ -779,7 +837,7 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 @media screen and (max-width: 576px) {
-    .dashboard-cards, .events-dashboard-cards {
+    .dashboard-cards, .staffActivityBox .events-dashboard-cards {
         height: 41px;
     }
 }
@@ -794,7 +852,7 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 @media screen and (max-width: 361px) {
-    .events-dashboard-cards {
+    .staffActivityBox .events-dashboard-cards {
         height: 59px;
     }
 }

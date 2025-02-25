@@ -41,7 +41,7 @@ class UserSnapshotController extends BaseController {
         if ($ajax) {
             $userData = User::get($userId);
             $functionName = 'get'.$duration.'Agreegates';
-            $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], $userIdsList, $userData->userTypeId);
+            $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], array($userId), array(), $userData->userTypeId);
             $response['dispenseEventsByDepartment'] = $dashboardController->getDispenseEventsByDepartment($duration, $userIdsList);
             $response['missedOpportunitiesVSSanitizationChart'] = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
 
@@ -51,7 +51,7 @@ class UserSnapshotController extends BaseController {
                 $compliancePercentage = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
                 $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
                 $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
-                $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], $userIdsList);
+                $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], array($userId), $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {
                 $complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance();

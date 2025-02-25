@@ -589,7 +589,80 @@ class DispenserTagActivity extends BaseModel {
         return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
     }
 
-    public static function getMonthlySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null) {
+    public static function getDailySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null, $dispenserGroupIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT sanitized_at AS activityDate, sanitizations FROM (SELECT DATE(dta.sanitized_at) AS sanitized_at, ";
+        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
+        $sql .= "WHERE DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($dispenserIdsList)) {
+            $sql .= "AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= "AND dta.user_id IN (".implode(",", $userIdsList).") ";
+        }
+
+        if (!empty($userTagged)) {
+            if ($userTagged == 'tagged') {
+                $sql .= "AND dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") ";
+            } else if ($userTagged == 'untagged') {
+                $sql .= "AND (dta.user_id IS NULL OR (dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList)."))) ";
+            }
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dta.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        $sql .= "GROUP BY DATE(dta.sanitized_at) ORDER BY dta.sanitized_at) AS complianceData ";
+        $sql .= "LIMIT 10 ";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return SanitizationAggregates::renderResultSet($res, SanitizationAggregates::$fieldMap, new SanitizationAggregates);
+    }
+
+    public static function getWeeklySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null, $dispenserGroupIdsList=null, $limit=10) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, sanitizations ";
+        $sql .= "FROM (SELECT WEEK(dta.sanitized_at, 1) AS week_number, YEAR(dta.sanitized_at) AS year_number, ";
+        $sql .= "SUM(CASE WHEN dta.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
+        $sql .= "WHERE DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dta.organization_id IN (".implode(",", $organizationIdsList).") ";
+        }
+        if (!empty($dispenserIdsList)) {
+            $sql .= "AND dispenser_id IN (".implode(",", $dispenserIdsList).") ";
+        }
+        if (!empty($userIdsList)) {
+            $sql .= "AND dta.user_id IN (".implode(",", $userIdsList).") ";
+        }
+
+        if (!empty($userTagged)) {
+            if ($userTagged == 'tagged') {
+                $sql .= "AND dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") ";
+            } else if ($userTagged == 'untagged') {
+                $sql .= "AND (dta.user_id IS NULL OR (dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList)."))) ";
+            }
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dta.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        $sql .= "GROUP BY YEAR(dta.sanitized_at), WEEK(dta.sanitized_at) ORDER BY YEAR(dta.sanitized_at), WEEK(dta.sanitized_at)) AS complianceData ";
+        $sql .= "LIMIT ".$limit;
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return SanitizationAggregates::renderResultSet($res, SanitizationAggregates::$fieldMap, new SanitizationAggregates);
+    }
+
+    public static function getBiWeeklySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null, $dispenserGroupIdsList=null, $limit=10) {
+        return self::getWeeklySanitizations($startDate, $endDate, $organizationIdsList, $dispenserIdsList, $userIdsList, $userTagged, $dispenserGroupIdsList, 20);
+    }
+
+    public static function getMonthlySanitizations($startDate, $endDate, $organizationIdsList=null, $dispenserIdsList=null, $userIdsList=null, $userTagged=null, $dispenserGroupIdsList=null) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, sanitizations ";
@@ -613,6 +686,9 @@ class DispenserTagActivity extends BaseModel {
             } else if ($userTagged == 'untagged') {
                 $sql .= "AND (dta.user_id IS NULL OR (dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList)."))) ";
             }
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dta.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
         }
         $sql .= "GROUP BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at) ORDER BY YEAR(dta.sanitized_at), MONTH(dta.sanitized_at)) AS complianceData ";
         $sql .= "LIMIT 12 ";
@@ -702,23 +778,52 @@ class DispenserTagActivity extends BaseModel {
         return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
     }
 
-    public static function getTotalEventsByUsers($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null) {
+    public static function getTotalEventsByUsers($startDate, $endDate, $organizationIdsList=null, $departmentIdList=null, $dispenserGroupIdsList=null) {
         $conn = DbUtil::connect();
+        $organizationListIds = implode(",", $organizationIdsList);
 
         $sql = "SELECT CONCAT(user.first_name, ' ', user.last_name) AS name, ";
         $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity LEFT JOIN user on user.id=dispenser_tag_activity.user_id ";
+        $sql .= "LEFT JOIN user_organization_department uod ON uod.user_id=user.id ";
         $sql .= "LEFT JOIN dispenser on dispenser.id=dispenser_tag_activity.sanitized_by LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
+        $sql .= "AND dispenser_tag_activity.user_id IS NOT NULL ";
+        if (!empty($organizationIdsList)) {
+            $sql .= "AND dispenser_tag_activity.organization_id IN (".$organizationListIds.") ";
+            $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".$organizationListIds."))) ";
+            $sql .= "AND uod.organization_id IN (".$organizationListIds.") ";
+        }
+        if (!empty($departmentIdList)) {
+            $sql .= " AND dispenser.department_id IN (".implode(",", $departmentIdList).") ";
+        }
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dispenser_tag_activity.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
+        }
+        $sql .= "GROUP BY dispenser_tag_activity.user_id ORDER BY sanitizations DESC ";
+        $sql .= "LIMIT 10";
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        return DispenserAggregates::renderResultSet($res, DispenserAggregates::$fieldMap, new DispenserAggregates);
+    }
+
+    public static function getTotalEventsByUserTypes($startDate, $endDate, $organizationIdsList=null, $dispenserGroupIdsList=null) {
+        $conn = DbUtil::connect();
+
+        $sql = "SELECT user_type.name AS name, ";
+        $sql .= "SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "FROM dispenser_tag_activity LEFT JOIN user on user.id=dispenser_tag_activity.user_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id LEFT JOIN user_type ON user_type.id=user.user_type_id ";
         $sql .= "WHERE DATE(dispenser_tag_activity.sanitized_at)>='".$startDate."' AND DATE(dispenser_tag_activity.sanitized_at)<='".$endDate."' ";
         $sql .= "AND dispenser_tag_activity.user_id IS NOT NULL ";
         if (!empty($organizationIdsList)) {
             $sql .= "AND dispenser_tag_activity.organization_id IN (".implode(",", $organizationIdsList).") ";
             $sql .= "AND (dispenser_tag_activity.tag_id IS NULL OR (dispenser_tag_activity.tag_id IS NOT NULL AND tag.organization_id IN (".implode(",", $organizationIdsList)."))) ";
         }
-        if (!empty($departmentIdList)) {
-            $sql .= " AND dispenser.department_id IN (".implode(",", $departmentIdList).") ";
+        if (!empty($dispenserGroupIdsList)) {
+            $sql .= " AND dispenser_tag_activity.dispenser_group_id IN (".implode(",", $dispenserGroupIdsList).") ";
         }
-        $sql .= "GROUP BY dispenser_tag_activity.user_id ORDER BY sanitizations DESC ";
+        $sql .= "GROUP BY user.user_type_id ORDER BY sanitizations DESC ";
         $sql .= "LIMIT 10";
 
         $res = DbUtil::getSelectResult($conn, $sql);

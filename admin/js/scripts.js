@@ -1,4 +1,4 @@
-function changeTheme(theme){
+function changeTheme(theme) {
     var d = new Date();
     d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
     var expires = "expires=" + d.toUTCString();
@@ -231,6 +231,9 @@ function setDispenserAndUser(organizationField, dispenserField, userField) {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 var jsonData = jsonResponse.data;
+                if (type == 'DispenserActivityHistory' || type == 'TagHistory') {
+                    userOptions += '<option value="untagged">No User</option>';
+                }
                 jsonData = Object.entries(jsonData);
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));
                 jsonData = Object.fromEntries(jsonData);
@@ -285,7 +288,7 @@ function setTag(organizationField, tagField, recordIdField) {
     if ($('#'+organizationField).length) {
         organizationId = $('#'+organizationField).val();
     }
-
+    let tagId = $('#'+tagField).val();
     $('#'+tagField).empty();
 
     $.ajax({
@@ -296,11 +299,16 @@ function setTag(organizationField, tagField, recordIdField) {
             var jsonResponse = JSON.parse(response);
             if (jsonResponse.success == 1) {
                 var jsonData = jsonResponse.data;
+                var selected = "";
                 jsonData = Object.entries(jsonData);
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));
                 jsonData = Object.fromEntries(jsonData);
                 for (var key in jsonData) {
-                    tagOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                    selected = "";
+                    if (tagId !== '' && tagId == jsonData[key]) {
+                        selected = "selected";
+                    }
+                    tagOptions += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                 }
                 $('#'+tagField).append(tagOptions);
             } else if (jsonResponse.success == -1) {
@@ -308,6 +316,39 @@ function setTag(organizationField, tagField, recordIdField) {
             }
         }
     });
+}
+
+function setModuleAccess(parentOrganizationField, moduleAccessField) {
+    let parentOrgId = $('#'+parentOrganizationField).val();
+    let moduleAccessId = $('#'+moduleAccessField).val();
+    var moduleAccessOptions = '<option value="">Select Access Level</option>';
+    $('#'+moduleAccessField).empty();
+
+    if (parentOrgId) {
+        $.ajax({
+            url: BASE_ADMIN+'Organization/?ajax=true&organizationId='+parentOrgId,
+            data: {},
+            type: 'post',
+            success: function(response) {
+                var jsonResponse = JSON.parse(response);
+                if (jsonResponse.success == 1) {
+                    var jsonData = jsonResponse.data;
+                    for (var key in jsonData) {
+                        let selected = "";
+                        if (moduleAccessId == key) {
+                            selected = "selected";
+                        }
+                        moduleAccessOptions += '<option value="'+key+'" '+selected+'>'+jsonData[key]+'</option>';
+                    }
+                    $('#'+moduleAccessField).append(moduleAccessOptions);
+                } else if (jsonResponse.success == -1) {
+                    redirectPage(BASE_ADMIN);
+                }
+            }
+        });
+    } else {
+        $('#'+moduleAccessField).append(moduleAccessOptions);
+    }
 }
 
 function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField) {
@@ -664,6 +705,17 @@ function dashboardRefreshCharts() {
                     }
                 }
 
+                if (index == "sanitizationCountChart") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#sanitizationChart').css('display', 'block');
+                        $('#sanitizationChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['sanitizations'], 'sanitizationChart', false);
+                    } else {
+                        $('#sanitizationChart').css('display', 'none');
+                        $('#sanitizationChartNoData').css('display', 'block');
+                    }
+                }
+
                 if (index == "dispenseEventsByType") {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByType').css('display', 'block');
@@ -716,6 +768,7 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
     setCookie('staffDashboardOrganization', organizationId, 30);
     let dateRange = $('#staffDashboardDuration').val();
     setCookie('staffDashboardDateRange', dateRange, 30);
+    var cardTitles = {"Monthly":"Last 365 Days","BiWeekly":"Last 140 Days", "Weekly":"Last 70 Days", "Daily":"Last 10 Days"};
 
     $.ajax({
         url: BASE_ADMIN+'Dashboard',
@@ -737,14 +790,40 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
                 }
 
                 if (index == 'dispenseEventsByDepartment') {
+                    $('#department-card-title').html(cardTitles[dateRange]);
                     if (!jQuery.isEmptyObject(value)) {
                         $('#dispenseEventsByDepartmentChart').css('display', 'block');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'none');
-                        //barChartSingle(value['name'], value['sanitizations'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
-                        barChartMultiple(value['date'], value['deptments'], 'dispenseEventsByDepartmentChart', true);
+                        //barChartSingle(value['department'], value['dispenseEvents'], 'Dispense Events', 'dispenseEventsByDepartmentChart');
+                        //barChartMultiple(value['date'], value['deptments'], 'dispenseEventsByDepartmentChart', true);
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'dispenseEventsByDepartmentChart', true);
                     } else {
                         $('#dispenseEventsByDepartmentChart').css('display', 'none');
                         $('#dispenseEventsByDepartmentChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == 'dispenseEventsByGroup') {
+                    $('#group-card-title').html(cardTitles[dateRange]);
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#dispenseEventsByGroupChart').css('display', 'block');
+                        $('#dispenseEventsByGroupChartNoData').css('display', 'none');
+                        //barChartSingle(value['dispenserGroup'], value['dispenseEvents'], 'Dispense Events', 'dispenseEventsByGroupChart');
+                        barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'dispenseEventsByGroupChart', true);
+                    } else {
+                        $('#dispenseEventsByGroupChart').css('display', 'none');
+                        $('#dispenseEventsByGroupChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "totalEventTrends") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#dispenseCountTrendChart').css('display', 'block');
+                        $('#dispenseCountTrendChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['totalEvents'], 'dispenseCountTrendChart', true);
+                    } else {
+                        $('#dispenseCountTrendChart').css('display', 'none');
+                        $('#dispenseCountTrendChartNoData').css('display', 'block');
                     }
                 }
 
@@ -775,60 +854,6 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
     });
 }
 
-function dispensersDashboardRefreshCharts(orgField) {
-    checkUserSession();
-    let organizationId = $('#'+orgField).val();
-    setCookie('dispenserDashboardOrgId', organizationId, 30);
-
-    //if (organizationId) {
-        $.ajax({
-            url: BASE_ADMIN+'Dispensers?ajax=true',
-            data: {"organizationId":organizationId},
-            type: 'post',
-            success: function(response) {
-                var jsonResponse = JSON.parse(response);
-                var jsonData = jsonResponse.data;
-                $.each(jsonData,function(index, value) {
-                    if (index == "maintenanceDepartmentAlerts") {
-                        if (!jQuery.isEmptyObject(value)) {
-                            $('#maintenanceDepartmentChart').css('display', 'block');
-                            $('#maintenanceDepartmentChartNoData').css('display', 'none');
-                            horizontalBarChart(value['name'], value['data'], 'maintenanceDepartmentChart', false);
-                        } else {
-                            $('#maintenanceDepartmentChart').css('display', 'none');
-                            $('#maintenanceDepartmentChartNoData').css('display', 'block');
-                        }
-                    }
-                    if (index == "criticalRefileAlerts") {
-                        if (!jQuery.isEmptyObject(value)) {
-                            $('#criticalRefileAlertsChart').css('display', 'block');
-                            $('#criticalRefileAlertsGraphDataLegend').css('display', 'flex');
-                            $('#criticalRefileAlertsChartNoData').css('display', 'none');
-                            barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'criticalRefileAlertsChart', true);
-                        } else {
-                            $('#criticalRefileAlertsChart').css('display', 'none');
-                            $('#criticalRefileAlertsGraphDataLegend').css('display', 'none');
-                            $('#criticalRefileAlertsChartNoData').css('display', 'block');
-                        }
-                    }
-                    if (index == "criticalBatteryAlerts") {
-                        if (!jQuery.isEmptyObject(value)) {
-                            $('#criticalBatteryAlertsChart').css('display', 'block');
-                            $('#criticalBatteryAlertsGraphDataLegend').css('display', 'flex');
-                            $('#criticalBatteryAlertsChartNoData').css('display', 'none');
-                            barChart(value['name'], value['soapDispenserCount'], 'Soap', value['sanitizeDispenserCount'], 'Sanitizer', 'criticalBatteryAlertsChart', true);
-                        } else {
-                            $('#criticalBatteryAlertsChart').css('display', 'none');
-                            $('#criticalBatteryAlertsGraphDataLegend').css('display', 'none');
-                            $('#criticalBatteryAlertsChartNoData').css('display', 'block');
-                        }
-                    }
-                });
-            }
-        });
-    //}
-}
-
 function changeUserRole(organizationUserField) {
     let userId = $('#'+organizationUserField).val();
     if (userId) {
@@ -842,7 +867,7 @@ function changeUserRole(organizationUserField) {
             contentType: false,
             success : function( response ) {
                 if (response.code == 0) {
-                    redirectPage(BASE_ADMIN);
+                    redirectPage(response.url);
                 }
             },
         });
@@ -877,6 +902,21 @@ function dashboardRedirect(url) {
         url += "&dateRange="+dateRange;
     }
     window.location = url;
+}
+
+function redirectPageWithParameters(url, fieldId1, fieldId2) {
+    let fieldId1Value = $('#'+fieldId1).val();
+    let fieldId2Value = "";
+    if (typeof fieldId2 !== 'undefined') {
+        fieldId2Value = $('#'+fieldId2).val();
+    }
+    if (!jQuery.isEmptyObject(fieldId1Value)) {
+        url += "&"+fieldId1+"="+fieldId1Value;
+    }
+    if (!jQuery.isEmptyObject(fieldId2Value)) {
+        url += "&"+fieldId2+"="+fieldId2Value;
+    }
+    redirectPage(url);
 }
 
 function organizationHierarchyRedirect(url) {
@@ -969,6 +1009,14 @@ function changeNotificationShort() {
     refreshNotification();
 }
 
+function setDispenserActivityUser() {
+    if ($('#user_id').val() == 'untagged') {
+        $('#additionalFilter').css('display', 'none');
+    } else {
+        $('#additionalFilter').css('display', 'inline-block');
+    }
+}
+
 $(document).click(function(e) {
     if($(e.target).closest('#related-search-result').length != 0) return false;
     $('#related-search-result').hide();
@@ -993,6 +1041,50 @@ $("#printbutton").on('click', function () {
         }, 1500);
     });
     $(".content-wrapper").css('background-color', '');
+});
+
+$("#downloadCsv").click(function() {
+    let xhr = new XMLHttpRequest();
+    let organizationId = $('#dispenserActivityOrganizationId').val();
+    let dispenserActivityDuration = $('#dispenserActivityDuration').val();
+
+    xhr.open("POST", BASE_ADMIN+"DispenserActivity?ajax=true&downloadCSV=true&organizationId="+organizationId+"&dispenserActivityDuration="+dispenserActivityDuration, true);
+    xhr.responseType = "blob"; // Expect a binary response
+
+    xhr.onload = function () {
+        if (xhr.status === 200) {
+            // Extract filename from Content-Disposition header
+            let filename = "download.csv";
+            let disposition = xhr.getResponseHeader("Content-Disposition");
+            if (disposition && disposition.indexOf("filename=") !== -1) {
+                let matches = disposition.match(/filename="?([^"]+)"?/);
+                if (matches && matches[1]) {
+                    filename = matches[1];
+                }
+            }
+
+            // Create a Blob from the response
+            let blob = new Blob([xhr.response], { type: "text/csv" });
+            let link = document.createElement("a");
+            let url = window.URL.createObjectURL(blob);
+            link.href = url;
+            link.download = filename;
+
+            // Append to body, trigger download, then cleanup
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } else {
+            alert("Failed to download CSV.");
+        }
+    };
+
+    xhr.onerror = function () {
+        alert("Error generating CSV.");
+    };
+
+    xhr.send(); // Send request
 });
 
 function mobileMenu() {
@@ -1050,9 +1142,13 @@ $(document).ready(function() {
     allDropdowns.each(function(){
         if (this.id) {
             searchableSelectDropDowns.push(this.id);
+            let allowClear = true;
+            if (this.id == 'dispenserActivityOrganizationId') {
+                allowClear = false;
+            }
             $("select#"+this.id).select2({
                 placeholder: "Select "+$(this).attr('placeholdername'),
-                allowClear: true
+                allowClear: allowClear
             });
             if (this.id.indexOf("dashboardOrganizationFilter") !== -1 || this.id.indexOf("dashboardUserRoleFilter") !== -1 || this.id.indexOf("dashboardDuration") !== -1) {
                 $("select#"+this.id).next("span").css("min-width", "12rem");
@@ -1068,7 +1164,7 @@ $(document).ready(function() {
     dropdowns.each(function() {
         if (this.id && searchableSelectDropDowns.indexOf(this.id) === -1) {
             let allowClear = true;
-            if (this.id == 'dashboardDuration' || this.id == 'snapshotDuration' || this.id == 'staffDashboardDuration') {
+            if (this.id == 'dashboardDuration' || this.id == 'snapshotDuration' || this.id == 'staffDashboardDuration' || this.id == 'dispenserActivityDuration') {
                 allowClear = false;
             }
             $("select#"+this.id).select2({

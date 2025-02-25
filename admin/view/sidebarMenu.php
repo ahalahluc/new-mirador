@@ -11,17 +11,24 @@ if (!empty($sideBarMenuArray)) {
                                     <select id="selectSubMenu" onchange="redirectPage(this.value)">';
             foreach ($menuArr as $key=>$value) {
                 if ($authenticationController->userHasPermission($user, $key, 'GET')) {
-                    $selectedClass = $selected = "";
-                    if ($type == $key) {
-                        $selectedClass = "active";
-                        $selected = "selected";
-                    }
-                    $sidebarMenu .= '<li class="nav-item">';
-                    $sidebarMenu .= '<a href="'.BASE_ADMIN.$key.'" class="nav-link '.$selectedClass.'">';
-                    $sidebarMenu .= '<p>'.$value.'</p>';
-                    $sidebarMenu .= '</a></li>';
+                    if (($menukey == 'Management' && isset($value['accesslevel']) && in_array($value['accesslevel'], $_SESSION['moduleAccess'])) || ($menukey != 'Management')) {
+                        if (is_array($value)) {
+                            $label = $value['label'];
+                        } else {
+                            $label = $value;
+                        }
+                        $selectedClass = $selected = "";
+                        if ($type == $key) {
+                            $selectedClass = "active";
+                            $selected = "selected";
+                        }
+                        $sidebarMenu .= '<li class="nav-item">';
+                        $sidebarMenu .= '<a href="'.BASE_ADMIN.$key.'" class="nav-link '.$selectedClass.'">';
+                        $sidebarMenu .= '<p>'.$label.'</p>';
+                        $sidebarMenu .= '</a></li>';
 
-                    $mobileSidebarMenu .= '<option value="'.BASE_ADMIN.$key.'" '.$selected.'>'.$value.'</option>';
+                        $mobileSidebarMenu .= '<option value="'.BASE_ADMIN.$key.'" '.$selected.'>'.$label.'</option>';
+                    }
                 }
             }
 

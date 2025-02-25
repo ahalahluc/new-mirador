@@ -6,7 +6,7 @@ require_once (DB_MODEL.'Tag.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'Organization.php');
 
-class SanitizationsController extends ReportController {
+class DispenserActivityHistoryController extends ReportController {
 
     protected static $CHECKEDIN = array(0=>'CHECKED IN', 1=>'CHECKED OUT');
 
@@ -39,7 +39,7 @@ class SanitizationsController extends ReportController {
     }
 
     public function getAdditionalConditionForTable($filterSql="") {
-        if ((!empty($filterSql) && strpos($filterSql, 'user_id') === false)) {
+        if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess']) && (!empty($filterSql) && strpos($filterSql, 'user_id') === false)) {
             $sql = " dispenser_tag_activity.user_id is not null AND dispenser_tag_activity.user_id!=0";
             return $sql;
         }
@@ -47,45 +47,60 @@ class SanitizationsController extends ReportController {
     }
 
     public function getColumnSpecs() {
+        $showUserId = false;
+        if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+            $showUserId = true;
+        }
         return array(
             'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERSQL, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
             'dispenserType' => array('Label'=>'Type', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'data'=>BaseController::$TYPEARRAY, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_type', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'dispenserGroupId' => array('Label'=>'Group', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'sql'=>BaseController::$DISPENSERGROUPSQL, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL, 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
-            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
+            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$showUserId, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
             'sanitizedAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'sanitized_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );
     }
 
     public function getTopOptions() {
+        $orderByIndex = 5;
+        if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+            $orderByIndex = 6;
+        }
         return array(
             'name'=>'Dispenser Activity History',
             'showInNav'=>true,
             'bulkAction'=>false,
             'uploadOption'=>false,
             'showDeleted'=>false,
-            'orderByIndex'=>6,
+            'orderByIndex'=>$orderByIndex,
             'orderByColumn'=>'sanitized_at',
             'order'=>'desc'
         );
     }
 
     public function getAdditionalFilter() {
-        return 'Include Unregistered Users? ';
+        if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+            return 'Include Unregistered Users? ';
+        }
+        return '';
     }
 
     public function getTopFilters() {
+        $showUserFilter = true;
+        if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+            $showUserFilter = false;
+        }
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\')'),
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
-            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id')),
+            'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'Hidden'=>$showUserFilter, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'), 'onChange'=>'setDispenserActivityUser()', 'pageTitle'=>'DispenserActivityHistory'),
             'sanitized_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
     }
 
     public function getDashboardFilterField($params) {
-        if (!empty($params['ref']) && $params['ref']=='dashboard') {
+        if (!empty($params['ref']) && ($params['ref']=='dashboard' || $params['ref']=='userSnapshot' || $params['ref']=='staff')) {
             return 'sanitized_at';
         } else if (!empty($params['ref']) && $params['ref']=='relatedReport' && !empty($params['userId'])) {
             return 'user_id';

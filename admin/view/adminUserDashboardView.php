@@ -1,48 +1,55 @@
         <?php
-        $monthlyCompliantEvents = $baseHelper->getCompliantEventsCount('Month');
+        $monthlyCompliantEvents = $baseHelper->getCompliantEventsCount('30days');
         $monthlyMissedOpportunities = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
-        $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('Month', implode(',', $_SESSION['organizationIdList']));
+        $monthlyUntaggedEvents = $dashboardController->getUntaggedEventsCount('30days', implode(',', $_SESSION['organizationIdList']));
+
+        $dashboardWidgetClass = 'dashboardBox';
+        if ($_SESSION['moduleAccessLevel'] == 3) {
+            $dashboardWidgetClass = 'col-6 col-sm-6 col-md-4 dashboardBox-lg text-center';
+        }
         ?>
         <section class="content px-3 pt-4">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Events?ref=dashboard&range=MTD')">
-                        <div class="small-box bg-color">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Compliance Average</p>
-                                    <p class="mb-0">Last 30 Days</p>
+                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
+                            <div class="small-box bg-color">
+                                <div class="inner">
+                                    <div class="dashboard-cards">
+                                        <p class="mb-0">Compliance Average</p>
+                                        <p class="mb-0">Last 30 Days</p>
+                                    </div>
+                                    <h3 id="monthToDateCompliance" class="mb-0"><?=$baseHelper->getMonthToDateCompliance();?>%</h3>
                                 </div>
-                                <h3 id="monthToDateCompliance" class="mb-0"><?=$baseHelper->getMonthToDateCompliance();?>%</h3>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>CompliantEvents?ref=dashboard&dateRange=Monthly')">
-                        <div class="small-box bg-color">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Compliant Events</p>
-                                    <p class="mb-0">Last 30 Days</p>
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=1')">
+                            <div class="small-box bg-color">
+                                <div class="inner">
+                                    <div class="dashboard-cards">
+                                        <p class="mb-0">Compliant Events</p>
+                                        <p class="mb-0">Last 30 Days</p>
+                                    </div>
+                                    <h3 id="totalSanitization" class="mb-0"><?=$monthlyCompliantEvents;?></h3>
                                 </div>
-                                <h3 id="totalSanitization" class="mb-0"><?=$monthlyCompliantEvents;?></h3>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>MissedOpportunities?ref=dashboard&dateRange=Monthly')">
-                        <div class="small-box bg-color">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Missed Opportunities</p>
-                                    <p class="mb-0">Last 30 Days</p>
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=0')">
+                            <div class="small-box bg-color">
+                                <div class="inner">
+                                    <div class="dashboard-cards">
+                                        <p class="mb-0">Missed Opportunities</p>
+                                        <p class="mb-0">Last 30 Days</p>
+                                    </div>
+                                    <h3 id="totalMissedOpportunities" class="mb-0"><?=$monthlyMissedOpportunities;?></h3>
                                 </div>
-                                <h3 id="totalMissedOpportunities" class="mb-0"><?=$monthlyMissedOpportunities;?></h3>
                             </div>
                         </div>
-                    </div>
+                    <?php } ?>
 
-                    <div class="dashboardBox" onclick="">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&dateRange=30days&untagged=true')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -54,7 +61,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox" onclick="">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&dateRange=30days')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -66,18 +73,20 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=dashboard')">
-                        <div class="small-box bg-color">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Unresponsive Users</p>
+                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=dashboard')">
+                            <div class="small-box bg-color">
+                                <div class="inner">
+                                    <div class="dashboard-cards">
+                                        <p class="mb-0">Unresponsive Users</p>
+                                    </div>
+                                    <h3 id="unresponsiveUsersCount" class="mb-0"><?=$dashboardController->getWeeklyUnresponsiveUsersCount();?></h3>
                                 </div>
-                                <h3 id="unresponsiveUsersCount" class="mb-0"><?=$dashboardController->getWeeklyUnresponsiveUsersCount();?></h3>
                             </div>
                         </div>
-                    </div>
+                    <?php } ?>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=offline')">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=offline')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -88,7 +97,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowbattery')">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalbattery')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -99,7 +108,7 @@
                         </div>
                     </div>
 
-                    <div class="dashboardBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=lowliquid')">
+                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserStatus?ref=dashboard&type=criticalliquid')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
@@ -175,60 +184,78 @@
         </section>
 
         <div class="row content m-0">
-            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6">
-                <div class="card card-gray">
-                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
-                        <h3 class="card-title">Compliance Trend</h3>
-                    </div>
-                    <div class="card-body chart-body">
-                        <div class="chart">
-                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
-                                <b>No Data Available</b>
+            <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                <div id="complianceChartDiv" class="col-12 col-sm-12">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>TagHistory')">
+                            <h3 class="card-title">Compliance Trend</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                    <b>No Data Available</b>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
-                <div class="card card-gray">
-                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Events')">
-                        <h3 class="card-title">Compliance by Room Entry & Exit</h3>
-                    </div>
-                    <div class="card-body chart-body">
-                        <div class="chart">
-                            <canvas id="dispenseEventsByEntryExitChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="dispenseEventsByEntryExitChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
-                                <b>No Data Available</b>
+                <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard')">
+                            <h3 class="card-title">Compliance by Room Entry & Exit</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <canvas id="dispenseEventsByEntryExitChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                <div id="dispenseEventsByEntryExitChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
+                                    <b>No Data Available</b>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
+                <div id="missedOpportunitiesByUser" class="col-12 col-sm-12 col-xl-6">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>Staff?ref=dashboard')">
+                            <h3 class="card-title">Highest Missed Opportunities</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <table class='w-100'>
+                                    <thead>
+                                        <tr class="row py-3 card-body-table-header">
+                                            <td class="col-3">Name</td>
+                                            <td class="col-3">Last Dispense Event</td>
+                                            <td class="text-center col-3 col-md-4 col-xl-3">Compliance</td>
+                                            <td class="text-center col-3 col-md-2 col-xl-3">Missed Opportunities</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="row py-1">
+                                            <td class="text-center col-12"><b>No Data Available</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php } ?>
+
+            <div id="sanitizationChartDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Staff')">
-                        <h3 class="card-title">Highest Missed Opportunities</h3>
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory')">
+                        <h3 class="card-title">Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
-                            <table class='w-100'>
-                                <thead>
-                                    <tr class="row py-3 card-body-table-header">
-                                        <td class="col-3">Name</td>
-                                        <td class="col-3">Last Dispense Event</td>
-                                        <td class="text-center col-3 col-md-4 col-xl-3">Compliance</td>
-                                        <td class="text-center col-3 col-md-2 col-xl-3">Missed Opportunities</td>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr class="row py-1">
-                                        <td class="text-center col-12"><b>No Data Available</b></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <canvas id="sanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -236,7 +263,7 @@
 
             <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>Sanitizations')">
+                    <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>DispenserActivityHistory')">
                         <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">

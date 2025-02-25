@@ -45,8 +45,8 @@
         <div class="row content m-0">
             <div id="sanitizationChartDiv" class="col-12 col-sm-12">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
-                        <h3 class="card-title">Tagged vs. Untagged Dispense Counts</h3>
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=relatedReport&dateRange=Year', 'organizationId')">
+                        <h3 class="card-title">Dispense Counts</h3>
                     </div>
                     <div class="card-body chart-body">
                         <div class="chart">
@@ -59,9 +59,9 @@
                 </div>
             </div>
 
-            <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 col-xl-6">
+            <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 <?=(in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])?'col-xl-6':'col-xl-12')?>">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Dispensers Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -75,25 +75,27 @@
                 </div>
             </div>
 
-            <div id="monthDispenseCountChartDiv" class="col-12 col-sm-12 col-xl-6">
-                <div class="card card-gray">
-                    <div class="card-header bg-color">
-                        <h3 class="card-title">Total Dispense Count Last 30 Days</h3>
-                    </div>
-                    <div class="card-body chart-body">
-                        <div class="chart">
-                            <canvas id="monthDispenseCountChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="monthDispenseCountChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
-                                <b>No Data Available</b>
+            <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
+                <div id="monthDispenseCountChartDiv" class="col-12 col-sm-12 col-xl-6">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
+                            <h3 class="card-title">Total Dispense Count Last 30 Days</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <canvas id="monthDispenseCountChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                <div id="monthDispenseCountChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                    <b>No Data Available</b>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            <?php } ?>
 
             <div id="sanitizationChartByDispensersGroupDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Groups Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -109,7 +111,7 @@
 
             <div id="sanitizationChartByDepartmentDiv" class="col-12 col-sm-12 col-xl-6">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Departments Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -139,21 +141,18 @@
 <?php include_once 'footer.php'; ?>
 <script>
 var charts=[];
-$(document).ready(function() {
-    refreshDispenserRollupDashboard(true);
-});
+//$(document).ready(function() {
+    //refreshDispenserRollupDashboard();
+//});
 
-function refreshDispenserRollupDashboard(dateFilter) {
+function refreshDispenserRollupDashboard() {
     checkUserSession();
-    if (typeof(dateFilter) === 'undefined') {
-        dateFilter = false;
-    }
     var organizationId = $('#organizationId').val();
     setCookie('dispenserRollupOrgId', organizationId, 30);
 
     $.ajax({
         url: BASE_ADMIN+'DispenserRollup?ajax=true',
-        data: {"organizationId":organizationId, 'dateFilter':dateFilter},
+        data: {"organizationId":organizationId},
         type: 'post',
         success: function(response) {
             var jsonResponse = JSON.parse(response);
@@ -172,13 +171,10 @@ function refreshDispenserRollupDashboard(dateFilter) {
 
                 if (index == "sanitizationsByDispenser") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#sanitizationChartByDispensers').remove();
-                        $('<canvas id="sanitizationChartByDispensers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersNoData');
                         $('#sanitizationChartByDispensers').css('display', 'block');
                         $('#sanitizationChartByDispensersNoData').css('display', 'none');
                         barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
                     } else {
-                        $('#sanitizationChartByDispensers').remove();
                         $('#sanitizationChartByDispensers').css('display', 'none');
                         $('#sanitizationChartByDispensersNoData').css('display', 'block');
                     }
@@ -186,6 +182,8 @@ function refreshDispenserRollupDashboard(dateFilter) {
 
                 if (index == "monthDispenseCountChart") {
                     if (!jQuery.isEmptyObject(value)) {
+                        $('#monthDispenseCountChart').remove();
+                        $('<canvas id="monthDispenseCountChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#monthDispenseCountChartNoData');
                         $('#monthDispenseCountChart').css('display', 'block');
                         $('#monthDispenseCountChartNoData').css('display', 'none');
                         doughnutChart(value['labels'], value['counts'], 'monthDispenseCountChart');
@@ -197,13 +195,10 @@ function refreshDispenserRollupDashboard(dateFilter) {
 
                 if (index == "taggedUntaggedSanitizationsByDispenserGroup") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#sanitizationChartByDispensersGroup').remove();
-                        $('<canvas id="sanitizationChartByDispensersGroup" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDispensersGroupNoData');
                         $('#sanitizationChartByDispensersGroup').css('display', 'block');
                         $('#sanitizationChartByDispensersGroupNoData').css('display', 'none');
                         barChart(value['dispenserGroups'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensersGroup', true);
                     } else {
-                        $('#sanitizationChartByDispensersGroup').remove();
                         $('#sanitizationChartByDispensersGroup').css('display', 'none');
                         $('#sanitizationChartByDispensersGroupNoData').css('display', 'block');
                     }
@@ -211,29 +206,17 @@ function refreshDispenserRollupDashboard(dateFilter) {
 
                 if (index == "taggedUntaggedSanitizationsByDepartment") {
                     if (!jQuery.isEmptyObject(value)) {
-                        $('#sanitizationChartByDepartment').remove();
-                        $('<canvas id="sanitizationChartByDepartment" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#sanitizationChartByDepartmentNoData');
                         $('#sanitizationChartByDepartment').css('display', 'block');
                         $('#sanitizationChartByDepartmentNoData').css('display', 'none');
                         barChart(value['departments'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDepartment', true);
                     } else {
-                        $('#sanitizationChartByDepartment').remove();
                         $('#sanitizationChartByDepartment').css('display', 'none');
                         $('#sanitizationChartByDepartmentNoData').css('display', 'block');
                     }
                 }
             });
-
-            /*if (getCookie('screenWidth') >= 1200) {
-                if ($('#sanitizationChartByDispensersDiv .card').height() > $('#sanitizationChartDiv .card').height()) {
-                    $('#sanitizationChartDiv .card').css('height', $('#sanitizationChartByDispensersDiv .card').height());
-                    $('#sanitizationChartByDispensersDiv .card').css('height', '');
-                } else {
-                    $('#sanitizationChartDiv .card').css('height', '');
-                    $('#sanitizationChartByDispensersDiv .card').css('height', $('#sanitizationChartDiv .card').height());
-                }
-            }*/
         }
     });
 }
+refreshDispenserRollupDashboard();
 </script>

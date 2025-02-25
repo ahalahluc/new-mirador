@@ -22,7 +22,7 @@ class StaffController extends BaseController {
         $dashboardController = new DashboardController();
         $userSnapshotHelper = new UserSnapshotHelper();
         $dateRange = $userSnapshotHelper->getStartEndDate('Monthly');
-        $organizationId = (!empty($params['organizationId']))?$params['organizationId']:$_SESSION['organizationId'];
+        $organizationId = (!empty($params['organizationId']))?array($params['organizationId']):$_SESSION['organizationIdList'];
         $dateRange = "";
         $departmentId = null;
         $departmentIdList = array();
@@ -35,19 +35,22 @@ class StaffController extends BaseController {
         }
 
         if ($ajax) {
-            $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunities('Monthly', array($organizationId), $departmentIdList);
-            $totalEventsByUsers = $dashboardController->getTotalEventsByUsers('Month', array($organizationId), $departmentIdList);
-            $missedOpportunitiesBreakupByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, null, array($organizationId), $departmentIdList);
+            $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunities('Monthly', $organizationId, $departmentIdList);
+            $totalEventsByUsers = $dashboardController->getTotalEventsByUsers('Month', $organizationId, $departmentIdList);
+            $missedOpportunitiesBreakupByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, null, $organizationId, $departmentIdList);
             $response['totalMissedOpportunities'] = $monthlyMissedOpportunities;
             $response['totalEventsByUsers'] = $totalEventsByUsers;
             $response['missedOpportunitiesBreakupByDepartment'] = $missedOpportunitiesBreakupByDepartment;
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
-            $deptOrgId = $organizationId;
+            //$deptOrgId = $organizationId;
+            $deptOrgId = (!empty($params['organizationId']))?$params['organizationId']:'';
             if (!empty($_COOKIE['staffDashboardOrgId'])) {
                 $deptOrgId = $_COOKIE['staffDashboardOrgId'];
             }
-            $departmentList = RenderUtil::getOptionData(BaseController::$DEPARMENTSQL." AND organization_id=".$deptOrgId);
+            if (!empty($deptOrgId)) {
+                $departmentList = RenderUtil::getOptionData(BaseController::$DEPARMENTSQL." AND organization_id=".$deptOrgId);
+            }
             include VIEW.'staffDashBoardView.php';
         }
     }

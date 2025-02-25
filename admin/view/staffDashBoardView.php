@@ -22,7 +22,7 @@
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-4">
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
@@ -33,7 +33,7 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-4">
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
@@ -43,7 +43,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-4">
+
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
@@ -109,7 +110,7 @@
         <div class="row content mx-0">
             <div id="totalMissedOpportunitiesChartDiv" class="col-12 p-0">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&is_compliant=0&dateRange=Year', 'organizationId')">
                         <h3 class="card-title">Total Missed Opportunities</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -125,7 +126,7 @@
 
             <div id="totalEventsByUsersDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
                         <h3 class="card-title">Top Ten Users Last 30 Days</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -141,7 +142,7 @@
 
             <div id="missedOpportunitiesBreakupByDepartmentDiv" class="col-12 col-sm-12 col-xl-6 p-0 pl-xl-2">
                 <div class="card card-gray">
-                    <div class="card-header bg-color">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&is_compliant=0&dateRange=Monthly', 'organizationId')">
                         <h3 class="card-title">Missed Opportunities by Department - Last Month</h3>
                     </div>
                     <div class="card-body chart-body">
@@ -170,11 +171,11 @@
 <?php include_once 'footer.php'; ?>
 <script>
 var charts=[];
-$(document).ready(function() {
+/*$(document).ready(function() {
     setTimeout(() => {
         saffDashboardRefreshCharts(true);
     }, 200);
-});
+});*/
 
 function saffDashboardRefreshCharts(dateFilter) {
     checkUserSession();
@@ -244,4 +245,6 @@ function saffDashboardRefreshCharts(dateFilter) {
         }
     });
 }
+
+saffDashboardRefreshCharts(true);
 </script>

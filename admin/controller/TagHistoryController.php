@@ -12,7 +12,8 @@ class TagHistoryController extends ReportController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT o.id AS org_id, dispenser_group.id AS dispenserGroup_id, t.id AS t_id, user.id AS usr_id,";
-        $sql .= " tag_history.id, tag_history.event, o.name AS organization_id, d.id AS disp_id, d.name AS dispenser_id,";
+        $sql .= " tag_history.id, o.name AS organization_id, d.id AS disp_id, d.name AS dispenser_id,";
+        $sql .= " CASE WHEN tag_history.event='Check In' THEN 'Entry' WHEN tag_history.event='Check Out' THEN 'Exit' ELSE tag_history.event END AS event,";
         $sql .= " dispenser_group.name as dispenser_group_id, t.name AS tag_id, tag_history.tag_rssi, tag_history.created_at,";
         $sql .= " CASE WHEN tag_history.user_id is not null THEN CONCAT(user.first_name, ' ', user.last_name) ELSE '' END AS user_id,";
         $sql .= " CASE WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=0 THEN 'NO' WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=1 THEN 'YES' END AS is_compliant,";

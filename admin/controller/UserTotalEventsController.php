@@ -14,7 +14,8 @@ class UserTotalEventsController extends ReportController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT o.id AS org_id, dispenser_group.id AS dispenserGroup_id, t.id AS t_id, d.id AS disp_id,";
-        $sql .= " tag_history.id, tag_history.event, o.name AS organization_id, d.name AS dispenser_id, dispenser_group.name as dispenser_group_id,";
+        $sql .= " tag_history.id, o.name AS organization_id, d.name AS dispenser_id, dispenser_group.name as dispenser_group_id,";
+        $sql .= " CASE WHEN tag_history.event='Check In' THEN 'Entry' WHEN tag_history.event='Check Out' THEN 'Exit' ELSE tag_history.event END AS event,";
         $sql .= " t.name AS tag_id, tag_history.tag_rssi, tag_history.created_at, tag_history.user_id AS usr_id,";
         $sql .= " CASE WHEN tag_history.user_id IS NOT NULL THEN concat(user.first_name, ' ', user.last_name) ELSE '' END AS user_id,";
         if (isset($_SESSION['userRoleId']) && $_SESSION['userRoleId'] == 6) {

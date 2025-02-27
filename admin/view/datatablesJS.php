@@ -138,7 +138,7 @@
                 }
             }
             if (filterUserTypeId) {
-                if (type == 'DispenserActivityHistory') {
+                if (type == 'DispenserActivityHistory' || type == 'TagHistory') {
                     $('#user_type_id').val(filterUserTypeId).trigger('change');
                     baseUrl += "&user_type_id="+filterUserTypeId;
                 } else {

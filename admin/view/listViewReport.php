@@ -43,6 +43,9 @@ if (!empty($params) && !empty($params['ref']) && $params['ref']=='dashboard' && 
     if (array_key_exists('is_compliant', $params)) {
         $filterIsCompliant = $params['is_compliant'];
     }
+    if (!empty($params['userTypeId'])) {
+        $filterUserTypeId = $params['userTypeId'];
+    }
 }
 if (!empty($params) && !empty($params['ref']) && $params['ref']=='relatedReport' && !empty($dashboardFilterField)) {
     $applyFilter = 1;

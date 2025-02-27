@@ -138,8 +138,13 @@
                 }
             }
             if (filterUserTypeId) {
-                $('#role_id').val(filterUserTypeId).trigger('change');
-                baseUrl += "&role_id="+filterUserTypeId;
+                if (type == 'DispenserActivityHistory') {
+                    $('#user_type_id').val(filterUserTypeId).trigger('change');
+                    baseUrl += "&user_type_id="+filterUserTypeId;
+                } else {
+                    $('#role_id').val(filterUserTypeId).trigger('change');
+                    baseUrl += "&role_id="+filterUserTypeId;
+                }
             }
             if (filterDispenserId) {
                 $('#dispenser_id').val(filterDispenserId).trigger('change');

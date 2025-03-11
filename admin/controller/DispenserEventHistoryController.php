@@ -70,7 +70,9 @@ class DispenserEventHistoryController extends ReportController {
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenser(\'organization_id\', \'dispenser_id\')'),
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_name\'); setDispenserGroup(\'organization_id\', \'dispenser_group_id\'); setDispenser(\'organization_id\', \'dispenser_id\');'),
+            'department_name' => array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department.id'),
+            'dispenser_group_id' => array('Label'=>'Group', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERGROUPSQL, 'organization_id'), 'dbFieldName'=>'dispenser_group.id'),
             'dispenser_id' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id'), 'dbFieldName'=>'dispenser.id'),
             'created_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );

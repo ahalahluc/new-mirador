@@ -195,7 +195,7 @@ class DispenserActivityController extends BaseController {
                 }
                 $csvHeaders = array_merge($csvHeaders1, $csvMonthsHeaders, $csvHeaders2, $csvMonthsHeaders, $csvHeaders3);
                 fputcsv($fp, $csvHeaders);
-                $csvHeaders = array("Dispenser");
+                $csvHeaders = array("Row Labels");
                 foreach ($monthArray as $key=>$value) {
                     $csvHeaders[] = $value;
                 }

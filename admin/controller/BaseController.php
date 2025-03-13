@@ -377,11 +377,14 @@ abstract class BaseController {
         $alphaNumericSpecialFields = ["version"=>"Version Number"];
         $floatFields = ["lowBatteryThreshold"=>"Low Battery Threshold", "criticalBatteryThreshold"=>"Critical Battery Threshold"];
         $booleanFields = array('dispenserType', 'isActive', 'wifiEnabled', 'isPartner', 'wifiIsPrimary');
+        $numericFieldsHasZero = array('compliantEvents');
 
         if (!array_key_exists('updateCancellation', $params)) {
             foreach ($columns as $key=>$column) {
                 if (isset($column['Required']) && $column['Required'] == REQUIRED && $column['Style'] != 'file') {
-                    if ((!in_array($key, $booleanFields) && empty($params[$key])) || (in_array($key, $booleanFields) && (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)))) {
+                    if ((!in_array($key, $booleanFields) && !in_array($key, $numericFieldsHasZero) && empty($params[$key]))
+                    || (in_array($key, $booleanFields) && (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)))
+                    || (in_array($key, $numericFieldsHasZero) && (!isset($params[$key]) || (isset($params[$key]) && $params[$key]<0)))) {
                         $error = true;
                         $requiredFieldErr = true;
                         $errorMessage = 'Please enter or select values for all required fields.';

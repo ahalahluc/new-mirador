@@ -20,45 +20,6 @@
             </div>
         </section>
 
-        <section class="content p-0">
-            <div class="container-fluid p-0">
-                <div class="row">
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
-                        <div class="small-box bg-color text-center">
-                            <div class="inner">
-                                <div class="events-dashboard-cards">
-                                    <p class="m-0">Compliance Average Last 30 Days</p>
-                                </div>
-                                <h3 id="monthToDateCompliance" class="m-0"><?=$complianceAverageMTD?>%</h3>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days')">
-                        <div class="small-box bg-color text-center">
-                            <div class="inner">
-                                <div class="events-dashboard-cards">
-                                    <p class="m-0">Dispense Events Last 30 Days</p>
-                                </div>
-                                <h3 id="totalSanitization" class="m-0"><?=$sanitizationCount?></h3>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot&is_compliant=0&dateRange=30Days')">
-                        <div class="small-box bg-color text-center">
-                            <div class="inner">
-                                <div class="events-dashboard-cards">
-                                    <p class="m-0">Missed Opportunities Last 30 Days</p>
-                                </div>
-                                <h3 id="totalMissedOpportunities" class="m-0"><?=$missedOpportunitiesCount?></h3>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <section class="content">
             <div class="container-fluid">
                 <div class="row report-header m-0 mb-3 rounded-edges p-3">
@@ -92,6 +53,45 @@
                                     <option value="Weekly" <?=(!empty($_COOKIE['userSnapshotDuration']) && $_COOKIE['userSnapshotDuration'] == 'Weekly')?'selected=""':''?>>Weekly</option>
                                     <option value="Daily" <?=(!empty($_COOKIE['userSnapshotDuration']) && $_COOKIE['userSnapshotDuration'] == 'Daily')?'selected=""':''?>>Daily</option>
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="events-dashboard-cards">
+                                    <p class="m-0">Compliance Average Last 30 Days</p>
+                                </div>
+                                <h3 id="monthToDateCompliance" class="m-0"><?=$complianceAverageMTD?>%</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days')">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="events-dashboard-cards">
+                                    <p class="m-0">Dispense Events Last 30 Days</p>
+                                </div>
+                                <h3 id="totalSanitization" class="m-0"><?=$sanitizationCount?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot&is_compliant=0&dateRange=30Days')">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="events-dashboard-cards">
+                                    <p class="m-0">Missed Opportunities Last 30 Days</p>
+                                </div>
+                                <h3 id="totalMissedOpportunities" class="m-0"><?=$missedOpportunitiesCount?></h3>
                             </div>
                         </div>
                     </div>
@@ -211,6 +211,15 @@ function refreshUserSnapshot() {
             var jsonResponse = JSON.parse(response);
             var jsonData = jsonResponse.data;
             $.each(jsonData,function(index, value) {
+                if (index == 'complianceAverageMTD') {
+                    $('#monthToDateCompliance').html(value+'%');
+                }
+                if (index == 'sanitizationCount') {
+                    $('#totalSanitization').html(value);
+                }
+                if (index == 'missedOpportunitiesCount') {
+                    $('#totalMissedOpportunities').html(value);
+                }
                 if (index == 'lastLogin') {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#lastLogin').html(value);

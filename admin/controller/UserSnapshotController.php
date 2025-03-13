@@ -39,6 +39,9 @@ class UserSnapshotController extends BaseController {
         $response['lastDispenseEvent'] = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), $userIdsList);
 
         if ($ajax) {
+            $response['complianceAverageMTD'] = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
+            $response['sanitizationCount'] = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+            $response['missedOpportunitiesCount'] = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
             $userData = User::get($userId);
             $functionName = 'get'.$duration.'Agreegates';
             $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], array($userId), array(), $userData->userTypeId);
@@ -54,9 +57,9 @@ class UserSnapshotController extends BaseController {
                 $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], array($userId), $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {
-                $complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance();
-                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount(null);
-                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);
+                $complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
+                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
                 include VIEW.'userSnapshotDashBoardView.php';
             }
         }

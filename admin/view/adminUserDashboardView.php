@@ -5,7 +5,7 @@
 
         $dashboardWidgetClass = 'dashboardBox';
         if ($_SESSION['moduleAccessLevel'] == 3) {
-            $dashboardWidgetClass = 'col-6 col-sm-6 col-md-4 dashboardBox-lg text-center';
+            $dashboardWidgetClass = 'col-6 col-sm-6 col-md-4 col-lg-2 text-center';
         }
         ?>
         <section class="content px-3 pt-4">
@@ -73,7 +73,7 @@
                         </div>
                     </div>
 
-                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
+                    <?php if ($_SESSION['moduleAccessLevel'] >= 3) { ?>
                         <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=dashboard')">
                             <div class="small-box bg-color">
                                 <div class="inner">

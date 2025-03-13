@@ -435,13 +435,23 @@ class UserController extends BulkActionController {
                 if ($userOrganizationDepartment) {
                     $organizationId = $userOrganizationDepartment[0]->organizationId;
                 }
-                $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id', $organizationId);
+                $tagListSql = "SELECT * FROM (";
+                $tagListSql .= BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id', $organizationId);
                 $tagListSql .= ' union select `id` as value, `name` as name from tag where user_id='.$params['userId'].' and is_active=1';
+                $tagListSql .= ") AS tags ORDER BY name ASC";
             } else {
-                $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id');
+                $tagListSql = BaseController::getFilteredSqlForOrganization(UserController::$TAGSQL, 'organization_id')." ORDER BY name ASC";
             }
             $tagList = RenderUtil::getOptionData($tagListSql);
-            $response = array('success'=>1, 'data'=>$tagList);
+            $optionsHtml = '<option value=""></option>';
+            foreach ($tagList as $key=>$value) {
+                $selected = "";
+                if ($key == $params['tagId']) {
+                    $selected = "selected";
+                }
+                $optionsHtml .= '<option value="'.$key.'" '.$selected.'>'.$value.'</option>';
+            }
+            $response = array('success'=>1, 'data'=>$optionsHtml);
             echo json_encode($response);
         } else if (isset($params['changesUserTag']) && $params['changesUserTag']) {
             $this->saveUserTag($params['userId'], $params['tagId']);
@@ -604,9 +614,9 @@ class UserController extends BulkActionController {
     protected function getUserRoleIdsList() {
         $userRole = $this->getUserRole();
         $userRoleIds = BaseController::$ROLEPERMISSIONARRAY[$userRole];
-        if ($userRole>3 && !in_array('End-User Logins', $_SESSION['moduleAccess'])) {
+        /*if ($userRole>3 && !in_array('End-User Logins', $_SESSION['moduleAccess'])) {
             $userRoleIds = str_replace(',6', '', $userRoleIds);
-        }
+        }*/
         return $userRoleIds;
     }
 }

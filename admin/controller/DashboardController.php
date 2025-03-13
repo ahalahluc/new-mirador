@@ -217,8 +217,8 @@ class DashboardController extends BaseController {
         $response = array();
         if (!empty($responseData)) {
             $response['date'] = $responseData['date'];
-            $response['sanitizations']['Room Entry'] = $responseData['roomEntry'];
-            $response['sanitizations']['Room Exit'] = $responseData['roomExit'];
+            $response['sanitizations']['Entry'] = $responseData['roomEntry'];
+            $response['sanitizations']['Exit'] = $responseData['roomExit'];
         }
         return $response;
     }

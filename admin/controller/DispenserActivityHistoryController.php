@@ -16,7 +16,7 @@ class DispenserActivityHistoryController extends ReportController {
 
     public function getSqlForTable($type) {
         $sql = "SELECT dispenser.id AS disp_id, dispenser_group.id AS dispenserGroup_id, organization.id AS org_id, department.id AS dept_id, user.id AS usr_id, ";
-        $sql .= "dispenser.name AS dispenser_id, organization.name AS organization_id, ";
+        $sql .= "dispenser.name AS dispenser_id, organization.name AS organization_id, user_type.name AS user_type_id, ";
         $sql .= "CASE WHEN dispenser_tag_activity.user_id IS NOT NULL THEN CASE WHEN uod.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN concat(user.first_name, ' ', user.last_name) ELSE '' END ";
         $sql .= "ELSE CASE WHEN dispenser_tag_activity.tag_id IS NOT NULL THEN CASE WHEN tag.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") THEN tag.mac_address ELSE '' END ELSE '' END END AS user_id, ";
         $sql .= "dispenser_tag_activity.sanitized_at AS sanitized_at, department.name AS department_id, dispenser_group.name AS dispenser_group_id, ";
@@ -26,6 +26,7 @@ class DispenserActivityHistoryController extends ReportController {
         $sql .= "LEFT JOIN organization on organization.id=dispenser_tag_activity.organization_id ";
         $sql .= "LEFT JOIN user on user.id=dispenser_tag_activity.user_id ";
         $sql .= "LEFT JOIN user_organization_department AS uod ON uod.user_id=dispenser_tag_activity.user_id ";
+        $sql .= "LEFT JOIN user_type ON user_type.id=user.user_type_id ";
         $sql .= "LEFT JOIN tag ON tag.id=dispenser_tag_activity.tag_id ";
         $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
         $sql .= "LEFT JOIN dispenser_group ON dispenser_group.id=dispenser.dispenser_group_id ";
@@ -58,6 +59,7 @@ class DispenserActivityHistoryController extends ReportController {
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::$DEPARMENTSQL, 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
             'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$showUserId, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
+            'userTypeId' => array('Label'=>'User Type', 'Style'=>OPTIONS, 'dbFieldName'=>'user_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$showUserId, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'sanitizedAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'sanitized_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
         );
     }
@@ -65,7 +67,7 @@ class DispenserActivityHistoryController extends ReportController {
     public function getTopOptions() {
         $orderByIndex = 5;
         if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
-            $orderByIndex = 6;
+            $orderByIndex = 7;
         }
         return array(
             'name'=>'Dispenser Activity History',
@@ -92,9 +94,11 @@ class DispenserActivityHistoryController extends ReportController {
             $showUserFilter = false;
         }
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\')'),
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\'); setDispenserAndUser(\'organization_id\', \'dispenser_id\', \'user_id\');'),
+            'department_id'=>array('Label'=>'Department', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id'), 'Enabled'=>false, 'dbFieldName'=>'department.id'),
             'dispenser_id'=>array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DISPENSERSQL, 'organization_id')),
             'user_id'=>array('Label'=>'User', 'Style'=>OPTIONS, 'Hidden'=>$showUserFilter, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$USERSQL, 'uod.organization_id'), 'onChange'=>'setDispenserActivityUser()', 'pageTitle'=>'DispenserActivityHistory'),
+            'user_type_id'=>array('Label'=>'User Type', 'Style'=>OPTIONS, 'Hidden'=>$showUserFilter, 'sql'=>BaseController::$USERTYPESQL, 'dbFieldName'=>'user_type.id'),
             'sanitized_at'=>array('Label'=>'Date Range', 'Style'=>DATEFILTER)
         );
     }

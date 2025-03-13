@@ -187,7 +187,7 @@ class AuthenticationController extends BaseController {
             $_SESSION['moduleAccess'] = $user->getModuleAccess($organizations[0]->moduleAccessId);
             $moduleAccess = ModuleAccess::get($organizations[0]->moduleAccessId);
             $_SESSION['moduleAccessLevel'] = $moduleAccess->accessLevel;
-            $cookieNotToClearArray = array('PHPSESSID', 'screenWidth');
+            $cookieNotToClearArray = array('PHPSESSID', 'screenWidth', 'AWSALBCORS', 'AWSALB');
             foreach ($_COOKIE as $key=>$value) {
                 if (!in_array($key, $cookieNotToClearArray)) {
                     unset($_COOKIE[$key]);

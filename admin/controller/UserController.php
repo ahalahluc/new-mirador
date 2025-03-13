@@ -604,9 +604,9 @@ class UserController extends BulkActionController {
     protected function getUserRoleIdsList() {
         $userRole = $this->getUserRole();
         $userRoleIds = BaseController::$ROLEPERMISSIONARRAY[$userRole];
-        if ($userRole>3 && !in_array('End-User Logins', $_SESSION['moduleAccess'])) {
+        /*if ($userRole>3 && !in_array('End-User Logins', $_SESSION['moduleAccess'])) {
             $userRoleIds = str_replace(',6', '', $userRoleIds);
-        }
+        }*/
         return $userRoleIds;
     }
 }

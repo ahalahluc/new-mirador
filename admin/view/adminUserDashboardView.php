@@ -204,7 +204,7 @@
                 <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                     <div class="card card-gray">
                         <div class="card-header bg-color cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard')">
-                            <h3 class="card-title">Compliance by Room Entry & Exit</h3>
+                            <h3 class="card-title">Compliance by Entry & Exit</h3>
                         </div>
                         <div class="card-body chart-body">
                             <div class="chart">

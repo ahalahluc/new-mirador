@@ -95,7 +95,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                     <div id="upload-error"></div>
                     <div class="input-group mb-3">
                         <label>Organization <span class="text-danger"> * </span></label>
-                        <select id="uploadOrganizationId" name="uploadOrganizationId" class="searchableSelectClass required" onChange="setDepartment('uploadOrganizationId', 'uploadDepartmentId')">
+                        <select id="uploadOrganizationId" name="uploadOrganizationId" class="searchableSelectClass required" onChange="setDepartment('uploadOrganizationId', 'uploadDepartmentId')" placeholdername="Organization">
                             <option value="">Select Organization</option>
                             <?php
                             $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
@@ -108,15 +108,15 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 
                     <div class="input-group mb-3">
                         <label>Department</label>
-                        <select id="uploadDepartmentId" name="uploadDepartmentId" class="searchableSelectClass">
+                        <select id="uploadDepartmentId" name="uploadDepartmentId" class="searchableSelectClass" placeholdername="Department">
                             <option value="">Select Department</option>
                         </select>
                     </div>
 
                     <div class="input-group mb-3">
-                        <label>Room Type <span class="text-danger"> * </span></label>
-                        <select id="uploadConfigurationId" name="uploadConfigurationId" class="searchableSelectClass required">
-                            <option value="">Select Room Type</option>
+                        <label>Scan Parameters <span class="text-danger"> * </span></label>
+                        <select id="uploadConfigurationId" name="uploadConfigurationId" class="searchableSelectClass required" placeholdername="Scan Parameters">
+                            <option value="">Select Scan Parameters</option>
                             <?php
                             $roomTypeList = RenderUtil::getOptionData(BaseController::$DISPENSERCONFIGURATIONSQL);
                             foreach ($roomTypeList as $key=>$value) {
@@ -128,7 +128,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 
                     <div class="input-group mb-3">
                         <label>Dispenser Model <span class="text-danger"> * </span></label>
-                        <select id="uploadDispenserModelId" name="uploadDispenserModelId" class="searchableSelectClass required" onChange="setHardwareConfiguration('uploadDispenserModelId', 'uploadHardwareConfigurationId')">
+                        <select id="uploadDispenserModelId" name="uploadDispenserModelId" class="searchableSelectClass required" onChange="setHardwareConfiguration('uploadDispenserModelId', 'uploadHardwareConfigurationId')" placeholdername="Dispenser Model">
                             <option value="">Select Dispenser Model</option>
                             <?php
                             $dispenserModelList = RenderUtil::getOptionData(BaseController::$DISPENSERMODELSQL);
@@ -141,7 +141,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 
                     <div class="input-group mb-3">
                         <label>Liquid Threshold <span class="text-danger"> * </span></label>
-                        <select id="uploadLiquidThresholdId" name="uploadLiquidThresholdId" class="searchableSelectClass required">
+                        <select id="uploadLiquidThresholdId" name="uploadLiquidThresholdId" class="searchableSelectClass required" placeholdername="Liquid Threshold">
                             <option value="">Select Liquid Threshold</option>
                             <?php
                             $liquidThresholdList = RenderUtil::getOptionData(BaseController::$LIQUIDTHRESHOLDSQL);
@@ -154,7 +154,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 
                     <div class="input-group mb-3">
                         <label>Hardware Configuration <span class="text-danger"> * </span></label>
-                        <select id="uploadHardwareConfigurationId" name="uploadHardwareConfigurationId" class="searchableSelectClass required">
+                        <select id="uploadHardwareConfigurationId" name="uploadHardwareConfigurationId" class="searchableSelectClass required" placeholdername="Hardware Configuration">
                             <option value="">Select Hardware Configuration</option>
                             <?php
                             $hardwareConfigurationList = RenderUtil::getOptionData(BaseController::$HARDWARECONFIGURATIONSQL);

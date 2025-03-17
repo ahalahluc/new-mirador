@@ -95,7 +95,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                     <div id="upload-error"></div>
                     <div class="input-group mb-3">
                         <label>Organization <span class="text-danger"> * </span></label>
-                        <select id="uploadOrganizationId" name="uploadOrganizationId" class="searchableSelectClass required" onChange="setDepartment('uploadOrganizationId', 'uploadDepartmentId')">
+                        <select id="uploadOrganizationId" name="uploadOrganizationId" class="searchableSelectClass required" onChange="setDepartment('uploadOrganizationId', 'uploadDepartmentId')" placeholdername="Organization">
                             <option value="">Select Organization</option>
                             <?php
                             $organizationList = RenderUtil::getOptionData(BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'));
@@ -108,7 +108,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                     <?php if ($type == 'User') { ?>
                         <div class="input-group mb-3">
                             <label>Department</label>
-                            <select id="uploadDepartmentId" name="uploadDepartmentId" class="searchableSelectClass">
+                            <select id="uploadDepartmentId" name="uploadDepartmentId" class="searchableSelectClass" placeholdername="Department">
                                 <option value="">Select Department</option>
                             </select>
                         </div>

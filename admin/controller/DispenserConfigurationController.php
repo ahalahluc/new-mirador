@@ -38,7 +38,7 @@ class DispenserConfigurationController extends BaseController {
 
     public function getTopOptions() {
         return array(
-            'name'=>'Room Type Configuration',
+            'name'=>'Scan Parameters',
             'showInNav'=>true,
             'bulkAction'=>false,
             'uploadOption'=>false,

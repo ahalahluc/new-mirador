@@ -22,24 +22,26 @@ class DispenserRollupHelper extends BaseHelper {
         return array();
     }
 
-    public function getSanitizationsByDispenser($duration, $organizationIdsList=array()) {
+    public function getSanitizationsByDispenser($duration, $organizationIdsList=array(), $includeTaggedEvents=true) {
         $responseData = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getSanitizationsByDispenser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
+        $data = DispenserTagActivity::getSanitizationsByDispenser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $includeTaggedEvents);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['dispensers'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                if ($includeTaggedEvents) {
+                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                }
                 $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }
         return $responseData;
     }
 
-    public function getLastMonthTaggedUntaggedDispenseEvents($duration, $organizationIdsList) {
+    public function getLastMonthTaggedUntaggedDispenseEvents($duration, $organizationIdsList, $includeTaggedEvents=true) {
         $responseData = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $dispenseCounts = DispenserTagActivity::getDispenseCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
+        $dispenseCounts = DispenserTagActivity::getDispenseCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $includeTaggedEvents);
         if (!empty($dispenseCounts['taggedSanitizations'])) {
             $responseData['labels'][] = 'Tagged Dispense Count';
             $responseData['counts'][] = $dispenseCounts['taggedSanitizations'];
@@ -51,28 +53,32 @@ class DispenserRollupHelper extends BaseHelper {
         return $responseData;
     }
 
-    public function getTaggedUntaggedSanitizationsByDispenserGroup($duration, $organizationIdsList=array()) {
+    public function getTaggedUntaggedSanitizationsByDispenserGroup($duration, $organizationIdsList=array(), $includeTaggedEvents=true) {
         $responseData = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDispenserGroup($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
+        $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDispenserGroup($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $includeTaggedEvents);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['dispenserGroups'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                if ($includeTaggedEvents) {
+                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                }
                 $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }
         return $responseData;
     }
 
-    public function getTaggedUntaggedSanitizationsByDepartment($duration, $organizationIdsList=array()) {
+    public function getTaggedUntaggedSanitizationsByDepartment($duration, $organizationIdsList=array(), $includeTaggedEvents=true) {
         $responseData = array();
         $startEndDate = $this->getStartEndDate($duration);
-        $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDepartment($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
+        $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDepartment($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $includeTaggedEvents);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['departments'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                if ($includeTaggedEvents) {
+                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                }
                 $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }

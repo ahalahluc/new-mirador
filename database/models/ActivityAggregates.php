@@ -13,7 +13,9 @@ class Aggregates {
         $values = array();
         if (!empty($row) && !empty($fieldMap)) {
             foreach ($fieldMap as $phpField=>$dbField) {
-                $values[$phpField] = $row[$dbField];
+                if (array_key_exists($dbField, $row)) {
+                    $values[$phpField] = $row[$dbField];
+                }
             }
         }
         return $values;

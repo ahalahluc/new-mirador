@@ -24,13 +24,23 @@ class DispenserActivityController extends BaseController {
             $organizationIdsList = array($organizationId);
         }
         if ($ajax) {
-            $totalSanitizationCount = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList);
-            $taggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'tagged');
             $unTaggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'untagged');
-            $sanitizationsByDispenser = $dispenserRollupHelper->getSanitizationsByDispenser('Month', $organizationIdsList);
-            $lastMonthTaggedUntaggedDispenseEvents = $dispenserRollupHelper->getLastMonthTaggedUntaggedDispenseEvents('Month', $organizationIdsList);
-            $taggedUntaggedSanitizationsByDispenserGroup = $dispenserRollupHelper->getTaggedUntaggedSanitizationsByDispenserGroup('Month', $organizationIdsList);
-            $taggedUntaggedSanitizationsByDepartment = $dispenserRollupHelper->getTaggedUntaggedSanitizationsByDepartment('Month', $organizationIdsList);
+            $includeTaggedEvents = false;
+            if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+                $totalSanitizationCount = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList);
+                $taggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'tagged');
+                $includeTaggedEvents = true;
+            } else {
+                $totalSanitizationCount = $unTaggedSanitizationChart;
+                if (!empty($totalSanitizationCount['sanitizations']) && !empty($totalSanitizationCount['sanitizations']['Untagged Dispense Events'])) {
+                    $totalSanitizationCount['sanitizations']['Dispense Events'] = $totalSanitizationCount['sanitizations']['Untagged Dispense Events'];
+                }
+            }
+
+            $sanitizationsByDispenser = $dispenserRollupHelper->getSanitizationsByDispenser('Month', $organizationIdsList, $includeTaggedEvents);
+            $lastMonthTaggedUntaggedDispenseEvents = $dispenserRollupHelper->getLastMonthTaggedUntaggedDispenseEvents('Month', $organizationIdsList, $includeTaggedEvents);
+            $taggedUntaggedSanitizationsByDispenserGroup = $dispenserRollupHelper->getTaggedUntaggedSanitizationsByDispenserGroup('Month', $organizationIdsList, $includeTaggedEvents);
+            $taggedUntaggedSanitizationsByDepartment = $dispenserRollupHelper->getTaggedUntaggedSanitizationsByDepartment('Month', $organizationIdsList, $includeTaggedEvents);
 
             $dateRangeArr = array();
             if (!empty($totalSanitizationCount['date'])) {
@@ -45,14 +55,19 @@ class DispenserActivityController extends BaseController {
             $untaggedDispenseEvents = (!empty($unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']))?$unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']:array();
             $taggedVSuntaggedSanitizationChart = array();
             if (!empty($dateRangeArr)) {
-                $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
+                if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+                    $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
                                                 'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Tagged Dispense Events'=>$taggedDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+                } else {
+                    $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
+                                                'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+                }
             }
 
             $response['sanitizationCountChart'] = $taggedVSuntaggedSanitizationChart;
             $response['sanitizationsByDispenser'] = $sanitizationsByDispenser;
-            $response['taggedSanitizationChart'] = $taggedSanitizationChart;
-            $response['unTaggedSanitizationChart'] = $unTaggedSanitizationChart;
+            //$response['taggedSanitizationChart'] = $taggedSanitizationChart;
+            //$response['unTaggedSanitizationChart'] = $unTaggedSanitizationChart;
             $response['monthDispenseCountChart'] = $lastMonthTaggedUntaggedDispenseEvents;
             $response['taggedUntaggedSanitizationsByDispenserGroup'] = $taggedUntaggedSanitizationsByDispenserGroup;
             $response['taggedUntaggedSanitizationsByDepartment'] = $taggedUntaggedSanitizationsByDepartment;

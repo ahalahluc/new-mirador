@@ -697,11 +697,14 @@ class DispenserTagActivity extends BaseModel {
         return SanitizationAggregates::renderResultSet($res, SanitizationAggregates::$fieldMap, new SanitizationAggregates);
     }
 
-    public static function getDispenseCount($startDate, $endDate, $organizationIdsList=null) {
+    public static function getDispenseCount($startDate, $endDate, $organizationIdsList=null, $includeTaggedEvents=true) {
         $response = array();
         $conn = DbUtil::connect();
 
-        $sql = "SELECT SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        $sql = "SELECT ";
+        if ($includeTaggedEvents) {
+            $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        }
         $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations ";
         $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN user_organization_department AS uod ON uod.user_id=dta.user_id ";
         $sql .= "WHERE dta.sanitized_at IS NOT NULL AND DATE(dta.sanitized_at)>='".$startDate."' AND DATE(dta.sanitized_at)<='".$endDate."' ";
@@ -711,18 +714,22 @@ class DispenserTagActivity extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $response['taggedSanitizations'] = $rec['taggedSanitizations'];
+                if ($includeTaggedEvents) {
+                    $response['taggedSanitizations'] = $rec['taggedSanitizations'];
+                }
                 $response['untaggedSanitizations'] = $rec['untaggedSanitizations'];
             }
         }
         return $response;
     }
 
-    public static function getSanitizationsByDispenser($startDate, $endDate, $organizationIdsList=null) {
+    public static function getSanitizationsByDispenser($startDate, $endDate, $organizationIdsList=null, $includeTaggedEvents=true) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT dispenser.name AS name, ";
-        $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        if ($includeTaggedEvents) {
+            $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        }
         $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations, ";
         $sql .= "count(dta.id) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN dispenser on dispenser.id=dta.dispenser_id ";
@@ -738,11 +745,13 @@ class DispenserTagActivity extends BaseModel {
         return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
     }
 
-    public static function getTaggedUntaggedSanitizationsByDispenserGroup($startDate, $endDate, $organizationIdsList=null) {
+    public static function getTaggedUntaggedSanitizationsByDispenserGroup($startDate, $endDate, $organizationIdsList=null, $includeTaggedEvents=true) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT dispenser_group.name AS name, ";
-        $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        if ($includeTaggedEvents) {
+            $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        }
         $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations, ";
         $sql .= "COUNT(dta.id) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN dispenser_group on dispenser_group.id=dta.dispenser_group_id ";
@@ -758,11 +767,13 @@ class DispenserTagActivity extends BaseModel {
         return DispenserTagUntagAggregates::renderResultSet($res, DispenserTagUntagAggregates::$fieldMap, new DispenserTagUntagAggregates);
     }
 
-    public static function getTaggedUntaggedSanitizationsByDepartment($startDate, $endDate, $organizationIdsList=null) {
+    public static function getTaggedUntaggedSanitizationsByDepartment($startDate, $endDate, $organizationIdsList=null, $includeTaggedEvents=true) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT department.name AS name, ";
-        $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        if ($includeTaggedEvents) {
+            $sql .= "SUM(CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END) AS taggedSanitizations, ";
+        }
         $sql .= "SUM(CASE WHEN dta.user_id IS NULL THEN 1 ELSE CASE WHEN dta.user_id IS NOT NULL AND uod.organization_id NOT IN (".implode(",", $organizationIdsList).") THEN 1 ELSE 0 END END) AS untaggedSanitizations, ";
         $sql .= "COUNT(dta.id) AS sanitizations ";
         $sql .= "FROM dispenser_tag_activity AS dta LEFT JOIN dispenser on dispenser.id=dta.dispenser_id ";

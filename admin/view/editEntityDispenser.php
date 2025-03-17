@@ -44,7 +44,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                         echo '<a class="btn btn-dark float-right" onclick="updateModal(\'updateWifiSetting\')">Update Wi-Fi Setting</a>';
                                     }
                                     if ($key == 'configurationUpdateId' && strtolower($entity->$key) != 'no') {
-                                        echo '<a class="btn btn-dark float-right" onclick="updateModal(\'updateConfiguration\')">Update Room Type</a>';
+                                        echo '<a class="btn btn-dark float-right" onclick="updateModal(\'updateConfiguration\')">Update Scan Parameters</a>';
                                     }
                                     ?>
                                 </div>
@@ -135,7 +135,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Update Room Type</h4>
+                    <h4 class="modal-title">Update Scan Parameters</h4>
                 </div>
                 <div class="modal-body form-group">
                     <div id="edit-configuration-error"></div>

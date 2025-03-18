@@ -105,6 +105,22 @@
                 </div>
             </div>
 
+            <div id="dispenseEventsByTypeDiv" class="col-12 col-sm-12">
+                <div class="card card-gray">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=relatedReport&dateRange=Year', 'organizationId')">
+                        <h3 class="card-title">Sanitizer vs Soap Dispense Counts</h3>
+                    </div>
+                    <div class="card-body chart-body">
+                        <div id="dispenseEventsByTypeChart" class="chart text-center" style="height:100%;">
+                            <canvas id="dispenseEventsByType" style="display: block;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="dispenseEventsByTypeNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div id="sanitizationChartByDispensersDiv" class="col-12 col-sm-12 <?=(in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])?'col-xl-6':'col-xl-12')?>">
                 <div class="card card-gray">
                     <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days', 'organizationId')">
@@ -210,6 +226,19 @@ function refreshDispenserRollupDashboard() {
                     } else {
                         $('#sanitizationChart').css('display', 'none');
                         $('#sanitizationChartNoData').css('display', 'block');
+                    }
+                }
+
+                if (index == "dispenseEventsByType") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#dispenseEventsByType').css('display', 'block');
+                        $('#dispenseEventsByTypeChartLegend').css('display', 'flex');
+                        $('#dispenseEventsByTypeNoData').css('display', 'none');
+                        lineChart(value['date'], value['sanitizations'], 'dispenseEventsByType', true);
+                    } else {
+                        $('#dispenseEventsByType').css('display', 'none');
+                        $('#dispenseEventsByTypeChartLegend').css('display', 'none');
+                        $('#dispenseEventsByTypeNoData').css('display', 'block');
                     }
                 }
 

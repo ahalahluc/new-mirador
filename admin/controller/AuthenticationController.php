@@ -77,7 +77,7 @@ class AuthenticationController extends BaseController {
                             $_SESSION['userRoleId'] = $_SESSION['roleId'];
                         }
                         $url = BASE_ADMIN;
-                        if ($_SESSION['moduleAccessLevel'] <= 2 && $_SESSION['roleId'] != 6) {
+                        if ($_SESSION['moduleAccessLevel'] <= 3 && $_SESSION['roleId'] != 6) {
                             $url = BASE_ADMIN.'MaintenanceMonitoring';
                         }
                         if (!empty($redirectURL) && strpos($redirectURL, 'Dashboard') === false && strpos($redirectURL, '.css') === false) {
@@ -199,7 +199,7 @@ class AuthenticationController extends BaseController {
         $response->code = 0;
         $response->message = "SUCCESS";
         $response->url = BASE_ADMIN;
-        if ($_SESSION['moduleAccessLevel'] <= 2 && $_SESSION['roleId'] != 6) {
+        if ($_SESSION['moduleAccessLevel'] <= 3 && $_SESSION['roleId'] != 6) {
             $response->url .= 'MaintenanceMonitoring';
         }
         echo json_encode($response);

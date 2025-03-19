@@ -43,7 +43,7 @@ class DispenserGroupController extends BulkActionController {
             'name' => array('Label'=>'Group', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'name', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'id')),
             'description' => array('Label'=>'Notes', 'Style'=>TEXTAREA, 'Rows'=>'5', 'Cols'=>'50', 'Required'=>REQUIRED, 'dbFieldName'=>'description', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
-            'compliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>$compliantEventsData, 'Required'=>$requiredCompliantEvents, 'dbFieldName'=>'compliant_events', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>$enableCompliantEvents, 'visibleInList'=>$showCompliantEvents, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>$showCompliantEvents),
+            'compliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>$compliantEventsData, 'Required'=>$requiredCompliantEvents, 'dbFieldName'=>'compliant_events', 'onChange'=>'', 'Hidden'=>false, 'Enabled'=>$enableCompliantEvents, 'visibleInList'=>$showCompliantEvents, 'visibleInDetail'=>$showCompliantEvents, 'visibleInCreate'=>$showCompliantEvents, 'visibleInEdit'=>$showCompliantEvents),
             'isDeleted' => array('Label'=>'Deleted', 'Style'=>OPTIONS, 'data'=>BaseController::$YESNOARRAY, 'dbFieldName'=>'is_deleted', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdBy' => array('Label'=>'Created By', 'Style'=>TEXTFIELD, 'sql'=>BaseController::$USERSQL, 'dbFieldName'=>'created_by', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'createdAt' => array('Label'=>'Created At', 'Style'=>TEXTFIELD, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
@@ -66,15 +66,23 @@ class DispenserGroupController extends BulkActionController {
     }
 
     public function getTopFilters() {
+        $compliantEventsData = array(0=>'None');
+        if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+            $compliantEventsData = BaseController::$COMPLIANTEVENTS;
+        }
         return array(
             'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id')),
-            'compliant_events' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>BaseController::$COMPLIANTEVENTS)
+            'compliant_events' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'data'=>$compliantEventsData)
         );
     }
 
     public function getBulkActionOptions() {
+        $compliantEventsData = array(0=>'None');
+        if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
+            $compliantEventsData = BaseController::$COMPLIANTEVENTS;
+        }
         return array(
-            'update_compliant_events'=>array('Label'=>'Update Compliant Events', 'data'=>BaseController::$COMPLIANTEVENTS, 'function'=>'getCompliantEventsOptionHtml', 'checkRole'=>false),
+            'update_compliant_events'=>array('Label'=>'Update Compliant Events', 'data'=>$compliantEventsData, 'function'=>'getCompliantEventsOptionHtml', 'checkRole'=>false),
         );
     }
 

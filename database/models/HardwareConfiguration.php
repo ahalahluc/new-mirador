@@ -168,5 +168,21 @@ class HardwareConfiguration extends BaseModel {
         }
         return $hardwareConfigurationList;
     }
+
+    public static function getByCombinationOfValues($values) {
+        $hardwareConfigurationId = "";
+        $conn = DbUtil::connect();
+        if (!empty($values)) {
+            $sql = "SELECT `id` FROM ".self::$tableName." WHERE 1=1";
+            foreach ($values as $field=>$value) {
+                $sql .= " AND ".$field."=".$value;
+            }
+            $sql .= " LIMIT 1";
+            $res = DbUtil::getSelectResult($conn, $sql);
+            $rec = $res->fetch_assoc();
+            $hardwareConfigurationId = $rec['id'];
+        }
+        return $hardwareConfigurationId;
+    }
 }
 ?>

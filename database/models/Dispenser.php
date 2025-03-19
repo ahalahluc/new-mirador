@@ -502,6 +502,19 @@ class Dispenser extends BaseModel {
         }
         return $dispenerIds;
     }
+
+    public static function getDispensersIdsByOrganization($organizationIdsList) {
+        $dispenserIds = array();
+        $conn = DbUtil::connect();
+        if (!empty($organizationIdsList)) {
+            $sql = "SELECT GROUP_CONCAT(`id`) AS ids FROM ".self::$tableName." where organization_id in (".$organizationIdsList.")";
+            $res = DbUtil::getSelectResult($conn, $sql);
+            if ($res && $rec = $res->fetch_assoc()) {
+                $dispenserIds = $rec['ids'];
+            }
+        }
+        return $dispenserIds;
+    }
 }
 
 class ExtendedDispenser extends Dispenser {

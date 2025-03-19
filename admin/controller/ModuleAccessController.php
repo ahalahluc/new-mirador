@@ -37,4 +37,13 @@ class ModuleAccessController extends BaseController {
             'showDeleted'=>false,
         );
     }
+
+    public function saveEntity($id, $type, $params, $files) {
+        $entity = ModuleAccess::get($id);
+        $response = parent::saveEntity($id, $type, $params, $files);
+        if ($entity->packages != implode(",", $params['packages'])) {
+            ModuleAccess::moduleAccessChange($id);
+        }
+        return $response;
+    }
 }

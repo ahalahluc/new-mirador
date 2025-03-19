@@ -128,7 +128,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
 
                     <div class="input-group mb-3">
                         <label>Dispenser Model <span class="text-danger"> * </span></label>
-                        <select id="uploadDispenserModelId" name="uploadDispenserModelId" class="searchableSelectClass required" onChange="setHardwareConfiguration('uploadDispenserModelId', 'uploadHardwareConfigurationId')" placeholdername="Dispenser Model">
+                        <select id="uploadDispenserModelId" name="uploadDispenserModelId" class="searchableSelectClass required" onChange="setHardwareConfiguration('uploadDispenserModelId', 'uploadHardwareConfigurationId', 'uploadOrganizationId')" placeholdername="Dispenser Model">
                             <option value="">Select Dispenser Model</option>
                             <?php
                             $dispenserModelList = RenderUtil::getOptionData(BaseController::$DISPENSERMODELSQL);

@@ -11,12 +11,6 @@ class OrganizationController extends BaseController {
 
     public $searchFields = "`organization`.`name`, `organization`.`city`, `organization`.`state`, `organization`.`country`";
     protected static $USERSQL = 'SELECT u.`id` AS value, CONCAT(u.`first_name`, " ", u.`last_name`, " (", u.email, ")") AS name FROM user u LEFT JOIN user_organization_department uod ON u.id=uod.user_id LEFT JOIN user_role ur ON ur.user_organization_department_id=uod.id WHERE u.is_active=1 AND u.is_deleted=0 AND u.email IS NOT NULL AND ur.role_id=4 AND uod.organization_id=##VALUES##';
-    public static $moduleAccessHardwareConfigurationMapping = array('Maintenance Monitoring'=>array('wifi_enabled'=>1, 'ble_enabled'=>0, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events'=>array('wifi_enabled'=>1, 'ble_enabled'=>0, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,End-User Logins'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,Entry & Exit Compliance'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>1),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,Entry & Exit Compliance,End-User Logins'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>1));
 
     public function getModel() {
         return "Organization";
@@ -239,7 +233,7 @@ class OrganizationController extends BaseController {
                         $oldModuleAccess = ModuleAccess::get($oldModuleAccessId);
                         $moduleAccess = ModuleAccess::get($params['moduleAccessId']);
                         $moduleAccessPackages = explode(",", $moduleAccess->packages);
-                        $hardwareConfigurationList = self::$moduleAccessHardwareConfigurationMapping[$moduleAccess->packages];
+                        $hardwareConfigurationList = BaseController::$moduleAccessHardwareConfigurationMapping[$moduleAccess->packages];
                         $hardwareConfigurationId = HardwareConfiguration::getByCombinationOfValues($hardwareConfigurationList);
                         if ($oldModuleAccess->accessLevel != $moduleAccess->accessLevel && $oldModuleAccess->accessLevel > $moduleAccess->accessLevel) {
                             $organizationList = Organization::getOrganizationIdLists($entity->id, array($entity->id));

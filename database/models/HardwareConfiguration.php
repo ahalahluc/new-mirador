@@ -155,18 +155,39 @@ class HardwareConfiguration extends BaseModel {
         return parent::renderResultSet($res, self::$fieldMap, new HardwareConfiguration);
     }
 
-    public static function getHardwareConfigurationByModel($modelId) {
+    public static function getHardwareConfigurationByModel($modelId, $hardwareConfigurationCombination) {
         $hardwareConfigurationList = array();
         $conn = DbUtil::connect();
         $sql = "SELECT `id`, `name` FROM ".self::$tableName." WHERE is_deleted=0";
         if (!empty($modelId)) {
             $sql .= " AND dispenser_model_id in (".$modelId.")";
         }
+        if (!empty($hardwareConfigurationCombination)) {
+            foreach ($hardwareConfigurationCombination as $key=>$value) {
+                $sql .= " AND ".$key."=".$value;
+            }
+        }
         $res = DbUtil::getSelectResult($conn, $sql);
         while ($rec = $res->fetch_assoc()) {
             $hardwareConfigurationList[$rec['id']] = $rec['name'];
         }
         return $hardwareConfigurationList;
+    }
+
+    public static function getByCombinationOfValues($values) {
+        $hardwareConfigurationId = "";
+        $conn = DbUtil::connect();
+        if (!empty($values)) {
+            $sql = "SELECT `id` FROM ".self::$tableName." WHERE 1=1";
+            foreach ($values as $field=>$value) {
+                $sql .= " AND ".$field."=".$value;
+            }
+            $sql .= " LIMIT 1";
+            $res = DbUtil::getSelectResult($conn, $sql);
+            $rec = $res->fetch_assoc();
+            $hardwareConfigurationId = $rec['id'];
+        }
+        return $hardwareConfigurationId;
     }
 }
 ?>

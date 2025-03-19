@@ -351,18 +351,22 @@ function setModuleAccess(parentOrganizationField, moduleAccessField) {
     }
 }
 
-function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField) {
+function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField, organizationField) {
+    let organizationId = 0;
     let dispenserModelId = 0;
     var hardwareConfigurationOptions = '<option value="">Select Hardware Configuration</option>';
 
     if ($('#'+dispenserModelField).length) {
         dispenserModelId = $('#'+dispenserModelField).val();
     }
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
 
     $('#'+hardwareConfigurationField).empty();
 
     $.ajax({
-        url: BASE_ADMIN+'HardwareConfiguration/?ajax=true&dispenserModelId='+dispenserModelId,
+        url: BASE_ADMIN+'HardwareConfiguration/?ajax=true&dispenserModelId='+dispenserModelId+'&organizationId='+organizationId,
         data: {},
         type: 'post',
         success: function(response) {

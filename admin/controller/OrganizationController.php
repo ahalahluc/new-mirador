@@ -3,6 +3,9 @@ require_once (DB_MODEL.'Organization.php');
 require_once (DB_MODEL.'OrganizationType.php');
 require_once (DB_MODEL.'User.php');
 require_once (DB_MODEL.'ModuleAccess.php');
+require_once (DB_MODEL.'DispenserGroup.php');
+require_once (DB_MODEL.'DispenserDetail.php');
+require_once (DB_MODEL.'HardwareConfiguration.php');
 
 class OrganizationController extends BaseController {
 
@@ -184,6 +187,7 @@ class OrganizationController extends BaseController {
                 $className = $this->getModel();
                 $object = new $className();
                 $entity = $object->get($id);
+                $oldModuleAccessId = $entity->moduleAccessId;
                 $oldValue = $entity->toJSON($entity);
                 foreach ($params as $attribute=>$value) {
                     if ($attribute != SAVE && property_exists($entity, $attribute)) {
@@ -224,6 +228,33 @@ class OrganizationController extends BaseController {
                     $_SESSION['organizationIdList'] = Organization::getOrganizationIdLists($_SESSION['organizationId'], array($_SESSION['organizationId']));
                     $_SESSION['loginUserOrganizationIdList'] = Organization::getOrganizationIdLists($_SESSION['loginUserOrganizationId'], array($_SESSION['loginUserOrganizationId']));
                     $this->createAdminEntry($id, $method, $className, $oldValue, $entity);
+
+                    if (!empty($oldModuleAccessId) && $oldModuleAccessId != $params['moduleAccessId']) {
+                        $oldModuleAccess = ModuleAccess::get($oldModuleAccessId);
+                        $moduleAccess = ModuleAccess::get($params['moduleAccessId']);
+                        $moduleAccessPackages = explode(",", $moduleAccess->packages);
+                        $hardwareConfigurationList = BaseController::$moduleAccessHardwareConfigurationMapping[$moduleAccess->packages];
+                        $hardwareConfigurationId = HardwareConfiguration::getByCombinationOfValues($hardwareConfigurationList);
+                        if ($oldModuleAccess->accessLevel != $moduleAccess->accessLevel && $oldModuleAccess->accessLevel > $moduleAccess->accessLevel) {
+                            $organizationList = Organization::getOrganizationIdLists($entity->id, array($entity->id));
+                            foreach ($organizationList as $key=>$id) {
+                                $organization = Organization::get($id);
+                                $orgModuleAccess = ModuleAccess::get($organization->moduleAccessId);
+                                if ($orgModuleAccess->accessLevel != $moduleAccess->accessLevel && $orgModuleAccess->accessLevel > $moduleAccess->accessLevel) {
+                                    $organization->moduleAccessId = $params['moduleAccessId'];
+                                    $organization->save();
+                                }
+                                if (!in_array('Entry & Exit Compliance', $moduleAccessPackages)) {
+                                    $updateDispenserGroup = DispenserGroup::updateDispenserGroupToNone($id);
+                                }
+                                $dispenserIds = Dispenser::getDispensersIdsByOrganization($id);
+                                if (!empty($hardwareConfigurationId) && !empty($dispenserIds)) {
+                                    DispenserDetail::updateByField($dispenserIds, 'dispenser_id', array("update_hardware_configuration"=>$hardwareConfigurationId));
+                                }
+                            }
+                        }
+                    }
+
                     $response->code = 0;
                     $response->message = "SUCCESS";
                 } else {

@@ -7,6 +7,11 @@ class ModuleAccess extends BaseModel {
 
     public static $tableName = 'module_access';
     public static $fieldMap = array('id'=>'id', 'name'=>'name', 'description'=>'description', 'packages'=>'packages', 'accessLevel'=>'access_level');
+    public static $moduleAccessLevel = array('Maintenance Monitoring'=>1, 'Maintenance Monitoring,Untagged Hygiene Events'=>2,
+        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification'=>3,
+        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,End-User Logins'=>3,
+        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,Entry & Exit Compliance'=>4,
+        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,Entry & Exit Compliance,End-User Logins'=>4);
 
     /**
      *@var $id integer
@@ -100,6 +105,13 @@ class ModuleAccess extends BaseModel {
             }
         }
         return $moduleAccessList;
+    }
+
+    public static function moduleAccessChange($moduleAccessId) {
+        $conn = DbUtil::connect();
+        $moduleAccess = ModuleAccess::get($moduleAccessId);
+        $moduleAccess->accessLevel = self::$moduleAccessLevel[$moduleAccess->packages];
+        $moduleAccess->save();
     }
 }
 ?>

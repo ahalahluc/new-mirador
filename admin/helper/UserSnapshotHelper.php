@@ -17,6 +17,8 @@ class UserSnapshotHelper extends BaseHelper {
             return date("Y-m-d", strtotime("-7 days")).' - '.date("Y-m-d", strtotime("+1 days"));
         } else if ($duration == 'Daily') {
             return date("Y-m-d").' - '.date("Y-m-d", strtotime("+1 days"));
+        } else if ($duration == '30days') {
+            return array('startDate'=>date("Y-m-d", strtotime("-30 days")), 'endDate'=>date("Y-m-d"));
         }
         return array();
     }
@@ -30,6 +32,7 @@ class UserSnapshotHelper extends BaseHelper {
     }
 
     public function getMonthlySanitizationCount($userIdsList) {
-        return TagHistory::getMonthlySanitizationCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+        $startEndDate = $this->getStartEndDate('30days');
+        return TagHistory::getMonthlySanitizationCount($startEndDate['startDate'], $startEndDate['endDate'], implode(',', $_SESSION['organizationIdList']), $userIdsList);
     }
 }

@@ -13,23 +13,27 @@ include 'header.php';
                     <div class="col-6">
                         <h1 class="m-0 color-dark-grey">Profile</h1>
                     </div>
-                    <div class="col-6">
-                        <a class="ahref" href="<?=BASE_ADMIN?>User/<?=$_SESSION['userId']?>/ChangePassword" style="float: right; font-size: 1.2rem;">Change Password</a>
-                    </div>
+                    <?php if ($id == $user->id) { ?>
+                        <div class="col-6">
+                            <a class="ahref" href="<?=BASE_ADMIN?>User/<?=$_SESSION['userId']?>/ChangePassword" style="float: right; font-size: 1.2rem;">Change Password</a>
+                        </div>
+                    <?php } ?>
                 </div>
 
                 <div class="profilepic">
-                    <div id="profileImage" class="profilepic__image" style="cursor: pointer;">
+                    <div id="profileImage" class="profilepic__image" style="<?=($id == $user->id)?'cursor: pointer;':''?>">
                         <?php if (!empty($entity->profileImage) && file_exists(PROFILE_IMAGES.$entity->profileImage)) {
                             echo '<img src="'.PROFILE_IMAGES_URL.$entity->profileImage.'?'.rand(1000, 9999).'" width="100%" height="100%">';
                         } else {
                             echo '<img src="'.PROFILE_IMAGES_URL.'default.png" width="100%" height="100%">';
                         } ?>
                     </div>
-                    <div class="profilepic__content">
-                        <span class="profilepic__icon"><i class="fa fa-camera mr-2" style="font-size: 1.5rem; cursor: pointer;" onclick="uploadImagePopup()"></i></span>
-                        <span class="profilepic__text"><i class="fa fa-trash" style="font-size: 1.5rem; cursor: pointer;" onclick="removeProfileImage()"></i></span>
-                    </div>
+                    <?php if ($id == $user->id) { ?>
+                        <div class="profilepic__content">
+                            <span class="profilepic__icon"><i class="fa fa-camera mr-2" style="font-size: 1.5rem; cursor: pointer;" onclick="uploadImagePopup()"></i></span>
+                            <span class="profilepic__text"><i class="fa fa-trash" style="font-size: 1.5rem; cursor: pointer;" onclick="removeProfileImage()"></i></span>
+                        </div>
+                    <?php } ?>
                 </div>
 
                 <div class="card w-75" style="margin: 0 auto;">
@@ -59,8 +63,15 @@ include 'header.php';
                                 ?>
                             </div>
                             <hr>
+                        <?php }
+                        if ($id == $user->id) { ?>
+                            <div class="row m-0"><button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" onclick="editProfileModal()">Edit</button></div>
+                        <?php } else { ?>
+                            <div class="row m-0 align-items-center">
+                                <button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" style="cursor: unset !important;">Edit</button>
+                                <span class="ml-3 font-italic">*The Profile page is view-only when shadowing a user.</span>
+                            </div>
                         <?php } ?>
-                        <div class="row m-0"><button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" onclick="editProfileModal()">Edit</button></div>
                     </div>
                 </div>
             </div>

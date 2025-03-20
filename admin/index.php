@@ -118,7 +118,11 @@ if ($user instanceof User) {
                         $controller->saveEntity($id, $type, $_POST, $files);
                     } else if ($operation == 'GET') {
                         if ($type == 'UserProfile' && $id != $user->id) {
-                            header("Location: ".BASE_ADMIN);
+                            if (!empty($_SESSION['userRoleId']) && in_array($_SESSION['userRoleId'], array(1, 2, 7)) && in_array($_SESSION['organizationId'], $_SESSION['loginUserOrganizationIdList'])) {
+                                $controller->showEntity($id, $type, false, false, $ajax);
+                            } else {
+                                header("Location: ".BASE_ADMIN);
+                            }
                         } else {
                             $editPermission = $authenticationController->userHasPermission($user, $type, 'PUT');
                             $deletePermission = $authenticationController->userHasPermission($user, $type, 'DELETE');

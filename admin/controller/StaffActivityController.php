@@ -37,7 +37,7 @@ class StaffActivityController extends BaseController {
                 $response['complianceTrend'] = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $organizationIdsList);
                 $response['sanitizationsByDispenserGroup'] = $dashboardController->getSanitizationsByDispenserGroup('Month', $organizationIdsList);
             }
-            $response['activeTagsWithNoUser'] = $dashboardController->getTotalEventsByTags('Week', $organizationIdsList, $dispenserGroupIdsList, false);
+            //$response['activeTagsWithNoUser'] = $dashboardController->getTotalEventsByTags('Week', $organizationIdsList, $dispenserGroupIdsList, false);
 
             $totalSanitizationCount = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, null, $dispenserGroupIdsList);
             $taggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'tagged', $dispenserGroupIdsList);

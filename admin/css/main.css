@@ -146,7 +146,11 @@ table.table-bordered.dataTable th, table.table-bordered.dataTable td {
     background-color: unset;
     border: unset;
 }
-
+#editProfileNoHover.btn-dark:hover {
+    color: #fff;
+    background-color: #343a40;
+    border-color: #343a40;
+}
 .user-panel .image {
     padding-left: 0.93rem;
 }

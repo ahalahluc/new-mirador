@@ -68,7 +68,7 @@ include 'header.php';
                             <div class="row m-0"><button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" onclick="editProfileModal()">Edit</button></div>
                         <?php } else { ?>
                             <div class="row m-0 align-items-center">
-                                <button type="button" id="editProfile" value="Edit" class="btn btn-dark" name="editProfile" style="cursor: unset !important;">Edit</button>
+                                <button type="button" id="editProfileNoHover" value="Edit" class="btn btn-dark" name="editProfileNoHover" style="cursor: unset !important;">Edit</button>
                                 <span class="ml-3 font-italic">*The Profile page is view-only when shadowing a user.</span>
                             </div>
                         <?php } ?>

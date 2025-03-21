@@ -124,66 +124,7 @@
 
         <div class="row content">
             <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
-                <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-8 px-0">
-                    <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&event=Check In,Check Out', 'organizationId', 'dispenserRoomId')">
-                            <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
-                        </div>
-                        <div class="card-body chart-body">
-                            <div class="chart">
-                                <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                                <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
-                                    <b>No Data Available</b>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <?php } else { ?>
-                <div id="sanitizationChartDiv" class="col-12 col-sm-12 col-xl-8 px-0">
-                    <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=Year', 'organizationId')">
-                            <h3 class="card-title">Dispense Counts</h3>
-                        </div>
-                        <div class="card-body chart-body">
-                            <div class="chart">
-                                <canvas id="sanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                                <div id="sanitizationChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
-                                    <b>No Data Available</b>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <?php } ?>
-
-            <div id="activeTagsWithNoUser" class="col-12 col-sm-12 col-xl-4 mb-3 h-auto">
-                <div class="card card-gray">
-                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&untagged=true&dateRange=Week', 'organizationId', 'dispenserRoomId')">
-                        <h3 class="card-title pl-0">Active Tags With No User Last 7 Days</h3>
-                    </div>
-                    <div class="card-body chart-body">
-                        <div class="chart">
-                            <table class='w-100'>
-                                <thead>
-                                    <tr class="row py-3 card-body-table-header">
-                                        <td class="col-5">Name</td>
-                                        <td class="col-4">Organization</td>
-                                        <td class="text-center col-3">Total Events</td>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row content">
-            <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
-                <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-6 px-0">
+                <div id="complianceChartDiv" class="col-12 col-sm-12 px-0">
                     <div class="card card-gray">
                         <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&dateRange=Year', 'organizationId', 'dispenserRoomId')">
                             <h3 class="card-title">Compliance Trend</h3>
@@ -192,6 +133,22 @@
                             <div class="chart">
                                 <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
                                 <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                    <b>No Data Available</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6 px-0">
+                    <div class="card card-gray">
+                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&event=Check In,Check Out', 'organizationId', 'dispenserRoomId')">
+                            <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <div class="chart">
+                                <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                                <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                     <b>No Data Available</b>
                                 </div>
                             </div>
@@ -214,23 +171,23 @@
                         </div>
                     </div>
                 </div>
+            <?php } ?>
 
-                <div id="sanitizationChartDiv" class="col-12 col-sm-12">
-                    <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=Year', 'organizationId')">
-                            <h3 class="card-title">Dispense Counts</h3>
-                        </div>
-                        <div class="card-body chart-body">
-                            <div class="chart">
-                                <canvas id="sanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                                <div id="sanitizationChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
-                                    <b>No Data Available</b>
-                                </div>
+            <div id="sanitizationChartDiv" class="col-12 col-sm-12 px-0">
+                <div class="card card-gray">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=staff&dateRange=Year', 'organizationId')">
+                        <h3 class="card-title">Dispense Counts</h3>
+                    </div>
+                    <div class="card-body chart-body">
+                        <div class="chart">
+                            <canvas id="sanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="sanitizationChartNoData" class="w-100 text-center" style="width: 100%; height: <?=$chartHeight?>px; display: none;">
+                                <b>No Data Available</b>
                             </div>
                         </div>
                     </div>
                 </div>
-            <?php } ?>
+            </div>
 
             <div id="totalEventsByUserTypesDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
                 <div class="card card-gray">
@@ -337,17 +294,6 @@ function refreshEventsDashboard() {
                         $('#sanitizationChartByDispenserGroup').remove();
                         $('#sanitizationChartByDispenserGroupNoData').css('display', 'block');
                     }
-                }
-
-                if (index == "activeTagsWithNoUser") {
-                    if (jQuery.isEmptyObject(value)) {
-                        $('#activeTagsWithNoUser thead').css('display', 'none');
-                        value = '<tr><td class="text-center col-12"><b>No Data Available</b></td></tr>';
-                    } else {
-                        $('#activeTagsWithNoUser thead').css('display', 'block');
-                    }
-                    $('#activeTagsWithNoUser tbody').empty();
-                    $('#activeTagsWithNoUser tbody').html(value);
                 }
 
                 if (index == "totalEventsByUsers") {

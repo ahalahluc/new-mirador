@@ -503,11 +503,19 @@ class Dispenser extends BaseModel {
         return $dispenerIds;
     }
 
-    public static function getDispensersIdsByOrganization($organizationIdsList) {
+    public static function getDispensersIdsByOrganization($organizationIdsList, $ledEnabled) {
         $dispenserIds = array();
         $conn = DbUtil::connect();
         if (!empty($organizationIdsList)) {
-            $sql = "SELECT GROUP_CONCAT(`id`) AS ids FROM ".self::$tableName." where organization_id in (".$organizationIdsList.")";
+            $sql = "SELECT GROUP_CONCAT(dispenser.`id`) AS ids FROM dispenser ";
+            $sql .= "LEFT JOIN dispenser_detail ON dispenser_detail.dispenser_id=dispenser.id ";
+            $sql .= "LEFT JOIN hardware_configuration ON hardware_configuration.id=dispenser_detail.hardware_configuration_id ";
+            $sql .= "WHERE dispenser.organization_id in (".$organizationIdsList.") ";
+            if ($ledEnabled == 0) {
+                $sql .= "AND (dispenser_detail.hardware_configuration_id IS NULL OR (dispenser_detail.hardware_configuration_id IS NOT NULL AND hardware_configuration.led_enabled=0))";
+            } else if ($ledEnabled == 1) {
+                $sql .= "AND dispenser_detail.hardware_configuration_id IS NOT NULL AND hardware_configuration.led_enabled=1";
+            }
             $res = DbUtil::getSelectResult($conn, $sql);
             if ($res && $rec = $res->fetch_assoc()) {
                 $dispenserIds = $rec['ids'];

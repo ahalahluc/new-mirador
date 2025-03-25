@@ -175,19 +175,19 @@ class HardwareConfiguration extends BaseModel {
     }
 
     public static function getByCombinationOfValues($values) {
-        $hardwareConfigurationId = "";
+        $hardwareConfigurationList = array();
         $conn = DbUtil::connect();
         if (!empty($values)) {
-            $sql = "SELECT `id` FROM ".self::$tableName." WHERE 1=1";
+            $sql = "SELECT `id`, led_enabled FROM ".self::$tableName." WHERE 1=1";
             foreach ($values as $field=>$value) {
                 $sql .= " AND ".$field."=".$value;
             }
-            $sql .= " LIMIT 1";
             $res = DbUtil::getSelectResult($conn, $sql);
-            $rec = $res->fetch_assoc();
-            $hardwareConfigurationId = $rec['id'];
+            while ($rec = $res->fetch_assoc()) {
+                $hardwareConfigurationList[$rec['id']] = $rec['led_enabled'];
+            }
         }
-        return $hardwareConfigurationId;
+        return $hardwareConfigurationList;
     }
 }
 ?>

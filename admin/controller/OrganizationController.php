@@ -247,9 +247,24 @@ class OrganizationController extends BaseController {
                                 if (!in_array('Entry & Exit Compliance', $moduleAccessPackages)) {
                                     $updateDispenserGroup = DispenserGroup::updateDispenserGroupToNone($id);
                                 }
-                                $dispenserIds = Dispenser::getDispensersIdsByOrganization($id);
-                                if (!empty($hardwareConfigurationId) && !empty($dispenserIds)) {
-                                    DispenserDetail::updateByField($dispenserIds, 'dispenser_id', array("update_hardware_configuration"=>$hardwareConfigurationId));
+                                if (!empty($hardwareConfigurationId)) {
+                                    $cntHardwareConfigurationId = count($hardwareConfigurationId);
+                                    if ($cntHardwareConfigurationId == 1) {
+                                        $dispenserIds = Dispenser::getDispensersIdsByOrganization($id, -1);
+                                        if (!empty($dispenserIds)) {
+                                            DispenserDetail::updateByField($dispenserIds, 'dispenser_id', array("update_hardware_configuration"=>key($hardwareConfigurationId)));
+                                        }
+                                    }
+                                    if ($cntHardwareConfigurationId > 1) {
+                                        $ledDisabledDispenserIds = Dispenser::getDispensersIdsByOrganization($id, 0);
+                                        $ledEnabledDispenserIds = Dispenser::getDispensersIdsByOrganization($id, 1);
+                                        if (!empty($ledDisabledDispenserIds)) {
+                                            DispenserDetail::updateByField($ledDisabledDispenserIds, 'dispenser_id', array("update_hardware_configuration"=>array_search(0, $hardwareConfigurationId)));
+                                        }
+                                        if (!empty($ledEnabledDispenserIds)) {
+                                            DispenserDetail::updateByField($ledEnabledDispenserIds, 'dispenser_id', array("update_hardware_configuration"=>array_search(1, $hardwareConfigurationId)));
+                                        }
+                                    }
                                 }
                             }
                         }

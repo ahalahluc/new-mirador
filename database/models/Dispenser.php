@@ -371,9 +371,11 @@ class Dispenser extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $departmentList['name'][] = $rec['name'];
-                $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
-                $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                if (!empty($rec['sanitizeDispenserCount']) || !empty($rec['soapDispenserCount'])) {
+                    $departmentList['name'][] = $rec['name'];
+                    $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
+                    $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                }
             }
         }
         return $departmentList;
@@ -392,9 +394,11 @@ class Dispenser extends BaseModel {
         $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $departmentList['name'][] = $rec['name'];
-                $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
-                $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                if (!empty($rec['sanitizeDispenserCount']) || !empty($rec['soapDispenserCount'])) {
+                    $departmentList['name'][] = $rec['name'];
+                    $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
+                    $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                }
             }
         }
         return $departmentList;
@@ -415,10 +419,12 @@ class Dispenser extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $departmentList['name'][] = $rec['name'];
-                $departmentList['data']['Critical Battery'][] = $rec['criticalBatteryCount'];
-                $departmentList['data']['Critical Liquid'][] = $rec['criticalLiquidCount'];
-                $departmentList['data']['Offline Dispenser'][] = $rec['offlineDispenseCount'];
+                if (!empty($rec['criticalBatteryCount']) || !empty($rec['criticalLiquidCount']) || !empty($rec['offlineDispenseCount'])) {
+                    $departmentList['name'][] = $rec['name'];
+                    $departmentList['data']['Critical Battery'][] = $rec['criticalBatteryCount'];
+                    $departmentList['data']['Critical Liquid'][] = $rec['criticalLiquidCount'];
+                    $departmentList['data']['Offline Dispenser'][] = $rec['offlineDispenseCount'];
+                }
             }
         }
         return $departmentList;

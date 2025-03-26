@@ -26,6 +26,7 @@ class UnassignedTagsController extends ReportController {
         $sql .= "AND tag_history.user_id IS NULL AND tag_history.tag_id IS NOT NULL AND tag_history.event!='Sanitized' ";
         $sql .= "AND tag_history.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") ";
         $sql .= "AND tag.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") ";
+        $sql .= "AND tag.is_active=1 ";
         //$sql .= " AND ((tag_history.event='Check In' AND tag_history.dispenser_compliant_events IN (1,3))";
         //$sql .= " OR (tag_history.event='Check Out' AND tag_history.dispenser_compliant_events IN (2,3)))";
         return $sql;

@@ -22,7 +22,7 @@ class UnassignedTagsController extends ReportController {
         $sql = "SELECT tag.name AS tag_id, organization.name AS organization_id, count(tag_history.id) AS total_events ";
         $sql .= "FROM tag_history LEFT JOIN tag on tag.id=tag_history.tag_id ";
         $sql .= "LEFT JOIN organization on organization.id=tag.organization_id ";
-        $sql .= "WHERE DATE(tag_history.created_at)>='".$startDate."' ";
+        $sql .= "WHERE DATE(tag_history.created_at)>='".$startDate."' AND tag.user_id IS NULL ";
         $sql .= "AND tag_history.user_id IS NULL AND tag_history.tag_id IS NOT NULL AND tag_history.event!='Sanitized' ";
         $sql .= "AND tag_history.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") ";
         $sql .= "AND tag.organization_id IN (".implode(",", $_SESSION['organizationIdList']).") ";
@@ -60,8 +60,8 @@ class UnassignedTagsController extends ReportController {
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setTag(\'organization_id\', \'tag_id\', \'\');'),
-            'tag_id'=>array('Label'=>'Name', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$TAGSQL, 'organization_id')),
+            'organization_id'=>array('Label'=>'Organization', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'dbFieldName'=>'tag_history.organization_id', 'onChange'=>'setTag(\'organization_id\', \'tag_id\', \'\');'),
+            'tag_id'=>array('Label'=>'Name', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$TAGSQL, 'organization_id'), 'dbFieldName'=>'tag_history.tag_id'),
         );
     }
 }

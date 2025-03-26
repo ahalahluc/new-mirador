@@ -641,8 +641,10 @@ class TagHistory extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $response['name'][] = $rec['name'];
-                $response['missedopportunities'][] = $rec['missedopportunities'];
+                if (!empty($rec['missedopportunities'])) {
+                    $response['name'][] = $rec['name'];
+                    $response['missedopportunities'][] = $rec['missedopportunities'];
+                }
             }
         }
         return $response;
@@ -678,13 +680,15 @@ class TagHistory extends BaseModel {
             if ($res->num_rows > 0) {
                 $response = array('activityDate'=>array());
                 while ($rec = $res->fetch_assoc()) {
-                    if (in_array($rec['activityDate'], $response['activityDate'])) {
-                        $inc--;
-                    } else {
-                        $response['activityDate'][] = $rec['activityDate'];
+                    if (!empty($rec['sanitizations'])) {
+                        if (in_array($rec['activityDate'], $response['activityDate'])) {
+                            $inc--;
+                        } else {
+                            $response['activityDate'][] = $rec['activityDate'];
+                        }
+                        $response[$rec['name']][$inc] = $rec['sanitizations'];
+                        $inc++;
                     }
-                    $response[$rec['name']][$inc] = $rec['sanitizations'];
-                    $inc++;
                 }
             }
         }
@@ -722,13 +726,15 @@ class TagHistory extends BaseModel {
             if ($res->num_rows > 0) {
                 $response = array('activityDate'=>array());
                 while ($rec = $res->fetch_assoc()) {
-                    if (in_array($rec['activityDate'], $response['activityDate'])) {
-                        $inc--;
-                    } else {
-                        $response['activityDate'][] = $rec['activityDate'];
+                    if (!empty($rec['sanitizations'])) {
+                        if (in_array($rec['activityDate'], $response['activityDate'])) {
+                            $inc--;
+                        } else {
+                            $response['activityDate'][] = $rec['activityDate'];
+                        }
+                        $response[$rec['name']][$inc] = $rec['sanitizations'];
+                        $inc++;
                     }
-                    $response[$rec['name']][$inc] = $rec['sanitizations'];
-                    $inc++;
                 }
             }
         }
@@ -768,13 +774,15 @@ class TagHistory extends BaseModel {
             if ($res->num_rows > 0) {
                 $response = array('activityDate'=>array());
                 while ($rec = $res->fetch_assoc()) {
-                    if (in_array($rec['activityDate'], $response['activityDate'])) {
-                        $inc--;
-                    } else {
-                        $response['activityDate'][] = $rec['activityDate'];
+                    if (!empty($rec['sanitizations'])) {
+                        if (in_array($rec['activityDate'], $response['activityDate'])) {
+                            $inc--;
+                        } else {
+                            $response['activityDate'][] = $rec['activityDate'];
+                        }
+                        $response[$rec['name']][$inc] = $rec['sanitizations'];
+                        $inc++;
                     }
-                    $response[$rec['name']][$inc] = $rec['sanitizations'];
-                    $inc++;
                 }
             }
         }
@@ -947,9 +955,11 @@ class TagHistory extends BaseModel {
         $sql .= " GROUP BY tag_history.dispenser_group_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $responseData['name'][] = $rec['name'];
-                $responseData['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
-                $responseData['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                if (!empty($rec['sanitizeDispenserCount']) || !empty($rec['soapDispenserCount'])) {
+                    $responseData['name'][] = $rec['name'];
+                    $responseData['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
+                    $responseData['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                }
             }
         }
         return $responseData;

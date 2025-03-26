@@ -261,8 +261,10 @@ class DashboardController extends BaseController {
         $data = DispenserTagActivity::getSanitizationsByDispenserGroup($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['dispensers'][] = $row->name;
-                $responseData['sanitizations'][] = $row->sanitizations;
+                if (!empty($row->sanitizations)) {
+                    $responseData['dispensers'][] = $row->name;
+                    $responseData['sanitizations'][] = $row->sanitizations;
+                }
             }
         }
         return $responseData;
@@ -473,8 +475,10 @@ class DashboardController extends BaseController {
         $data = DispenserTagActivity::getTotalEventsByUsers($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $departmentIdList, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['users'][] = $row->name;
-                $responseData['events'][] = $row->sanitizations;
+                if (!empty($row->sanitizations)) {
+                    $responseData['users'][] = $row->name;
+                    $responseData['events'][] = $row->sanitizations;
+                }
             }
         }
         return $responseData;
@@ -486,8 +490,10 @@ class DashboardController extends BaseController {
         $data = DispenserTagActivity::getTotalEventsByUserTypes($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['userTypes'][] = $row->name;
-                $responseData['events'][] = $row->sanitizations;
+                if (!empty($row->sanitizations)) {
+                    $responseData['userTypes'][] = $row->name;
+                    $responseData['events'][] = $row->sanitizations;
+                }
             }
         }
         return $responseData;

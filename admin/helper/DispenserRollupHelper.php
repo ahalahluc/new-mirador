@@ -28,11 +28,13 @@ class DispenserRollupHelper extends BaseHelper {
         $data = DispenserTagActivity::getSanitizationsByDispenser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $includeTaggedEvents);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['dispensers'][] = $row->name;
-                if ($includeTaggedEvents) {
-                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                if (!empty($row->taggedSanitizations) || !empty($row->untaggedSanitizations)) {
+                    $responseData['dispensers'][] = $row->name;
+                    if ($includeTaggedEvents) {
+                        $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                    }
+                    $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
                 }
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }
         return $responseData;
@@ -59,11 +61,13 @@ class DispenserRollupHelper extends BaseHelper {
         $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDispenserGroup($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $includeTaggedEvents);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['dispenserGroups'][] = $row->name;
-                if ($includeTaggedEvents) {
-                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                if (!empty($row->taggedSanitizations) || !empty($row->untaggedSanitizations)) {
+                    $responseData['dispenserGroups'][] = $row->name;
+                    if ($includeTaggedEvents) {
+                        $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                    }
+                    $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
                 }
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }
         return $responseData;
@@ -75,11 +79,13 @@ class DispenserRollupHelper extends BaseHelper {
         $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDepartment($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $includeTaggedEvents);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['departments'][] = $row->name;
-                if ($includeTaggedEvents) {
-                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                if (!empty($row->taggedSanitizations) || !empty($row->untaggedSanitizations)) {
+                    $responseData['departments'][] = $row->name;
+                    if ($includeTaggedEvents) {
+                        $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                    }
+                    $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
                 }
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
             }
         }
         return $responseData;

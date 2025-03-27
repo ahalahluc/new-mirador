@@ -5,6 +5,8 @@ require_once (DB_MODEL.'Dispenser.php');
 require_once (DB_MODEL.'Tag.php');
 require_once (DB_MODEL.'Organization.php');
 require_once (DB_MODEL.'Department.php');
+require_once (DB_MODEL.'TagHistory.php');
+require_once (DB_MODEL.'DispenserActivityHistory.php');
 
 class SearchController extends BaseController {
 
@@ -26,8 +28,10 @@ class SearchController extends BaseController {
         $tagSearchResult = Tag::globalSearch('Tag', $searchString, $_SESSION['organizationIdList']);
         $organizationSearchResult = Organization::globalSearch('Organization', $searchString, $_SESSION['organizationIdList']);
         $departmentSearchResult = Department::globalSearch('Department', $searchString, $_SESSION['organizationIdList']);
+        $tagHistorySearchResult = TagHistory::globalSearch('Tag History', $searchString, $_SESSION['organizationIdList']);
+        $dispenserActivityHistorySearchResult = DispenserActivityHistory::globalSearch('Dispenser Activity History', $searchString, $_SESSION['organizationIdList']);
 
-        return array_merge($userSearchResult, $dispenserSearchResult, $tagSearchResult, $organizationSearchResult, $departmentSearchResult);
+        return array_merge($userSearchResult, $dispenserSearchResult, $tagSearchResult, $organizationSearchResult, $departmentSearchResult, $tagHistorySearchResult, $dispenserActivityHistorySearchResult);
     }
 
     public function showEntity($searchTerm, $type, $editPermission=false, $deletePermission=false) {

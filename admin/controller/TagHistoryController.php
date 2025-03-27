@@ -43,26 +43,26 @@ class TagHistoryController extends ReportController {
             $enableColumn = false;
         }
         return array(
-            'id' => array('Label'=>'Id', 'Style'=>NONE, 'dbFieldName'=>'id', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'event' => array('Label'=>'Event', 'Style'=>TEXTFIELD, 'Required'=>REQUIRED, 'dbFieldName'=>'event', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
-            'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
-            'dispenserGroupId' => array('Label'=>'Group', 'Required'=>REQUIRED, 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser_group_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
-            'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'tag_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
-            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'user_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
-            'userTypeId' => array('Label'=>'User Type', 'Style'=>OPTIONS, 'dbFieldName'=>'user_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
-            'tagRssi' => array('Label'=>'Tag RSSI (dBm)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_rssi', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>$enableColumn, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
-            'dispenserCompliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser_compliant_events', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
-            'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'created_at', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true)
+            'id' => array('Label'=>'Event ID', 'Style'=>NONE, 'dbFieldName'=>'id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'TagHistory', 'field'=>'id')),
+            'event' => array('Label'=>'Event', 'Style'=>TEXTFIELD, 'dbFieldName'=>'event', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'organizationId' => array('Label'=>'Organization', 'Style'=>OPTIONS, 'dbFieldName'=>'organization_id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
+            'departmentId' => array('Label'=>'Department', 'Style'=>OPTIONS, 'dbFieldName'=>'department_id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
+            'dispenserGroupId' => array('Label'=>'Group', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser_group_id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'DispenserGroup', 'field'=>'dispenserGroup_id')),
+            'tagId' => array('Label'=>'Tag', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'tag_id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Tag', 'field'=>'t_id')),
+            'userId' => array('Label'=>'User', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'user_id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'User', 'field'=>'usr_id')),
+            'userTypeId' => array('Label'=>'User Type', 'Style'=>OPTIONS, 'dbFieldName'=>'user_type_id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'dispenserId' => array('Label'=>'Dispenser', 'Style'=>OPTIONS, 'Required'=>REQUIRED, 'dbFieldName'=>'dispenser_id', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Dispenser', 'field'=>'disp_id')),
+            'tagRssi' => array('Label'=>'Tag RSSI (dBm)', 'Style'=>TEXTFIELD, 'dbFieldName'=>'tag_rssi', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'isCompliant' => array('Label'=>'Compliance', 'Style'=>TEXTFIELD, 'dbFieldName'=>'is_compliant', 'visibleInList'=>$enableColumn, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'dispenserCompliantEvents' => array('Label'=>'Compliant Events', 'Style'=>OPTIONS, 'dbFieldName'=>'dispenser_compliant_events', 'visibleInList'=>false, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'createdAt' => array('Label'=>'Date', 'Style'=>DATE, 'dbFieldName'=>'created_at', 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>false, 'visibleInEdit'=>false)
         );
     }
 
     public function getTopOptions() {
-        $orderByIndex = 10;
+        $orderByIndex = 11;
         if (!in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
-            $orderByIndex = 9;
+            $orderByIndex = 10;
         }
         return array(
             'name'=>'Tag History',
@@ -97,6 +97,15 @@ class TagHistoryController extends ReportController {
 
     public function getDashboardFilterField($params) {
         return 'created_at';
+    }
+
+    public function showEntity($id, $type, $editPermission=false, $deletePermission=false) {
+        $columns = $this->getColumnSpecs();
+        $className = $this->getModel();
+        $object = new $className();
+        $entity = $object->getForList($id, null, true);
+        $topOptions = $this->getTopOptions();
+        include VIEW.'listEntity.php';
     }
 
     public function renderReport($type, $ajax=false, $params=null) {

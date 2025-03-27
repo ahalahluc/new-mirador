@@ -269,7 +269,7 @@ abstract class BaseModel {
     }
 
     public static function checkEntityPermission($tableName, $entityId, $organizationIdsList, $userRolePermission) {
-        $entityList = array('tag', 'dispenser', 'dispenser_group', 'user', 'wifi_setting', 'department', 'organization');
+        $entityList = array('tag', 'dispenser', 'dispenser_group', 'user', 'wifi_setting', 'department', 'organization', 'dispenser_tag_activity', 'tag_history');
 
         if (in_array($tableName, $entityList)) {
             if ($tableName == 'organization') {

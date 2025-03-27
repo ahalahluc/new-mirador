@@ -6,6 +6,7 @@ include_once DB_MODEL.'ActivityAggregates.php';
 class TagHistory extends BaseModel {
 
     public static $tableName = 'tag_history';
+    public static $searchFields = "`id`";
     public static $fieldMap = array('id'=>'id', 'event'=>'event', 'organizationId'=>'organization_id', 'dispenserId'=>'dispenser_id', 'tagId'=>'tag_id',
         'userId'=>'user_id', 'dispenserGroupId'=>'dispenser_group_id', 'tagRssi'=>'tag_rssi', 'isCompliant'=>'is_compliant',
         'dispenserCompliantEvents'=>'dispenser_compliant_events', 'createdAt'=>'created_at');
@@ -96,27 +97,30 @@ class TagHistory extends BaseModel {
         // if we got a valid id (but weren't spoon-fed the member values),
         $conn = DbUtil::connect();
         if ($full) {
-            $sql = "select tg.id, tg.event, o.name as organization_id,";
-            $sql .= " CONCAT(d.name, ' (', d.serial_number, ')') as dispenser_id,";
-            $sql .= " CONCAT(t.name, ' (', t.ble_badge, ')') as tag_id,";
-            $sql .= " CONCAT(u.first_name, ' ', u.last_name) as user_id,";
-            $sql .= " CASE WHEN tg.is_compliant=0 THEN 'NO' WHEN tg.is_compliant=1 THEN 'YES' END AS is_compliant,";
-            $sql .= " CASE WHEN tg.dispenser_compliant_events=0 THEN 'None' WHEN tg.dispenser_compliant_events=1 THEN 'Entry Compliant'";
-            $sql .= " WHEN tg.dispenser_compliant_events=2 THEN 'Exit Compliant' WHEN tg.dispenser_compliant_events=3 THEN 'Both' END AS dispenser_compliant_events,";
-            $sql .= " tg.tag_rssi, tg.created_at from ".self::$tableName." tg";
-            $sql .= " LEFT JOIN organization o ON o.id=tg.organization_id";
-            $sql .= " LEFT JOIN dispenser d ON d.id=tg.dispenser_id";
-            $sql .= " LEFT JOIN tag t ON t.id=tg.tag_id";
-            $sql .= " LEFT JOIN user u ON u.id=tg.user_id";
-            $sql .= " WHERE tg.id=".$id;
+            $sql = "SELECT department.name AS departmentId, tag_history.id, o.name AS organizationId, d.name AS dispenserId,";
+            $sql .= " CASE WHEN tag_history.event='Check In' THEN 'Entry' WHEN tag_history.event='Check Out' THEN 'Exit' ELSE tag_history.event END AS event,";
+            $sql .= " dispenser_group.name as dispenserGroupId, t.name AS tagId, tag_history.tag_rssi AS tagRssi, tag_history.created_at AS createdAt,";
+            $sql .= " CASE WHEN tag_history.user_id is not null THEN CONCAT(user.first_name, ' ', user.last_name) ELSE '' END AS userId, user_type.name AS userTypeId,";
+            $sql .= " CASE WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=0 THEN 'NO' WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=1 THEN 'YES' END AS isCompliant,";
+            $sql .= " CASE WHEN tag_history.dispenser_compliant_events=0 THEN 'None' WHEN tag_history.dispenser_compliant_events=1 THEN 'Entry Compliant'";
+            $sql .= " WHEN tag_history.dispenser_compliant_events=2 THEN 'Exit Compliant' WHEN tag_history.dispenser_compliant_events=3 THEN 'Both' END AS dispenserCompliantEvents";
+            $sql .= " FROM tag_history LEFT JOIN organization o ON o.id=tag_history.organization_id";
+            $sql .= " LEFT JOIN dispenser d ON d.id=tag_history.dispenser_id";
+            $sql .= " LEFT JOIN department ON department.id=d.department_id";
+            $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id";
+            $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
+            $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
+            $sql .= " LEFT JOIN user_type ON user_type.id=user.user_type_id";
+            $sql .= " WHERE tag_history.id=".$id;
         } else {
             $sql = "SELECT * from ".self::$tableName." WHERE id=".$id;
         }
 
         $res = DbUtil::getSelectResult($conn, $sql);
-        $list = parent::renderResultSet($res, self::$fieldMap, new TagHistory);
-        if ($list !== false && !empty($list)) {
-            return $list[0];
+        if ($res) {
+            $rec = $res->fetch_assoc();
+            $recObj = (object) $rec;
+            return $recObj;
         }
         return null;
     }
@@ -145,6 +149,53 @@ class TagHistory extends BaseModel {
         }
         $res = DbUtil::getSelectResult($conn, $sql);
         return parent::renderResultSet($res, self::$fieldMap, new TagHistory);
+    }
+
+    public static function getForList($id, $values=null, $full=false) {
+        if ($values && is_array($values)) {
+            if (isset($values['id'])
+                && isset($values['event'])
+                && isset($values['organizationId'])
+                && isset($values['dispenserId'])
+                && isset($values['tagId'])
+                && isset($values['createdAt'])
+            ) {
+                $tagHistory = new TagHistory($values);
+                return $tagHistory;
+            } //end if all required values are set
+        } //end if $values is an array
+        if (isset($id) && $id < 0) {
+            return new TagHistory; //return an empty object
+        }
+        // if we got a valid id (but weren't spoon-fed the member values),
+        $conn = DbUtil::connect();
+        if ($full) {
+            $sql = "SELECT department.name AS departmentId, tag_history.id, o.name AS organizationId, d.name AS dispenserId,";
+            $sql .= " CASE WHEN tag_history.event='Check In' THEN 'Entry' WHEN tag_history.event='Check Out' THEN 'Exit' ELSE tag_history.event END AS event,";
+            $sql .= " dispenser_group.name as dispenserGroupId, t.name AS tagId, tag_history.tag_rssi AS tagRssi, tag_history.created_at AS createdAt,";
+            $sql .= " CASE WHEN tag_history.user_id is not null THEN CONCAT(user.first_name, ' ', user.last_name) ELSE '' END AS userId, user_type.name AS userTypeId,";
+            $sql .= " CASE WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=0 THEN 'NO' WHEN tag_history.event!='Sanitized' AND tag_history.is_compliant=1 THEN 'YES' END AS isCompliant,";
+            $sql .= " CASE WHEN tag_history.dispenser_compliant_events=0 THEN 'None' WHEN tag_history.dispenser_compliant_events=1 THEN 'Entry Compliant'";
+            $sql .= " WHEN tag_history.dispenser_compliant_events=2 THEN 'Exit Compliant' WHEN tag_history.dispenser_compliant_events=3 THEN 'Both' END AS dispenserCompliantEvents";
+            $sql .= " FROM tag_history LEFT JOIN organization o ON o.id=tag_history.organization_id";
+            $sql .= " LEFT JOIN dispenser d ON d.id=tag_history.dispenser_id";
+            $sql .= " LEFT JOIN department ON department.id=d.department_id";
+            $sql .= " LEFT JOIN dispenser_group ON dispenser_group.id=tag_history.dispenser_group_id";
+            $sql .= " LEFT JOIN tag t ON t.id=tag_history.tag_id";
+            $sql .= " LEFT JOIN user ON user.id=tag_history.user_id";
+            $sql .= " LEFT JOIN user_type ON user_type.id=user.user_type_id";
+            $sql .= " WHERE tag_history.id=".$id;
+        } else {
+            $sql = "SELECT * from ".self::$tableName." WHERE id=".$id;
+        }
+
+        $res = DbUtil::getSelectResult($conn, $sql);
+        if ($res) {
+            $rec = $res->fetch_assoc();
+            $recObj = (object) $rec;
+            return $recObj;
+        }
+        return null;
     }
 
     public static function updateEntryCompliantEvents($tagId, $dateTime) {
@@ -981,6 +1032,22 @@ class TagHistory extends BaseModel {
             }
         }
         return $responseData;
+    }
+
+    public static function globalSearch($className, $searchString, $organizationIdsList) {
+        $conn = DbUtil::connect();
+        $searchResult = array();
+
+        $sql = "SELECT concat('".$className."', ' = ', `id`) AS `id`, `id` AS name";
+        $sql .= " FROM tag_history WHERE organization_id IN (".implode(",", $organizationIdsList).") AND ";
+        $sql .= " id LIKE '%".trim($searchString)."%' ";
+
+        if ($res = DbUtil::getSelectResult($conn, $sql)) {
+            while ($rec = $res->fetch_assoc()) {
+                $searchResult[$rec['id']] = $rec['name'];
+            }
+        }
+        return $searchResult;
     }
 }
 ?>

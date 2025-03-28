@@ -232,7 +232,7 @@ function setDispenserAndUser(organizationField, dispenserField, userField) {
             if (jsonResponse.success == 1) {
                 var jsonData = jsonResponse.data;
                 if (type == 'DispenserActivityHistory' || type == 'TagHistory') {
-                    userOptions += '<option value="untagged">No User</option>';
+                    userOptions += '<option value="untagged">Unregistered Users</option>';
                 }
                 jsonData = Object.entries(jsonData);
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));

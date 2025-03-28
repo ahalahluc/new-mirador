@@ -361,7 +361,7 @@ class RenderUtil {
                             $selectDropdown .= '<option></option>';
                         }
                         if (!empty($column['pageTitle']) && ($column['pageTitle'] == 'DispenserActivityHistory' || $column['pageTitle'] == 'TagHistory')) {
-                            $selectDropdown .= '<option value="untagged" >No User</option>';
+                            $selectDropdown .= '<option value="untagged" >Unregistered Users</option>';
                         }
                         foreach ($options as $value=>$name){
                             $selectDropdown .= '<option value="'.$value.'" >'.$name.'</option>';

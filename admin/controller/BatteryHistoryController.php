@@ -21,10 +21,9 @@ class BatteryHistoryController extends BaseController {
             $dispenserId = $params['dispenserId'];
         }
         if ($ajax) {
-            $response = array('batteryHistoryData'=>'', 'dispenserBatteryHistory'=>'');
+            $response = array('batteryHistoryData'=>'');
             if (!empty($params['dispenserId'])) {
                 $response['batteryHistoryData'] = $dashboardController->getBatteryHistoryData($dispenserId);
-                $response['dispenserBatteryHistory'] = array($dispenserId);
             }
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {

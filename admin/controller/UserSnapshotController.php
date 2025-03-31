@@ -65,6 +65,7 @@ class UserSnapshotController extends BaseController {
                 $compliantEventsCount = $userSnapshotHelper->getCompliantEventsCount('30days', $userIdsList);
                 $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
                 $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);*/
+                $complianceAverageMTD = $compliantEventsCount = $sanitizationCount = $missedOpportunitiesCount = 0;
                 include VIEW.'userSnapshotDashBoardView.php';
             }
         }

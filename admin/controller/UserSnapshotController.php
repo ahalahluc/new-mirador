@@ -61,10 +61,10 @@ class UserSnapshotController extends BaseController {
                 $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], array($userId), $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {
-                $complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
+                /*$complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
                 $compliantEventsCount = $userSnapshotHelper->getCompliantEventsCount('30days', $userIdsList);
                 $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
-                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);*/
                 include VIEW.'userSnapshotDashBoardView.php';
             }
         }

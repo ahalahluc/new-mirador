@@ -50,7 +50,7 @@
                         </div>
                     <?php } ?>
 
-                    <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User')">
+                    <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User?ref=staff')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">

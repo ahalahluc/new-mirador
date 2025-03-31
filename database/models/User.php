@@ -746,12 +746,13 @@ class User extends BaseModel {
         return 0;
     }
 
-    public static function getActiveUsersCount($organizationIdsList) {
+    public static function getActiveUsersCount($organizationIdsList, $userRoleIds) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT COUNT(*) AS active_users_count FROM (SELECT DISTINCT(user.id) FROM `user`";
-        $sql .= " JOIN user_organization_department ON user_organization_department.user_id=user.id";
-        $sql .= " WHERE user_organization_department.organization_id IN (".$organizationIdsList.")";
+        $sql .= " LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id";
+        $sql .= " LEFT JOIN user_role on user_role.user_organization_department_id=user_organization_department.id";
+        $sql .= " WHERE user_organization_department.organization_id IN (".$organizationIdsList.") AND user_role.role_id in (".$userRoleIds.")";
         $sql .= " AND is_deleted=0 AND is_active=1 GROUP BY user_organization_department.user_id) AS userCount";
 
         $res = DbUtil::getSelectResult($conn, $sql);

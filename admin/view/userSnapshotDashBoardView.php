@@ -63,7 +63,7 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=userSnapshot')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=userSnapshot')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
@@ -74,24 +74,35 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=userSnapshot&dateRange=30Days', 'userId')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot&dateRange=30Days&is_compliant=1', 'userId')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
-                                    <p class="m-0">Dispense Events Last 30 Days</p>
+                                    <p class="m-0">Compliant Events Last 30 Days</p>
                                 </div>
-                                <h3 id="totalSanitization" class="m-0"><?=$sanitizationCount?></h3>
+                                <h3 id="compliantEvents" class="m-0"><?=$compliantEventsCount?></h3>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot&is_compliant=0&dateRange=30Days', 'userId')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot&is_compliant=0&dateRange=30Days', 'userId')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
                                     <p class="m-0">Missed Opportunities Last 30 Days</p>
                                 </div>
                                 <h3 id="totalMissedOpportunities" class="m-0"><?=$missedOpportunitiesCount?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=userSnapshot&dateRange=30Days', 'userId')">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="events-dashboard-cards">
+                                    <p class="m-0">Dispense Events Last 30 Days</p>
+                                </div>
+                                <h3 id="totalSanitization" class="m-0"><?=$sanitizationCount?></h3>
                             </div>
                         </div>
                     </div>
@@ -144,7 +155,7 @@
                     <div id="dispenseEventsByDepartmentChartDiv" class="col-12 col-sm-12 col-xl-6 p-0">
                         <div class="card card-gray">
                             <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=userSnapshot', 'userId', 'snapshotDuration')">
-                                <h3 class="card-title">Dispense Events By Department</h3>
+                                <h3 class="card-title">Dispense Counts By Department</h3>
                             </div>
                             <div class="card-body chart-body">
                                 <div class="chart">
@@ -219,6 +230,9 @@ function refreshUserSnapshot() {
                 }
                 if (index == 'missedOpportunitiesCount') {
                     $('#totalMissedOpportunities').html(value);
+                }
+                if (index == 'compliantEventsCount') {
+                    $('#compliantEvents').html(value);
                 }
                 if (index == 'lastLogin') {
                     if (!jQuery.isEmptyObject(value)) {

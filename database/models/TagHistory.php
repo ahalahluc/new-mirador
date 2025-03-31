@@ -707,21 +707,20 @@ class TagHistory extends BaseModel {
 
         $sql = "SELECT activityDate, name, sanitizations FROM ";
         $sql .= "(SELECT DATE(tag_history.created_at) AS activityDate, ";
-        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
-        $sql .= "SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, count(tag_history.id) AS sanitizations ";
         $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
         $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id WHERE tag_history.event='Sanitized' ";
 
         if (!empty($organizationIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.organization_id IN (".$organizationIdsList.") ";
+            $sql .= "AND tag_history.organization_id IN (".$organizationIdsList.") ";
             $sql .= "AND tag.organization_id IN (".$organizationIdsList.") ";
         }
         if (!empty($startDate) && !empty($endDate)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
+            $sql .= "AND DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
         }
         if (!empty($userIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
+            $sql .= "AND tag_history.user_id IN (".implode(',', $userIdsList).") ";
         }
         $sql .= "GROUP BY dispenser.department_id, DATE(tag_history.created_at) ORDER BY DATE(tag_history.created_at)) AS complianceData ";
         $sql .= "LIMIT 10";
@@ -752,21 +751,20 @@ class TagHistory extends BaseModel {
 
         $sql = "SELECT STR_TO_DATE(CONCAT(CONCAT(year_number, week_number),' Sunday'), '%x%v %W') AS activityDate, name, sanitizations FROM ";
         $sql .= "(SELECT WEEK(tag_history.created_at, 1) AS week_number, YEAR(tag_history.created_at) AS year_number, ";
-        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
-        $sql .= "SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, count(tag_history.id) AS sanitizations ";
         $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
         $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id WHERE tag_history.event='Sanitized' ";
 
         if (!empty($organizationIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.organization_id IN (".$organizationIdsList.") ";
+            $sql .= "AND tag_history.organization_id IN (".$organizationIdsList.") ";
             $sql .= "AND tag.organization_id IN (".$organizationIdsList.") ";
         }
         if (!empty($startDate) && !empty($endDate)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
+            $sql .= "AND DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
         }
         if (!empty($userIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
+            $sql .= "AND tag_history.user_id IN (".implode(',', $userIdsList).") ";
         }
         $sql .= "GROUP BY dispenser.department_id, YEAR(tag_history.created_at), WEEK(tag_history.created_at, 1) ";
         $sql .= "ORDER BY YEAR(tag_history.created_at), WEEK(tag_history.created_at, 1)) AS complianceData ";
@@ -802,21 +800,20 @@ class TagHistory extends BaseModel {
 
         $sql = "SELECT CONCAT(DATE_FORMAT(CONCAT(year_number,'-',month_number,'-01'), '%b'),' ',year_number) AS activityDate, name, sanitizations FROM ";
         $sql .= "(SELECT MONTH(tag_history.created_at) AS month_number, YEAR(tag_history.created_at) AS year_number, ";
-        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, ";
-        $sql .= "SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizations ";
+        $sql .= "(CASE WHEN department.name IS NULL THEN 'Default' ELSE department.name END) AS name, count(tag_history.id) AS sanitizations ";
         $sql .= "FROM tag_history LEFT JOIN dispenser on dispenser.id=tag_history.dispenser_id ";
         $sql .= "LEFT JOIN department ON department.id=dispenser.department_id ";
-        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id ";
+        $sql .= "LEFT JOIN tag ON tag.id=tag_history.tag_id WHERE tag_history.event='Sanitized' ";
 
         if (!empty($organizationIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.organization_id IN (".$organizationIdsList.") ";
+            $sql .= "AND tag_history.organization_id IN (".$organizationIdsList.") ";
             $sql .= "AND tag.organization_id IN (".$organizationIdsList.") ";
         }
         if (!empty($startDate) && !empty($endDate)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
+            $sql .= "AND DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."' ";
         }
         if (!empty($userIdsList)) {
-            $sql .= DbUtil::getSqlConditionOperator($sql)." tag_history.user_id IN (".implode(',', $userIdsList).") ";
+            $sql .= "AND tag_history.user_id IN (".implode(',', $userIdsList).") ";
         }
         $sql .= "GROUP BY dispenser.department_id, YEAR(tag_history.created_at), MONTH(tag_history.created_at)) AS complianceData";
 

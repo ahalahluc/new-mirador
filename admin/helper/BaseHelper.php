@@ -299,9 +299,9 @@ class BaseHelper {
         return TagHistory::getMonthlyMissedOpportunitiesCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $userIdsList);
     }
 
-    public function getCompliantEventsCount($duration) {
+    public function getCompliantEventsCount($duration, $userIdsList=array()) {
         $startEndDate = $this->getStartEndDate($duration);
-        return TagHistory::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate']);
+        return TagHistory::getCompliantEventsCount(implode(',', $_SESSION['organizationIdList']), $startEndDate['startDate'], $startEndDate['endDate'], $userIdsList);
     }
 
     public function getTotalEventsCount($duration, $userIdsList) {

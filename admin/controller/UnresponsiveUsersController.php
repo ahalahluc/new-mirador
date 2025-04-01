@@ -11,7 +11,7 @@ class UnresponsiveUsersController extends ReportController {
     public function getSqlForTable($type) {
         $utcCurrentDate = gmdate('Y-m-d');
         $sql = "SELECT user.id AS usr_id, `user`.first_name, `user`.last_name, role.role AS role_id, department.id AS dept_id, department.name AS department_name,";
-        $sql .= " (SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN dispenser_tag_activity.modified_at IS NOT NULL AND dispenser_tag_activity.sanitized_at IS NULL THEN 1 ELSE 0 END)) AS `events`,";
+        $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS `events`,";
         $sql .= " SUM(TIMESTAMPDIFF(MINUTE, dispenser_tag_activity.created_at, dispenser_tag_activity.modified_at)) AS `usage`,";
         $sql .= " MAX(dispenser_tag_activity.last_updated_at) AS last_activity, user_type.name AS user_type_id, organization.name AS organization_id, organization.id AS org_id";
         $sql .= " FROM `user`";

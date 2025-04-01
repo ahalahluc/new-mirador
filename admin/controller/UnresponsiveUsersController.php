@@ -9,7 +9,7 @@ class UnresponsiveUsersController extends ReportController {
     }
 
     public function getSqlForTable($type) {
-        $utcCurrentDate = gmdate('Y-m-d');
+        $utcDateBeforeWeek = gmdate('Y-m-d', strtotime('-7 days'));
         $sql = "SELECT user.id AS usr_id, `user`.first_name, `user`.last_name, role.role AS role_id, department.id AS dept_id, department.name AS department_name,";
         $sql .= " SUM(CASE WHEN dispenser_tag_activity.sanitized_at IS NOT NULL THEN 1 ELSE 0 END) AS `events`,";
         $sql .= " SUM(TIMESTAMPDIFF(MINUTE, dispenser_tag_activity.created_at, dispenser_tag_activity.modified_at)) AS `usage`,";
@@ -24,7 +24,7 @@ class UnresponsiveUsersController extends ReportController {
         $sql .= " LEFT JOIN user_type ON user_type.id=user.user_type_id";
         $sql .= " WHERE `user`.id NOT IN (SELECT DISTINCT dispenser_tag_activity.user_id FROM dispenser_tag_activity";
         $sql .= " LEFT JOIN user_organization_department ON user_organization_department.user_id=dispenser_tag_activity.user_id";
-        $sql .= " WHERE (dispenser_tag_activity.last_updated_at>=now() - INTERVAL 1 WEEK) AND dispenser_tag_activity.user_id IS NOT NULL";
+        $sql .= " WHERE DATE(dispenser_tag_activity.last_updated_at)>='".$utcDateBeforeWeek."' AND dispenser_tag_activity.user_id IS NOT NULL";
         $sql .= " AND user_organization_department.organization_id IN (".implode(',', $_SESSION['organizationIdList'])."))";
         $sql .= " AND user.is_active=1 and user.is_deleted=0";
         $sql .= " AND user_organization_department.organization_id IN (".implode(',', $_SESSION['organizationIdList']).")";

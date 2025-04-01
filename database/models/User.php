@@ -726,13 +726,13 @@ class User extends BaseModel {
 
     public static function getWeeklyUnresponsiveUsersCount($organizationIdsList) {
         $conn = DbUtil::connect();
-        $utcDateBeforeWeek = gmdate('Y-m-d H:i:s', strtotime('-1 weeks'));
+        $utcDateBeforeWeek = gmdate('Y-m-d', strtotime('-7 days'));
 
         $sql = "SELECT COUNT(DISTINCT(user.id)) as weeklyUnresponsiveUsersCount FROM user ";
         $sql .= "LEFT JOIN user_organization_department uod ON uod.user_id=user.id LEFT JOIN dispenser_tag_activity ON dispenser_tag_activity.user_id=user.id ";
         $sql .= "WHERE user.id NOT IN (SELECT DISTINCT(dispenser_tag_activity.user_id) FROM dispenser_tag_activity ";
         $sql .= "LEFT JOIN user_organization_department uodt ON uodt.user_id=dispenser_tag_activity.user_id ";
-        $sql .= "WHERE dispenser_tag_activity.last_updated_at>='".$utcDateBeforeWeek."' AND dispenser_tag_activity.user_id IS NOT NULL ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.last_updated_at)>='".$utcDateBeforeWeek."' AND dispenser_tag_activity.user_id IS NOT NULL ";
         $sql .= "AND uodt.organization_id IN (".$organizationIdsList.")) ";
         $sql .= "AND uod.organization_id IN (".$organizationIdsList.") AND user.is_active=1 AND user.is_deleted=0";
 

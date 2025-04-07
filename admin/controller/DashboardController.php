@@ -223,7 +223,7 @@ class DashboardController extends BaseController {
         return $response;
     }
 
-    public function getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList=null, $organizationIdsList=null, $dispenserGroupIdsList=null) {
+    public function getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList=null, $organizationIdsList=null, $dispenserGroupIdsList=null, $departmentIdList=null) {
         if (empty($organizationIdsList)) {
             $organizationIdsList = $_SESSION['organizationIdList'];
         }
@@ -231,7 +231,7 @@ class DashboardController extends BaseController {
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
         $functionName = 'get'.$duration.'SanitizationMissedOpportunities';
-        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList);
+        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList, $departmentIdList);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['date'][] = $row->activityDate;

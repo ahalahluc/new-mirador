@@ -36,7 +36,7 @@ class DispenserController extends BulkActionController {
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END AS last_api_call_received,";
         $sql .= " CASE WHEN dispenser.sanitization_counter>liquid_threshold.low_liquid_threshold THEN '2' WHEN dispenser.sanitization_counter>liquid_threshold.critical_liquid_threshold THEN '1' ELSE '0' END AS liquid_status,";
         $sql .= " CASE WHEN dispenser.is_deleted=0 THEN 'NO' WHEN dispenser.is_deleted=1 THEN 'YES' END AS is_deleted,";
-        $sql .= " CASE WHEN TIMESTAMPDIFF(MINUTE, dispenser.last_api_call_received, NOW()) > 120 THEN 0 ELSE 2 END AS last_api_call_status,";
+        $sql .= " CASE WHEN dispenser.last_api_call_received IS NULL THEN 0 WHEN TIMESTAMPDIFF(MINUTE, dispenser.last_api_call_received, NOW()) > 120 THEN 0 ELSE 2 END AS last_api_call_status,";
         $sql .= " CONCAT(c.first_name, ' ', c.last_name) AS created_by, dispenser.created_at,";
         $sql .= " CONCAT(m.first_name, ' ', m.last_name) AS modified_by, dispenser.modified_at FROM dispenser";
         $sql .= " LEFT JOIN dispenser_detail dd ON dd.dispenser_id=dispenser.id";

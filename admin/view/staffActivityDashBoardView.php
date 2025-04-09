@@ -26,8 +26,8 @@
                         </div>
                     </div>
 
-                    <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
-                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers')">
+                    <?php if ($_SESSION['moduleAccessLevel'] >= 3) { ?>
+                        <div class="<?=$staffActivityBoxClass;?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=staff')">
                             <div class="small-box bg-color text-center">
                                 <div class="inner">
                                     <div class="events-dashboard-cards">

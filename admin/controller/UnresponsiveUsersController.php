@@ -28,6 +28,7 @@ class UnresponsiveUsersController extends ReportController {
         $sql .= " AND user_organization_department.organization_id IN (".implode(',', $_SESSION['organizationIdList'])."))";
         $sql .= " AND user.is_active=1 and user.is_deleted=0";
         $sql .= " AND user_organization_department.organization_id IN (".implode(',', $_SESSION['organizationIdList']).")";
+        $sql .= " AND dispenser_tag_activity.organization_id IN (".implode(',', $_SESSION['organizationIdList']).")";
         return $sql;
     }
 
@@ -44,7 +45,7 @@ class UnresponsiveUsersController extends ReportController {
             'userTypeId' => array('Label'=>'Type', 'dbFieldName'=>'user_type_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true),
             'organizationId' => array('Label'=>'Organization', 'dbFieldName'=>'organization_id', 'onChange'=>'', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>true, 'visibleInCreate'=>true, 'visibleInEdit'=>true, 'hyperlink'=>array('className'=>'Organization', 'field'=>'org_id')),
             'departmentName' => array('Label'=>'Department', 'dbFieldName'=>'department_name', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false, 'hyperlink'=>array('className'=>'Department', 'field'=>'dept_id')),
-            'events' => array('Label'=>'Events', 'dbFieldName'=>'events', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
+            'events' => array('Label'=>'Registered Events', 'dbFieldName'=>'events', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'usage' => array('Label'=>'Usage (In Minutes)', 'dbFieldName'=>'usage', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false),
             'lastActivity' => array('Label'=>'Last Activity', 'dbFieldName'=>'last_activity', 'Hidden'=>false, 'visibleInList'=>true, 'visibleInDetail'=>false, 'visibleInCreate'=>false, 'visibleInEdit'=>false)
         );

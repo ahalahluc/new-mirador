@@ -57,10 +57,10 @@ class DispenserActivityController extends BaseController {
             if (!empty($dateRangeArr)) {
                 if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
                     $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
-                                                'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Tagged Dispense Events'=>$taggedDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+                                                'sanitizations'=>array('Dispense Count'=>$totalDispenseEvents, 'Registered Events'=>$taggedDispenseEvents, 'Unregistered Events'=>$untaggedDispenseEvents));
                 } else {
                     $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
-                                                'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+                                                'sanitizations'=>array('Dispense Count'=>$totalDispenseEvents, 'Unregistered Events'=>$untaggedDispenseEvents));
                 }
             }
 

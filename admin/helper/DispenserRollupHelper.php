@@ -41,11 +41,11 @@ class DispenserRollupHelper extends BaseHelper {
         $startEndDate = $this->getStartEndDate($duration);
         $dispenseCounts = DispenserTagActivity::getDispenseCount($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
         if (!empty($dispenseCounts['taggedSanitizations'])) {
-            $responseData['labels'][] = 'Tagged Dispense Count';
+            $responseData['labels'][] = 'Registered Events';
             $responseData['counts'][] = $dispenseCounts['taggedSanitizations'];
         }
         if (!empty($dispenseCounts['untaggedSanitizations'])) {
-            $responseData['labels'][] = 'Untagged Dispense Count';
+            $responseData['labels'][] = 'Unregistered Events';
             $responseData['counts'][] = $dispenseCounts['untaggedSanitizations'];
         }
         return $responseData;

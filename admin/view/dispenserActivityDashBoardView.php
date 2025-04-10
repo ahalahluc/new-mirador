@@ -2,58 +2,57 @@
     include_once 'header.php';
     include_once CONTROLLER.'DispenserActivityController.php';
     include_once CONTROLLER.'DashboardController.php';
-    include_once HELPER.'BaseHelper.php';
+    include_once HELPER.'UserSnapshotHelper.php';
     include_once VIEW.'chart.php';
 
     include_once CONTROLLER.'DispenserEventHistoryController.php';
     $dispenserEventHistoryController = new DispenserEventHistoryController(false);
 
     $dashboardController = new DashboardController();
-    $baseHelper = new BaseHelper();
-    $thirtyDaysCompliantEvents = $baseHelper->getCompliantEventsCount('30days');
-    $thirtyDaysMissedOpportunities = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null, '30days');
-    $thirtyDaysUntaggedEvents = $dashboardController->getUntaggedEventsCount('30days', implode(',', $_SESSION['organizationIdList']));
-
-    $sixtyDaysCompliantEvents = $baseHelper->getCompliantEventsCount('60days');
-    $sixtyDaysMissedOpportunities = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null, '60days');
-    $sixtyDaysUntaggedEvents = $dashboardController->getUntaggedEventsCount('60days', implode(',', $_SESSION['organizationIdList']));
-
-    $ninetyDaysCompliantEvents = $baseHelper->getCompliantEventsCount('90days');
-    $ninetyDaysMissedOpportunities = $baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null, '90days');
-    $ninetyDaysUntaggedEvents = $dashboardController->getUntaggedEventsCount('90days', implode(',', $_SESSION['organizationIdList']));
+    $userSnapshotHelper = new UserSnapshotHelper();
 ?>
 
     <div id="dispenserDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days&untagged=true')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div>
-                                    <p class="m-0">Total Events Last 30 Days</p>
+                                    <p class="m-0">Unregistered Events Last 30 Days</p>
                                 </div>
-                                <h3 id="activeDispensers"><?=($thirtyDaysCompliantEvents+$thirtyDaysMissedOpportunities+$thirtyDaysUntaggedEvents); ?></h3>
+                                <h3 id="activeDispensers"><?=$dashboardController->getUntaggedEventsCount('30days', implode(',', $_SESSION['organizationIdList'])); ?></h3>
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=60Days')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div>
-                                    <p class="m-0">Total Events Last 60 Days</p>
+                                    <p class="m-0">Dispense Count Last 30 Days</p>
                                 </div>
-                                <h3 id="dispenseCount"><?=($sixtyDaysCompliantEvents+$sixtyDaysMissedOpportunities+$sixtyDaysUntaggedEvents); ?></h3>
+                                <h3 id="activeDispensers"><?=$userSnapshotHelper->getSanitizationCount('', '30days'); ?></h3>
                             </div>
                         </div>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=90Days')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=60Days')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div>
-                                    <p class="m-0">Total Events Last 90 Days</p>
+                                    <p class="m-0">Dispense Count Last 60 Days</p>
                                 </div>
-                                <h3 id="hourlyDispenses"><?=($ninetyDaysCompliantEvents+$ninetyDaysMissedOpportunities+$ninetyDaysUntaggedEvents); ?></h3>
+                                <h3 id="dispenseCount"><?=$userSnapshotHelper->getSanitizationCount('', '60days'); ?></h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=90Days')">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div>
+                                    <p class="m-0">Dispense Count Last 90 Days</p>
+                                </div>
+                                <h3 id="hourlyDispenses"><?=$userSnapshotHelper->getSanitizationCount('', '90days'); ?></h3>
                             </div>
                         </div>
                     </div>
@@ -217,7 +216,7 @@ function refreshDispenserRollupDashboard() {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#sanitizationChartByDispensers').css('display', 'block');
                         $('#sanitizationChartByDispensersNoData').css('display', 'none');
-                        barChart(value['dispensers'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensers', true);
+                        barChart(value['dispensers'], value['taggedSanitizations'], 'Registered Events', value['untaggedSanitizations'], 'Unregistered Events', 'sanitizationChartByDispensers', true);
                     } else {
                         $('#sanitizationChartByDispensers').css('display', 'none');
                         $('#sanitizationChartByDispensersNoData').css('display', 'block');
@@ -241,7 +240,7 @@ function refreshDispenserRollupDashboard() {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#sanitizationChartByDispensersGroup').css('display', 'block');
                         $('#sanitizationChartByDispensersGroupNoData').css('display', 'none');
-                        barChart(value['dispenserGroups'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDispensersGroup', true);
+                        barChart(value['dispenserGroups'], value['taggedSanitizations'], 'Registered Events', value['untaggedSanitizations'], 'Unregistered Events', 'sanitizationChartByDispensersGroup', true);
                     } else {
                         $('#sanitizationChartByDispensersGroup').css('display', 'none');
                         $('#sanitizationChartByDispensersGroupNoData').css('display', 'block');
@@ -252,7 +251,7 @@ function refreshDispenserRollupDashboard() {
                     if (!jQuery.isEmptyObject(value)) {
                         $('#sanitizationChartByDepartment').css('display', 'block');
                         $('#sanitizationChartByDepartmentNoData').css('display', 'none');
-                        barChart(value['departments'], value['taggedSanitizations'], 'Tagged Dispense Count', value['untaggedSanitizations'], 'Untagged Dispense Count', 'sanitizationChartByDepartment', true);
+                        barChart(value['departments'], value['taggedSanitizations'], 'Registered Events', value['untaggedSanitizations'], 'Unregistered Events', 'sanitizationChartByDepartment', true);
                     } else {
                         $('#sanitizationChartByDepartment').css('display', 'none');
                         $('#sanitizationChartByDepartmentNoData').css('display', 'block');

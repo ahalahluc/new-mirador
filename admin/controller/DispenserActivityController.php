@@ -46,7 +46,7 @@ class DispenserActivityController extends BaseController {
             $taggedVSuntaggedSanitizationChart = array();
             if (!empty($dateRangeArr)) {
                 $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr,
-                                                'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Tagged Dispense Events'=>$taggedDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+                                                'sanitizations'=>array('Dispense Count'=>$totalDispenseEvents, 'Registered Events'=>$taggedDispenseEvents, 'Unregistered Events'=>$untaggedDispenseEvents));
             }
 
             $response['sanitizationCountChart'] = $taggedVSuntaggedSanitizationChart;

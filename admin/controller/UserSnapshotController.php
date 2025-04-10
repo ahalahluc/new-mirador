@@ -40,7 +40,7 @@ class UserSnapshotController extends BaseController {
 
         if ($ajax) {
             $response['complianceAverageMTD'] = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
-            $response['sanitizationCount'] = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+            $response['sanitizationCount'] = $userSnapshotHelper->getSanitizationCount($userIdsList, 'Month');
             $response['missedOpportunitiesCount'] = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
             $userData = User::get($userId);
             $functionName = 'get'.$duration.'Agreegates';
@@ -52,13 +52,13 @@ class UserSnapshotController extends BaseController {
         } else {
             if ($this->getUserRole() == 6) {
                 $compliancePercentage = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
-                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $sanitizationCount = $userSnapshotHelper->getSanitizationCount($userIdsList, 'Month');
                 $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
                 $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], array($userId), $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {
                 $complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
-                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $sanitizationCount = $userSnapshotHelper->getSanitizationCount($userIdsList, 'Month');
                 $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
                 include VIEW.'userSnapshotDashBoardView.php';
             }

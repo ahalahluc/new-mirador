@@ -6,7 +6,7 @@
     $staffController = new StaffController();
     $tagHistoryController = new TagHistoryController(false);
     $staffActivityBoxClass = "col-12 col-sm-12 col-md-12";
-    if ($_SESSION['moduleAccessLevel'] == 4) {
+    if ($_SESSION['moduleAccessLevel'] >= 3) {
         $staffActivityBoxClass = "col-6 col-sm-6 col-md-6";
     }
 ?>

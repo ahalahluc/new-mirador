@@ -53,7 +53,7 @@
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Total Events</p>
+                                    <p class="mb-0">Dispense Count</p>
                                     <p class="mb-0">Last 30 Days</p>
                                 </div>
                                 <h3 id="totalEvents" class="mb-0"><?=$userSnapshotHelper->getSanitizationCount('', '30days');?></h3>

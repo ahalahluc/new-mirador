@@ -10,6 +10,11 @@
 
     $dashboardController = new DashboardController();
     $userSnapshotHelper = new UserSnapshotHelper();
+
+    $includeTaggedEvents = false;
+    if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) {
+        $includeTaggedEvents = true;
+    }
 ?>
 
     <div id="dispenserDashboardView" class="content-wrapper bg-color py-4 px-2 " style="min-height: 588px;">

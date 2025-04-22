@@ -32,13 +32,7 @@ class StaffActivityController extends BaseController {
             $dispenserGroupIdsList = array($dispenserGroupId);
         }
         if ($ajax) {
-            if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) {
-                $response['missedOpportunitiesVSSanitizationChart'] = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData('Monthly', null, $organizationIdsList, $dispenserGroupIdsList);
-                $response['complianceTrend'] = $baseHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $organizationIdsList);
-                $response['sanitizationsByDispenserGroup'] = $dashboardController->getSanitizationsByDispenserGroup('Month', $organizationIdsList);
-            }
-            $response['activeTagsWithNoUser'] = $dashboardController->getTotalEventsByTags('Week', $organizationIdsList, $dispenserGroupIdsList, false);
-
+            $response['sanitizationsByDispenserGroup'] = $dashboardController->getSanitizationsByDispenserGroup('Month', $organizationIdsList);
             $totalSanitizationCount = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, null, $dispenserGroupIdsList);
             $taggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'tagged', $dispenserGroupIdsList);
             $unTaggedSanitizationChart = $dashboardController->getMonthlySanitizations('Monthly', $organizationIdsList, 'untagged', $dispenserGroupIdsList);

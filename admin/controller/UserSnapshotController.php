@@ -22,7 +22,7 @@ class UserSnapshotController extends BaseController {
     public function showList($type, $editPermission, $deletePermission, $ajax=false, $params=null) {
         $userSnapshotHelper = new UserSnapshotHelper();
         $dashboardController = new DashboardController();
-        $userId = $this->getUser()->id;
+        $userId = '';
         if (!empty($params['userId'])) {
             $userId = $params['userId'];
         }
@@ -33,20 +33,24 @@ class UserSnapshotController extends BaseController {
         }
         $dateRange = $dashboardController->getStartEndDate($duration);
 
-        $response = array();
-        $response['lastLogin'] = User::getUserLastLogin($userId);
-        $response['lastDispenserUsed'] = DispenserTagActivity::getLastDispenserUsedByUser($userId);
-        $response['lastDispenseEvent'] = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+        $response = array('lastLogin'=>'', 'lastDispenserUsed'=>'', 'lastDispenseEvent'=>'', 'complianceAverageMTD'=>0, 'sanitizationCount'=>0, 'compliantEventsCount'=>0,
+            'missedOpportunitiesCount'=>0, 'complianceTrendData'=>'', 'dispenseEventsByDepartment'=>'', 'missedOpportunitiesVSSanitizationChart'=>'');
 
         if ($ajax) {
-            $response['complianceAverageMTD'] = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
-            $response['sanitizationCount'] = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
-            $response['missedOpportunitiesCount'] = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
-            $userData = User::get($userId);
-            $functionName = 'get'.$duration.'Agreegates';
-            $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], array($userId), array(), $userData->userTypeId);
-            $response['dispenseEventsByDepartment'] = $dashboardController->getDispenseEventsByDepartment($duration, $userIdsList);
-            $response['missedOpportunitiesVSSanitizationChart'] = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
+            if (!empty($userId)) {
+                $response['lastLogin'] = User::getUserLastLogin($userId);
+                $response['lastDispenserUsed'] = DispenserTagActivity::getLastDispenserUsedByUser($userId);
+                $response['lastDispenseEvent'] = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+                $response['complianceAverageMTD'] = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
+                $response['sanitizationCount'] = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $response['compliantEventsCount'] = $userSnapshotHelper->getCompliantEventsCount('30days', $userIdsList);
+                $response['missedOpportunitiesCount'] = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+                $userData = User::get($userId);
+                $functionName = 'get'.$duration.'Agreegates';
+                $response['complianceTrendData'] = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData($functionName, $duration, $_SESSION['organizationIdList'], array($userId), array(), $userData->userTypeId);
+                $response['dispenseEventsByDepartment'] = $dashboardController->getDispenseEventsByDepartment($duration, $userIdsList);
+                $response['missedOpportunitiesVSSanitizationChart'] = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList);
+            }
 
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
@@ -57,9 +61,11 @@ class UserSnapshotController extends BaseController {
                 $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], array($userId), $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {
-                $complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
+                /*$complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
+                $compliantEventsCount = $userSnapshotHelper->getCompliantEventsCount('30days', $userIdsList);
                 $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
-                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
+                $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);*/
+                $complianceAverageMTD = $compliantEventsCount = $sanitizationCount = $missedOpportunitiesCount = 0;
                 include VIEW.'userSnapshotDashBoardView.php';
             }
         }

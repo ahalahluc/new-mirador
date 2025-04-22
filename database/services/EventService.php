@@ -334,27 +334,29 @@ class EventService extends DeviceService {
                 $response['code'] = 401;
                 $response['message'] = 'Dispenser Group Deleted';
             } else {
+                $activations = $this->getStatusParam($statusData, 'activations');
                 $moduleAccessPackages = $this->getModuleAccessByOrganizationId($dispenser->organizationId);
                 $dispenserConfiguration = $this->getDispenserConfiguration($dispenser->configurationId);
                 $dispenserModelDetails = $this->getDispenserModel($dispenser->dispenserModelId);
                 $liquidThresholdDetails = $this->getLiquidThreshold($dispenser->liquidThresholdId);
                 $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-                if (in_array('Maintenance Monitoring', $moduleAccessPackages)) {
-                    if (in_array('Tagged Hygiene Event Identification', $moduleAccessPackages) && in_array('Untagged Hygiene Events', $moduleAccessPackages)) {
-                        $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'hygieneThreshold');
-                        $this->processSanitizationEvent($checkInTagIds, $dispenser, $dispenserTime, $moduleAccessPackages);
+                if ($dispenser->sanitizationCounter != $liquidThresholdDetails->maxDipenseCount - $activations) {
+                    if (in_array('Maintenance Monitoring', $moduleAccessPackages)) {
+                        if (in_array('Tagged Hygiene Event Identification', $moduleAccessPackages) && in_array('Untagged Hygiene Events', $moduleAccessPackages)) {
+                            $checkInTagIds = $this->getCheckingInTags($dispenserConfiguration, $statusData, 'hygieneThreshold');
+                            $this->processSanitizationEvent($checkInTagIds, $dispenser, $dispenserTime, $moduleAccessPackages);
+                        }
+                        $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
+                        $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
+                        $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
+                        $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
+                        $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
                     }
-                    $batteryVoltage = $this->getBatteryVoltage($dispenser->batteryVoltage, $statusData);
-                    $batteryStatus = $this->getBatteryStatus($dispenser->batteryStatus, $batteryVoltage, $dispenserModelDetails);
-                    $dispenser = $this->updateDispenserBatteryData($dispenser, $dispenserDetail, $batteryVoltage, $batteryStatus);
-                    $dispenserDetail = $this->getDispenserDetailByDispenserId($dispenser->id);
-                    $this->manageDispenserBatteryNotification($dispenser, $dispenserDetail, $batteryStatus);
-                }
-                $activations = $this->getStatusParam($statusData, 'activations');
-                $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activations, $liquidThresholdDetails);
-                if (in_array('Maintenance Monitoring', $moduleAccessPackages)) {
-                    $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $liquidThresholdDetails);
-                    $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+                    $dispenser = $this->updateDispenserSanitizationData($dispenser, $dispenserDetail, $activations, $liquidThresholdDetails);
+                    if (in_array('Maintenance Monitoring', $moduleAccessPackages)) {
+                        $liquidLevelStatus = $this->getLiquidLevelStatus($dispenser->sanitizationCounter, $liquidThresholdDetails);
+                        $this->manageDispenserLiquidNotification($dispenser, $dispenserDetail, $liquidLevelStatus);
+                    }
                 }
                 $this->logDispenserHistory($dispenser, $statusData, $dispenserTime);
                 $this->updateLastSeen($dispenser, $dispenserConfiguration, $statusData, $dispenserTime);

@@ -5,6 +5,8 @@ require_once (DB_MODEL.'Dispenser.php');
 require_once (DB_MODEL.'Tag.php');
 require_once (DB_MODEL.'Organization.php');
 require_once (DB_MODEL.'Department.php');
+require_once (DB_MODEL.'TagHistory.php');
+require_once (DB_MODEL.'DispenserActivityHistory.php');
 
 class SearchController extends BaseController {
 
@@ -26,8 +28,10 @@ class SearchController extends BaseController {
         $tagSearchResult = Tag::globalSearch('Tag', $searchString, $_SESSION['organizationIdList']);
         $organizationSearchResult = Organization::globalSearch('Organization', $searchString, $_SESSION['organizationIdList']);
         $departmentSearchResult = Department::globalSearch('Department', $searchString, $_SESSION['organizationIdList']);
+        $tagHistorySearchResult = TagHistory::globalSearch('TagHistory', $searchString, $_SESSION['organizationIdList']);
+        $dispenserActivityHistorySearchResult = DispenserActivityHistory::globalSearch('DispenserActivityHistory', $searchString, $_SESSION['organizationIdList']);
 
-        return array_merge($userSearchResult, $dispenserSearchResult, $tagSearchResult, $organizationSearchResult, $departmentSearchResult);
+        return array_merge($userSearchResult, $dispenserSearchResult, $tagSearchResult, $organizationSearchResult, $departmentSearchResult, $tagHistorySearchResult, $dispenserActivityHistorySearchResult);
     }
 
     public function showEntity($searchTerm, $type, $editPermission=false, $deletePermission=false) {
@@ -44,7 +48,13 @@ class SearchController extends BaseController {
         $response = "";
         foreach ($searchResultHtml as $entity=>$values) {
             $inc = 0;
-            $response .= "<h5 style='margin-top: .5rem;'>".$entity."</h5>";
+            $label = $entity;
+            if ($label == 'TagHistory') {
+                $label = 'Tag History';
+            } else if ($label == 'DispenserActivityHistory') {
+                $label = 'Dispenser Activity History';
+            }
+            $response .= "<h5 style='margin-top: .5rem;'>".$label."</h5>";
             foreach ($values as $value) {
                 $response .= $value;
                 if ($inc == 9) {

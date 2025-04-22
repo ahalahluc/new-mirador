@@ -18,6 +18,9 @@ function advSearch(searchTerm) {
                     var jsonData = jsonResponse.data;
                     $('#related-search-result').html(jsonData);
                     $('#related-search-result').css('display', 'block');
+                } else if (jsonResponse.success == 0) {
+                    $('#related-search-result').html('');
+                    $('#related-search-result').css('display', 'none');
                 } else if (jsonResponse.success == -1) {
                     redirectPage(BASE_ADMIN);
                 }

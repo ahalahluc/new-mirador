@@ -47,7 +47,7 @@ if (session_status() == PHP_SESSION_NONE) {
     }
 }
 
-if (empty($_REQUEST['request']) && $_SESSION['moduleAccessLevel'] <= 2 && $userRole != 6) {
+if (empty($_REQUEST['request']) && $_SESSION['moduleAccessLevel'] <= 3 && $userRole != 6) {
     header("Location: ".BASE_ADMIN."MaintenanceMonitoring");
 }
 

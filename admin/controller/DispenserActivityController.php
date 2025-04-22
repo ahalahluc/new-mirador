@@ -50,6 +50,7 @@ class DispenserActivityController extends BaseController {
             }
 
             $response['sanitizationCountChart'] = $taggedVSuntaggedSanitizationChart;
+            $response['dispenseEventsByType'] = $dashboardController->getDispenseEventsByType('getMonthlyDispenseEventsByType', 'Monthly', $organizationIdsList);
             $response['sanitizationsByDispenser'] = $sanitizationsByDispenser;
             $response['taggedSanitizationChart'] = $taggedSanitizationChart;
             $response['unTaggedSanitizationChart'] = $unTaggedSanitizationChart;

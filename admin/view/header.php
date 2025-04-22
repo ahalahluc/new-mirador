@@ -44,7 +44,7 @@ if ($userRole != 6) {
     }
 }
 $logoRedirect = BASE_ADMIN;
-if ($_SESSION['moduleAccessLevel'] <= 2 && $userRole != 6) {
+if ($_SESSION['moduleAccessLevel'] <= 3 && $userRole != 6) {
     $logoRedirect = BASE_ADMIN.'MaintenanceMonitoring';
 }
 ?>

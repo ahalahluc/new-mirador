@@ -28,9 +28,11 @@ class DispenserRollupHelper extends BaseHelper {
         $data = DispenserTagActivity::getSanitizationsByDispenser($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['dispensers'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
+                if (!empty($row->taggedSanitizations) || !empty($row->untaggedSanitizations)) {
+                    $responseData['dispensers'][] = $row->name;
+                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                    $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
+                }
             }
         }
         return $responseData;
@@ -57,9 +59,11 @@ class DispenserRollupHelper extends BaseHelper {
         $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDispenserGroup($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['dispenserGroups'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
+                if (!empty($row->taggedSanitizations) || !empty($row->untaggedSanitizations)) {
+                    $responseData['dispenserGroups'][] = $row->name;
+                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                    $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
+                }
             }
         }
         return $responseData;
@@ -71,9 +75,11 @@ class DispenserRollupHelper extends BaseHelper {
         $data = DispenserTagActivity::getTaggedUntaggedSanitizationsByDepartment($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['departments'][] = $row->name;
-                $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
-                $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
+                if (!empty($row->taggedSanitizations) || !empty($row->untaggedSanitizations)) {
+                    $responseData['departments'][] = $row->name;
+                    $responseData['taggedSanitizations'][] = $row->taggedSanitizations;
+                    $responseData['untaggedSanitizations'][] = $row->untaggedSanitizations;
+                }
             }
         }
         return $responseData;

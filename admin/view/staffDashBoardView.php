@@ -22,7 +22,7 @@
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
+                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">

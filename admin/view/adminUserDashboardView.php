@@ -12,7 +12,7 @@
             <div class="container-fluid p-0">
                 <div class="row">
                     <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
-                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days')">
                             <div class="small-box bg-color">
                                 <div class="inner">
                                     <div class="dashboard-cards">
@@ -191,7 +191,7 @@
 
                 <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                     <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard')">
+                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>TagHistory')">
                             <h3 class="card-title">Compliance by Entry & Exit</h3>
                         </div>
                         <div class="card-body chart-body">

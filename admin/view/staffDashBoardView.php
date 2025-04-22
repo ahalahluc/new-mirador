@@ -55,7 +55,7 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User')">
+                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User?ref=staff')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">

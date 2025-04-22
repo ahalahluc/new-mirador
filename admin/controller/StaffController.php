@@ -58,6 +58,8 @@ class StaffController extends BaseController {
     }
 
     public function getActiveUsersCount() {
-        return User::getActiveUsersCount(implode(',', $_SESSION['organizationIdList']));
+        $userRole = $this->getUserRole();
+        $userRoleIds = BaseController::$ROLEPERMISSIONARRAY[$userRole];
+        return User::getActiveUsersCount(implode(',', $_SESSION['organizationIdList']), $userRoleIds);
     }
 }

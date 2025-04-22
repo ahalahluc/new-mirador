@@ -42,7 +42,7 @@ class UserSnapshotController extends BaseController {
                 $response['lastDispenserUsed'] = DispenserTagActivity::getLastDispenserUsedByUser($userId);
                 $response['lastDispenseEvent'] = DispenserTagActivity::getLastDispenseEvent(implode(',', $_SESSION['organizationIdList']), $userIdsList);
                 $response['complianceAverageMTD'] = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
-                $response['sanitizationCount'] = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $response['sanitizationCount'] = $userSnapshotHelper->getSanitizationCount($userIdsList, 'Month');
                 $response['compliantEventsCount'] = $userSnapshotHelper->getCompliantEventsCount('30days', $userIdsList);
                 $response['missedOpportunitiesCount'] = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
                 $userData = User::get($userId);
@@ -56,14 +56,14 @@ class UserSnapshotController extends BaseController {
         } else {
             if ($this->getUserRole() == 6) {
                 $compliancePercentage = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
-                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $sanitizationCount = $userSnapshotHelper->getSanitizationCount($userIdsList, 'Month');
                 $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);
                 $complianceTrendData = $userSnapshotHelper->getUserVSOrganizationComplianceTrendData('getMonthlyAgreegates', $duration, $_SESSION['organizationIdList'], array($userId), $userIdsList);
                 include VIEW.'snapshotDashBoardView.php';
             } else {
                 /*$complianceAverageMTD = $userSnapshotHelper->getMonthToDateCompliance($userIdsList);
                 $compliantEventsCount = $userSnapshotHelper->getCompliantEventsCount('30days', $userIdsList);
-                $sanitizationCount = $userSnapshotHelper->getMonthlySanitizationCount($userIdsList);
+                $sanitizationCount = $userSnapshotHelper->getSanitizationCount($userIdsList, 'Month');
                 $missedOpportunitiesCount = $userSnapshotHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), $userIdsList);*/
                 $complianceAverageMTD = $compliantEventsCount = $sanitizationCount = $missedOpportunitiesCount = 0;
                 include VIEW.'userSnapshotDashBoardView.php';

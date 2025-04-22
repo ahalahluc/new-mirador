@@ -15,7 +15,7 @@ body {
     color:#FFFFFF;
 }
 
-.bg-color, .dataTables_scroll {
+.bg-color, .dataTables_scroll, .dispenser-activity-report th, .dispenser-activity-report td {
     background-color: #222A35;
 }
 
@@ -387,6 +387,10 @@ a:hover {
 .dataTables_wrapper thead th.dtfc-fixed-left {
     background-color: #222A35;
     z-index: 1;
+}
+
+.dispenser-activity-report .gray-background {
+    background-color: #6D6D6D;
 }
 
 @media screen and (max-width: 991px) {

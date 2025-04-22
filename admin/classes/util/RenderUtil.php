@@ -859,9 +859,17 @@ class RenderUtil {
                     } else if ($dbcolumn == 'last_api_call_received' && isset($row[$dbcolumn]) && strlen($row[$dbcolumn])>0) {
                         $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['last_api_call_status']].'" style="white-space: nowrap;">'.$row[$dbcolumn].'</span>';
                     } else if ($dbcolumn == 'battery_status' && isset($row[$dbcolumn])) {
-                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                        if (isset($row['last_api_call_status']) && $row['last_api_call_status'] == 0) {
+                            $nestedData[$dbcolumn] = '<span></span>';
+                        } else {
+                            $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['battery_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                        }
                     } else if ($dbcolumn == 'liquid_status' && isset($row[$dbcolumn])) {
-                        $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                        if (isset($row['last_api_call_status']) && $row['last_api_call_status'] == 0) {
+                            $nestedData[$dbcolumn] = '<span></span>';
+                        } else {
+                            $nestedData[$dbcolumn] = '<span class="'.$spec['colorClass'][$row['liquid_status']].' d-block">'.$spec['valueClass'][$row[$dbcolumn]].'</span>';
+                        }
                     } else if ($dbcolumn == 'delta' && isset($row[$dbcolumn])) {
                         $nestedData[$dbcolumn] = html_entity_decode(stripslashes($row[$dbcolumn]));
                     } else {

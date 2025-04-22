@@ -661,7 +661,7 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboardFilterSection .select2-container--default {
         width: 200px !important;
     }
-    .staffActivityBox, .staffUserDashboardBox {
+    .staffActivityBox, .staffUserDashboardBox, .staffPerformanceBox {
         flex: 0 0 20%;
         max-width: 20%;
     }
@@ -803,12 +803,12 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 @media screen and (max-width: 1540px) {
-    .staffActivityBox .events-dashboard-cards {
+    .staffActivityBox .events-dashboard-cards, .staffPerformanceBox .staff-dashboard-cards {
         height: 53px;
     }
 }
 @media screen and (max-width: 1050px) {
-    .staffActivityBox .events-dashboard-cards {
+    .staffActivityBox .events-dashboard-cards, .staffPerformanceBox .staff-dashboard-cards {
         height: 70px;
     }
 }
@@ -831,7 +831,7 @@ body:not(.layout-fixed) .main-sidebar {
     .dashboard-cards {
         height: 41px;
     }
-    .dispensers-dashboard-cards, .staffActivityBox .events-dashboard-cards, .staff-dashboard-cards {
+    .dispensers-dashboard-cards, .staffActivityBox .events-dashboard-cards, .staff-dashboard-cards, .staffPerformanceBox .staff-dashboard-cards {
         height: 23px;
     }
 }
@@ -841,7 +841,7 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 @media screen and (max-width: 576px) {
-    .dashboard-cards, .staffActivityBox .events-dashboard-cards {
+    .dashboard-cards, .staffActivityBox .events-dashboard-cards, .staffPerformanceBox .staff-dashboard-cards {
         height: 41px;
     }
 }
@@ -856,7 +856,7 @@ body:not(.layout-fixed) .main-sidebar {
     }
 }
 @media screen and (max-width: 361px) {
-    .staffActivityBox .events-dashboard-cards {
+    .staffActivityBox .events-dashboard-cards, .staffPerformanceBox .staff-dashboard-cards {
         height: 59px;
     }
 }

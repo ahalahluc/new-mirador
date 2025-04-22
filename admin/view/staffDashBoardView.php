@@ -22,7 +22,7 @@
         <section class="content">
             <div class="container-fluid p-0">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
+                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
@@ -33,7 +33,29 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User')">
+                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=1')">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="mb-0">Compliant Events Last 30 Days</p>
+                                </div>
+                                <h3 id="totalSanitization" class="mb-0"><?=$baseHelper->getCompliantEventsCount('30days');?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days&is_compliant=0')">
+                        <div class="small-box bg-color text-center">
+                            <div class="inner">
+                                <div class="staff-dashboard-cards">
+                                    <p class="mb-0">Missed Opportunities Last 30 Days</p>
+                                </div>
+                                <h3 id="totalMissedOpportunities" class="mb-0"><?=$baseHelper->getMonthlyMissedOpportunitiesCount(implode(',', $_SESSION['organizationIdList']), null);?></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>User')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
@@ -44,7 +66,7 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-4 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers')">
+                    <div class="col-6 col-sm-6 staffPerformanceBox cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>UnresponsiveUsers?ref=staff')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="staff-dashboard-cards">
@@ -124,15 +146,15 @@
                 </div>
             </div>
 
-            <div id="totalEventsByUsersDiv" class="col-12 col-sm-12 col-xl-6 p-0 pr-xl-2">
+            <div id="missedOpportunitiesVSSanitizationChartDiv" class="col-12 col-sm-12 col-xl-6 px-0">
                 <div class="card card-gray">
-                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&dateRange=30Days', 'organizationId')">
-                        <h3 class="card-title">Top Ten Users Last 30 Days</h3>
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&event=Check In,Check Out', 'organizationId', 'dispenserRoomId')">
+                        <h3 class="card-title">Missed Opportunities vs Compliant Events</h3>
                     </div>
                     <div class="card-body chart-body">
-                        <div id="totalEventsByUsersChart" class="chart text-center">
-                            <canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
-                            <div id="totalEventsByUsersNoData" class="w-100 text-center" style="width: 100%; min-height: <?=$chartHeight?>px; display: none;">
+                        <div class="chart">
+                            <canvas id="missedOpportunitiesVSSanitizationChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="missedOpportunitiesVSSanitizationChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
                                 <b>No Data Available</b>
                             </div>
                         </div>
@@ -155,6 +177,22 @@
                     </div>
                 </div>
             </div>
+
+            <div id="complianceChartDiv" class="col-12 col-sm-12 col-xl-12 px-0">
+                <div class="card card-gray">
+                    <div class="card-header bg-color cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=staff&dateRange=Year', 'organizationId', 'dispenserRoomId')">
+                        <h3 class="card-title">Compliance Trend</h3>
+                    </div>
+                    <div class="card-body chart-body">
+                        <div class="chart">
+                            <canvas id="complianceChart" style="max-height: 100%; max-width: 100%;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>
+                            <div id="complianceChartNoData" class="w-100 text-center" style="height: <?=$chartHeight?>px; display: none;">
+                                <b>No Data Available</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -171,11 +209,6 @@
 <?php include_once 'footer.php'; ?>
 <script>
 var charts=[];
-/*$(document).ready(function() {
-    setTimeout(() => {
-        saffDashboardRefreshCharts(true);
-    }, 200);
-});*/
 
 function saffDashboardRefreshCharts(dateFilter) {
     checkUserSession();
@@ -206,20 +239,6 @@ function saffDashboardRefreshCharts(dateFilter) {
                     }
                 }
 
-                if (index == "totalEventsByUsers") {
-                    $('#totalEventsByUsersDiv .card').css('height', '');
-                    if (!jQuery.isEmptyObject(value)) {
-                        $('#totalEventsByUsers').remove();
-                        $('<canvas id="totalEventsByUsers" style="display: inline;" width="731" height="<?=$chartHeight?>" class="chartjs-render-monitor"></canvas>').insertBefore('#totalEventsByUsersNoData');
-                        $('#totalEventsByUsers').css('display', 'block');
-                        $('#totalEventsByUsersNoData').css('display', 'none');
-                        doughnutChart(value['users'], value['events'], 'totalEventsByUsers');
-                    } else {
-                        $('#totalEventsByUsers').remove();
-                        $('#totalEventsByUsersNoData').css('display', 'block');
-                    }
-                }
-
                 if (index == "missedOpportunitiesBreakupByDepartment") {
                     $('#missedOpportunitiesBreakupByDepartmentDiv .card').css('height', '');
                     if (!jQuery.isEmptyObject(value)) {
@@ -231,17 +250,32 @@ function saffDashboardRefreshCharts(dateFilter) {
                         $('#missedOpportunitiesBreakupByDepartmentNoData').css('display', 'block');
                     }
                 }
-            });
 
-            if (getCookie('screenWidth') >= 1200) {
-                if ($('#totalEventsByUsersDiv .card').height() > $('#missedOpportunitiesBreakupByDepartmentDiv .card').height()) {
-                    $('#missedOpportunitiesBreakupByDepartmentDiv .card').css('height', $('#totalEventsByUsersDiv .card').height());
-                    $('#totalEventsByUsersDiv .card').css('height', '');
-                } else {
-                    $('#missedOpportunitiesBreakupByDepartmentDiv .card').css('height', '');
-                    $('#totalEventsByUsersDiv .card').css('height', $('#missedOpportunitiesBreakupByDepartmentDiv .card').height());
+                if (index == "missedOpportunitiesVSSanitizationChart") {
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#missedOpportunitiesVSSanitizationChart').css('display', 'block');
+                        $('#missedOpportunitiesVSSanitizationChartLegend').css('display', 'flex');
+                        $('#missedOpportunitiesVSSanitizationChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['chartData'], 'missedOpportunitiesVSSanitizationChart', true);
+                    } else {
+                        $('#missedOpportunitiesVSSanitizationChart').css('display', 'none');
+                        $('#missedOpportunitiesVSSanitizationChartLegend').css('display', 'none');
+                        $('#missedOpportunitiesVSSanitizationChartNoData').css('display', 'block');
+                    }
                 }
-            }
+
+                if (index == "complianceTrend") {
+                    $('#complianceChartDiv .card').css('height', '');
+                    if (!jQuery.isEmptyObject(value)) {
+                        $('#complianceChart').css('display', 'block');
+                        $('#complianceChartNoData').css('display', 'none');
+                        lineChart(value['date'], value['compliance'], 'complianceChart', false, true);
+                    } else {
+                        $('#complianceChart').css('display', 'none');
+                        $('#complianceChartNoData').css('display', 'block');
+                    }
+                }
+            });
         }
     });
 }

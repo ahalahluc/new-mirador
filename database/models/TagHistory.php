@@ -789,18 +789,14 @@ class TagHistory extends BaseModel {
         return $response;
     }
 
-    public static function getMonthlySanitizationCount($organizationIdsList, $userIdsList=null) {
+    public static function getMonthlySanitizationCount($startDate, $endDate, $organizationIdsList, $userIdsList=null) {
         $conn = DbUtil::connect();
-        $startDate = gmdate('Y-m-d H:i:s', time() - (60 * 60 * 24 * 30));
-        $endDate = gmdate('Y-m-d H:i:s');
 
         $sql = "SELECT SUM(CASE WHEN tag_history.event='Sanitized' THEN 1 ELSE 0 END) AS sanitizationCount";
         $sql .= " FROM `tag_history` LEFT JOIN dispenser ON dispenser.id=tag_history.dispenser_id";
         $sql .= " LEFT JOIN liquid_threshold ON liquid_threshold.id=dispenser.liquid_threshold_id";
         $sql .= " LEFT JOIN tag ON tag.id=tag_history.tag_id";
-        $sql .= " WHERE liquid_threshold.dispenser_type=0";
-        $sql .= " AND DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."'";
-
+        $sql .= " WHERE DATE(tag_history.created_at)>='".$startDate."' AND DATE(tag_history.created_at)<='".$endDate."'";
         if (!empty($organizationIdsList)) {
             $sql .= " AND tag_history.organization_id IN (".$organizationIdsList.")";
             $sql .= " AND tag.organization_id IN (".$organizationIdsList.")";

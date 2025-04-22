@@ -63,7 +63,7 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
-                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=userSnapshot')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">
@@ -85,7 +85,7 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot&is_compliant=0&dateRange=30Days')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>TagHistory?ref=userSnapshot&is_compliant=0&dateRange=30Days', 'userId')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">

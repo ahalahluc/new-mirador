@@ -96,7 +96,7 @@
                         </div>
                     </div>
 
-                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&range=30Days')">
+                    <div class="col-6 col-sm-6 col-md-3 cursorPointer" onclick="redirectPageWithParameters('<?=BASE_ADMIN?>DispenserActivityHistory?ref=userSnapshot&dateRange=30Days', 'userId')">
                         <div class="small-box bg-color text-center">
                             <div class="inner">
                                 <div class="events-dashboard-cards">

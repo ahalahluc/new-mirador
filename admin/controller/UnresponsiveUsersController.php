@@ -67,7 +67,7 @@ class UnresponsiveUsersController extends ReportController {
 
     public function getTopFilters() {
         return array(
-            'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'organization.id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');'),
+            'organization_id'=>array('Label'=>'Organization', 'dbFieldName'=>'dispenser_tag_activity.organization_id,user_organization_department.organization_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$ORGANIZATIONSQL, 'id'), 'onChange'=>'setDepartment(\'organization_id\', \'department_id\');', 'MultipleOrganization'=>true),
             'department_id'=>array('Label'=>'Department', 'dbFieldName'=>'department.id', 'Style'=>OPTIONS, 'sql'=>BaseController::getFilteredSqlForOrganization(BaseController::$DEPARMENTSQL, 'organization_id'), 'Enabled'=>false),
             'role_id'=>array('Label'=>'Role', 'dbFieldName'=>'user_role.role_id', 'Style'=>OPTIONS, 'sql'=>BaseController::getSqlWithSuffix(BaseController::$ROLESQL, BaseController::$ROLEPERMISSIONARRAY[$this->getUserRole()]), 'Multiple'=>true),
             'user_type_id'=>array('Label'=>'Type', 'Style'=>OPTIONS, 'dbFieldName'=>'user.user_type_id', 'sql'=>BaseController::$USERTYPESQL, 'Multiple'=>true),

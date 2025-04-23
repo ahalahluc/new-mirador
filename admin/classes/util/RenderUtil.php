@@ -745,6 +745,11 @@ class RenderUtil {
                     if ($column['Style'] == DATEFILTER) {
                         list($startDate, $endDate) = explode(" - ", $requestData[$key]);
                         $sql.= " AND ".$fieldName." between '".$startDate." 00:00:00' and '".$endDate." 23:59:00' ";
+                    } else if (isset($column['MultipleOrganization'])) {
+                        $fieldNameList = explode(',', $fieldName);
+                        foreach ($fieldNameList as $fieldKey=>$fieldValue) {
+                            $sql.= " AND ".$fieldValue."='".$requestData[$key]."' ";
+                        }
                     } else {
                         if ($key == 'is_compliant') {
                             $sql .= " AND ".$tableName.".event!='Sanitized' ";

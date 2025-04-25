@@ -357,6 +357,8 @@ function setModuleAccess(parentOrganizationField, moduleAccessField) {
 function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField, organizationField) {
     let organizationId = 0;
     let dispenserModelId = 0;
+    let hardwareConfigurationId = 0;
+    let selected = '';
     var hardwareConfigurationOptions = '<option value="">Select Hardware Configuration</option>';
 
     if ($('#'+dispenserModelField).length) {
@@ -366,6 +368,7 @@ function setHardwareConfiguration(dispenserModelField, hardwareConfigurationFiel
         organizationId = $('#'+organizationField).val();
     }
 
+    hardwareConfigurationId = $('#'+hardwareConfigurationField).val();
     $('#'+hardwareConfigurationField).empty();
 
     $.ajax({
@@ -380,7 +383,11 @@ function setHardwareConfiguration(dispenserModelField, hardwareConfigurationFiel
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));
                 jsonData = Object.fromEntries(jsonData);
                 for (var key in jsonData) {
-                    hardwareConfigurationOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                    selected = '';
+                    if (jsonData[key] == hardwareConfigurationId) {
+                        selected = 'selected';
+                    }
+                    hardwareConfigurationOptions += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                 }
                 $('#'+hardwareConfigurationField).append(hardwareConfigurationOptions);
             } else if (jsonResponse.success == -1) {
@@ -862,6 +869,7 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
 }
 
 function changeUserRole(organizationUserField) {
+    checkUserSession();
     let userId = $('#'+organizationUserField).val();
     if (userId) {
         let url = BASE_ADMIN+"ChangeUserRole/"+userId;

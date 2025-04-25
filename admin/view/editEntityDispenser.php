@@ -183,6 +183,7 @@ include 'footer.php';
 ?>
 <script>
 $(document).ready( function() {
+    setHardwareConfiguration('dispenserModelId', 'hardwareConfigurationId', 'organizationId');
     $('#submit').on('click', function(e) {
         e.preventDefault();
         var formSubmitResult = validateForm(type+"Form");

@@ -65,12 +65,16 @@ class HardwareConfigurationController extends BaseController {
         $this->hasEditPermission = $editPermission;
         if (isset($params['dispenserModelId'])) {
             $hardwareConfigurationOptions = array();
-            $hardwareConfigurationCombination = "";
+            $hardwareConfigurationCombinations = array();
             if (!empty($params['organizationId'])) {
-                $moduleAccessPackage = Organization::getModuleAccessByOrganizationId($params['organizationId']);
-                $hardwareConfigurationCombination = BaseController::$moduleAccessHardwareConfigurationMapping[implode(",",$moduleAccessPackage)];
+                $moduleAccessLevel = Organization::getModuleAccessLevelByOrganizationId($params['organizationId']);
+                foreach (BaseController::$moduleAccessHardwareConfigurationMapping as $accessLevel=>$hardwareConfigurationCombination) {
+                    if ($accessLevel <= $moduleAccessLevel) {
+                        $hardwareConfigurationCombinations[] = $hardwareConfigurationCombination;
+                    }
+                }
             }
-            $hardwareConfigurationOptions = HardwareConfiguration::getHardwareConfigurationByModel($params['dispenserModelId'], $hardwareConfigurationCombination);
+            $hardwareConfigurationOptions = HardwareConfiguration::getHardwareConfigurationByModel($params['dispenserModelId'], $hardwareConfigurationCombinations);
             $hardwareConfigurationOptions = array_flip($hardwareConfigurationOptions);
             $response = array('success'=>1, 'data'=>$hardwareConfigurationOptions);
             echo json_encode($response);

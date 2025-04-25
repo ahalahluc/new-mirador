@@ -233,7 +233,7 @@ class OrganizationController extends BaseController {
                         $oldModuleAccess = ModuleAccess::get($oldModuleAccessId);
                         $moduleAccess = ModuleAccess::get($params['moduleAccessId']);
                         $moduleAccessPackages = explode(",", $moduleAccess->packages);
-                        $hardwareConfigurationList = BaseController::$moduleAccessHardwareConfigurationMapping[$moduleAccess->packages];
+                        $hardwareConfigurationList = BaseController::$moduleAccessHardwareConfigurationMapping[$moduleAccess->accessLevel];
                         $hardwareConfigurationId = HardwareConfiguration::getByCombinationOfValues($hardwareConfigurationList);
                         if ($oldModuleAccess->accessLevel != $moduleAccess->accessLevel && $oldModuleAccess->accessLevel > $moduleAccess->accessLevel) {
                             $organizationList = Organization::getOrganizationIdLists($entity->id, array($entity->id));
@@ -247,22 +247,18 @@ class OrganizationController extends BaseController {
                                 if (!in_array('Entry & Exit Compliance', $moduleAccessPackages)) {
                                     $updateDispenserGroup = DispenserGroup::updateDispenserGroupToNone($id);
                                 }
-                                if (!empty($hardwareConfigurationId)) {
-                                    $cntHardwareConfigurationId = count($hardwareConfigurationId);
-                                    if ($cntHardwareConfigurationId == 1) {
-                                        $dispenserIds = Dispenser::getDispensersIdsByOrganization($id, -1);
-                                        if (!empty($dispenserIds)) {
-                                            DispenserDetail::updateByField($dispenserIds, 'dispenser_id', array("update_hardware_configuration"=>key($hardwareConfigurationId)));
-                                        }
-                                    }
-                                    if ($cntHardwareConfigurationId > 1) {
-                                        $ledDisabledDispenserIds = Dispenser::getDispensersIdsByOrganization($id, 0);
-                                        $ledEnabledDispenserIds = Dispenser::getDispensersIdsByOrganization($id, 1);
-                                        if (!empty($ledDisabledDispenserIds)) {
-                                            DispenserDetail::updateByField($ledDisabledDispenserIds, 'dispenser_id', array("update_hardware_configuration"=>array_search(0, $hardwareConfigurationId)));
-                                        }
-                                        if (!empty($ledEnabledDispenserIds)) {
-                                            DispenserDetail::updateByField($ledEnabledDispenserIds, 'dispenser_id', array("update_hardware_configuration"=>array_search(1, $hardwareConfigurationId)));
+
+                                foreach (BaseController::$moduleAccessHardwareConfigurationMapping as $accessLevel=>$hardwareConfigurationCombination) {
+                                    if ($accessLevel > $moduleAccess->accessLevel) {
+                                        $hardwareConfigurations = HardwareConfiguration::getByCombinationOfValues($hardwareConfigurationCombination);
+                                        if (!empty($hardwareConfigurations)) {
+                                            foreach ($hardwareConfigurations as $hardwareId=>$ledOption) {
+                                                $dispenserIds = Dispenser::getDispensersIdsByOrganization($id, $hardwareConfigurationCombination, $ledOption);
+                                                $hardwareUpdateId = array_search($ledOption, $hardwareConfigurationId);
+                                                if (!empty($dispenserIds)) {
+                                                    DispenserDetail::updateByField($dispenserIds, 'dispenser_id', array("update_hardware_configuration"=>$hardwareUpdateId));
+                                                }
+                                            }
                                         }
                                     }
                                 }

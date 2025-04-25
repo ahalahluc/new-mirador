@@ -50,12 +50,10 @@ abstract class BaseController {
     protected static $ROLEPERMISSIONARRAY = array(1=>'1,2,3,4,5,6,7', 2=>'2,3,4,5,6,7', 3=>'3,4,5,6', 4=>'4,5,6', 5=>'5,6', 6=>'6', 7=>'4,5,6,7');
     protected static $ACCESSLEVELPACKAGES = array('Maintenance Monitoring'=>'Maintenance Monitoring', 'Untagged Hygiene Events'=>'Untagged Hygiene Events', 'Tagged Hygiene Event Identification'=>'Tagged Hygiene Event Identification', 'Entry & Exit Compliance'=>'Entry & Exit Compliance', 'End-User Logins'=>'End-User Logins');
     protected static $MONTHNAMESSHORT = array(1=>"Jan",2=>"Feb",3=>"Mar",4=>"Apr",5=>"May",6=>"Jun",7=>"Jul",8=>"Aug",9=>"Sep",10=>"Oct",11=>"Nov",12=>"Dec");
-    protected static $moduleAccessHardwareConfigurationMapping = array('Maintenance Monitoring'=>array('wifi_enabled'=>1, 'ble_enabled'=>0, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events'=>array('wifi_enabled'=>1, 'ble_enabled'=>0, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,End-User Logins'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>0),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,Entry & Exit Compliance'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>1),
-        'Maintenance Monitoring,Untagged Hygiene Events,Tagged Hygiene Event Identification,Entry & Exit Compliance,End-User Logins'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>1));
+    protected static $moduleAccessHardwareConfigurationMapping = array('1'=>array('wifi_enabled'=>1, 'ble_enabled'=>0, 'motion_sensor_enabled'=>0),
+        '2'=>array('wifi_enabled'=>1, 'ble_enabled'=>0, 'motion_sensor_enabled'=>0),
+        '3'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>0),
+        '4'=>array('wifi_enabled'=>1, 'ble_enabled'=>1, 'motion_sensor_enabled'=>1));
 
     public function __construct($ajax, $user=null) {
         $this->ajax = $ajax;

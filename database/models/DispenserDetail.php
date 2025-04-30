@@ -188,6 +188,7 @@ class DispenserDetail extends BaseModel {
         $conn = DbUtil::connect();
         $updateFieldMapping = array("update_wifi_setting"=>"wifi_setting_update_id", "update_switchnow"=>"wifi_is_primary",
             "update_wifi_datetime"=>"wifi_activation_date", "update_hardware_configuration"=>"hardware_configuration_update_id");
+        $whereSql = '';
 
         $sql = "UPDATE ".self::$tableName." set ";
         foreach ($updateFields as $key=>$value) {
@@ -199,12 +200,15 @@ class DispenserDetail extends BaseModel {
             }
             if (array_key_exists($key, $updateFieldMapping)) {
                 $sql .= $updateFieldMapping[$key]."='".$value."', ";
+                if ($key == 'update_hardware_configuration') {
+                    $whereSql = " AND hardware_configuration_id!=".$value;
+                }
             } else {
                 $sql .= $key."='".$value."', ";
             }
         }
         $sql = rtrim($sql, ", ");
-        $sql .= " WHERE ".$conditionalField." in (".$listValues.")";
+        $sql .= " WHERE ".$conditionalField." in (".$listValues.")".$whereSql;
         $res = DbUtil::insertRecord($conn, $sql);
         if ($res !== true) {
             $res = $conn->error;

@@ -508,6 +508,31 @@ class Dispenser extends BaseModel {
         }
         return $dispenerIds;
     }
+
+    public static function getDispensersIdsByOrganization($organizationIdsList, $hardwareConfigurationCombination, $ledEnabled) {
+        $dispenserIds = array();
+        $conn = DbUtil::connect();
+        if (!empty($organizationIdsList)) {
+            $sql = "SELECT GROUP_CONCAT(dispenser.`id`) AS ids FROM dispenser ";
+            $sql .= "LEFT JOIN dispenser_detail ON dispenser_detail.dispenser_id=dispenser.id ";
+            $sql .= "LEFT JOIN hardware_configuration ON hardware_configuration.id=dispenser_detail.hardware_configuration_id ";
+            $sql .= "WHERE dispenser.organization_id in (".$organizationIdsList.") ";
+            $sql .= "AND (dispenser_detail.hardware_configuration_id IS NULL";
+            if (!empty($hardwareConfigurationCombination)) {
+                $sql .= " OR (dispenser_detail.hardware_configuration_id IS NOT NULL AND hardware_configuration.led_enabled=".$ledEnabled;
+                foreach ($hardwareConfigurationCombination as $key=>$value) {
+                    $sql .= " AND hardware_configuration.".$key."=".$value;
+                }
+                $sql .= ")";
+            }
+            $sql .= ")";
+            $res = DbUtil::getSelectResult($conn, $sql);
+            if ($res && $rec = $res->fetch_assoc()) {
+                $dispenserIds = $rec['ids'];
+            }
+        }
+        return $dispenserIds;
+    }
 }
 
 class ExtendedDispenser extends Dispenser {

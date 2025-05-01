@@ -1,6 +1,7 @@
 <?php
 require_once (DB_MODEL.'HardwareConfiguration.php');
 require_once (DB_MODEL.'DispenserModel.php');
+require_once (DB_MODEL.'Organization.php');
 
 class HardwareConfigurationController extends BaseController {
 
@@ -64,11 +65,17 @@ class HardwareConfigurationController extends BaseController {
         $this->hasEditPermission = $editPermission;
         if (isset($params['dispenserModelId'])) {
             $hardwareConfigurationOptions = array();
-            $organizationIdList = "";
-            if (!empty($params['dispenserModelId'])) {
-                $hardwareConfigurationOptions = HardwareConfiguration::getHardwareConfigurationByModel($params['dispenserModelId']);
-                $hardwareConfigurationOptions = array_flip($hardwareConfigurationOptions);
+            $hardwareConfigurationCombinations = array();
+            if (!empty($params['organizationId'])) {
+                $moduleAccessLevel = Organization::getModuleAccessLevelByOrganizationId($params['organizationId']);
+                foreach (BaseController::$moduleAccessHardwareConfigurationMapping as $accessLevel=>$hardwareConfigurationCombination) {
+                    if ($accessLevel <= $moduleAccessLevel) {
+                        $hardwareConfigurationCombinations[] = $hardwareConfigurationCombination;
+                    }
+                }
             }
+            $hardwareConfigurationOptions = HardwareConfiguration::getHardwareConfigurationByModel($params['dispenserModelId'], $hardwareConfigurationCombinations);
+            $hardwareConfigurationOptions = array_flip($hardwareConfigurationOptions);
             $response = array('success'=>1, 'data'=>$hardwareConfigurationOptions);
             echo json_encode($response);
         } else {

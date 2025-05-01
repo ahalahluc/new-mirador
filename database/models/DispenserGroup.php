@@ -1,6 +1,7 @@
 <?php
 include_once dirname(dirname(__FILE__)).'/conf/config.php';
 include_once DB_UTIL.'dbUtil.php';
+include_once DB_MODEL.'Dispenser.php';
 
 class DispenserGroup extends BaseModel {
 
@@ -139,17 +140,18 @@ class DispenserGroup extends BaseModel {
         if ($this->id > 0) {
             $insert = false;
         }
+        $compliantEvent = ($this->compliantEvents != "")?$this->compliantEvents:0;
         $conn = DbUtil::connect();
 
         if ($insert) {
             $sql = "insert into `dispenser_group` (`name`, `description`, `organization_id`, `compliant_events`, `created_by`, `created_at`)\n";
             $sql .= "values ('".mysqli_real_escape_string($conn, $this->name)."', '".mysqli_real_escape_string($conn, $this->description)."',";
-            $sql .= " ".$this->organizationId.", ".$this->compliantEvents.", ".$this->createdBy.", '".$this->createdAt."')\n";
+            $sql .= " ".$this->organizationId.", ".$compliantEvent.", ".$this->createdBy.", '".$this->createdAt."')\n";
         } else {
             if ($this->id && $this->id > 0) {
                 $sql = "update dispenser_group set ";
                 $sql .= "`organization_id`=".$this->organizationId.", `name`='".mysqli_real_escape_string($conn, $this->name)."', ";
-                $sql .= "`description`='".mysqli_real_escape_string($conn, $this->description)."', `compliant_events`=".$this->compliantEvents.", ";
+                $sql .= "`description`='".mysqli_real_escape_string($conn, $this->description)."', `compliant_events`=".$compliantEvent.", ";
                 $sql .= "`modified_by`=".$this->modifiedBy.", `modified_at`='".$this->modifiedAt."'\n";
                 $sql .= "where id=".$this->id."\n";
             } else {
@@ -199,6 +201,25 @@ class DispenserGroup extends BaseModel {
             $res = $conn->error;
         }
         mysqli_close($conn);
+        return $res;
+    }
+
+    public static function updateDispenserGroupToNone($organizationId) {
+        $conn = DbUtil::connect();
+        $groupList = "";
+        $sql = "UPDATE dispenser_group SET compliant_events=0 WHERE organization_id=".$organizationId;
+        $res = DbUtil::insertRecord($conn, $sql);
+        if ($res !== true) {
+            $res = $conn->error;
+        }
+        $sql = "SELECT GROUP_CONCAT(DISTINCT(id)) AS groupIds FROM dispenser_group WHERE organization_id=".$organizationId;
+        if ($result = DbUtil::getSelectResult($conn, $sql)) {
+            $rec = $result->fetch_assoc();
+            $groupList = $rec['groupIds'];
+        }
+        if (!empty($groupList)) {
+            Dispenser::updateCompliantEvent($groupList, null, 0);
+        }
         return $res;
     }
 }

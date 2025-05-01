@@ -17,7 +17,7 @@ class DispenserStatusController extends ReportController {
         $sql .= " dispenser.battery_voltage, dispenser.battery_status, CASE WHEN dispenser.sanitization_counter<0 THEN 0 ELSE dispenser.sanitization_counter END AS sanitization_counter,";
         $sql .= " CASE WHEN dispenser.sanitization_counter>liquid_threshold.low_liquid_threshold THEN '2' WHEN dispenser.sanitization_counter>liquid_threshold.critical_liquid_threshold THEN '1' ELSE '0' END AS liquid_status,";
         $sql .= " CASE WHEN dispenser.last_api_call_received=0 THEN NULL ELSE dispenser.last_api_call_received END as last_api_call_received,";
-        $sql .= " CASE WHEN TIMESTAMPDIFF(MINUTE, dispenser.last_api_call_received, NOW()) > 120 THEN 0 ELSE 2 END AS last_api_call_status";
+        $sql .= " CASE WHEN dispenser.last_api_call_received IS NULL THEN 0 WHEN TIMESTAMPDIFF(MINUTE, dispenser.last_api_call_received, NOW()) > 120 THEN 0 ELSE 2 END AS last_api_call_status";
         $sql .= " FROM dispenser";
         $sql .= " LEFT JOIN organization ON organization.id=dispenser.organization_id";
         $sql .= " LEFT JOIN department ON department.id=dispenser.department_id";

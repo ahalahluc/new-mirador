@@ -12,7 +12,7 @@
             <div class="container-fluid p-0">
                 <div class="row">
                     <?php if ($_SESSION['moduleAccessLevel'] == 4) { ?>
-                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard&range=MTD')">
+                        <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>TagHistory?ref=dashboard&dateRange=30days')">
                             <div class="small-box bg-color">
                                 <div class="inner">
                                     <div class="dashboard-cards">
@@ -49,26 +49,14 @@
                         </div>
                     <?php } ?>
 
-                    <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&dateRange=30days&untagged=true')">
-                        <div class="small-box bg-color">
-                            <div class="inner">
-                                <div class="dashboard-cards">
-                                    <p class="mb-0">Untagged Events</p>
-                                    <p class="mb-0">Last 30 Days</p>
-                                </div>
-                                <h3 id="untaggedEvents" class="mb-0"><?=$monthlyUntaggedEvents;?></h3>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="<?=$dashboardWidgetClass?> cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>DispenserActivityHistory?ref=dashboard&dateRange=30days')">
                         <div class="small-box bg-color">
                             <div class="inner">
                                 <div class="dashboard-cards">
-                                    <p class="mb-0">Total Events</p>
+                                    <p class="mb-0">Dispense Count</p>
                                     <p class="mb-0">Last 30 Days</p>
                                 </div>
-                                <h3 id="totalEvents" class="mb-0"><?=$monthlyCompliantEvents+$monthlyMissedOpportunities+$monthlyUntaggedEvents;?></h3>
+                                <h3 id="totalEvents" class="mb-0"><?=$userSnapshotHelper->getSanitizationCount('', '30days');?></h3>
                             </div>
                         </div>
                     </div>
@@ -203,7 +191,7 @@
 
                 <div id="dispenseEventsByEntryExitDiv" class="col-12 col-sm-12 col-xl-6">
                     <div class="card card-gray">
-                        <div class="card-header bg-color cursorPointer" onclick="redirectPage('<?=BASE_ADMIN?>StaffActivity?ref=dashboard')">
+                        <div class="card-header bg-color cursorPointer" onclick="dashboardRedirect('<?=BASE_ADMIN?>TagHistory')">
                             <h3 class="card-title">Compliance by Entry & Exit</h3>
                         </div>
                         <div class="card-body chart-body">

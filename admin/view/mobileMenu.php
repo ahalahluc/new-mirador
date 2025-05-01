@@ -8,7 +8,7 @@
                             </li>
                             <li style="z-index: 100;">
                                 <ul class="p-0 dropdown-menu dropdown-menu-right" style="list-style-type: none;">
-                                    <?php if ($_SESSION['moduleAccessLevel'] > 2) { ?>
+                                    <?php if ($_SESSION['moduleAccessLevel'] > 3) { ?>
                                         <li>
                                             <a class="dropdown-item" href="<?=BASE_ADMIN?>" style="<?=($menuHighlight == 'Dashboard')?$activeLink:"";?>">Dashboard</a>
                                         <li>
@@ -57,6 +57,7 @@
                                             <?php } ?>
                                                 <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
                                                     <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a></li>
+                                                    <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UnassignedTags">Unassigned Tags</a></li>
                                                 <?php } ?>
                                                 <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
                                                     <li><a class="dropdown-item" href="<?=BASE_ADMIN?>UserEntryReport">User Entry Report</a></li>

@@ -223,7 +223,7 @@ class DashboardController extends BaseController {
         return $response;
     }
 
-    public function getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList=null, $organizationIdsList=null, $dispenserGroupIdsList=null) {
+    public function getMissedOpportunitiesVSSanitizationGraphData($duration, $userIdsList=null, $organizationIdsList=null, $dispenserGroupIdsList=null, $departmentIdList=null) {
         if (empty($organizationIdsList)) {
             $organizationIdsList = $_SESSION['organizationIdList'];
         }
@@ -231,7 +231,7 @@ class DashboardController extends BaseController {
         $response = array();
         $startEndDate = $this->getStartEndDate($duration);
         $functionName = 'get'.$duration.'SanitizationMissedOpportunities';
-        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList);
+        $data = TagHistory::$functionName($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList, $dispenserGroupIdsList, $departmentIdList);
         if (!empty($data)) {
             foreach ($data as $row) {
                 $responseData['date'][] = $row->activityDate;
@@ -261,8 +261,10 @@ class DashboardController extends BaseController {
         $data = DispenserTagActivity::getSanitizationsByDispenserGroup($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, null, $userIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['dispensers'][] = $row->name;
-                $responseData['sanitizations'][] = $row->sanitizations;
+                if (!empty($row->sanitizations)) {
+                    $responseData['dispensers'][] = $row->name;
+                    $responseData['sanitizations'][] = $row->sanitizations;
+                }
             }
         }
         return $responseData;
@@ -350,7 +352,7 @@ class DashboardController extends BaseController {
             $untaggedDispenseEvents = (!empty($unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']))?$unTaggedSanitizationChart['sanitizations']['Untagged Dispense Events']:array();
             $taggedVSuntaggedSanitizationChart = array();
             if (!empty($dateRangeArr)) {
-                $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr, 'sanitizations'=>array('Dispense Events'=>$totalDispenseEvents, 'Tagged Dispense Events'=>$taggedDispenseEvents, 'Untagged Dispense Events'=>$untaggedDispenseEvents));
+                $taggedVSuntaggedSanitizationChart = array('date'=>$dateRangeArr, 'sanitizations'=>array('Dispense Count'=>$totalDispenseEvents, 'Registered Events'=>$taggedDispenseEvents, 'Unregistered Events'=>$untaggedDispenseEvents));
             }
             $response['sanitizationCountChart'] = $taggedVSuntaggedSanitizationChart;
 
@@ -473,8 +475,10 @@ class DashboardController extends BaseController {
         $data = DispenserTagActivity::getTotalEventsByUsers($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $departmentIdList, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['users'][] = $row->name;
-                $responseData['events'][] = $row->sanitizations;
+                if (!empty($row->sanitizations)) {
+                    $responseData['users'][] = $row->name;
+                    $responseData['events'][] = $row->sanitizations;
+                }
             }
         }
         return $responseData;
@@ -486,8 +490,10 @@ class DashboardController extends BaseController {
         $data = DispenserTagActivity::getTotalEventsByUserTypes($startEndDate['startDate'], $startEndDate['endDate'], $organizationIdsList, $dispenserGroupIdsList);
         if (!empty($data)) {
             foreach ($data as $row) {
-                $responseData['userTypes'][] = $row->name;
-                $responseData['events'][] = $row->sanitizations;
+                if (!empty($row->sanitizations)) {
+                    $responseData['userTypes'][] = $row->name;
+                    $responseData['events'][] = $row->sanitizations;
+                }
             }
         }
         return $responseData;

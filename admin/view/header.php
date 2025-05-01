@@ -19,7 +19,7 @@ $sideBarMenuArray = array(
 
 $hightlightMenu = array('MaintenanceMonitoring'=>'MaintenanceMonitoring', 'DispenserStatus'=>'MaintenanceMonitoring', 'BatteryHistory'=>'MaintenanceMonitoring',
     'DispenserActivity'=>'DispenserActivity', 'DispenserActivityHistory'=>'DispenserActivity', 'DispenserRollup'=>'DispenserActivity', 'StaffActivity'=>'StaffActivity',
-    'TagHistory'=>'StaffActivity', 'Staff'=>'StaffActivity',
+    'TagHistory'=>'StaffActivity', 'Staff'=>'StaffActivity', 'UnassignedTags'=>'Organizations',
     'OrganizationHierarchy'=>'Organizations', 'UnresponsiveUsers'=>'Organizations', 'UserTotalEvents'=>'UserTotalEvents', 'UserEntryReport'=>'Organizations');
 
 $userRole = $_SESSION['roleId'];
@@ -44,7 +44,7 @@ if ($userRole != 6) {
     }
 }
 $logoRedirect = BASE_ADMIN;
-if ($_SESSION['moduleAccessLevel'] <= 2 && $userRole != 6) {
+if ($_SESSION['moduleAccessLevel'] <= 3 && $userRole != 6) {
     $logoRedirect = BASE_ADMIN.'MaintenanceMonitoring';
 }
 ?>

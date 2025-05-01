@@ -107,16 +107,6 @@ function refreshBatteryHistoryDashboard() {
                         $('#batteryHistoryChartNoData').css('display', 'block');
                     }
                 }
-                if (index == 'dispenserBatteryHistory') {
-                    if (!jQuery.isEmptyObject(value[0])) {
-                        $('#dispenser_id').val(value[0]).change();
-                    } else {
-                        $('#dispenser_id').val('').change();
-                    }
-                    setTimeout(() => {
-                        filterData('filter');
-                    }, 100);
-                }
             });
         }
     });

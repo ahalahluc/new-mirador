@@ -270,5 +270,16 @@ class Organization extends BaseModel {
         }
         return $moduleAccessPackage;
     }
+
+    public static function getModuleAccessLevelByOrganizationId($organizationId) {
+        $conn = DbUtil::connect();
+        $moduleAccessLevel = '';
+        $organization = Organization::get($organizationId);
+        if ($organization->moduleAccessId > 0) {
+            $moduleAccess = ModuleAccess::get($organization->moduleAccessId);
+            $moduleAccessLevel = $moduleAccess->accessLevel;
+        }
+        return $moduleAccessLevel;
+    }
 }
 ?>

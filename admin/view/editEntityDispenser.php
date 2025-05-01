@@ -46,6 +46,9 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                                     if ($key == 'configurationUpdateId' && strtolower($entity->$key) != 'no') {
                                         echo '<a class="btn btn-dark float-right" onclick="updateModal(\'updateConfiguration\')">Update Scan Parameters</a>';
                                     }
+                                    if ($key == 'hardwareConfigurationUpdateId' && strtolower($entity->$key) != 'no') {
+                                        echo '<a class="btn btn-dark float-right" onclick="updateModal(\'updateHardwareConfiguration\')">Update Hardware Configuration</a>';
+                                    }
                                     ?>
                                 </div>
                             <?php } ?>
@@ -139,7 +142,7 @@ if (isset($errorMessage) && !empty($errorMessage)) {
                 </div>
                 <div class="modal-body form-group">
                     <div id="edit-configuration-error"></div>
-                    <label>Configuration Update Pending</label>
+                    <label>Scan Parameters Update Pending</label>
                     <select id="configuration_update_id" name="configuration_update_id">
                         <option value="1" selected="selected">Yes</option>
                         <option value="0">No</option>
@@ -152,12 +155,35 @@ if (isset($errorMessage) && !empty($errorMessage)) {
             </div>
         </div>
     </div>
+
+    <div id="updateHardwareConfiguration" class="modal" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Update Hardware Configuration</h4>
+                </div>
+                <div class="modal-body form-group">
+                    <div id="edit-hardware-configuration-error"></div>
+                    <label>Hardware Configuration Update Pending</label>
+                    <select id="hardware_configuration_update_id" name="hardware_configuration_update_id">
+                        <option value="1" selected="selected">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark mr-3" onclick="saveHardwareConfigurationUpdate()">Submit</button>
+                    <button id="cancel_modal" type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
 <?php
 }
 include 'footer.php';
 ?>
 <script>
 $(document).ready( function() {
+    setHardwareConfiguration('dispenserModelId', 'hardwareConfigurationId', 'organizationId');
     $('#submit').on('click', function(e) {
         e.preventDefault();
         var formSubmitResult = validateForm(type+"Form");
@@ -283,6 +309,32 @@ function saveConfigurationUpdate() {
                 } else {
                     $("#edit-configuration-error").css('color', '#dc3545');
                     $("#edit-configuration-error").html(message);
+                }
+            }
+        });
+    }
+}
+function saveHardwareConfigurationUpdate() {
+    let hardwareConfigurationUpdate = $('#hardware_configuration_update_id').val();
+    if (hardwareConfigurationUpdate == 1) {
+        $('#updateHardwareConfiguration').modal('hide');
+    } else {
+        var formData = {'hardwareConfigurationUpdateId':null, 'updateCancellation': 1, 'Save':'Save'};
+        var url = "<?=BASE_ADMIN?>DispenserDetail/<?=(!empty($dispenserDetailEntity->id)?$dispenserDetailEntity->id:-1)?>/PUT";
+
+        $.ajax({
+            url: url,
+            type: 'post',
+            dataType: 'json',
+            data: formData,
+            success: function(response) {
+                let message = response.message;
+                if (response.code == 0) {
+                    $('#updateHardwareConfiguration').modal('hide');
+                    window.location = window.location.href;
+                } else {
+                    $("#edit-hardware-configuration-error").css('color', '#dc3545');
+                    $("#edit-hardware-configuration-error").html(message);
                 }
             }
         });

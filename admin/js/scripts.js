@@ -18,6 +18,9 @@ function advSearch(searchTerm) {
                     var jsonData = jsonResponse.data;
                     $('#related-search-result').html(jsonData);
                     $('#related-search-result').css('display', 'block');
+                } else if (jsonResponse.success == 0) {
+                    $('#related-search-result').html('');
+                    $('#related-search-result').css('display', 'none');
                 } else if (jsonResponse.success == -1) {
                     redirectPage(BASE_ADMIN);
                 }
@@ -232,7 +235,7 @@ function setDispenserAndUser(organizationField, dispenserField, userField) {
             if (jsonResponse.success == 1) {
                 var jsonData = jsonResponse.data;
                 if (type == 'DispenserActivityHistory' || type == 'TagHistory') {
-                    userOptions += '<option value="untagged">No User</option>';
+                    userOptions += '<option value="untagged">Unregistered Users</option>';
                 }
                 jsonData = Object.entries(jsonData);
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));
@@ -351,18 +354,25 @@ function setModuleAccess(parentOrganizationField, moduleAccessField) {
     }
 }
 
-function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField) {
+function setHardwareConfiguration(dispenserModelField, hardwareConfigurationField, organizationField) {
+    let organizationId = 0;
     let dispenserModelId = 0;
+    let hardwareConfigurationId = 0;
+    let selected = '';
     var hardwareConfigurationOptions = '<option value="">Select Hardware Configuration</option>';
 
     if ($('#'+dispenserModelField).length) {
         dispenserModelId = $('#'+dispenserModelField).val();
     }
+    if ($('#'+organizationField).length) {
+        organizationId = $('#'+organizationField).val();
+    }
 
+    hardwareConfigurationId = $('#'+hardwareConfigurationField).val();
     $('#'+hardwareConfigurationField).empty();
 
     $.ajax({
-        url: BASE_ADMIN+'HardwareConfiguration/?ajax=true&dispenserModelId='+dispenserModelId,
+        url: BASE_ADMIN+'HardwareConfiguration/?ajax=true&dispenserModelId='+dispenserModelId+'&organizationId='+organizationId,
         data: {},
         type: 'post',
         success: function(response) {
@@ -373,7 +383,11 @@ function setHardwareConfiguration(dispenserModelField, hardwareConfigurationFiel
                 jsonData.sort((a, b) => a[0].localeCompare(b[0]));
                 jsonData = Object.fromEntries(jsonData);
                 for (var key in jsonData) {
-                    hardwareConfigurationOptions += '<option value="'+jsonData[key]+'">'+key+'</option>';
+                    selected = '';
+                    if (jsonData[key] == hardwareConfigurationId) {
+                        selected = 'selected';
+                    }
+                    hardwareConfigurationOptions += '<option value="'+jsonData[key]+'" '+selected+'>'+key+'</option>';
                 }
                 $('#'+hardwareConfigurationField).append(hardwareConfigurationOptions);
             } else if (jsonResponse.success == -1) {
@@ -855,6 +869,7 @@ function staffUserDashboardRefreshCharts(userId, userTypeId) {
 }
 
 function changeUserRole(organizationUserField) {
+    checkUserSession();
     let userId = $('#'+organizationUserField).val();
     if (userId) {
         let url = BASE_ADMIN+"ChangeUserRole/"+userId;

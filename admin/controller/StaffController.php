@@ -35,12 +35,10 @@ class StaffController extends BaseController {
         }
 
         if ($ajax) {
-            $monthlyMissedOpportunities = $dashboardController->getMonthlyMissedOpportunities('Monthly', $organizationId, $departmentIdList);
-            $totalEventsByUsers = $dashboardController->getTotalEventsByUsers('Month', $organizationId, $departmentIdList);
-            $missedOpportunitiesBreakupByDepartment = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, null, $organizationId, $departmentIdList);
-            $response['totalMissedOpportunities'] = $monthlyMissedOpportunities;
-            $response['totalEventsByUsers'] = $totalEventsByUsers;
-            $response['missedOpportunitiesBreakupByDepartment'] = $missedOpportunitiesBreakupByDepartment;
+            $response['totalMissedOpportunities'] = $dashboardController->getMonthlyMissedOpportunities('Monthly', $organizationId, $departmentIdList);
+            $response['missedOpportunitiesVSSanitizationChart'] = $dashboardController->getMissedOpportunitiesVSSanitizationGraphData('Monthly', null, $organizationId, $departmentIdList);
+            $response['missedOpportunitiesBreakupByDepartment'] = $userSnapshotHelper->getMissedOpportunitiesByDepartment($dateRange, null, $organizationId, $departmentIdList);
+            $response['complianceTrend'] = $userSnapshotHelper->getComplianceTrendData('getMonthlyAgreegates', 'Monthly', $organizationId, array(), $departmentIdList);
             echo json_encode(array('success'=>1, 'data'=>$response));
         } else {
             //$deptOrgId = $organizationId;
@@ -60,6 +58,8 @@ class StaffController extends BaseController {
     }
 
     public function getActiveUsersCount() {
-        return User::getActiveUsersCount(implode(',', $_SESSION['organizationIdList']));
+        $userRole = $this->getUserRole();
+        $userRoleIds = BaseController::$ROLEPERMISSIONARRAY[$userRole];
+        return User::getActiveUsersCount(implode(',', $_SESSION['organizationIdList']), $userRoleIds);
     }
 }

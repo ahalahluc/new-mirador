@@ -726,13 +726,13 @@ class User extends BaseModel {
 
     public static function getWeeklyUnresponsiveUsersCount($organizationIdsList) {
         $conn = DbUtil::connect();
-        $utcDateBeforeWeek = gmdate('Y-m-d H:i:s', strtotime('-1 weeks'));
+        $utcDateBeforeWeek = gmdate('Y-m-d', strtotime('-7 days'));
 
         $sql = "SELECT COUNT(DISTINCT(user.id)) as weeklyUnresponsiveUsersCount FROM user ";
         $sql .= "LEFT JOIN user_organization_department uod ON uod.user_id=user.id LEFT JOIN dispenser_tag_activity ON dispenser_tag_activity.user_id=user.id ";
         $sql .= "WHERE user.id NOT IN (SELECT DISTINCT(dispenser_tag_activity.user_id) FROM dispenser_tag_activity ";
         $sql .= "LEFT JOIN user_organization_department uodt ON uodt.user_id=dispenser_tag_activity.user_id ";
-        $sql .= "WHERE dispenser_tag_activity.last_updated_at>='".$utcDateBeforeWeek."' AND dispenser_tag_activity.user_id IS NOT NULL ";
+        $sql .= "WHERE DATE(dispenser_tag_activity.last_updated_at)>='".$utcDateBeforeWeek."' AND dispenser_tag_activity.user_id IS NOT NULL ";
         $sql .= "AND uodt.organization_id IN (".$organizationIdsList.")) ";
         $sql .= "AND uod.organization_id IN (".$organizationIdsList.") AND user.is_active=1 AND user.is_deleted=0";
 
@@ -746,12 +746,13 @@ class User extends BaseModel {
         return 0;
     }
 
-    public static function getActiveUsersCount($organizationIdsList) {
+    public static function getActiveUsersCount($organizationIdsList, $userRoleIds) {
         $conn = DbUtil::connect();
 
         $sql = "SELECT COUNT(*) AS active_users_count FROM (SELECT DISTINCT(user.id) FROM `user`";
-        $sql .= " JOIN user_organization_department ON user_organization_department.user_id=user.id";
-        $sql .= " WHERE user_organization_department.organization_id IN (".$organizationIdsList.")";
+        $sql .= " LEFT JOIN user_organization_department ON user_organization_department.user_id=user.id";
+        $sql .= " LEFT JOIN user_role on user_role.user_organization_department_id=user_organization_department.id";
+        $sql .= " WHERE user_organization_department.organization_id IN (".$organizationIdsList.") AND user_role.role_id in (".$userRoleIds.")";
         $sql .= " AND is_deleted=0 AND is_active=1 GROUP BY user_organization_department.user_id) AS userCount";
 
         $res = DbUtil::getSelectResult($conn, $sql);

@@ -371,9 +371,11 @@ class Dispenser extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $departmentList['name'][] = $rec['name'];
-                $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
-                $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                if (!empty($rec['sanitizeDispenserCount']) || !empty($rec['soapDispenserCount'])) {
+                    $departmentList['name'][] = $rec['name'];
+                    $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
+                    $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                }
             }
         }
         return $departmentList;
@@ -392,9 +394,11 @@ class Dispenser extends BaseModel {
         $sql .= " GROUP BY dispenser.department_id";
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $departmentList['name'][] = $rec['name'];
-                $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
-                $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                if (!empty($rec['sanitizeDispenserCount']) || !empty($rec['soapDispenserCount'])) {
+                    $departmentList['name'][] = $rec['name'];
+                    $departmentList['sanitizeDispenserCount'][] = $rec['sanitizeDispenserCount'];
+                    $departmentList['soapDispenserCount'][] = $rec['soapDispenserCount'];
+                }
             }
         }
         return $departmentList;
@@ -415,10 +419,12 @@ class Dispenser extends BaseModel {
 
         if ($res = DbUtil::getSelectResult($conn, $sql)) {
             while ($rec = $res->fetch_assoc()) {
-                $departmentList['name'][] = $rec['name'];
-                $departmentList['data']['Critical Battery'][] = $rec['criticalBatteryCount'];
-                $departmentList['data']['Critical Liquid'][] = $rec['criticalLiquidCount'];
-                $departmentList['data']['Offline Dispenser'][] = $rec['offlineDispenseCount'];
+                if (!empty($rec['criticalBatteryCount']) || !empty($rec['criticalLiquidCount']) || !empty($rec['offlineDispenseCount'])) {
+                    $departmentList['name'][] = $rec['name'];
+                    $departmentList['data']['Critical Battery'][] = $rec['criticalBatteryCount'];
+                    $departmentList['data']['Critical Liquid'][] = $rec['criticalLiquidCount'];
+                    $departmentList['data']['Offline Dispenser'][] = $rec['offlineDispenseCount'];
+                }
             }
         }
         return $departmentList;
@@ -501,6 +507,31 @@ class Dispenser extends BaseModel {
             $dispenerIds = $rec['ids'];
         }
         return $dispenerIds;
+    }
+
+    public static function getDispensersIdsByOrganization($organizationIdsList, $hardwareConfigurationCombination, $ledEnabled) {
+        $dispenserIds = array();
+        $conn = DbUtil::connect();
+        if (!empty($organizationIdsList)) {
+            $sql = "SELECT GROUP_CONCAT(dispenser.`id`) AS ids FROM dispenser ";
+            $sql .= "LEFT JOIN dispenser_detail ON dispenser_detail.dispenser_id=dispenser.id ";
+            $sql .= "LEFT JOIN hardware_configuration ON hardware_configuration.id=dispenser_detail.hardware_configuration_id ";
+            $sql .= "WHERE dispenser.organization_id in (".$organizationIdsList.") ";
+            $sql .= "AND (dispenser_detail.hardware_configuration_id IS NULL";
+            if (!empty($hardwareConfigurationCombination)) {
+                $sql .= " OR (dispenser_detail.hardware_configuration_id IS NOT NULL AND hardware_configuration.led_enabled=".$ledEnabled;
+                foreach ($hardwareConfigurationCombination as $key=>$value) {
+                    $sql .= " AND hardware_configuration.".$key."=".$value;
+                }
+                $sql .= ")";
+            }
+            $sql .= ")";
+            $res = DbUtil::getSelectResult($conn, $sql);
+            if ($res && $rec = $res->fetch_assoc()) {
+                $dispenserIds = $rec['ids'];
+            }
+        }
+        return $dispenserIds;
     }
 }
 

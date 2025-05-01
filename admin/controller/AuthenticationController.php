@@ -77,7 +77,7 @@ class AuthenticationController extends BaseController {
                             $_SESSION['userRoleId'] = $_SESSION['roleId'];
                         }
                         $url = BASE_ADMIN;
-                        if ($_SESSION['moduleAccessLevel'] <= 2 && $_SESSION['roleId'] != 6) {
+                        if ($_SESSION['moduleAccessLevel'] <= 3 && $_SESSION['roleId'] != 6) {
                             $url = BASE_ADMIN.'MaintenanceMonitoring';
                         }
                         if (!empty($redirectURL) && strpos($redirectURL, 'Dashboard') === false && strpos($redirectURL, '.css') === false) {
@@ -187,7 +187,7 @@ class AuthenticationController extends BaseController {
             $_SESSION['moduleAccess'] = $user->getModuleAccess($organizations[0]->moduleAccessId);
             $moduleAccess = ModuleAccess::get($organizations[0]->moduleAccessId);
             $_SESSION['moduleAccessLevel'] = $moduleAccess->accessLevel;
-            $cookieNotToClearArray = array('PHPSESSID', 'screenWidth');
+            $cookieNotToClearArray = array('PHPSESSID', 'screenWidth', 'AWSALBCORS', 'AWSALB');
             foreach ($_COOKIE as $key=>$value) {
                 if (!in_array($key, $cookieNotToClearArray)) {
                     unset($_COOKIE[$key]);
@@ -199,7 +199,7 @@ class AuthenticationController extends BaseController {
         $response->code = 0;
         $response->message = "SUCCESS";
         $response->url = BASE_ADMIN;
-        if ($_SESSION['moduleAccessLevel'] <= 2 && $_SESSION['roleId'] != 6) {
+        if ($_SESSION['moduleAccessLevel'] <= 3 && $_SESSION['roleId'] != 6) {
             $response->url .= 'MaintenanceMonitoring';
         }
         echo json_encode($response);

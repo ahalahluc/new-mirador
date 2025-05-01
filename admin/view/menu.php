@@ -3,7 +3,7 @@
             ?>
             <div class="menu d-none d-sm-none d-md-flex navbar navbar-expand p-0" style="font-size: 1rem;">
                 <ul class="navbar-nav">
-                    <?php if ($_SESSION['moduleAccessLevel'] > 2) { ?>
+                    <?php if ($_SESSION['moduleAccessLevel'] > 3) { ?>
                         <li class="nav-item d-flex">
                             <a href="<?=BASE_ADMIN?>" style="padding: 1rem; <?=($menuHighlight == 'Dashboard')?$activeLink:"";?>">Dashboard</a>
                         </li>
@@ -56,6 +56,8 @@
                             <?php } ?>
                                     <?php if (in_array('Tagged Hygiene Event Identification', $_SESSION['moduleAccess'])) { ?>
                                         <a class="dropdown-item" href="<?=BASE_ADMIN?>UnresponsiveUsers">Unresponsive Users</a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item" href="<?=BASE_ADMIN?>UnassignedTags">Unassigned Tags</a>
                                     <?php } ?>
                                     <?php if (in_array('Entry & Exit Compliance', $_SESSION['moduleAccess'])) { ?>
                                         <div class="dropdown-divider"></div>
